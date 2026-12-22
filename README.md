@@ -1,25 +1,55 @@
 # BarDot Time
 
+![SOURCE](.github/badges/source.svg)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Garmin build](https://img.shields.io/github/actions/workflow/status/wkusnierczyk/garmin-bardot-time/build.yml?branch=main&label=Garmin%20build&logo=github)](https://github.com/wkusnierczyk/garmin-bardot-time/actions/workflows/build.yml)
 
 A Garmin watch face with digits built from bars and dots.
 
 ![The ten digits](design/images/digits.svg)
 
-The project is in the design phase. There is no watch code yet.
+The project is in development towards [0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3), its first release. The face shows the time in BarDot digits: hours and minutes, the hours always with two digits, 12- or 24-hour as the watch is set, hours in white and minutes in orange. For now it draws one design, Geometric, in one line; Lite's five designs, the stacked layout and the colours become settings later. Always-on shows nothing yet.
 
 - [Design document](design/README.md). How the digits work, and how they are spaced, leaned and styled.
 - [Interactive mock](design/mock/index.html). Download it and open it in a browser to try styles and settings. Designs you save there stay in that browser.
 - [Saved designs](design/settings). One JSON file per design. The mock cannot import these files yet.
+- [The digits' fonts](docs/fonts.md). How the designs become bitmap fonts for each screen, placed on whole pixels.
+
+## Editions
+
+BarDot Time is laid out as two store apps built from one source tree: **BarDot Time**, Lite, the free edition, and **BarDot Time Premium**, the paid one. Lite comes first; until Premium is planned, the two differ in their names alone.
+
+## Devices
+
+For now the epix Pro (Gen 2) 47 mm and the fenix 7X, with Connect IQ 5.2 or newer. The list is provisional until the device policy is settled ([#5](https://github.com/wkusnierczyk/garmin-bardot-time/issues/5)).
+
+## Build
+
+Install [Git LFS](https://git-lfs.com/) before cloning (`brew install git-lfs`, then `git lfs install`): the images and typefaces are LFS objects, and without it a clone has small text files in their place. You also need the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/), with the devices' definitions, and a developer key.
+
+```bash
+git clone https://github.com/wkusnierczyk/garmin-bardot-time.git
+cd garmin-bardot-time
+make build                    # BarDotTime.prg, Lite, for the epix Pro (Gen 2) 47 mm
+make run                      # ... and into the simulator
+make test                     # the unit tests, in the simulator
+make check                    # the consistency checks, which need no SDK (the fonts' needs Pillow)
+make fonts                    # the digits' fonts, drawn again from design/geometry.json
+make sideload                 # onto the watch connected over USB
+make build EDITION=premium    # the same for Premium
+make help                     # every target and variable
+```
+
+The details are in [`docs/development.md`](docs/development.md), and the fonts' in [`docs/fonts.md`](docs/fonts.md).
 
 ## Development
 
 Work is tracked in [issues](https://github.com/wkusnierczyk/garmin-bardot-time/issues), one branch and one pull request per issue.
 
-- **Editions.** The face is planned as Lite, which is free, and Premium, which is paid and follows later.
 - **Milestones.** `Lite X.Y.Z` holds what that release ships. `Lite` and `Premium` hold what is wanted but not yet scheduled.
 - **Labels.** Each issue has a type, `category:`, `urgency:`, `importance:`, `edition:` and `progress:`. `release:X.Y.Z` marks the work for a release.
-- **Releases.** A `vX.Y.Z` tag is a release of the repository, recorded in the [changelog](CHANGELOG.md). The first is [0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3).
+- **CI.** Every push to `main` or a `dev-*` branch, and every pull request, runs the consistency checks; each is also built for each screen family, exported and unit-tested, for both editions, except a pull request from a fork or one that changes only documentation (under `design/` or `docs/`, or a `*.md` at the top), which runs the checks alone ([details](docs/development.md#ci)).
+- **Releases.** A `vX.Y.Z` tag is a release of the repository, recorded in the [changelog](CHANGELOG.md), and its signed store bundle is attached to a draft GitHub release ([details](docs/development.md#releases)). The first is [0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3).
 
 ## Licence
 

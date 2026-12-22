@@ -1,0 +1,231 @@
+# Development
+
+How to build, test and install BarDot Time. The [README](../README.md) has the short version.
+
+## Contents
+
+- [What you need](#what-you-need)
+- [Targets](#targets)
+- [Editions in the build](#editions-in-the-build)
+- [Unit tests](#unit-tests)
+- [Sideloading to the watch](#sideloading-to-the-watch)
+- [CI](#ci)
+- [Releases](#releases)
+- [Layout](#layout)
+
+## What you need
+
+- [Git LFS](https://git-lfs.com/), installed before cloning (`brew install git-lfs`, then
+  `git lfs install`): every `*.png` and `*.ttf` is an LFS object (`.gitattributes`). Without it a clone
+  has small text files in their place, which `monkeyc` compiles without a word.
+- The [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/), and from its SDK manager the
+  definitions of the devices in `manifest.xml`. The `Makefile` reads the SDK the manager has selected
+  from `~/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg`, so it follows an SDK update
+  with no edit. On Linux, or for another SDK, pass `SDK_BIN=/path/to/sdk/bin` (and `CIQ_HOME`, the
+  directory holding `Devices/`, for `make sideload`).
+- A developer key, which every local build signs with; pass `DEV_KEY=/path/to/developer_key` to use
+  another.
+- `make` and Python 3. For `make check`'s font check, `make fonts` and `make check-fonts`, Pillow
+  11.3.0 (`pip install -r tools/requirements.txt`, in the Python `GRAPHICS_PYTHON` names: by default
+  the `garmin-graphics-generator` environment's, else `python3`; [The digits'
+  fonts](fonts.md)). For `make sideload`, `libmtp` (`brew install libmtp`) and `perl`.
+
+macOS and Linux are supported; Windows is not.
+
+## Targets
+
+`make help` lists every target with what it does and the variables it takes, and every variable with
+its value; it needs no SDK. The ones used most:
+
+| Command | Does |
+|:--|:--|
+| `make build` | builds the `.prg` for `DEVICE` (default `epix2pro47mm`) |
+| `make run` | builds it, starts the simulator, and loads it there |
+| `make test` | runs the unit tests in the simulator |
+| `make check` | the consistency checks, which need no SDK: the manifests, the fonts (with Pillow), the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
+| `make fonts` | draws the digits' fonts again from `design/geometry.json` ([The digits' fonts](fonts.md)) |
+| `make check-lite` | checks that the Premium-only files leave the Lite build unchanged (below) |
+| `make check-release VERSION=x.y.z` | checks that `vx.y.z` can be tagged ([Releases](#releases)) |
+| `make sideload` | builds for the watch connected over USB and installs it there |
+| `make export` | the signed store bundle, `export/BarDotTime-<version>.iq` |
+| `make clean` | removes every build output |
+
+`EDITION=lite`, the default, or `EDITION=premium` picks the edition, and is taken from the command
+line only.
+
+## Editions in the build
+
+One source tree builds both editions. `monkey.jungle` holds what they share and names no manifest, so
+it never builds on its own; each edition's jungle comes last and names its manifest:
+
+```bash
+monkeyc -f "monkey.jungle;lite.jungle"    ...    # Lite: manifest.xml
+monkeyc -f "monkey.jungle;premium.jungle" ...    # Premium: manifest-premium.xml
+```
+
+Premium adds `premium/source` to the source path and `premium/resources-base` to the resource path,
+whose `AppName` gives it its own name on the watch. A declaration annotated `(:premium)` is compiled
+into Premium alone, and one annotated `(:lite)` into Lite alone.
+
+- The two manifests differ only in the application id and the version. `make check-manifests` holds
+  them together, and holds each to its own id, pinned in `tools/check-manifests.py`: the store keys
+  on that id, so never edit or swap one. Add a product to `manifest.xml` first, then copy it across.
+- `make check-lite` builds Lite as a release build from this tree and from a copy with every
+  Premium-only file deleted (`premium/`, `premium.jungle`, `manifest-premium.xml`), and requires the
+  two to be identical, byte for byte (`DEVICES` names the products).
+- The edition tests (`source/tests/EditionTest.mc`, `premium/source/tests/EditionTest.mc`) fail when
+  either jungle's exclusion is dropped, or when `premium/source` reaches Lite.
+
+## Unit tests
+
+`make test` builds the suite for `DEVICE` and `EDITION`, starts the simulator if it is not running,
+and runs it there; it fails unless the suite reports `PASSED`. Locally, test on the default device,
+and on another product with `make test DEVICE=fenix7x`. CI builds both editions for one product per
+screen family and runs both suites on the two products ([CI](#ci)).
+
+The arithmetic lives in pure modules under `source/utils/`, with its tests in `source/tests/`.
+`PropertyUtilsTest` tests that `resources/properties/properties.xml` declares at least one property:
+without one, `Properties.getValue` fails in a way no `catch` sees. Until there are settings, the one
+property is `settingsSchema`, a marker that exists only so that the property table does.
+
+## Sideloading to the watch
+
+`make sideload` waits for a watch on USB (`WAIT`, 300 s by default), reads which product it is off the
+watch, builds for it, and installs the `.prg` over MTP, retrying while the watch is slow to answer
+(`TRIES`, `BACKOFF`). Then it:
+
+- keeps a copy of the `.prg` as sent, with its `.prg.debug.xml`, in `.dev/sideloads/`, named by the
+  commit and the product: the `.debug.xml` turns the addresses in a crash log back into source lines;
+- creates the empty device log `GARMIN/Apps/LOGS/BarDotTime.TXT` (`BarDotTimePremium.TXT` for
+  Premium) when it is not on the watch. A sideloaded app's `System.println` lines reach it only if it
+  exists, and nothing on the watch creates it. One that is there is left as it is.
+
+`DEVICE=<product>` builds for that product when the watch answers but cannot be identified. `make
+test-sideload`, part of `make check`, tests the device log step against a made-up watch.
+
+## CI
+
+Every push to `main` or a release branch (`dev-*`) and every pull request runs
+[`.github/workflows/build.yml`](../.github/workflows/build.yml):
+
+- on a bare runner, `make check` and `make help`. `make check` includes `make check-tracked`, which fails
+  if a package or a build output is tracked (`*.whl`, `*.pyc`, `*.prg`, `*.iq`), staged or committed,
+  and `make check-fonts`, which redraws the fonts and compares them pixel by pixel: the job installs the
+  Pillow `tools/requirements.txt` pins into a virtual environment of its own and passes it to `make
+  check` as `GRAPHICS_PYTHON`;
+- in a container with the SDK and the device definitions, as parallel jobs:
+  - `make build` of each edition for one product per screen family (`tools/ci-devices.py`, which reads
+    the products from `manifest.xml`, parsed as XML, and their families from the device definitions, so
+    the set grows with the manifest; `make test-ci-devices` tests it),
+    and, on Lite's job, `make check-lite` on the same products;
+  - `make export` of each edition, which builds every product in its manifest;
+  - `make test` of each edition on the epix Pro (Gen 2) 47 mm and the fenix 7X.
+
+A pull request whose changes all lie under `design/` or `docs/`, or are `*.md` files at the top, runs
+only the bare runner's checks: its code is the base's, which the push that moved the base built and
+tested. The container image is our private `ghcr.io/wkusnierczyk/connectiq-tester`, pinned by digest,
+so the repository needs read access to that package, and a pull request from a fork runs only the bare
+runner's checks. CI signs with a throwaway key, never the developer key.
+
+## Releases
+
+A `v*` tag is a release of the repository: one tag, one draft GitHub release, one `CHANGELOG.md`
+section. Each edition's version is the one in its manifest, and every tag gives each released edition
+a new version: its manifest must be at the tag's version, so a change to the tooling alone waits for
+the next release or is not tagged. Only Lite is released for now, as
+`BarDotTime-<version>.iq` from `manifest.xml`; Premium is built and exported by CI but has no store
+listing until what it adds is decided (#17). It joins the release with its entry in
+[`tools/release-notes.py`](../tools/release-notes.py) (`MANIFESTS`, `APPS`, `NAMES`) and its store
+texts in `store/premium/`.
+
+Every release goes through a release branch `dev-<version>`. Its last PR, `[DOCS] Release as X.Y.Z`,
+sets the version of each edition that gets one and adds the `CHANGELOG.md` section, headed
+`## X.Y.Z -- YYYY-MM-DD` (two hyphens, and the date the tag is pushed), and the store's *What's New*,
+`store/lite/whats-new-<version>.txt`. Before tagging, check that the tag will be accepted:
+
+```sh
+make check-release VERSION=X.Y.Z
+```
+
+It refuses, naming everything that is wrong, unless the manifest is at `X.Y.Z` (behind it is a
+forgotten bump, ahead of it a bump for a later release), `CHANGELOG.md` has a dated, non-empty section
+for it, and `store/lite/` has a non-empty `description.txt` and `whats-new-X.Y.Z.txt`. A heading inside
+an HTML comment or a fenced code block does not count, and a section whose text is all commented out
+is empty. Otherwise it prints the release's notes, which end with the bundle. Premium's manifest is
+not read, so it stops no tag, and its bundle is never signed. `make check` tests
+those refusals in made-up trees (`make test-release`); it does not run `check-release` on the
+repository itself. Then, once `main` has been fast-forwarded to the release branch:
+
+```sh
+git switch main && git pull --ff-only
+git log -1 --oneline                # the release PR's commit
+make check-release VERSION=X.Y.Z    # and the CHANGELOG.md heading's date is today's
+git tag -s vX.Y.Z -m X.Y.Z
+git rev-parse 'vX.Y.Z^{commit}'     # that same commit
+git push origin vX.Y.Z              # only now: the push starts the signed release
+```
+
+The push runs [`.github/workflows/release.yml`](../.github/workflows/release.yml):
+
+| Job | What it does |
+| :-- | :-- |
+| `version check` | refuses to run on a private repository (below) and a tag that is not on `main`, then runs the check above, with no SDK, and writes the notes |
+| `signed bundle` | `make export` for each released edition in the CI image, signed with the developer key; the bundle's name is checked against its manifest's version |
+| `draft release` | checks that the bundles are exactly the released editions', one each at its manifest's version, then a **draft** release for the tag, with that `CHANGELOG.md` section as its notes and the bundles attached |
+
+Nothing is uploaded to the store: publishing the draft and uploading the bundle are done by hand. The
+store publishes on upload, and its version field is free text, so type the manifest's version exactly
+and paste its *What's New*. The store texts in `store/` are plain text, since the store renders no
+Markdown.
+
+**The repository must be public first.** The `release` environment, its secret and its deployment
+rule, and a tag ruleset, are not available to a private repository on GitHub's free plan; they need
+the repository public, or GitHub Pro (on this private repository, `gh api
+repos/wkusnierczyk/garmin-bardot-time/rulesets` answers 403, "Upgrade to GitHub Pro or make this
+repository public"). So no release can be cut before the repository is public: the `version check`
+job fails at once on a private repository, with that message, rather than reach the signing job with
+no key. A repository secret instead of the environment's is not a way round it: it is what the
+environment exists to avoid.
+
+The developer key is a secret of the `release` environment, `DEVELOPER_KEY`: the DER key
+(`developer_key`, not the PEM), base64-encoded. It is never a repository secret. The environment's
+only deployment rule admits `v*` tags, with no branch rule beside it, so GitHub refuses the secret to
+a job on any other ref, whatever workflow asks. Set up once, before the first tag; both `gh api` calls
+when the environment is created, since one created without them admits every ref:
+
+```sh
+gh api -X PUT repos/wkusnierczyk/garmin-bardot-time/environments/release --input - <<'JSON'
+{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+JSON
+gh api -X POST repos/wkusnierczyk/garmin-bardot-time/environments/release/deployment-branch-policies --input - <<'JSON'
+{"name": "v*", "type": "tag"}
+JSON
+key=/path/to/developer_key   # the DER key, as for DEV_KEY
+base64 < "$key" | gh secret set DEVELOPER_KEY --env release
+gh api repos/wkusnierczyk/garmin-bardot-time/environments/release/deployment-branch-policies \
+  --jq '.branch_policies[] | .type + " " + .name'   # exactly one line: tag v*
+gh secret list --env release   # names DEVELOPER_KEY
+gh secret list                 # stays empty
+```
+
+Who can push a `v*` tag can sign a release. The workflow's own check that the tag is on `main` guards
+against a mistake, not against intent: it lives in the tagged commit's workflow file, which whoever
+pushes the tag also writes. With one account able to push, that is enough. Two ways to harden it,
+either or both, to be chosen at the latest before adding a collaborator:
+
+- a **required reviewer** on the `release` environment (*Settings*, *Environments*, `release`): the
+  `signed bundle` job then waits for an approval before it gets the key, at every release;
+- a **tag ruleset** restricting who may create `v*` tags (*Settings*, *Rules*, *Rulesets*).
+
+## Layout
+
+| Path | Contents |
+|:--|:--|
+| `source/` | the face; `source/utils/` the arithmetic, `source/tests/` the tests |
+| `resources/` | what both editions share |
+| `premium/` | what Premium alone has |
+| `monkey.jungle`, `lite.jungle`, `premium.jungle` | the shared build settings, and each edition's |
+| `manifest.xml`, `manifest-premium.xml` | the editions' manifests |
+| `tools/` | the scripts behind the `Makefile` and CI; `tools/requirements.txt`, the Pillow the font tool needs |
+| `.github/workflows/` | CI (`build.yml`) and the release (`release.yml`) |
+| `design/` | the design of the digits, and its mock |

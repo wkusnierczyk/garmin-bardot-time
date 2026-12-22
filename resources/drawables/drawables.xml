@@ -1,0 +1,6 @@
+<drawables xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <!-- A placeholder, so that the project builds: a bar and a dot, 60 x 60. The real icons,
+         one size per product, come with #10. -->
+    <bitmap id="LauncherIcon" filename="launcher_icon.png" dithering="none"/>
+</drawables>

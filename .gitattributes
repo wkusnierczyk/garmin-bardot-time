@@ -1,0 +1,5 @@
+# Images and typefaces are Git LFS objects, from the first commit.
+# Without git-lfs, a clone has small text pointers in their place, which monkeyc compiles
+# without a word.
+*.png filter=lfs diff=lfs merge=lfs -text
+*.ttf filter=lfs diff=lfs merge=lfs -text

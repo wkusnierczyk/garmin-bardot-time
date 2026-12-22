@@ -1,0 +1,4 @@
+# What tools/make-fonts.py needs (make fonts, make check-fonts). Pinned: check-fonts compares
+# pixels, and another Pillow may write a PNG differently. Keep it the Makefile's
+# GRAPHICS_PILLOW_VERSION.
+Pillow==11.3.0

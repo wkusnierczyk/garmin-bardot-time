@@ -1,0 +1,14 @@
+info face="WaistedSlantedStacked" size=133 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=133 base=133 scaleW=1280 scaleH=134 pages=1 packed=0
+page id=0 file="WaistedSlantedStacked.png"
+chars count=10
+char id=48 x=0 y=0 width=127 height=133 xoffset=0 yoffset=0 xadvance=127 page=0 chnl=15
+char id=49 x=128 y=0 width=127 height=133 xoffset=0 yoffset=0 xadvance=127 page=0 chnl=15
+char id=50 x=256 y=0 width=127 height=133 xoffset=0 yoffset=0 xadvance=127 page=0 chnl=15
+char id=51 x=384 y=0 width=127 height=133 xoffset=0 yoffset=0 xadvance=127 page=0 chnl=15
+char id=52 x=512 y=0 width=127 height=133 xoffset=0 yoffset=0 xadvance=127 page=0 chnl=15
+char id=53 x=640 y=0 width=127 height=133 xoffset=0 yoffset=0 xadvance=127 page=0 chnl=15
+char id=54 x=768 y=0 width=127 height=133 xoffset=0 yoffset=0 xadvance=127 page=0 chnl=15
+char id=55 x=896 y=0 width=127 height=133 xoffset=0 yoffset=0 xadvance=127 page=0 chnl=15
+char id=56 x=1024 y=0 width=127 height=133 xoffset=0 yoffset=0 xadvance=127 page=0 chnl=15
+char id=57 x=1152 y=0 width=127 height=133 xoffset=0 yoffset=0 xadvance=127 page=0 chnl=15

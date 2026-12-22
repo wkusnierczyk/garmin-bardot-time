@@ -1,0 +1,510 @@
+# Build and test verification (#11), adapted from Heartrate Time's build.yml
+# (wkusnierczyk/garmin-heartrate-time#11, #141) and Matrix Time's
+# (wkusnierczyk/garmin-matrix-time#41, #102, #109, #135, #257) to this repository's two
+# editions, Lite and Premium (the Makefile's EDITION). Every push to main or a dev-*
+# release branch, and every pull request, runs the checks that need no SDK (the
+# manifests, sideload's device log step, the release check's refusals, the device
+# set's parsing, no tracked build output, the help); compiles both editions for one product per deviceFamily,
+# and checks that the Premium-only files leave the Lite build unchanged; exports the
+# store bundle of each edition, which builds every product the manifests name; and
+# runs each edition's unit tests in the simulator under a virtual display.
+#
+# In parallel jobs: monkeyc has no option to build in parallel, so each edition's
+# per-family builds, each edition's export and each edition's tests on each product
+# are jobs of their own, and a run takes as long as its slowest job.
+#
+# A pull request whose changes all lie under design/ or docs/, or are *.md files at
+# the top, runs the consistency checks alone. Its code is the base's, which the push
+# that moved the base built and tested in full, and every push to main or a dev-*
+# branch still runs everything. A job skipped by its if: reports as passed, under its
+# unexpanded matrix name ("build (${{ matrix.edition }})"): make no matrix job's
+# expanded name a required status check, or a documentation pull request would wait on
+# it forever.
+#
+# Why a container rather than a plain runner. The SDK is a public download, but the
+# device definitions monkeyc compiles against are not in it: the SDK manager pulls
+# them from monkeynet.garmin.com behind a Garmin account sign-in, one product at a
+# time, so they have to arrive in an image.
+#
+# The image is our own, ghcr.io/wkusnierczyk/connectiq-tester: a private copy of
+# matco/connectiq-tester's recipe with a resources layer built from our own SDK
+# manager installation, so that no third party redistributes Garmin's device
+# definitions on our behalf (wkusnierczyk/garmin-apps#37). Tag 9.3.1-2026-12-16-4: SDK 9.3.1 on Ubuntu 24.04,
+# the device definitions of 2026-12-16, 180 of them, with make, git, git-lfs, python3,
+# netcat, xvfb and xauth installed.
+#
+# It is a PRIVATE package. The container jobs log in to ghcr.io with the run's
+# GITHUB_TOKEN, which needs packages: read (on those jobs alone), and the package's
+# settings must grant this repository read access ("Manage Actions access"), or the
+# pull is refused with 403 Forbidden. A pull request from a FORK may not be able to
+# pull it at all: a fork run gets a read-only token and no secrets, and a repository
+# grant covers this repository, not its forks. Such a PR runs the consistency checks
+# only: the build, export and test jobs are skipped for it (their if:), where they
+# would only fail at the image pull, which says nothing about the change. The if: is
+# not a security boundary -- a pull_request run uses the pull request's own copy of
+# this file -- so what keeps fork code from running here is the repository's approval
+# policy for workflow runs from forks.
+#
+# Pinned by digest, not by tag, with the tag trailing. A tag is mutable, so a retag
+# would swap the whole build environment, and the code CI runs, with no diff here to
+# show it. An SDK bump is then a visible one-line change with a green run behind it.
+# (The Makefile deliberately does NOT pin the SDK -- it follows whatever the SDK
+# manager has selected -- but a local developer chooses that; CI does not.) The build,
+# export and test jobs pin the same digest: bump the three together (and
+# release.yml's), and re-check that the image still defines every product in the
+# manifests. A product added to the manifests that the image lacks fails the build
+# job (tools/ci-devices.py) and needs a rebuilt resources image.
+#
+# The image carries every tool the container jobs use, so they install nothing: an
+# apt-get on every run cost 8 to 60 s of the Ubuntu mirror's, and was a failure point
+# unrelated to the change. Each job's first step names the
+# tools it needs instead, so a slimmer image fails there, by name.
+#
+# No developer key is involved. monkeyc accepts any key, so each job signs with a
+# throwaway one generated per run; the real key is the identity every published app
+# is signed with and does not belong in a public repository's secrets. release.yml is
+# where it is used, behind the `release` environment.
+name: build
+
+on:
+  push:
+    branches: [main, 'dev-*']
+  pull_request:
+
+# Read the repository; nothing else. The container jobs add packages: read, to pull
+# the private tester image. The checks and changes jobs, the only ones a fork's pull
+# request runs, do not have it.
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its run still in progress: the superseded run's
+# results answer for a commit nobody will merge, and its jobs count against the
+# account's limit of concurrent jobs, which every repository's runs share. So a pull
+# request's runs share one group, build-pr-<number>.
+#
+# A push to main or a dev-* branch is never cancelled: each one is built in full. Not
+# cancelling in progress is not enough for that: a group holds one running and one
+# pending run, and a third run replaces the pending one, even with cancel-in-progress
+# false. So each push run has a group of its own, build-push-<run id>.
+concurrency:
+  group: build-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('push-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: consistency checks
+    runs-on: ubuntu-latest
+    steps:
+      # lfs: true, and not only for tidiness. The drawables and typefaces are LFS
+      # objects, and a checkout without them leaves a 129-byte pointer file where the
+      # .png should be, which monkeyc compiles as a drawable without a word.
+      #
+      # Pinned to a commit SHA, with the release it was published as trailing, for
+      # the reason the image is pinned by digest: a tag like v7 is a mutable pointer,
+      # and a retarget upstream would change the code CI runs with no diff here to
+      # show it. Nothing secret is reachable from this workflow, so the cost would be
+      # a wrong CI result rather than a stolen identity; still, every checkout below
+      # and in release.yml pins the same SHA. Bump them together.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          lfs: true
+
+      # Every check the Makefile has that needs no SDK: the two manifests against
+      # each other and their pinned ids, the fonts against what tools/make-fonts.py draws,
+      # sideload's device log step against stubbed
+      # libmtp tools, the release check's refusals and tools/ci-devices.py on made-up
+      # trees, no package or build output tracked (*.whl, *.pyc, *.prg, *.iq), and a "## " help line for
+      # every target in .PHONY and every ?= variable. Python, sh, awk, perl and git,
+      # which the runner carries.
+      # make check-fonts redraws the digits' fonts with tools/make-fonts.py and compares them
+      # pixel by pixel, so it needs the Pillow tools/requirements.txt pins (the Makefile's
+      # GRAPHICS_PILLOW_VERSION): another may write a PNG differently. In a virtual
+      # environment of its own, since the runner's system Python is externally managed
+      # (PEP 668); make check is pointed at it with GRAPHICS_PYTHON.
+      - name: Install the font check's Pillow
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fonts"
+          "$RUNNER_TEMP/fonts/bin/pip" install --quiet --disable-pip-version-check -r tools/requirements.txt
+
+      - name: Consistency checks
+        run: make check GRAPHICS_PYTHON="$RUNNER_TEMP/fonts/bin/python"
+
+      # make help must work with no SDK, and this runner has none.
+      - name: Make help
+        run: make help
+
+  # Whether the change touches anything but documentation: code=false only for a pull
+  # request whose every changed file is under design/ or docs/, or a *.md file at the
+  # top. A push is always code=true. The diff is of the merge commit the pull request is
+  # checked out as against its first parent, the base it was merged with, so it holds
+  # the pull request's own changes alone. --no-renames, or a file moved from tools/ into
+  # docs/ would be listed under its new name alone and pass for documentation. An empty
+  # diff counts as code, so a mistake here runs too much rather than too little.
+  changes:
+    name: what changed
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      # The merge commit and its parents; no LFS, since only names are read. The SHA pin
+      # as in the checks job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Documentation alone?
+        id: diff
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            echo "A push: everything runs."
+            echo code=true >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(git diff --no-renames --name-only HEAD^1 HEAD)
+          echo "Changed:"; echo "$files"
+          others=$(echo "$files" | grep -vE '^(design/|docs/)|^[^/]+\.md$' || true)
+          if [ -z "$files" ] || [ -n "$others" ]; then
+            echo code=true >> "$GITHUB_OUTPUT"
+          else
+            echo "Documentation alone: build, export and test are skipped."
+            echo code=false >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    name: build (${{ matrix.edition }})
+    runs-on: ubuntu-latest
+    needs: changes
+    # Skipped for a fork's pull request, which cannot pull the private image (top), and for
+    # a pull request that changes documentation alone (top).
+    if: >-
+      needs.changes.outputs.code == 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    # A hung monkeyc would otherwise run, and bill, up to GitHub's default of six hours;
+    # the job takes a few minutes.
+    timeout-minutes: 30
+    # One job per edition, so the two editions' builds run at once (top). fail-fast off,
+    # so a Premium failure does not cancel the Lite leg -- which is the one carrying the
+    # Lite invariant -- and the reverse.
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [lite, premium]
+    # A job's permissions replace the workflow's, so contents: read is repeated.
+    permissions:
+      contents: read
+      packages: read
+    container:
+      # Private, and pinned by digest: see the note at the top for the credentials, the
+      # package grant and the pin.
+      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:e9f244bedec9b27c8048504e8ed8322b6e76bbbc9d2cf971b226d21657998816  # 9.3.1-2026-12-16-4
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      # make is how the build is spelled everywhere else in this project -- calling
+      # monkeyc directly here would be a second copy of the build flags, free to drift
+      # from the Makefile's. git lets actions/checkout clone rather than fall back to a
+      # tarball download, and git-lfs is what makes its lfs: true do anything: without
+      # it checkout fails outright with "Unable to locate executable file: git-lfs".
+      # python3 runs tools/ci-devices.py, and without it the failure would look like a
+      # broken script. openssl makes the throwaway signing key. All in the image
+      # (top); named here so that a slimmer one fails by name.
+      - name: Check the image has make, git, git-lfs, python3 and openssl
+        run: |
+          status=0
+          for tool in make git git-lfs python3 openssl; do
+            command -v "$tool" >/dev/null || { echo "::error::the image has no $tool"; status=1; }
+          done
+          exit $status
+
+      # lfs: true, and the SHA pin, for the reasons given in the checks job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          lfs: true
+
+      # See the note at the top: a throwaway key, generated per run, never stored.
+      - name: Generate a throwaway signing key
+        run: |
+          openssl genrsa -out /tmp/ci_key.pem 4096
+          openssl pkcs8 -topk8 -inform PEM -outform DER \
+            -in /tmp/ci_key.pem -out /tmp/ci_key -nocrypt
+
+      # HOME, explicitly, because the image keeps the device definitions in root's
+      # home -- /root/.Garmin/ConnectIQ/Devices -- while a container job runs with
+      # HOME=/github/home. Both monkeyc and tools/ci-devices.py find the definitions
+      # by expanding ~, so without this neither looks in the one place they exist.
+      #
+      # The device set comes from manifest.xml and the image's device definitions, one
+      # product per deviceFamily (tools/ci-devices.py), so it grows with the manifest
+      # and names no product here. It serves both editions: make check, in the checks
+      # job, holds the two manifests to one product list. Each edition is built for
+      # each family, because each has its own jungle, and a type error in premium/ is
+      # in no Lite build.
+      #
+      # The set is resolved into a variable first, and the job's bash runs under -e,
+      # so a failure to resolve it stops the step. Read straight into the loop from a
+      # process substitution, the script's exit status would be discarded: the step
+      # would read an empty list, build nothing, and report success (Matrix Time paid
+      # for this twice). The empty-list guard is the second half of the same rule.
+      #
+      # Past that, every build runs even after one fails, so a run reports all the
+      # damage rather than the first of it. A make in an if condition is exempt from
+      # -e, which is what lets the status be accumulated.
+      #
+      # The loop reads the device list on its standard input, and so would anything
+      # make started that read it too: it would swallow the rest of the list, the
+      # loop would end early and the step would pass having built less. monkeyc does
+      # not, but make gets </dev/null all the same, and the builds are counted: fewer
+      # than the families fails the step.
+      - name: Build the edition for one product per device family
+        shell: bash
+        env:
+          HOME: /root
+          EDITION: ${{ matrix.edition }}
+        run: |
+          devices=$(python3 tools/ci-devices.py)
+          test -n "$devices" || { echo "::error::no device families resolved"; exit 1; }
+          echo "Building $EDITION for $(echo "$devices" | wc -l) families:"
+          echo "$devices"
+
+          mkdir -p bin
+          status=0
+          built=0
+          while read -r family device; do
+            echo "::group::$EDITION -- $family -- $device"
+            built=$((built + 1))
+            if make build EDITION="$EDITION" \
+                          DEVICE="$device" \
+                          SDK_BIN=/connectiq/bin \
+                          DEV_KEY=/tmp/ci_key \
+                          OUTPUT="bin/$EDITION-$device.prg" </dev/null; then
+              ls -l "bin/$EDITION-$device.prg"
+            else
+              echo "::error::build failed for $EDITION on $device ($family)"
+              status=1
+            fi
+            echo "::endgroup::"
+          done <<< "$devices"
+          expected=$(echo "$devices" | wc -l)
+          if [ "$built" -ne "$expected" ]; then
+            echo "::error::$built builds ran, not the $expected families"
+            status=1
+          fi
+
+          # Nothing a build writes may be a tracked change or an untracked file that
+          # .gitignore misses: it would be one "git add ." away from a commit.
+          dirty=$(git -c safe.directory="$PWD" status --porcelain)
+          if [ -n "$dirty" ]; then
+            echo "::error::the builds left the tree dirty:"
+            echo "$dirty"
+            status=1
+          fi
+          exit $status
+
+      # The Lite invariant: a change that touches only Premium files must leave the
+      # Lite release build byte for byte what it was. make check-lite builds Lite as a
+      # release PRG for one product per family, once from the checkout and once from a
+      # copy with every Premium-only file deleted, and fails if any pair differs.
+      #
+      # On the Lite leg only: it is a statement about Lite, and running it twice would
+      # prove the same thing twice. The families as in the step above, resolved the
+      # same way, guarded the same way. HOME for the device definitions, as above.
+      - name: Check the Lite invariant
+        if: matrix.edition == 'lite'
+        shell: bash
+        env:
+          HOME: /root
+        run: |
+          devices=$(python3 tools/ci-devices.py)
+          test -n "$devices" || { echo "::error::no device families resolved"; exit 1; }
+          products=$(echo "$devices" | cut -d' ' -f2 | tr '\n' ' ')
+          make check-lite DEVICES="$products" SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
+
+  export:
+    name: export (${{ matrix.edition }})
+    runs-on: ubuntu-latest
+    needs: changes
+    # Skipped for a fork's pull request, which cannot pull the private image (top), and for
+    # a pull request that changes documentation alone (top).
+    if: >-
+      needs.changes.outputs.code == 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    # A hung monkeyc would otherwise run, and bill, up to GitHub's default of six hours;
+    # an export takes a few minutes.
+    timeout-minutes: 30
+    # One job per edition, so the two exports, the slowest step of a run, go at once
+    # (top). Premium is exported too although only Lite is released for now (#14): the
+    # export is what proves every product in its manifest builds, and a Premium that
+    # stopped exporting would otherwise be found on the day it is first released.
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [lite, premium]
+    # A job's permissions replace the workflow's, so contents: read is repeated.
+    permissions:
+      contents: read
+      packages: read
+    container:
+      # Private: see the note at the top for the credentials, the package grant and the
+      # pin.
+      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:e9f244bedec9b27c8048504e8ed8322b6e76bbbc9d2cf971b226d21657998816  # 9.3.1-2026-12-16-4
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      # The build job's tools, for the reasons given there. python3 runs
+      # tools/check-manifests.py, which make export runs first.
+      - name: Check the image has make, git, git-lfs, python3 and openssl
+        run: |
+          status=0
+          for tool in make git git-lfs python3 openssl; do
+            command -v "$tool" >/dev/null || { echo "::error::the image has no $tool"; status=1; }
+          done
+          exit $status
+
+      # lfs: true, and the SHA pin, for the reasons given in the checks job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          lfs: true
+
+      # See the note at the top: a throwaway key, generated per run, never stored.
+      - name: Generate a throwaway signing key
+        run: |
+          openssl genrsa -out /tmp/ci_key.pem 4096
+          openssl pkcs8 -topk8 -inform PEM -outform DER \
+            -in /tmp/ci_key.pem -out /tmp/ci_key -nocrypt
+
+      # A different check from the per-family builds rather than a larger one:
+      # monkeyc -e builds EVERY product the manifest names, not one per family, and
+      # fails if any one of them lacks a device definition, or uses an API its Connect
+      # IQ version lacks. Otherwise the only thing that builds the whole list is a
+      # release being cut, at the worst moment.
+      #
+      # Through make export, so CI, a developer and release.yml export with one command
+      # and one set of flags. The bundle is named by the edition's manifest's version,
+      # and looked for by that name: a glob that matched nothing would otherwise pass.
+      # The version comes from make version, the parser make export names the bundle
+      # with, so a manifest it reads (an <iq:application> tag wrapped across lines,
+      # say) cannot fail here for want of a second parser. HOME for the device
+      # definitions, as in the build job.
+      - name: Export the store bundle
+        shell: bash
+        env:
+          HOME: /root
+          EDITION: ${{ matrix.edition }}
+        run: |
+          make export EDITION="$EDITION" SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
+          case $EDITION in
+            lite) bundle=BarDotTime ;;
+            premium) bundle=BarDotTimePremium ;;
+          esac
+          version=$(make -s version EDITION="$EDITION")
+          ls -l "export/$bundle-$version.iq"
+
+  test:
+    name: unit tests (${{ matrix.edition }}, ${{ matrix.device }})
+    runs-on: ubuntu-latest
+    needs: changes
+    # Skipped for a fork's pull request, which cannot pull the private image (top), and for
+    # a pull request that changes documentation alone (top).
+    if: >-
+      needs.changes.outputs.code == 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    # Each edition has its own suite (source/tests, plus premium/source/tests where
+    # premium.jungle adds it), and the Makefile runs one at a time: one simulator, one
+    # port. A job per edition and product gives each its own container and simulator,
+    # and a red job names both. fail-fast off, so one failure does not cancel the
+    # others' results.
+    #
+    # The products are the provisional list's two (#5): the epix Pro (Gen 2) 47 mm
+    # (round 416, AMOLED), the reference, and the fenix 7X (round 280, MIP). Most of the
+    # suite is arithmetic and the same everywhere, but the tests that draw, or read the
+    # screen and its fonts, take the product's own. Named here rather than derived:
+    # a test job per family would grow with every resolution #5 adds. When #5 settles
+    # the list, pick the products whose paths no other one takes (a MIP screen, the
+    # smallest, a rectangle), and a product that leaves the manifest fails here until
+    # it leaves this list too.
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [lite, premium]
+        device: [epix2pro47mm, fenix7x]
+    # monkeydo pushes a .prg into a RUNNING simulator, and the simulator is a GUI
+    # application. The image carries xvfb because its own entrypoint runs the
+    # simulator under one, but a container job replaces that entrypoint with its own
+    # command, so the display is this workflow's to start.
+    #
+    # Separate from build: the two prove different things and fail for different
+    # reasons, so a red here should not be read as a compile failure.
+    #
+    # timeout-minutes because a hung monkeydo is this job's characteristic failure: it
+    # produces no output and never returns, and GitHub's default would let that burn
+    # six hours. The suite needs a small fraction of this.
+    timeout-minutes: 15
+    # As in the build job: the workflow's contents: read, plus the image pull.
+    permissions:
+      contents: read
+      packages: read
+    container:
+      # The same digest, and the same credentials, as the build and export jobs; bump
+      # the three together (and release.yml's).
+      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:e9f244bedec9b27c8048504e8ed8322b6e76bbbc9d2cf971b226d21657998816  # 9.3.1-2026-12-16-4
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      # make, git, git-lfs and openssl for the reasons the build job gives. Three more:
+      #
+      #   - nc (netcat): make sim probes port 1234 until the simulator accepts
+      #     connections, and gives up after sixty seconds, a deterministic wait where
+      #     the image's own entrypoint sleeps a flat five;
+      #   - xvfb-run, the virtual display the simulator draws on;
+      #   - xauth, which xvfb only Recommends; xvfb-run exits non-zero without it.
+      - name: Check the image has make, git, git-lfs, openssl, nc, xvfb-run and xauth
+        run: |
+          status=0
+          for tool in make git git-lfs openssl nc xvfb-run xauth; do
+            command -v "$tool" >/dev/null || { echo "::error::the image has no $tool"; status=1; }
+          done
+          exit $status
+
+      # lfs: true, and the SHA pin, for the reasons given in the checks job. The test
+      # build compiles the same resources the app does.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          lfs: true
+
+      # monkeyc signs the test build like any other, so this job needs a key too.
+      - name: Generate a throwaway signing key
+        run: |
+          openssl genrsa -out /tmp/ci_key.pem 4096
+          openssl pkcs8 -topk8 -inform PEM -outform DER \
+            -in /tmp/ci_key.pem -out /tmp/ci_key -nocrypt
+
+      # xvfb-run -a starts an X server on the first free display, runs the command
+      # against it and tears it down afterwards. The whole of make test goes inside it,
+      # not just monkeydo: the target starts the simulator itself (make sim), which has
+      # to see the same DISPLAY.
+      #
+      # DEVICE is the matrix's, named rather than left to the Makefile's default, which
+      # is a developer's convenience and free to change.
+      #
+      # HOME for the device definitions, as in the build job.
+      #
+      # What make test reports on is the anchored "^PASSED (" line with at least one
+      # test passed, not monkeydo's exit status, which is 1 whether every test passed
+      # or one failed (wkusnierczyk/garmin-matrix-time#23). Do not "simplify" this into
+      # trusting the status.
+      - name: Run the unit tests
+        shell: bash
+        timeout-minutes: 10
+        env:
+          HOME: /root
+        run: |
+          xvfb-run -a make test EDITION=${{ matrix.edition }} \
+                                DEVICE=${{ matrix.device }} \
+                                SDK_BIN=/connectiq/bin \
+                                DEV_KEY=/tmp/ci_key
