@@ -1,0 +1,40 @@
+{
+  "name": "Pen and brush",
+  "style": "Pen and pebble",
+  "saved": "2026-12-21T22:28:59Z",
+  "settings": {
+    "dot": "brush",
+    "bar": "pen",
+    "d": 26,
+    "w": 16,
+    "g": 6,
+    "s": 18,
+    "slant": 3,
+    "angle": 40,
+    "bend": 30,
+    "taper": 50,
+    "rough": 0,
+    "dry": 0,
+    "line": 5,
+    "seed": 1,
+    "waist": 0,
+    "head": 0,
+    "space": "mono",
+    "stand": "even",
+    "even": 5,
+    "kd": "aaaaaaaaaa",
+    "fix": {
+      "5": [
+        -1,
+        -1
+      ]
+    },
+    "five": "vary",
+    "free": 15,
+    "lean": 100,
+    "ch": "#e3e3e3",
+    "cm": "#ff6600",
+    "cb": "#000000",
+    "lay": "line"
+  }
+}

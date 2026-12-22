@@ -1,0 +1,14 @@
+# Changelog
+
+Everything in BarDot Time that a user could notice, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
+[semantic versioning](https://semver.org/spec/v2.0.0.html). A section is a code release, tagged `vX.Y.Z`.
+
+Each section is headed `## X.Y.Z -- YYYY-MM-DD`, two hyphens and the date the tag is pushed.
+
+Issue numbers in parentheses point at
+[the tracker](https://github.com/wkusnierczyk/garmin-bardot-time/issues), where the reasoning behind
+each change is recorded.
+
+Nothing is released yet. The first release will be
+[0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3).

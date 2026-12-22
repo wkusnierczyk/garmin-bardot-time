@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>BarDot Time</title>
+<meta name="claude:search" content="BarDot Time, a style workshop for a watch-face number font whose digits 0 to 9 are built from dots and vertical bars. Pick a preset such as geometric, brush, or ones inspired by Arabic, Hebrew, Hangul, Chinese, Devanagari and Mongolian writing, then style dots and bars separately with sliders, save a setting for each style or under your own names, and see the time on a round watch at real pixel sizes. A font designer or type specimen tool with a black watch on a vermilion field.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17151a);--ink:light-dark(#17151a,#f3f0ee);--soft:light-dark(#625d66,#aaa4ad);--line:light-dark(#d9d5da,#3b3740);--stage:light-dark(#d8432e,#a32f1e);--on:light-dark(#17151a,#f3f0ee);--onink:light-dark(#fff,#17151a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+h1{font-size:32px;line-height:1.05;margin:0 0 6px}h2{font-size:19px;margin:32px 0 12px}p{margin:0;color:var(--soft)}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>button{flex:1 1 auto}
+svg{display:block;margin:auto;overflow:visible;max-width:100%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{display:grid}
+#stage{background:var(--stage);color:#fff;position:sticky;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 16px}
+#face{width:min(224px,60vw);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 7px #2a272d,0 0 0 9px #57525b}
+#stage label{display:flex;align-items:center;gap:12px;width:min(320px,100%);margin-top:6px;font-weight:500;font-variant-numeric:tabular-nums}
+#stage input{accent-color:#fff;height:36px}
+#work{padding:24px max(16px,3vw) 64px;max-width:860px}
+#stage h3{display:none;align-self:start;width:100%;color:#fff;margin:10px 0 0}
+#sheet{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;width:100%;text-align:center}#sheet svg{height:30px}#sheet span{font-size:13px;line-height:1.3}
+#times{display:grid;grid-template-columns:repeat(6,minmax(84px,1fr));gap:6px;width:100%;overflow-x:auto}#times button{padding:6px 4px 2px;font-size:13px;border-color:#ffffff80}#times svg{height:20px;margin-bottom:2px}
+#stage :focus-visible{outline-color:#fff}
+@media(max-width:679px){#face{width:min(168px,46vw)}}
+@media(min-width:680px){main{grid-template-columns:minmax(300px,42%) minmax(0,1fr)}#stage{height:100vh;overflow-y:auto;justify-content:safe center;padding:18px clamp(16px,2vw,32px)}#face{width:min(30vw,38vh,420px);flex:none}
+#stage h3{display:block}#sheet{grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4vh 6px}#sheet svg{height:clamp(34px,6.6vh,72px)}#sheet span{font-size:14px}
+#times{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;flex:none}#times button{padding:1vh 4px 4px;font-size:14px}#times svg{height:clamp(20px,3.4vh,36px);margin-bottom:4px}}
+</style>
+<main>
+<section id="stage" aria-label="Watch preview">
+<canvas id="face" role="img"></canvas>
+<label for="time"><span id="clock">18:47</span><input id="time" type="range" min="0" max="1439" step="1"></label>
+<h3>All digits</h3><div id="sheet"></div>
+<h3>Sample times</h3><div id="times"></div>
+</section>
+<div id="work">
+<h1>BarDot Time</h1>
+<p>The digits stay fixed. Everything here changes only how the dots and bars are drawn, and each style remembers its own settings.</p>
+<style>
+.pre{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}h3{font-size:16px;font-weight:500;color:var(--soft);margin:16px 0 8px}
+#presets button{padding:14px 4px 8px;font-size:15px}#presets svg{height:52px;margin-bottom:8px}#pnote{margin-top:12px;min-height:3em;max-width:65ch}
+</style>
+<h2>Start from a style</h2>
+<div id="presets"></div><p id="pnote" aria-live="polite"></p>
+<style>
+#bal{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 6px;text-align:center;margin:16px 0}
+#bal svg{height:122px}#bal b{display:block;font-weight:500}#bal span{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 28px}.two h3{margin-top:4px}
+#leanbox label,#evenbox label,#freebox label,#gapbox label{display:block;font-weight:500}#leanbox b,#evenbox b,#freebox b,#gapbox b{float:right;font-weight:400;color:var(--soft)}
+</style>
+<style>
+.saves .row button{flex:0 1 auto}.saves button:disabled{opacity:.45;cursor:default}
+#st{margin:0 0 10px}#old summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}#olist li{grid-template-columns:84px minmax(0,1fr) auto}#msg{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;min-height:44px}#msg button{min-height:36px}
+#nmf{display:flex;gap:8px;max-width:520px}#nm{flex:1;font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;padding:0 12px;min-height:44px}
+#list,#olist{list-style:none;margin:12px 0 0;padding:0}#list li,#olist li{display:grid;grid-template-columns:84px minmax(0,1fr) auto auto;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#list svg,#olist svg{height:44px}#list b,#olist b{display:block;font-weight:500;overflow-wrap:anywhere}#list small,#olist small,#presets small{color:var(--soft);font-size:13px}#presets small{display:block;min-height:1.5em}#presets [aria-pressed=true] small{color:inherit}
+@media(max-width:480px){#list li,#olist li{grid-template-columns:64px minmax(0,1fr) auto}#list li button:last-child{grid-column:3}}
+</style>
+<div class="saves">
+<h2>Saved settings</h2>
+<p id="st"></p>
+<div class="row"><button id="sv"></button><button id="bk">Back to saved</button><button id="og">Back to original</button></div>
+<h3>Named settings</h3>
+<form id="nmf"><input id="nm" maxlength="60" placeholder="Name this setting" aria-label="Name for this setting" autocomplete="off"><button id="nms">Save as new</button></form>
+<div id="msg"><span id="msgt" aria-live="polite"></span><button id="un" hidden>Undo</button></div>
+<ul id="list"></ul>
+<details id="old"><summary id="oldt"></summary><p style="font-size:15px">Everything you delete or replace is kept here. Restoring adds it back to your named settings.</p><ul id="olist"></ul></details>
+</div>
+<h2>Lean and balance</h2>
+<p style="max-width:65ch">Equal lean gives every digit the same angle, and the ringed point shows how far that puts it off balance. In the balanced version, each digit leans until its centre of weight, the ringed point, stands above the middle of its foot, the line underneath. 2, 5 and 6 stand on stem and dot; 3, 4, 7 and 9 on the stem alone. 1 and 8 are the exception: they are in balance when upright, so their lean is a free choice. With resized dots, 5 stands on its stem alone, and dots on the heavy side shrink until the digit balances. The pale shape is the upright digit.</p>
+<div id="bal"></div>
+<div class="two"><div><h3>On the watch</h3><div class="row" id="stand"></div></div><div id="fivebox"><h3>5, and any digit balance tips left</h3><div class="row" id="five"></div></div><div id="evenbox"></div><div id="freebox"></div><div id="leanbox"></div></div>
+<style>
+#each{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:20px 14px;margin-top:8px}
+#each .g{width:100%;height:112px;display:grid;place-items:center;border:2px solid transparent;border-radius:6px;padding:4px;margin-bottom:6px;background:none;color:inherit}#each .g[aria-pressed=true]{border-color:var(--ink)}#each .g span{font-size:14px;color:var(--soft)}#each svg{height:76px}
+#each .row{gap:0;flex-wrap:nowrap}#each .row button{flex:1;padding:4px;font-size:15px}
+#each .row button:first-child{border-radius:6px 0 0 6px}#each .row button:last-child{border-radius:0 6px 6px 0;border-left:0}
+#one{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr);gap:8px 24px;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+#one h3,#one .row{grid-column:1/-1;margin:0}#big svg{height:170px}#big .on{fill:var(--stage)}
+.dt label{display:block;font-weight:500}.dt b{float:right;font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+.dt div{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}.dt button{padding:0;font-size:20px}
+@media(max-width:480px){#one{grid-template-columns:minmax(0,1fr)}}
+</style>
+<h2>Space between stem and dots</h2>
+<p style="max-width:65ch">Equal space gives every dot the same amount of white next to the stem. Equal distance keeps the same gap whatever the shapes. Setting all digits replaces the single choices, and a single choice replaces the setting for that digit.</p>
+<h3>All digits</h3><div class="row"><button data-all="a">Equal space</button><button data-all="d">Equal distance</button></div>
+<p id="kmix" aria-live="polite" style="margin-top:6px;font-size:15px;min-height:1.5em"></p>
+<h3>Single digits. Tap a digit to adjust its dots</h3><div id="each"></div>
+<div id="one"><h3 id="onet"></h3><div id="big"></div><div id="dots"></div><div class="row"><button id="rs1">Reset this digit</button><button id="rs2">Reset all dots in this style</button></div></div>
+<div id="gapbox" style="margin-top:18px;max-width:420px"></div>
+<h2>Dots</h2><div class="row" id="dot"></div>
+<h3>Flip all dots</h3><div class="row" id="turn"></div>
+<h3>Dots to the right of the stem</h3><div class="row" id="mirror"></div>
+<h2>Bars</h2><div class="row" id="bar"></div>
+<style>
+#sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 28px}
+#sliders label{display:block;font-weight:500}#sliders b{float:right;font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+</style>
+<h2>Shape</h2><div id="sliders"></div>
+<div class="row" style="margin-top:8px"><button id="seed">Redraw by hand</button></div>
+<p style="margin-top:6px;font-size:15px">Gives pen, brush and rough strokes a new set of small irregularities.</p>
+<style>
+#colors{display:flex;flex-wrap:wrap;gap:8px 24px}#colors label{display:flex;align-items:center;gap:10px;font-weight:500}
+#colors input{width:52px;height:44px;padding:2px;border:1px solid var(--line);border-radius:6px;background:none}
+.set{display:grid;gap:8px}
+</style>
+<h2>Watch face</h2>
+<div class="set"><div class="row" id="space"></div><div class="row" id="lay"></div><div class="row" id="dev"></div></div>
+<p id="devnote" style="margin:8px 0 14px;font-size:15px"></p>
+<div id="colors"><label><input type="color" id="ch">Hours</label><label><input type="color" id="cm">Minutes</label><label><input type="color" id="cb">Face</label></div>
+<style>
+#out{width:100%;min-height:130px;font:14px/1.4 ui-monospace,monospace;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;padding:10px;margin-top:8px}
+</style>
+<h2>Keep a design</h2>
+<div class="row"><button id="copy">Copy settings</button></div>
+<p id="said" aria-live="polite" style="margin-top:6px;min-height:24px"></p>
+<textarea id="out" readonly hidden aria-label="Settings"></textarea>
+</div></main>
+<script>
+{
+const $=i=>document.getElementById(i),HH=92,rad=x=>x*Math.PI/180;
+const G=[[0,'1'],[1,'',''],[1,'0','2'],[1,'012',''],[1,'01','1'],[1,'2','0'],[1,'','012'],[1,'0',''],[0,'012'],[1,'01','']];
+const base={dot:'disc',bar:'round',d:25,w:17,g:6,s:16,slant:0,angle:35,bend:0,taper:50,rough:0,dry:0,line:5,seed:1,waist:0,head:0,mirror:'no',turn:'no',corner:50};
+const SETS={
+ 'In the watch settings':{
+  'Geometric':[{},'Straight bars and plain discs. The earliest Korean vowels were built from the same two parts.'],
+  'Rounded square':[{dot:'rsq',bar:'rrect',d:25,w:18},'Bars and squares with the same rounded corners.'],
+  'Waisted':[{bar:'round',d:25,w:23,waist:62},'Bars that narrow in the middle and flare at the ends.'],
+  'Broad nib':[{dot:'pen',bar:'pen',d:27,w:18,bend:25,slant:5,s:18},'A flat pen held at one fixed angle.'],
+  'Brush':[{dot:'brush',bar:'brush',d:28,w:24,bend:40,taper:55,rough:15,slant:4,g:5,s:18},'A loaded brush, pressing and lifting.'],
+  'Pen and brush':[{dot:'brush',bar:'pen',d:26,w:16,angle:40,bend:30,slant:3,g:6,s:18},'Crisp pen bars beside soft brushed dots.'],
+  'Pen and pebble':[{dot:'pebble',bar:'pen',d:26,w:16,angle:40,bend:30,slant:3,s:18},'Pen bars with softened, tilted dots in place of perfect discs.'],
+  'Notation':[{dot:'pebble',bar:'round',d:30,w:6,g:0,angle:22,s:20},'Note heads on stems, as in printed music.'],
+  'Twig':[{dot:'dian',bar:'round',d:30,w:6,g:0,s:20,mirror:'yes',turn:'hv',stand:'even',even:10},'A thin stem with leaves that start from their pointed end and open upward on both sides.'],
+  'Arabic':[{dot:'nuqta',bar:'alif',d:27,w:19,angle:48,bend:45,g:12,s:18},'The bar follows the letter alif: a small barb at the head and a foot bending to the lower left. The dots are the rhombic dots of the reed pen.'],
+  'Hebrew':[{dot:'yod',bar:'vav',d:26,w:20,g:12,s:18},'The bar follows the letter vav, heavy at the head and narrowing down the leg. The dots follow yod, the smallest letter.'],
+  'Hangul':[{dot:'tick',bar:'hangul',d:21,w:15,g:0,s:22},'Dots become short strokes joined to the stem, as in the modern Korean vowels.'],
+  'Chinese':[{dot:'dian',bar:'needle',d:28,w:21,g:7,s:18,slant:0},'The bar is the vertical stroke that ends like a hanging needle. The dots are the teardrop dot stroke.'],
+  'Devanagari':[{dot:'pen',bar:'pen',d:20,w:16,angle:-38,g:7,s:16,head:10},'The pen angle is reversed, and each pair of digits hangs from a shared headline like a word.'],
+  'Mongolian':[{dot:'pebble',bar:'mongol',d:23,w:19,angle:32,g:12,s:18},'The bar is the vertical backbone, with a crown at the top and a sweeping tail.']},
+ 'Also tried':{
+  'Rounded':[{bar:'pill',d:25,w:19},'Bars with fully rounded ends, so bar and dot belong to one family.'],
+  'Soft waist':[{bar:'pill',d:26,w:24,waist:50},'Rounded ends and a narrower middle.'],
+  'Outline':[{dot:'ring',bar:'outline',d:26,w:19},'Drawn as contours only.'],
+  'Dry brush':[{dot:'brush',bar:'brush',d:28,w:26,angle:30,bend:30,taper:35,rough:45,dry:75,slant:6,g:5,s:18},'The same brush running out of ink.']}};
+const PRE={},NOTE={};for(const k in SETS)for(const n in SETS[k])[PRE[n],NOTE[n]]=SETS[k][n];
+// a style's complete setting: shape, spacing, lean and dot corrections. Time, colours and layout belong to the watch
+const DEF={space:'mono',stand:'up',even:10,kd:'aaaaaaaaaa',fix:{},five:'vary',free:10,lean:100};
+const orig=n=>({...base,...DEF,...PRE[n],fix:{}}),SK=[...Object.keys(base),...Object.keys(DEF)],CK=['ch','cm','cb','lay'];
+let S={...orig('Geometric'),style:'Geometric',time:1127,lay:'stack',dev:'smooth',ch:'#ffffff',cm:'#ff7a5c',cb:'#000000'};
+let drafts={},saved={},named={},trash={},undo=null,db=null;
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const f=n=>n.toFixed(2);
+const poly0=p=>'M'+p.map(q=>f(q[0])+' '+f(q[1])).join('L')+'Z';
+const smooth0=p=>{const n=p.length,a=i=>p[(i+n)%n];let o='M'+f(p[0][0])+' '+f(p[0][1]);
+ for(let i=0;i<n;i++){const[A,B,C,D]=[a(i-1),a(i),a(i+1),a(i+2)];o+='C'+[B[0]+(C[0]-A[0])/6,B[1]+(C[1]-A[1])/6,C[0]-(D[0]-B[0])/6,C[1]-(D[1]-B[1])/6,C[0],C[1]].map(f).join(' ')}return o+'Z'};
+function dense(p,step){const o=[];p.forEach((a,i)=>{const b=p[(i+1)%p.length],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/step));for(let k=0;k<n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])});return o}
+function rough(p,amt,r){if(!amt)return p;const n=p.length,w=[3,7,13,23].map((c,i)=>[c+Math.floor(r()*3),r()*7,[1,.8,.6,.5][i]]);
+ return p.map((q,i)=>{const a=p[(i+n-1)%n],b=p[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;let v=0;w.forEach(([c,ph,m])=>v+=m*Math.sin(2*Math.PI*c*i/n+ph));v*=amt*.012;return[q[0]+dy/l*v,q[1]-dx/l*v]})}
+function rr(x,y,w,h,r){const o=[];r=Math.min(r,w/2,h/2);[[x+w-r,y+r,-90],[x+w-r,y+h-r,0],[x+r,y+h-r,90],[x+r,y+r,180]].forEach(([a,b,s])=>{for(let i=0;i<=8;i++){const t=rad(s+i*11.25);o.push([a+r*Math.cos(t),b+r*Math.sin(t)])}});return o}
+const circ=(x,y,r)=>Array.from({length:48},(_,i)=>{const t=i*Math.PI/24;return[x+r*Math.cos(t),y+r*Math.sin(t)]});
+// one corner radius for the rounded stem and the rounded square
+const cornerR=S=>S.corner/100*Math.min(S.w,S.d*.92)/2;
+const quad=(a,b,c,n=10)=>Array.from({length:n},(_,i)=>{const t=i/n,u=1-t;return[0,1].map(j=>u*u*a[j]+2*u*t*b[j]+t*t*c[j])});
+function bar(cx,S,r,y0){
+ const H=HH-y0,mv=p=>p.map(q=>[q[0],q[1]+y0]),poly=p=>poly0(mv(p)),smooth=p=>smooth0(mv(p));
+ const w=S.w,a=rad(S.angle),k=S.rough,ln=Math.min(S.line,w/2-1),end=p=>poly(rough(k?dense(p,3):p,k,r)),wk=t=>1-S.waist/100*.8*Math.sin(Math.PI*Math.min(1,Math.max(0,t)))**1.6;
+ const wst=(p,i)=>S.waist?dense(p,3).map(([x,y])=>{const q=wk(y/H);return[cx+(x-cx)*(i?Math.max(.04,(w/2*q-ln)/(w/2-ln)):q),y]}):p;
+ if(S.bar==='round')return end(wst(rr(cx-w/2,0,w,H,3)));
+ if(S.bar==='rrect')return end(wst(rr(cx-w/2,0,w,H,cornerR(S))));
+ if(S.bar==='pill')return end(wst(rr(cx-w/2,0,w,H,w/2)));
+ if(S.bar==='outline')return end(wst(rr(cx-w/2,0,w,H,4)))+end(wst(rr(cx-w/2+ln,ln,w-2*ln,H-2*ln,2),1));
+ const at=(x,y)=>[cx+x*w,y*H];
+ if(S.bar==='alif'){const m=S.bend/45,c=t=>-.08+m*(.2*Math.sin(Math.PI*t)-.62*t**4),v=t=>.45*(1-.2*Math.sin(Math.PI*t*.9))*(1-.86*t**6),L=[],Q=[];
+  for(let i=0;i<=30;i++){const t=.17+.83*i/30;L.push(at(c(t)-v(t),t))}for(let i=30;i>=0;i--){const t=.05+.95*i/30;Q.push(at(c(t)+v(t),t))}
+  return end([...quad(at(.52,0),at(.05,.05),at(-.85,.155)),...quad(at(-.85,.155),at(-.55,.12),L[0]),...L,...Q])}
+ if(S.bar==='vav')return end([...quad(at(-.9,0),at(-.2,.055),at(.62,.012)),...quad(at(.62,.012),at(.72,.06),at(.6,.2)),...quad(at(.6,.2),at(.5,.6),at(.2,1)),...quad(at(.2,1),at(.02,.97),at(-.12,.9)),...quad(at(-.12,.9),at(.02,.5),at(-.12,.215)),...quad(at(-.12,.215),at(-.5,.17),at(-.78,.2)),...quad(at(-.78,.2),at(-.98,.1),at(-.9,0))]);
+ if(S.bar==='needle')return smooth(rough([[-.42,0],[.18,.03],[.6,.095],[.5,.165],[.37,.33],[.42,.6],[.36,.8],[.2,.92],[.03,1],[-.14,.9],[-.32,.76],[-.42,.58],[-.38,.34],[-.4,.17],[-.6,.06]].map(q=>at(...q)),k,r));
+ if(S.bar==='hangul')return end([...quad(at(-.95,0),at(-.2,.05),at(.5,.06)),at(.5,.06),...quad(at(.5,.95),at(.42,.99),at(.2,1)),...quad(at(.2,1),at(-.38,1),at(-.5,.93)),...quad(at(-.5,.14),at(-.56,.07),at(-.95,0))]);
+ if(S.bar==='mongol')return end([...quad(at(.62,.02),at(.3,.03),at(-.3,.0)),...quad(at(-.3,0),at(-.75,.04),at(-.82,.13)),...quad(at(-.82,.13),at(-.4,.13),at(-.34,.22)),...quad(at(-.34,.22),at(-.3,.5),at(-.36,.8)),...quad(at(-.36,.8),at(-.3,1.03),at(.3,.995)),...quad(at(.3,.995),at(.7,.97),at(1.0,.86)),...quad(at(1,.86),at(.6,.9),at(.42,.87)),...quad(at(.42,.87),at(.24,.84),at(.3,.7)),...quad(at(.3,.7),at(.36,.4),at(.3,.16)),...quad(at(.3,.16),at(.34,.09),at(.62,.02))]);
+ const jit=(r()-.5)*.5,B=t=>S.bend/100*w*.42*Math.sin(2*Math.PI*(t*.95+.02)+jit);
+ if(S.bar==='pen'){const e=w*Math.tan(a)/2,E=Math.abs(e),L=[],R=[];for(let i=0;i<=24;i++){const t=i/24,x=cx+B(t),y=E+(H-2*E)*t;L.push([x-w/2,y+e]);R.unshift([x+w/2,y-e])}return end([...R,...L])}
+ const T=S.taper/100,wv=r()*6,hw=t=>w/2*(1-T*.28*Math.sin(Math.PI*Math.min(1,t*1.15))-T*.62*t**4)*(1+.05*Math.sin(t*9+wv))*Math.sqrt(Math.min(1,(t+.012)/.09))*Math.sqrt(Math.min(1,(1.004-t)/.07));
+ const L=[],R=[],sh=Math.tan(a)*.55;
+ for(let i=0;i<=40;i++){const t=i/40,h=hw(t),x=cx+B(t),y=t*H,m=sh*h*(1-t);L.push([x-h,Math.min(H,y+m)]);R.unshift([x+h,Math.max(0,y-m*.6)])}
+ let o=smooth(rough([...R,...L],k,r));
+ const D=S.dry/100;if(D){const n=2+Math.round(D*3);for(let j=0;j<n;j++){const u=((j+.5)/n*2-1)*.72+(r()-.5)*.12,t0=.78-D*(.25+r()*.4),t1=.9+r()*.07,th=w*(.035+.05*D)*(.6+r()*.7),P=[],Q=[];
+  for(let i=0;i<=10;i++){const t=t0+(t1-t0)*i/10,x=cx+B(t)+u*hw(t),z=th/2*Math.sin(Math.PI*i/10)**.6;P.push([x-z,t*H]);Q.unshift([x+z,t*H])}o+=smooth([...P,...Q.slice(1,-1)])}}
+ return o}
+function dot(cx,cy,S,r){
+ const d=S.d,R=d/2,a=rad(S.angle),k=S.rough*.45,poly=poly0,smooth=smooth0,cr=p=>smooth(rough(p,k,r)),end=p=>poly(rough(k?dense(p,2.5):p,k,r)),wob=rad((r()-.5)*7),U=(x,y)=>[cx+d*(x*Math.cos(wob)-y*Math.sin(wob)),cy+d*(x*Math.sin(wob)+y*Math.cos(wob))];
+ if(S.dot==='pebble')return cr(Array.from({length:32},(_,i)=>{const t=i*Math.PI/16,x=.52*Math.cos(t),y=.41*Math.sin(t)*(1+.14*Math.cos(t)),q=-a;return U(x*Math.cos(q)-y*Math.sin(q),x*Math.sin(q)+y*Math.cos(q))}));
+ if(S.dot==='nuqta'){const c=[[1,-1],[1,1],[-1,1],[-1,-1]].map(([i,j])=>[.36*i*Math.cos(a)+.4*j*Math.sin(a),-.36*i*Math.sin(a)+.4*j*Math.cos(a)]);return end(c.flatMap((p,i)=>{const n=c[(i+1)%4],m=[(p[0]+n[0])*.42,(p[1]+n[1])*.42];return quad(U(...p),U(...m),U(...n),8)}))}
+ if(S.dot==='yod')return end([...quad(U(-.42,-.5),U(-.1,-.32),U(.36,-.42)),...quad(U(.36,-.42),U(.52,-.3),U(.42,.02)),...quad(U(.42,.02),U(.34,.34),U(.04,.5)),...quad(U(.04,.5),U(.16,.22),U(.04,.06)),...quad(U(.04,.06),U(-.2,-.02),U(-.38,.06)),...quad(U(-.38,.06),U(-.52,-.2),U(-.42,-.5))]);
+ if(S.dot==='dian')return cr([[-.4,-.47],[-.12,-.38],[.2,-.18],[.43,.12],[.42,.37],[.2,.48],[-.05,.4],[-.17,.16],[-.24,-.1],[-.37,-.32]].map(q=>U(...q)));
+ if(S.dot==='tick')return end(rr(cx-R,cy-d*.22,d,d*.44,d*.12));
+ if(S.dot==='disc')return cr(circ(cx,cy,R));
+ if(S.dot==='ring')return cr(circ(cx,cy,R))+cr(circ(cx,cy,Math.max(1,R-S.line)));
+ if(S.dot==='square'){const p=rr(cx-R*.9,cy-R*.9,d*.9,d*.9,2);return poly(rough(k?dense(p,3):p,k,r))}
+ if(S.dot==='rsq'){const q=d*.92,p=rr(cx-q/2,cy-q/2,q,q,cornerR(S));return poly(rough(k?dense(p,3):p,k,r))}
+ if(S.dot==='pen'){const s=d*.4,u=[Math.cos(a)*s,-Math.sin(a)*s],v=[Math.sin(a)*s,Math.cos(a)*s],p=[[1,-1],[1,1],[-1,1],[-1,-1]].map(([i,j])=>[cx+i*u[0]+j*v[0],cy+i*u[1]+j*v[1]]);return poly(rough(k?dense(p,2.5):p,k,r))}
+ const T=S.taper/100,q=Math.PI+a+(r()-.5)*.35,e=.86+r()*.08;
+ let o=cr(Array.from({length:40},(_,i)=>{const t=i*Math.PI/20,c=Math.cos(t),l=c>0?c**7:0,m=R*(.96+.38*T*l),x=m*c,y=m*Math.sin(t)*e;return[cx+x*Math.cos(q)-y*Math.sin(q),cy+x*Math.sin(q)+y*Math.cos(q)]}));
+ const D=S.dry/100;if(D>.2){const h=d*.045*(.6+D),P=[],Q=[],off=(r()-.5)*R*.5;for(let i=0;i<=8;i++){const x=R*(-.65+D*i/8*.85),z=h*Math.sin(Math.PI*i/8)**.6,pt=y=>[cx+x*Math.cos(q)-y*Math.sin(q),cy+x*Math.sin(q)+y*Math.cos(q)];P.push(pt(off-z));Q.unshift(pt(off+z))}o+=smooth([...P,...Q.slice(1,-1)])}
+ return o}
+// flips a dot about its own centre, sideways (h) and upside down (v)
+const flipDot=(d,cx,cy,h,v)=>h||v?d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,x,y)=>f(h?2*cx-x:+x)+' '+f(v?2*cy-y:+y)):d;
+function raw(n,S,mono){
+ const g=G[n],r=rng(S.seed*7919+n*131+7),R=S.d/2,y1=S.head?S.head+S.g:0,out=[],dots=(t,cx,flip)=>[...t].forEach(k=>{const cy=y1+R+k*(HH-y1-2*R)/2,h=S.turn.includes('h')!==!!flip,v=S.turn.includes('v');out.push({d:flipDot(dot(cx,cy,S,r),cx,cy,h,v),flip:h!==v,cx,cy,k:+k})}),full=S.w+2*S.g+2*S.d;
+ if(!g[0]){const W=mono?full:S.d;dots(g[1],W/2);return[out,W]}
+ const l=mono||g[1]?S.d+S.g:0,q=mono||g[2]?S.d+S.g:0;
+ dots(g[1],R);out.push({d:bar(l+S.w/2,S,r,S.head*.6),bar:1});dots(g[2],l+S.w+S.g+R,S.mirror==='yes');return[out,l+S.w+q]}
+const mc=document.createElement('canvas');mc.width=360;mc.height=260;const mx=mc.getContext('2d',{willReadFrequently:true});
+const inks=new Map(),ID=[1,0,0,1,0,0];
+function ink(d,pm=ID){const key=pm+d;if(inks.has(key))return inks.get(key);if(inks.size>900)inks.clear();
+ mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,360,260);mx.setTransform(2,0,0,2,80,30);mx.transform(...pm);mx.fill(new Path2D(d),'evenodd');
+ const a=mx.getImageData(0,0,360,260).data,o={m:0,sx:0,sy:0,rows:[]};
+ for(let j=0;j<260;j++){let lo=1e9,hi=-1e9;const y=(j+.5-30)/2;for(let i=0;i<360;i++){const v=a[(j*360+i)*4+3]/255;if(v&&v>.1){const x=(i+.5-80)/2;o.m+=v;o.sx+=v*x;o.sy+=v*y;if(v>.5){if(x<lo)lo=x;if(x>hi)hi=x}}}if(hi>=lo)o.rows.push([y,lo-.25,hi+.25])}inks.set(key,o);return o}
+const memo=new Map();
+// hand corrections: one number per dot of a digit, positive is away from the stem
+const FX=15;
+const fx=(n,S)=>{const a=S.fix?.[n];return Array.isArray(a)?a.map(v=>Math.max(-FX,Math.min(FX,+v||0))):[]};
+const styleKey=S=>Object.keys(base).map(k=>S[k]).join();
+const keep=(k,v)=>{if(memo.size>500)memo.clear();memo.set(k,v);return v};
+// horizontal space between a dot and the stem, row by row, with the stem leaning by t
+function gaps(dt,br,t){const m=new Map(br.rows.map(q=>[q[0],q])),left=dt.sx/dt.m<br.sx/br.m,g=[];dt.rows.forEach(q=>{const e=m.get(q[0]);if(e){const k=t*(HH-q[0]);g.push(left?e[1]+k-q[2]:q[1]-e[2]-k)}});
+ return{left,mean:g.reduce((a,v)=>a+v,0)/g.length,min:Math.min(...g),max:Math.max(...g)}}
+// one amount of space per style: the average over the four dots of 2 and 5
+function target(S){const k='T'+styleKey(S);if(memo.has(k))return memo.get(k);
+ const v=[2,5].flatMap(n=>{const els=raw(n,S,false)[0],I=els.map(e=>ink(e.d)),b=I[els.findIndex(e=>e.bar)];return els.flatMap((e,i)=>e.bar?[]:[gaps(I[i],b,0).mean])});return keep(k,v.reduce((a,x)=>a+x,0)/v.length)}
+// a shorter (or longer) dot: strokes lose length first and thin only once they are as short as they are thick; round dots change size. a is the area kept
+function resize(e,a,S){const an=rad(S.angle),ax={brush:an,pebble:-an,tick:0,dian:rad(48),pen:Math.PI/2-an,nuqta:Math.PI/2-an}[S.dot];let A,B,C,D;
+ if(ax===undefined)[A,B,C,D]=[Math.sqrt(a),0,0,Math.sqrt(a)];else{const c=Math.cos(ax),q=Math.sin(ax)*(e.flip?-1:1),r={brush:1.3,pebble:1.27,tick:2.2,dian:1.8}[S.dot],T=r&&a<1?Math.min(1,Math.sqrt(a*r)):1,L=a/T,z=L-T;[A,B,C,D]=[T+z*c*c,z*c*q,z*c*q,T+z*q*q]}
+ const pm=[A,B,C,D,e.cx-A*e.cx-C*e.cy,e.cy-B*e.cx-D*e.cy];
+ if(e.k!==1){const o=ink(e.d).rows,m=ink(e.d,pm).rows,i=e.k?-1:0;pm[5]+=o.at(i)[0]-m.at(i)[0]}return{...e,pm}}
+function balance(n,S,mono,up){
+ if(!up&&S.stand==='even'&&n)return solve(n,S,mono,false,{t:Math.tan(rad(S.even))});
+ if(up||S.five==='bal'||!n||n===1||n===8)return solve(n,S,mono,up);
+ const key=['A',n,mono,S.five,S.free,S.kd[n],fx(n,S),S.lean,styleKey(S)].join();if(memo.has(key))return memo.get(key);
+ const first=solve(n,S,mono,false),min=n===5?Math.min(MAX5,S.free):Math.min(3,S.free);
+ if(first.nat>=(S.five==='right'?0:min)-.2)return keep(key,first);
+ if(S.five==='right')return keep(key,solve(n,S,mono,false,{t:Math.tan(rad(S.free))}));
+ // 0..1 shortens the dots right of the stem, 1..2 lengthens the ones left of it
+ const at=u=>solve(n,S,mono,false,{r:1-.6*Math.min(1,u),l:1+.35*Math.max(0,u-1),u});
+ let a=0,b=2,z=at(2);if(z.nat>min)for(let i=0;i<7;i++){const m=(a+b)/2,q=at(m);if(q.nat>=min){b=m;z=q}else a=m}
+ return keep(key,z)}
+const MAX5=6;
+function solve(n,S,mono,up,v){
+ const key=['B',n,mono,up,v&&[v.t,v.r,v.l],S.kd[n],fx(n,S),S.five,S.free,S.lean,styleKey(S)].join();if(memo.has(key))return memo.get(key);
+ let[els,W]=raw(n,S,mono);const stemFoot=n===3||(n===5&&v&&v.r);if(v&&v.r){const bx=els.find(e=>e.bar),c=ink(bx.d),mid=c.sx/c.m;els=els.map(e=>{if(e.bar)return e;const right=e.cx>mid,q=right?(e.k===2&&!stemFoot?1:v.r):v.l;return q===1?e:resize(e,q,S)})}
+ const I=els.map(e=>ink(e.d,e.pm)),B=els.findIndex(e=>e.bar),M=I.reduce((t,i)=>t+i.m,0),cy=I.reduce((t,i)=>t+i.sy,0)/M,T=B>=0&&els.length>1&&S.kd[n]==='a'?target(S):0,last=Math.max(...els.map(e=>e.k??-1));
+ const fix=fx(n,S),adj=(i,left)=>{const v=fix[i>B?i-1:i]||0;return left?-v:v};
+ const place=t=>els.map((e,i)=>{if(e.bar)return 0;if(B<0)return t*(HH-e.cy);if(S.kd[n]!=='a')return t*(HH-e.cy)+adj(i,i<B);
+  const q=gaps(I[i],I[B],t);let v=S.g===0?(S.dot==='tick'?q.max:q.min)+.8:Math.min(q.mean-T,q.min-Math.max(1.5,S.g*.35));return(q.left?v:-v)+adj(i,q.left)});
+ const foot=(t,p)=>{let lo=1e9,hi=-1e9;els.forEach((e,i)=>{const r=I[i].rows,bot=r.at(-1)[0];if(e.bar||(B<0?e.k===last:e.k===2&&!stemFoot))r.forEach(q=>{if(!e.bar||q[0]>bot-6){const k=e.bar?t*(HH-q[0]):p[i];lo=Math.min(lo,q[1]+k);hi=Math.max(hi,q[2]+k)}})});return[lo,hi]};
+ const com=(t,p)=>els.reduce((a,e,i)=>a+(e.bar?I[i].sx+t*(HH*I[i].m-I[i].sy):I[i].sx+p[i]*I[i].m),0)/M;
+ let t=0,nat=0;
+ if(!up){if(n===1||n===8||(v&&v.t!==undefined))t=v&&v.t!==undefined?v.t:Math.tan(rad(S.free));
+  else if(n){let a=-.8,b=.8;for(let i=0;i<22;i++){t=(a+b)/2;const p=place(t),q=foot(t,p);com(t,p)>(q[0]+q[1])/2?b=t:a=t}nat=Math.atan(t)*180/Math.PI;t*=S.lean/100}}
+ const p=place(t),[lo,hi]=foot(t,p);let a=1e9,b=-1e9;
+ els.forEach((e,i)=>I[i].rows.forEach(q=>{const k=e.bar?t*(HH-q[0]):p[i];a=Math.min(a,q[1]+k);b=Math.max(b,q[2]+k)}));
+ const o=mono?-t*HH/2:-a;
+ return keep(key,{nat,v,els:els.map((e,i)=>({d:e.d,m:e.bar?[1,0,-t,1,t*HH+o,0]:[...(e.pm||ID).slice(0,4),(e.pm||ID)[4]+p[i]+o,(e.pm||ID)[5]]})),W:mono?W:b-a,o,F:(lo+hi)/2,lo,hi,cx:com(t,p),cy,deg:Math.atan(t)*180/Math.PI})}
+function digit(n,x,S,mono){
+ if((S.stand&&S.stand!=='up')||S.kd?.[n]==='a'||fx(n,S).some(v=>v)){const b=balance(n,S,mono,S.stand==='up');return[b.els.map(e=>({d:e.d,m:[...e.m.slice(0,4),e.m[4]+x,e.m[5]]})),b.W]}
+ const[o,W]=raw(n,S,mono);return[o.map(e=>({d:e.d,m:[1,0,0,1,x,0]})),W]}
+const pth=o=>o.map(e=>`<path d="${e.d}" transform="matrix(${e.m.map(v=>v.toFixed(4)).join(' ')})"/>`).join('');
+const slant=S=>S.stand&&S.stand!=='up'?0:S.slant;
+function num(str,S,mono){let x=0,o=[];[...str].forEach((c,i)=>{if(i)x+=S.s;const[a,W]=digit(+c,x,S,mono);o.push(...a);x+=W});if(S.head){const e=Math.tan(rad(S.angle))*S.head/2,q=S.s*.4;o.push({d:poly0(rough(dense([[-q+e,0],[x+q+e,0],[x+q-e,S.head],[-q-e,S.head]],4),S.rough,rng(S.seed))),m:[1,0,0,1,0,0]})}return[o,x]}
+// room: a shared width for a group of drawings, so that all of them are shown at one scale
+const roomFor=(list,S,mono)=>Math.max(...list.map(t=>num(t,S,mono)[1]));
+const svg=(str,S,mono,label,room=0)=>{const[o,W]=num(str,S,mono),V=Math.max(W,room);return`<svg viewBox="${f((W-V)/2)} 0 ${f(V)} ${HH}" fill="currentColor" fill-rule="evenodd" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}><g transform="translate(0 ${HH/2}) skewX(${-slant(S)}) translate(0 ${-HH/2})">${pth(o)}</g></svg>`};
+const hm=t=>[Math.floor(t/60),t%60].map(x=>String(x).padStart(2,'0'));
+const DEV={smooth:['Smooth',0,'Drawn at full resolution, to judge the shapes.'],fenix:['fenix 7X',280,'280 × 280 pixels and 64 colours. An approximation of the screen: fine texture is the first thing to go.'],epix:['epix 2 Pro 47 mm',416,'416 × 416 pixels, full colour.']};
+function face(){
+ const c=$('face'),N=DEV[S.dev][1]||900,x=c.getContext('2d',{willReadFrequently:true}),[h,m]=hm(S.time),mono=S.space==='mono',full=2*(S.w+2*S.g+2*S.d)+S.s;
+ c.width=c.height=N;c.style.imageRendering=S.dev==='smooth'?'auto':'pixelated';
+ x.fillStyle=S.cb;x.fillRect(0,0,N,N);
+ const put=(s,cx,cy,k,col)=>{const[o,W]=num(s,S,mono);x.save();x.translate(cx,cy);x.scale(k,k);x.transform(1,0,-Math.tan(rad(slant(S))),1,0,0);x.translate(-W/2,-HH/2);x.fillStyle=col;o.forEach(e=>{x.save();x.transform(...e.m);x.fill(new Path2D(e.d),'evenodd');x.restore()});x.restore()};
+ if(S.lay==='stack'){const k=Math.min(.68/full,.33/HH)*N;put(h,N/2,N*.3,k,S.ch);put(m,N/2,N*.7,k,S.cm)}
+ else{const gap=S.s*2+8,k=Math.min(.88/(2*full+gap),.5/HH)*N,o=(full+gap)/2*k;put(h,N/2-o,N/2,k,S.ch);put(m,N/2+o,N/2,k,S.cm)}
+ if(S.dev==='fenix'){const I=x.getImageData(0,0,N,N),a=I.data;for(let i=0;i<a.length;i++)if(i%4<3)a[i]=Math.round(a[i]/85)*85;x.putImageData(I,0,0)}
+ c.setAttribute('aria-label','Watch showing '+h+':'+m);$('clock').textContent=h+':'+m}
+const brush=()=>S.dot==='brush'||S.bar==='brush',pen=()=>['pen','nuqta','pebble'].includes(S.dot)||S.bar==='pen'||S.head>0;
+const SL=[['d','Dot size',14,30],['w','Bar width',4,28],['g','Size of the gap',0,14],['s','Gap between digits',4,40],['slant','Slant',-15,15,()=>S.stand==='up','°'],['even','Lean of all digits',-20,20,()=>S.stand==='even','°'],['rough','Rough edges',0,100],
+ ['angle','Pen angle',-50,60,()=>brush()||pen(),'°'],['bend','Stroke curve',0,100,()=>['pen','brush','alif'].includes(S.bar)],['waist','Waist',0,100,()=>['round','rrect','pill','outline'].includes(S.bar)],['corner','Corner rounding',0,100,()=>S.bar==='rrect'||S.dot==='rsq','%'],['head','Headline',0,14],['taper','Brush pressure',0,100,brush],['dry','Dry bristles',0,100,brush],['lean','Lean strength',0,100,()=>S.stand!=='even','%'],['free','Lean of 1 and 8',0,20,()=>S.stand!=='even','°'],['line','Line weight',2,9,()=>S.dot==='ring'||S.bar==='outline']];
+const OPT={dot:[['disc','Disc'],['ring','Ring'],['square','Square'],['rsq','Rounded square'],['pen','Pen'],['brush','Brush'],['pebble','Pebble'],['nuqta','Arabic dot'],['yod','Yod'],['dian','Teardrop'],['tick','Short stroke']],bar:[['round','Straight'],['rrect','Rounded corners'],['pill','Round ends'],['outline','Outline'],['pen','Pen'],['brush','Brush'],['alif','Alif'],['vav','Vav'],['needle','Needle'],['hangul','Hangul'],['mongol','Mongolian']],
+ turn:[['no','As drawn'],['h','Sideways'],['v','Upside down'],['hv','Both']],mirror:[['no','Same as left'],['yes','Mirror of left']],stand:[['up','Upright'],['even','Equal lean'],['bal','Balanced']],five:[['bal','Lean left'],['vary','Lean right, dots resized'],['right','Lean right, off balance']],
+ space:[['mono','Monotype'],['var','Variable width']],lay:[['stack','Stacked'],['line','In one line']],dev:Object.entries(DEV).map(([k,v])=>[k,v[0]])};
+const slug=n=>n.toLowerCase().replace(/[^a-z]+/g,'-'),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=['00:00','07:49','10:10','13:31','18:06','22:58'];
+$('presets').innerHTML=Object.keys(SETS).map(g=>`<h3>${g}</h3><div class="pre">${Object.keys(SETS[g]).map(k=>`<button data-p="${k}"><div id="t-${slug(k)}"></div>${k}<small id="w-${slug(k)}"></small></button>`).join('')}</div>`).join('');
+for(const k in OPT){$(k).setAttribute('role','group');$(k).innerHTML=OPT[k].map(([v,t])=>`<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}
+const sl=q=>SL.filter(q).map(([k,t,a,b])=>`<div id="f-${k}"><label for="${k}">${t}<b id="v-${k}"></b></label><input type="range" id="${k}" min="${a}" max="${b}" step="1"></div>`).join('');
+$('sliders').innerHTML=sl(q=>!['lean','free','g','even'].includes(q[0]));$('evenbox').innerHTML=sl(q=>q[0]==='even');$('gapbox').innerHTML=sl(q=>q[0]==='g');$('freebox').innerHTML=sl(q=>q[0]==='free');$('leanbox').innerHTML=sl(q=>q[0]==='lean');
+$('times').innerHTML=T.map(t=>`<button data-t="${t}"></button>`).join('');
+const KN=[2,3,4,5,6,7,9];
+$('each').innerHTML=KN.map(n=>`<div role="group" aria-label="Digit ${n}"><button class="g" id="e-${n}" data-sel="${n}"></button><div class="row"><button data-n="${n}" data-m="a" aria-label="Digit ${n}: equal space">Space</button><button data-n="${n}" data-m="d" aria-label="Digit ${n}: equal distance">Distance</button></div></div>`).join('');
+let sel=2,built=0,act=-1;
+const ROW=['Top','Middle','Bottom'],spots=n=>[...[...G[n][1]].map(k=>ROW[k]+' left'),...[...G[n][2]].map(k=>ROW[k]+' right')];
+const setFix=(i,v)=>{const a=spots(sel).map((_,j)=>fx(sel,S)[j]||0);a[i]=Math.max(-FX,Math.min(FX,Math.round(v*2)/2));S.fix={...S.fix,[sel]:a};act=i;later()};
+function one(){
+ if(built!==sel){built=sel;act=-1;$('onet').textContent='Dots of '+sel;$('dots').innerHTML=spots(sel).map((t,i)=>`<div class="dt"><label for="dot${i}">${t}<b id="dv${i}"></b></label><div><button data-step="-0.5" data-i="${i}" aria-label="${t}: closer">−</button><input type="range" id="dot${i}" data-i="${i}" min="${-FX}" max="${FX}" step="0.5"><button data-step="0.5" data-i="${i}" aria-label="${t}: further">+</button></div></div>`).join('')}
+ const a=fx(sel,S);spots(sel).forEach((_,i)=>{const v=a[i]||0;$('dot'+i).value=v;$('dv'+i).textContent=v?(v>0?v+' further':-v+' closer'):'as set'});
+ $('big').innerHTML=svg(''+sel,S,false,'Digit '+sel);const ps=$('big').querySelectorAll('path'),bi=G[sel][1].length;if(act>=0)ps[act<bi?act:act+1]?.classList.add('on')}
+document.addEventListener('input',e=>{if(e.target.dataset.i!==undefined)setFix(+e.target.dataset.i,+e.target.value)});
+// ---- settings: draft (what you are editing), saved (per style), named
+const RANGE=Object.fromEntries(SL.map(q=>[q[0],[q[2],q[3]]]));
+function clean(o,name){const r=orig(name);if(o&&typeof o==='object')SK.forEach(k=>{const v=o[k];
+  if(k==='kd'){if(/^[ad]{10}$/.test(v))r.kd=v}
+  else if(k==='fix'){if(v&&typeof v==='object')KN.forEach(n=>{if(Array.isArray(v[n])&&v[n].some(x=>+x))r.fix[n]=v[n].slice(0,3).map(x=>Math.max(-FX,Math.min(FX,+x||0)))})}
+  else if(OPT[k]){if(OPT[k].some(q=>q[0]===v))r[k]=v}
+  else if(Number.isFinite(v))r[k]=RANGE[k]?Math.max(RANGE[k][0],Math.min(RANGE[k][1],v)):v});return r}
+const pick=o=>clean(o,PRE[o.style]?o.style:'Geometric');
+const canon=o=>JSON.stringify(SK.map(k=>k==='fix'?KN.map(n=>(o.fix[n]||[]).some(v=>v)?o.fix[n]:0):o[k])),same=(a,b)=>canon(a)===canon(b);
+const home=n=>saved[n]?saved[n].set:orig(n),now=n=>drafts[n]||home(n);
+const cols=o=>{const r={};CK.forEach(k=>{const v=o?.[k];if(k==='lay'?OPT.lay.some(q=>q[0]===v):/^#[0-9a-f]{6}$/i.test(v))r[k]=v});return r};
+function tile(n){$('t-'+slug(n)).innerHTML=svg('25',now(n),false);$('w-'+slug(n)).textContent=drafts[n]?'unsaved':saved[n]?'saved':''}
+const tiles=()=>Object.keys(PRE).forEach(tile);
+function wear(n,set){S={...S,...clean(set,n),style:n};act=-1;built=0}
+function saves(){const n=S.style,d=!!drafts[n],v=!!saved[n];
+ $('st').textContent=d?`${n} has changes you have not saved for this style. They stay in this browser while you try others.`:v?`${n} is showing its saved setting.`:`${n} is showing its original setting.`;
+ $('sv').textContent='Save for '+n;$('sv').disabled=!d;$('bk').disabled=!(d&&v);$('og').disabled=same(now(n),orig(n));nameBtn()}
+const byName=t=>Object.keys(named).find(i=>named[i].name.toLowerCase()===t.trim().toLowerCase());
+const nameBtn=()=>$('nms').textContent=byName($('nm').value)&&$('nm').value.trim()?'Replace':'Save as new';
+function list(){const ids=Object.keys(named).sort((a,b)=>(named[b].at||0)-(named[a].at||0));
+ $('list').innerHTML=ids.length?ids.map(i=>{const q=named[i];return`<li><div>${svg('25',q.set,false)}</div><div><b>${esc(q.name)}</b><small>${esc(q.style)}${q.local?', in this browser only':''}</small></div><button data-load="${esc(i)}" aria-label="Load ${esc(q.name)}">Load</button><button data-del="${esc(i)}" aria-label="Delete ${esc(q.name)}">Delete</button></li>`}).join(''):'<li style="display:block;color:var(--soft)">Nothing named yet. Give the current design a name to keep it, whichever style it started from.</li>';
+ const t=Object.keys(trash).sort((a,b)=>trash[b].gone-trash[a].gone);$('old').hidden=!t.length;$('oldt').textContent=`Deleted and replaced (${t.length})`;
+ $('olist').innerHTML=t.map(i=>{const q=trash[i];return`<li><div>${svg('25',q.set,false)}</div><div><b>${esc(q.name)}</b><small>${esc(q.style)}, ${q.why==='deleted'?'deleted':'replaced'} ${esc(new Date(q.gone).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}))}${q.local?', in this browser only':''}</small></div><button data-back="${esc(i)}" aria-label="Restore ${esc(q.name)}">Restore</button></li>`}).join('')}
+function say(t,u){$('msgt').textContent=t;undo=u||null;$('un').hidden=!u}
+const persist=()=>{try{localStorage.setItem('dotbar2',JSON.stringify(state()))}catch(e){}};
+const state=()=>({v:2,S,drafts,saved,named,trash});
+// a saved item goes to the page's database; without it, it is kept in this browser and marked.
+// before anything is replaced or deleted, a copy goes to the trash, and the change only happens once that copy is safe
+const boxOf=k=>k==='styles'?saved:k==='named'?named:trash,docOf=(k,id)=>k+'/'+(k==='styles'?slug(id):id);
+const wire=q=>({name:q.name,style:q.style,at:q.at,settings:JSON.stringify({...q.set,...q.cols}),...(q.gone?{gone:q.gone,from:q.from,was:q.was,why:q.why}:{})});
+async function write(kind,id,item){boxOf(kind)[id]={...item,local:true};after();if(!db)return false;
+ try{await db.doc(docOf(kind,id)).set(wire(item));const q=boxOf(kind)[id];if(q)delete q.local;after();return true}catch(e){return false}}
+const bin=async(kind,id,item,why)=>{const{local,...q}=item,gone=Date.now(),t='t'+gone.toString(36)+Math.random().toString(36).slice(2,6),ok=await write('trash',t,{...q,gone,from:kind,was:id,why});if(db&&!ok){delete trash[t];after()}return ok};
+async function put(kind,id,item){const was=boxOf(kind)[id];
+ if(was&&JSON.stringify([was.set,was.cols])!==JSON.stringify([item.set,item.cols])){const ok=await bin(kind,id,was,'replaced');if(db&&!ok)return null}
+ return write(kind,id,{...item,at:Date.now()})}
+async function del(kind,id){const box=boxOf(kind),was=box[id];if(!was)return true;const ok=await bin(kind,id,was,'deleted');if(db&&!ok)return false;
+ delete box[id];after();if(db)try{await db.doc(docOf(kind,id)).delete()}catch(e){box[id]=was;after();return false}return true}
+const after=()=>{tiles();list();later()};
+const NOPE='Nothing was changed, because a safety copy of the old version could not be stored. Try again.';
+const where=ok=>ok?'':' Kept in this browser only, because the page storage could not be reached.';
+function unpack(d){try{const o=JSON.parse(d.settings),n=PRE[d.style]?d.style:null;return n&&{name:String(d.name||n).slice(0,60),style:n,at:+d.at||0,set:clean(o,n),cols:cols(o),...(+d.gone?{gone:+d.gone,from:String(d.from),was:String(d.was),why:String(d.why)}:{})}}catch(e){return null}}
+const sent=new Set(),got={};
+// an item this browser knows and storage does not have is kept and stored again, unless the trash says it was deleted
+function settle(){if(!got.styles||!got.named||!got.trash)return;let ch=false;
+ for(const kind of['trash','styles','named']){const box=boxOf(kind);for(const i in box)if(box[i].local){
+  if(kind!=='trash'&&Object.values(trash).some(t=>t.was===i&&t.from===kind&&t.why==='deleted'&&t.gone>=box[i].at)){delete box[i];ch=true}
+  else if(!sent.has(kind+i)){sent.add(kind+i);write(kind,i,box[i])}}}
+ if(ch)after()}
+function listen(){for(const kind of['trash','styles','named'])db.collection(kind).onSnapshot(snap=>{
+  const box={};snap.docs.forEach(d=>{const q=unpack(d.data());if(q)box[kind==='styles'?q.style:d.id]=q});
+  const old=boxOf(kind);for(const i in old)if(!box[i])box[i]={...old[i],local:true};
+  const idle=!drafts[S.style];if(kind==='styles')saved=box;else if(kind==='named')named=box;else trash=box;
+  if(kind==='styles'&&idle)wear(S.style,home(S.style));after();
+  if(!snap.metadata?.fromCache){got[kind]=true;settle()}},()=>{})}
+function draw(){
+ SL.forEach(([k,,,,on,u])=>{$(k).value=S[k];$('v-'+k).textContent=S[k]+(u||'');$('f-'+k).hidden=on?!on():false});
+ const ds=KN.filter(n=>S.kd[n]==='d'),as=KN.filter(n=>S.kd[n]==='a'),and=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0];
+ document.querySelectorAll('[data-all]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.all==='a'?!ds.length:!as.length));
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',S.kd[b.dataset.n]===b.dataset.m));
+ const mx=!ds.length||!as.length?'':ds.length<=as.length?`Mixed: equal space, except ${and(ds)}.`:`Mixed: equal distance, except ${and(as)}.`;if($('kmix').textContent!==mx)$('kmix').textContent=mx;
+ const re=roomFor(KN.map(String),S,false);KN.forEach(n=>{const b=$('e-'+n);b.innerHTML=svg(''+n,S,false,'Adjust the dots of digit '+n,re)+`<span>${n}${fx(n,S).some(v=>v)?', adjusted':''}</span>`;b.setAttribute('aria-pressed',n===sel)});one();
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
+ drafts[S.style]=pick(S);if(same(drafts[S.style],home(S.style)))delete drafts[S.style];
+ document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.style));
+ tile(S.style);if($('pnote').textContent!==NOTE[S.style])$('pnote').textContent=NOTE[S.style];saves();
+ ['ch','cm','cb'].forEach(k=>$(k).value=S[k]);$('time').value=S.time;$('devnote').textContent=DEV[S.dev][2];
+ $('fivebox').hidden=S.stand==='even';
+ const mono=S.space==='mono';
+ const rs=roomFor([...'0123456789'],S,mono);$('sheet').innerHTML=G.map((_,n)=>`<div>${svg(''+n,S,mono,'Digit '+n,rs)}<span>${n}</span></div>`).join('');
+ const bd=G.map((_,n)=>{const b=balance(n,S,false,false),r=balance(n,S,false,true),dx=b.o-r.o,fx=b.F+b.o,g=Math.round(Math.abs(b.deg)),l=Math.min(0,dx),w=Math.max(b.W,dx+r.W)-l;return{n,b,r,dx,fx,g,l,w}}),bw=Math.max(...bd.map(q=>q.w));
+ $('bal').innerHTML=bd.map(({n,b,r,dx,fx,g,l,w})=>`<div><svg viewBox="${f(l-6-(bw-w)/2)} -8 ${f(bw+12)} ${HH+20}" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><g opacity=".13">${pth(r.els.map(e=>({d:e.d,m:[1,0,0,1,e.m[4]+dx,0]})))}</g>${pth(b.els)}<g stroke="var(--stage)" fill="none"><path d="M${f(fx)} -6V${HH+4}" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M${f(b.lo+b.o)} ${HH+5}H${f(b.hi+b.o)}" stroke-width="3"/><circle cx="${f(b.cx+b.o)}" cy="${f(b.cy)}" r="4.5" stroke-width="2" fill="var(--bg)"/></g></svg><b>${n}</b><span>${g?g+'° '+(b.deg>0?'right':'left'):'upright'}</span></div>`).join('');
+ const rt=roomFor(T.flatMap(t=>t.split(':')),S,mono);document.querySelectorAll('[data-t]').forEach(b=>{const[h,m]=b.dataset.t.split(':');b.innerHTML=`<div style="display:flex;gap:14px;justify-content:center"><div>${svg(h,S,mono,'',rt)}</div><div>${svg(m,S,mono,'',rt)}</div></div>${b.dataset.t}`});
+ $('out').value=JSON.stringify(S,null,1);face();persist()}
+let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;draw()})};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.p){wear(D.p,now(D.p));say('')}
+ else if(b.id==='sv'){const n=S.style,was=saved[n];put('styles',n,{name:n,style:n,at:Date.now(),set:pick(S),cols:{}}).then(ok=>say(ok===null?NOPE:`Saved for ${n}.`+where(ok),was&&ok!==null?()=>{const d=pick(S);put('styles',n,was).then(()=>{if(S.style===n){wear(n,d);later()}})}:null))}
+ else if(b.id==='bk'||b.id==='og'){const n=S.style,d=pick(S);wear(n,b.id==='bk'?home(n):orig(n));say(b.id==='bk'?`${n} is back to its saved setting.`:`${n} is back to its original setting.`,()=>{wear(n,d)})}
+ else if(b.id==='un'){const u=undo;say('Undone.');u&&u()}
+ else if(D.load){const q=named[D.load];if(q){const o=S,d=drafts[q.style];drafts[S.style]=pick(S);wear(q.style,q.set);S={...S,...q.cols};$('nm').value=q.name;say(`Loaded ${q.name}.`,()=>{if(d)drafts[q.style]=d;else delete drafts[q.style];S=o;act=-1;built=0;after()})}}
+ else if(D.back){const q=trash[D.back];if(q){let t=q.name,k=1;while(byName(t))t=q.name.slice(0,44)+(k>1?` (restored ${k})`:' (restored)'),k++;const i='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);put('named',i,{name:t,style:q.style,set:q.set,cols:q.cols}).then(ok=>say(`Restored as ${t}.`+where(ok)))}}
+ else if(D.del){const q=named[D.del],i=D.del;if(q)del('named',i).then(ok=>ok||!db?say(`Deleted ${q.name}. You can still restore it below.`,()=>put('named',i,q)):say(`Could not delete ${q.name}. Try again.`))}
+ else if(b.id==='nms')return;else if(D.sel)sel=+D.sel;else if(D.step)setFix(+D.i,(fx(sel,S)[D.i]||0)+ +D.step);
+ else if(b.id==='rs1'){const o={...S.fix};delete o[sel];S.fix=o;act=-1}else if(b.id==='rs2'){S.fix={};act=-1}else if(D.all)S.kd=D.all.repeat(10);else if(D.n)S.kd=[...S.kd].map((c,i)=>i===+D.n?D.m:c).join('');else if(D.k)S[D.k]=D.v;else if(D.t){const[h,m]=D.t.split(':');S.time=h*60+ +m}
+ else if(b.id==='seed')S.seed=S.seed%9999+1;
+ else if(b.id==='copy'){const no=()=>{$('out').hidden=false;$('out').select();$('said').textContent='Copying was blocked, so select the text below.'};
+  try{navigator.clipboard.writeText($('out').value).then(()=>$('said').textContent='Copied. Paste it in the chat to keep working from this design.',no)}catch(x){no()}return}
+ later()});
+SL.forEach(([k])=>$(k).addEventListener('input',e=>{S[k]=+e.target.value;later()}));
+$('nm').addEventListener('input',nameBtn);
+$('nmf').addEventListener('submit',e=>{e.preventDefault();const t=$('nm').value.trim();if(!t){say('Type a name first.');$('nm').focus();return}
+ const old=byName(t),was=named[old],i=old||'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ put('named',i,{name:t,style:S.style,at:Date.now(),set:pick(S),cols:cols(S)}).then(ok=>say(ok===null?NOPE:(was?'Replaced ':'Saved ')+t+'.'+where(ok),ok===null?null:was?()=>put('named',i,was):()=>del('named',i)))});
+$('time').addEventListener('input',e=>{S.time=+e.target.value;face();later()});
+['ch','cm','cb'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;later()}));
+function restore(o){if(!o||o.v!==2)return false;const box=(q,f)=>{const r={};for(const i in q||{}){const x=f(q[i],i);if(x)r[i]=x}return r};
+ const item=x=>x&&PRE[x.style]&&{...x,name:String(x.name),set:clean(x.set,x.style),cols:cols(x.cols)};
+ saved=box(o.saved,(x,i)=>PRE[i]&&item(x));named=box(o.named,item);trash=box(o.trash,x=>{const q=item(x);return q&&+x.gone?q:null});drafts=box(o.drafts,(x,i)=>PRE[i]&&clean(x,i));watch(o.S);
+ const n=PRE[o.S?.style]?o.S.style:'Geometric';wear(n,o.S);return true}
+function watch(o){if(!o)return;S={...S,...cols(o)};if(Number.isFinite(o.time))S.time=Math.max(0,Math.min(1439,o.time));if(DEV[o.dev])S.dev=o.dev}
+// settings from before each style had its own: spacing and lean were shared, corrections were filed by dot and bar
+function migrate(o){if(!o||!o.dot)return;watch(o);const file=q=>[q.dot,q.bar,q.waist>0?'waist':'',q.head>0?'head':''].filter(Boolean).join('-');
+ const shared={};['space','stand','even','kd','five','free','lean'].forEach(k=>{if(o[k]!==undefined)shared[k]=o[k]});if(!o.kd&&o.kern==='dist')shared.kd='dddddddddd';
+ const names=Object.keys(PRE),dist=n=>{const q={...base,...PRE[n]};return Object.keys(base).reduce((t,k)=>t+(k!=='seed'&&q[k]!==o[k]?(k==='dot'||k==='bar'?100:1):0),0)},n=names.reduce((a,b)=>dist(b)<dist(a)?b:a);
+ names.forEach(m=>{const f=o.fix?.[file({...base,...PRE[m]})];if(f&&Object.keys(f).length)drafts[m]=clean({...orig(m),...shared,fix:f},m)});
+ wear(n,{...o,...shared,fix:o.fix?.[file(o)]||{}})}
+try{const v2=JSON.parse(localStorage.getItem('dotbar2'));if(!restore(v2))migrate(JSON.parse(localStorage.getItem('dotbar1')))}catch(e){}
+tiles();list();draw();
+const hot=window.claude?.hot;hot?.snapshot?.(state);
+hot?.ready?.(d=>{if(restore(d)){after()}});
+(async()=>{try{db=await window.claude?.use?.('db')||null}catch(e){}if(db)listen()})();
+}
+</script></body></html>

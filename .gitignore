@@ -1,0 +1,11 @@
+# Local working notes, never committed.
+# No trailing slash: it may be a symbolic link, which git treats as a file.
+.dev
+
+# Python tooling: packages and environments are never part of the project
+*.whl
+*.egg-info/
+__pycache__/
+*.pyc
+.venv/
+venv/
