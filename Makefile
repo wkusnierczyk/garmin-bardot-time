@@ -260,7 +260,8 @@ EXPORT_FLAGS := -e -r -w -y "$(KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite test-sideload \
         check-release test-release check-tracked test-ci-devices version clean help check-help \
-        fonts check-fonts fonts-geometry icons check-icons test-graphics check-settings test-check-settings
+        fonts check-fonts fonts-geometry always-on check-always-on test-always-on icons check-icons \
+        test-graphics check-settings test-check-settings
 
 ## The default: build [DEVICE EDITION RELEASE]
 all: build
@@ -490,8 +491,8 @@ export: check-manifests
 	@mkdir -p $(dir $(EXPORT)) && mv "$(EXPORT_STAGE)/$(APP).iq" $(EXPORT)
 	@echo "Export complete: $(EXPORT)"
 
-## Run the consistency checks, which need no SDK: the manifests, the fonts, the launcher icons, what those two checks refuse, the fonts' spacing, the icon's drawing, the settings, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
-check: check-manifests check-fonts check-icons test-graphics check-settings test-check-settings test-sideload test-release test-ci-devices check-tracked check-help
+## Run the consistency checks, which need no SDK: the manifests, the fonts, always-on's picture and the pixels it lights, the launcher icons, what those checks refuse, the fonts' spacing, the icon's drawing, the settings, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
+check: check-manifests check-fonts check-always-on check-icons test-graphics test-always-on check-settings test-check-settings test-sideload test-release test-ci-devices check-tracked check-help
 
 # The time's digits are bitmap fonts of our own, one per design and resolution, in
 # resources-<shape>-<W>x<H>/fonts/ (design/rendering.md). tools/make-fonts.py draws them from
@@ -522,6 +523,27 @@ check-fonts:
 	$(require_pillow)
 	@echo "Checking the fonts..."
 	@"$(GRAPHICS_PYTHON)" tools/make-fonts.py --check
+
+# Always-on's mesh (source/Mesh.mc): the picture of black and clear pixels laid over the digits, and
+# the count of what is left lit, every minute of a day, against the limits that turn an AMOLED
+# screen off. The count reads the committed fonts and picture, so it runs whenever either changes.
+## Draw always-on's picture, laid over the digits [GRAPHICS_PYTHON]
+always-on:
+	$(require_pillow)
+	@echo "Drawing always-on's picture..."
+	@"$(GRAPHICS_PYTHON)" tools/always-on.py
+
+## Check always-on's picture, and count the pixels it leaves lit in a day on every AMOLED screen [GRAPHICS_PYTHON]
+check-always-on:
+	$(require_pillow)
+	@echo "Counting the pixels always-on lights..."
+	@"$(GRAPHICS_PYTHON)" tools/always-on.py --check
+
+## Test the count, and what check-always-on refuses, on made-up trees [GRAPHICS_PYTHON]
+test-always-on:
+	$(require_pillow)
+	@echo "Testing the count of always-on's pixels..."
+	@"$(GRAPHICS_PYTHON)" tools/test-always-on.py
 
 # Not part of check: it needs Google Chrome (the environment's CHROME names another binary),
 # whose canvas measures the ink the mock spaces dots by.

@@ -125,6 +125,10 @@ LARGEST = 0.42   # of the screen's height: where the largest digits start coming
 SHARED = 0.02    # of a digit's height: what one largest font for both alignments may cost the columns
 HIGH = 92        # a digit's height in design units
 SUPERSAMPLE = 16
+# Where the four digits go (place): the layouts of both editions, and the stacked time's two alignments,
+# Centre line, in both editions, and Columns, Premium's (#22).
+LAYOUTS = ('Line', 'Stacked')
+STACKS = ('Stacked', 'Columns')
 # A leaning box's sides are kept in this many parts of a pixel (source/utils/Layout.mc's SUBPIXELS).
 SUBPIXELS = 4096
 # Where a font's metrics keep each digit's ink width, its lead and its span: ten numbers each
@@ -408,7 +412,7 @@ def on_screen(screen, x0, y0, x1, y1):
     return all((2 * x - width) ** 2 + (2 * y - width) ** 2 <= width * width for x in (x0, x1) for y in (y0, y1))
 
 
-def fits(screen, m, layouts=('Line', 'Stacked')):
+def fits(screen, m, layouts=LAYOUTS):
     """Whether every time of day is on the screen in the layouts, as LayoutTest checks it: each
     digit's ink, and one pixel more below, since the simulator draws a glyph a pixel lower."""
     return all(on_screen(screen, x, y, x + m[WIDTHS + d], y + m[HEIGHT] + 1)
@@ -416,8 +420,6 @@ def fits(screen, m, layouts=('Line', 'Stacked')):
                for (x, y), d in zip(place(layout, screen, m, digits), digits))
 
 
-# The stacked time's two alignments: Centre line, in both editions, and Columns, Premium's (#22).
-STACKS = ('Stacked', 'Columns')
 TIMES = [(h // 10, h % 10, m // 10, m % 10) for h in range(24) for m in range(60)]
 
 

@@ -252,6 +252,11 @@ stand-in was needed.
 
 ## Always-on
 
+*Settled by #9: the scene keeps the full digits, in place, and lays a fine mesh over them that lights every second
+pixel and moves by one each minute, so it needs no other font. It keeps to the original Venu's rules, by pixels and by time,
+and every minute of the day is counted in `make check`
+([Always-on in the code](../docs/development.md#always-on-in-the-code)). What follows is the spike's, from before that.*
+
 **The rules** *(documented: the SDK's FAQ "How Do I Make a Watch Face for AMOLED Products",
 `doc/docs/Connect_IQ_FAQ/How_Do_I_Make_a_Watch_Face_for_AMOLED_Products.html`, online in the
 [Connect IQ FAQ](https://developer.garmin.com/connect-iq/connect-iq-faq/))*. For devices since the Venu 2, the epix

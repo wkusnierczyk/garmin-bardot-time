@@ -8,7 +8,7 @@ A Garmin watch face with digits built from bars and dots.
 
 ![The ten digits](design/images/digits.svg)
 
-The project is in development towards [0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3), its first release. The face shows the time in BarDot digits: hours and minutes, the hours always with two digits, 12- or 24-hour as the watch is set, in the design, the layout and the colours you [choose](#settings). Always-on shows nothing yet.
+The project is in development towards [0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3), its first release. The face shows the time in BarDot digits: hours and minutes, the hours always with two digits, 12- or 24-hour as the watch is set, in the design, the layout and the colours you [choose](#settings). With always-on set, an AMOLED watch keeps showing the time, dimmer, in the same place ([Always-on](docs/settings.md#always-on)).
 
 - [Design document](design/README.md). How the digits work, and how they are spaced, leaned and styled.
 - [Interactive mock](design/mock/index.html). Download it and open it in a browser to try styles and settings. Designs you save there stay in that browser.
@@ -50,13 +50,14 @@ make run                      # ... and into the simulator
 make test                     # the unit tests, in the simulator
 make check                    # the consistency checks, which need no SDK (but see below)
 make fonts                    # the digits' fonts, drawn again from design/geometry.json
+make always-on                # the picture always-on lays over the digits
 make icons                    # the launcher icons, in every size the watches ask for
 make sideload                 # onto the watch connected over USB
 make build EDITION=premium    # the same for Premium
 make help                     # every target and variable
 ```
 
-`make check` also needs Python with Pillow 11.3.0 and [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1, for the fonts and the launcher icons ([how to install them](docs/development.md#what-you-need)).
+`make check` also needs Python with Pillow 11.3.0 and [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1, for the fonts, always-on and the launcher icons ([how to install them](docs/development.md#what-you-need)).
 
 The details are in [`docs/development.md`](docs/development.md), the fonts' in [`docs/fonts.md`](docs/fonts.md), and how a setting is added in [Settings in the code](docs/development.md#settings-in-the-code).
 

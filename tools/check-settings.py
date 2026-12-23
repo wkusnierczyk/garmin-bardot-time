@@ -31,7 +31,9 @@ And the themes (source/utils/Themes.mc), so that each reads on every screen:
 
   - each channel of a colour is 00, 55, AA or FF, the only levels a 64-colour MIP screen has;
   - each digit colour has a contrast of 4.5 to 1 at least against the background (WCAG's ratio);
-  - the two digit colours are 2 to 1 at least apart, so that brightness alone tells them apart.
+  - the two digit colours are 2 to 1 at least apart, so that brightness alone tells them apart;
+  - all three hold too for its colours in always-on (Themes.onBlack), where the background is black,
+    and a theme whose background is black anyway keeps its own there.
 
 Pure Python, no SDK.
 """
@@ -272,18 +274,24 @@ table = [re.findall(r'0x([0-9A-F]{6})\b', row) for row in
          re.findall(r'\[([^\[\]]*)\]', find(r'const COLOURS = \[(.*?)\n    \]', code('source/utils/Themes.mc'), 'Themes.COLOURS'))]
 ok(len(table) == len(themes) and all(len(row) == 3 for row in table),
    "Themes.COLOURS must have two digit colours and a background for each theme", f"{len(table)} rows for {len(themes)} themes")
+others_on_black = dict(re.findall(r'case 0x([0-9A-F]{6}): return 0x([0-9A-F]{6});', find(
+    r'function onBlack\(.*?\{(.*?)\n    \}', code('source/utils/Themes.mc'), 'Themes.onBlack')))
 for theme, row in zip(themes, table):
     if len(row) != 3:
         continue
     first, second, background = row
     name = camel(theme)
-    off = [c for c in row if re.fullmatch('(00|55|AA|FF){3}', c) is None]
-    ok(not off, f"{name}: every channel must be 00, 55, AA or FF", f"{off}")
-    against = [contrast(first, background), contrast(second, background)]
-    ok(min(against) >= CONTRAST, f"{name}: the digits must stand out from the background, {CONTRAST} to 1"
-       f" ({against[0]:.1f} and {against[1]:.1f})")
-    ok(contrast(first, second) >= APART, f"{name}: the two digit colours must differ in brightness, {APART:.0f} to 1"
-       f" ({contrast(first, second):.1f})")
+    on_black = [others_on_black.get(c, c) for c in (first, second)]
+    if background == '000000':
+        ok(on_black == [first, second], f"{name}: on black already, it must keep its colours in always-on", f"{on_black}")
+    for where, colours, back in ((name, (first, second), background), (f'{name} in always-on', on_black, '000000')):
+        off = [c for c in (*colours, back) if re.fullmatch('(00|55|AA|FF){3}', c) is None]
+        ok(not off, f"{where}: every channel must be 00, 55, AA or FF", f"{off}")
+        against = [contrast(c, back) for c in colours]
+        ok(min(against) >= CONTRAST, f"{where}: the digits must stand out from the background, {CONTRAST} to 1"
+           f" ({against[0]:.1f} and {against[1]:.1f})")
+        ok(contrast(*colours) >= APART, f"{where}: the two digit colours must differ in brightness, {APART:.0f} to 1"
+           f" ({contrast(*colours):.1f})")
 
 print(f"\n{'ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'}\n")
 sys.exit(1 if fail else 0)
