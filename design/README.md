@@ -226,7 +226,7 @@ A design is not a [style](#styles), though some share a name: Brush, Hangul, Not
 
 ### Former names
 
-Issues and pull requests from before the renaming use the former names. The other three, Hangul, Notation and Stickies, never had another.
+Older issues and pull requests use these. Hangul, Notation and Stickies kept their names.
 
 | Design | Until 2026-12-23 |
 |---|---|
@@ -260,7 +260,7 @@ All five of the watch face's designs are readable on both reference screens, in 
 | Hourglass | readable; 86 px, 8 px | readable; 59 px, 5 px |
 | Notation | readable; 116 px, 7 px | readable; 80 px, 5 px |
 
-**How it was looked at.** On a mock-up, by eye: each dial drawn at its screen's own resolution and shown at the watch's real size, the fēnix's in its 64 colours. The digits to look hardest at were 7, 9 and 3, which have one, two and three dots on the left, and 8, whose dots must stay apart or it reads as 1. The mock-up still had the mock's sizes and spacing. The pixels in the table are those of the [fonts](../docs/fonts.md#the-fonts-as-drawn) the watch draws now, whose gaps were picked afterwards on a second mock-up, drawn pixel by pixel as the watch does (#21). No real watch has been looked at yet ([Open questions](#open-questions)).
+**How it was looked at.** On a mock-up, by eye: each dial drawn at its screen's own resolution and shown at the watch's real size, the fēnix's in its 64 colours. The digits to look hardest at were 7, 9 and 3, which have one, two and three dots on the left, and 8, whose dots must stay apart or it reads as 1. The mock-up still had the mock's sizes and spacing. The pixels in the table are those of the [fonts](../docs/fonts.md#the-fonts-as-drawn) the watch draws now, whose gaps were picked afterwards on a second mock-up, drawn pixel by pixel as the watch does (#21). How they look on a real watch is still open ([Open questions](#open-questions)).
 
 **Colour by column** (the tens in one colour, the ones in the other) helps where the digits of the two rows line up, and confuses where they do not.
 
