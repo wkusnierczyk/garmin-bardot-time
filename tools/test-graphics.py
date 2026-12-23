@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Test what the checks of the generated graphics refuse: tools/make-fonts.py --check and
-tools/launcher_icon.py check (#18).
+tools/launcher_icon.py check (#18). And test the icon's drawing: its colours, shapes and spacing (#10).
 
 make check runs both on the repository, where they pass, so nothing there shows that they would
 fail. This runs them on made-up trees: fonts left over from a screen that is no longer drawn,
@@ -15,9 +15,11 @@ two reference screens, and the rules on every screen, at every time of day.
 Needs Pillow, as the two tools do; no SDK.
 """
 import contextlib
+import glob
 import importlib.util
 import io
 import json
+import math
 import os
 import shutil
 import tempfile
@@ -26,6 +28,8 @@ import unittest
 from PIL import Image
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
+# The icon's colours, written out: the tool's own would agree with whatever it draws.
+BLACK, ORANGE, WHITE = (0x00, 0x00, 0x00), (0xFF, 0x55, 0x00), (0xFF, 0xFF, 0xFF)
 KEPT, DROPPED = ('round', 260, 260), ('rectangle', 320, 360)
 
 
@@ -252,7 +256,7 @@ class Icons(Tree):
         self.refused()
 
     def test_a_transparent_colour_is_refused(self):
-        self.tool.render(40).save(self.icon, transparency=self.tool.INK)
+        self.tool.render(40).save(self.icon, transparency=self.tool.STEM)
         self.refused()
 
     def test_other_pixels_are_refused(self):
@@ -263,6 +267,73 @@ class Icons(Tree):
         with open(self.icon, 'w', encoding='utf-8') as f:
             f.write('version https://git-lfs.github.com/spec/v1\n')
         self.refused()
+
+
+class IconDrawing(unittest.TestCase):
+    """The icon at every size the repository has, and at two that none of the face's watches asks for."""
+
+    def setUp(self):
+        self.tool = load('launcher_icon', 'launcher_icon.py')
+        homes = glob.glob(os.path.join(os.path.dirname(TOOLS), 'resources-icon-*'))
+        self.sizes = sorted(int(home.rsplit('-', 1)[1]) for home in homes) + [38, 512]
+        self.assertIn(40, self.sizes)
+
+    def test_the_parts_are_the_chosen_drawing_s(self):
+        for size, chosen in ((40, (9, 6, 2, 33)), (60, (13, 9, 3, 49))):
+            upper, _, stem = self.tool.layout(size)
+            self.assertEqual((upper[2], stem[2], stem[0] - upper[0] - upper[2], stem[3]), chosen)
+
+    def test_the_parts_are_on_whole_pixels_centred_and_apart(self):
+        for size in self.sizes:
+            with self.subTest(size=size):
+                upper, middle, stem = self.tool.layout(size)
+                for part in (upper, middle, stem):
+                    self.assertTrue(all(isinstance(value, int) for value in part[:4]))
+                self.assertEqual(upper[1], stem[1])
+                self.assertEqual(2 * middle[1] + middle[3], 2 * stem[1] + stem[3])
+                self.assertGreaterEqual(stem[0] - upper[0] - upper[2], 2)
+                self.assertGreaterEqual(middle[1] - upper[1] - upper[3], 3)
+                # In the middle of the icon, to the pixel an odd remainder leaves over.
+                self.assertIn(upper[0] - (size - stem[0] - stem[2]), (0, 1))
+                self.assertIn(stem[1] - (size - stem[1] - stem[3]), (0, 1))
+
+    def test_the_colours_are_the_design_s(self):
+        for size in self.sizes:
+            with self.subTest(size=size):
+                image = self.tool.render(size)
+                parts = self.tool.layout(size)
+                for (left, top, width, height, *_), colour in zip(parts, (ORANGE, ORANGE, WHITE)):
+                    self.assertEqual(image.getpixel((left + width // 2, top + height // 2)), colour)
+                    image.paste(BLACK, (left, top, left + width, top + height))
+                # Black everywhere else: the background, and the gaps between the parts.
+                self.assertEqual(image.getcolors(), [(size * size, BLACK)])
+
+    def test_the_dots_are_round(self):
+        for size in self.sizes:
+            image = self.tool.render(size)
+            for left, top, width, height, *_ in self.tool.layout(size)[:2]:
+                with self.subTest(size=size, top=top):
+                    dot = image.crop((left, top, left + width, top + height))
+                    right, bottom = width - 1, height - 1
+                    for corner in ((0, 0), (right, 0), (0, bottom), (right, bottom)):
+                        self.assertEqual(dot.getpixel(corner), BLACK)
+                    # The orange's red is FF, so the red channel is how much of each pixel is covered.
+                    covered = sum(dot.getchannel('R').tobytes()) / 0xFF
+                    self.assertAlmostEqual(covered / (width * height), math.pi / 4, delta=0.01)
+
+    def test_the_stem_is_a_bar_with_its_corners_just_rounded(self):
+        for size in self.sizes:
+            with self.subTest(size=size):
+                left, top, width, height, *_ = self.tool.layout(size)[2]
+                stem = self.tool.render(size).crop((left, top, left + width, top + height))
+                corner = math.ceil(size / 40)       # the pixels a corner may take from a row's end
+                for row in (0, height - 1):
+                    self.assertEqual(stem.crop((corner, row, width - corner, row + 1)).getcolors(),
+                                     [(width - 2 * corner, WHITE)])
+                    for end in (0, width - 1):
+                        self.assertNotEqual(stem.getpixel((end, row)), WHITE)
+                self.assertEqual(stem.crop((0, corner, width, height - corner)).getcolors(),
+                                 [(width * (height - 2 * corner), WHITE)])
 
 
 if __name__ == '__main__':
