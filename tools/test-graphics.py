@@ -141,7 +141,7 @@ class Spacing(unittest.TestCase):
         'RoundedRobotic': {416: (8, 12, 87, 12, 16), 280: (5, 8, 60, 8, 10)},
         'RoundishUpright': {416: (14, 21, 78, 22, 28), 280: (9, 14, 52, 14, 18)},
     }
-    LEANING = {'WaistedSlanted'}
+    LEANING = {'WaistedSlanted': 3}     # degrees to the right, as the design was saved; the others are upright
 
     @classmethod
     def setUpClass(cls):
@@ -182,6 +182,34 @@ class Spacing(unittest.TestCase):
                 for glyph in glyphs:
                     left, _, right, _ = glyph.getbbox()
                     self.assertEqual((left, right), (0, glyph.width))
+
+    def leaning_box(self, glyph, degrees):
+        """The sides of the box around a digit that leans by `degrees`, at half its height, in pixels
+        from the glyph's left edge, measured on its pixels alone: in each row the ink's two ends, a
+        part-covered pixel counting for the part, slid back by the lean. A row without one fully
+        covered pixel, the cap of a dot, says nothing of where its ink ends, and is no box's side."""
+        tangent = math.tan(math.radians(degrees))
+        lefts, rights = [], []
+        for y in range(glyph.height):
+            row = glyph.crop((0, y, glyph.width, y + 1)).tobytes()
+            full = [x for x, v in enumerate(row) if v == 255]
+            if full:
+                slid = tangent * (glyph.height / 2 - (y + 0.5))
+                lefts.append(full[0] - sum(row[:full[0]]) / 255 - slid)
+                rights.append(full[-1] + 1 + sum(row[full[-1] + 1:]) / 255 - slid)
+        return min(lefts), max(rights)
+
+    def test_the_leads_and_spans_are_the_boxes_of_the_digits_as_drawn(self):
+        # The gaps are only as right as these numbers, which place the digits: measured here, not by
+        # the tool's own sums.
+        t = self.tool
+        for screen, name, m, glyphs in self.fonts:
+            for digit, glyph in enumerate(glyphs):
+                with self.subTest(font=name, screen=screen, digit=digit):
+                    left, right = self.leaning_box(glyph, self.LEANING.get(name, 0))
+                    lead, span = m[t.LEADS + digit] / t.SUBPIXELS, m[t.SPANS + digit] / t.SUBPIXELS
+                    self.assertAlmostEqual(lead, left, delta=0.25, msg='the lead')
+                    self.assertAlmostEqual(lead + span, right, delta=0.25, msg='the lead and the span')
 
     def test_in_one_line_the_gaps_are_the_rules_at_every_time(self):
         t = self.tool

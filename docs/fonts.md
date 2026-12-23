@@ -113,8 +113,8 @@ Stacked, the common line is upright, and so are the boxes.
 What holds the rules:
 
 - `make check`: the fonts redrawn and compared; the figures of the two reference screens, 416 and 280 px, as
-  they were decided on a mock-up; on every screen and at every time, the gaps in one line; and the widest time
-  within its share of the width.
+  they were decided on a mock-up; on every screen and at every time, the gaps in one line; the boxes they are measured
+  between, against the pixels of the digits as drawn; and the widest time within its share of the width.
 - The tool itself, in every mode, stops if two digits side by side touch: for each of the 100 pairs, at least
   one clear pixel between their ink in every row, corners included.
 - `LayoutTest`, on the product's own screen, for every design at each of the 1,440 times: the whole time on the
@@ -128,8 +128,8 @@ What holds the rules:
 
 The digits are as large as one line allows: **the widest of the 1,440 times takes 88 % of the screen's
 width**, its gaps included. A digit is also at most half the height of the screen, which none comes near. The
-sizes are sought in steps of half a per cent, and the gaps and the digits' boxes are whole pixels, so the
-widest time comes to between 86 and 88 % (`tools/make-fonts.py --report` prints it for each font).
+size is the first that fits, coming down in steps of half a per cent, and the gaps and the digits' boxes are
+whole pixels, so the widest time comes to between 86 and 88 % (`tools/make-fonts.py --report` prints it for each font).
 
 Were some time to leave the screen at that size, in either layout, the tool would draw the font a hundredth
 smaller, again, until every time fits (`fits`, which repeats `LayoutTest`'s check). None does, on any of the nine
@@ -240,7 +240,7 @@ A build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 11 KB 
 
 `Fonts` loads the chosen design's font and its row of `FontMetrics`, once. At each update
 the face draws the four digits with one `drawText` each, in the theme's two colours from the one font,
-since `setColor` tints a glyph. An update allocates nothing for it: the digits'
+since `setColor` tints a glyph. Placing and drawing them allocates nothing: the digits'
 strings are a constant table, and `Layout.place` adds whole numbers and writes into an array the face keeps. The design, the
 layout and the colours are the wearer's [settings](settings.md); when the design changes, the old font is let
 go before the new one is loaded, so one font is held at a time. The layout changes no font.

@@ -9,7 +9,7 @@
 (() => {
   const DESIGNS = __DESIGNS__;
   // Curves are flattened at FLAT steps a segment, then simplified to within EPS design units:
-  // a 30-unit dot is 130 px at the largest stacked size, so 0.01 units is under 0.05 px.
+  // a digit, 92 units high, is at most 130 px on a watch, so 0.01 units is under 0.02 px.
   const FLAT = 12, EPS = 0.01, DIGITS = 3;
   const round = v => +v.toFixed(DIGITS);
   // An SVG path of M, L, C and Z into closed subpaths of points.

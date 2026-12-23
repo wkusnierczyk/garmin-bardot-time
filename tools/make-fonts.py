@@ -22,8 +22,8 @@ How a font is drawn:
    centre, over all the dots of the ten digits, as drawn (a waisted bar's narrowing counts). The
    other gaps are that one times GROUPS, BESIDE and ROWS, each rounded to whole pixels, halves up.
 2. The size. In one line the widest time of the 1,440 takes WIDEST of the screen's width, gaps
-   and all, and a digit is at most TALLEST of its height: the largest scale that does, sought
-   downward by half a per cent (size). The gaps are whole pixels at each scale.
+   and all, and a digit is at most TALLEST of its height: the first scale that does,
+   coming down in steps of half a per cent (size). The gaps are whole pixels at each scale.
 3. Whole pixels (design/devices.md, Small screens, (c)): every dot of a design gets one size in
    whole pixels, every stem one width, and each is moved and scaled a fraction of a pixel so that
    its box starts and ends on pixel edges; dots of a row share their row's pixels. Where the
@@ -141,7 +141,7 @@ def median(values):
 
 
 class Hinted:
-    """A design's digits at one scale, every part's box on whole pixels (step 2 of the docstring)."""
+    """A design's digits at one scale, every part's box on whole pixels (step 3 of the docstring)."""
 
     def __init__(self, design, k, height):
         self.k = k
@@ -386,10 +386,11 @@ def widest(m):
 
 
 def size(design, rule, screen):
-    """The scale a font starts from, in pixels per design unit: the largest, to half a per cent, at
-    which the widest time in one line takes at most WIDEST of the width, and no digit is higher than
-    TALLEST of the height. Sought from 3 % above what the width at the largest digit asks for, since
-    the gaps and the digits' boxes are whole pixels at each scale."""
+    """The scale a font starts from, in pixels per design unit: the first that fits, coming down in
+    steps of half a per cent, so that the widest time in one line takes at most WIDEST of the width,
+    and no digit is higher than TALLEST of the height. It comes down from 3 % above what the width at
+    the largest digit asks for, since the gaps and the digits' boxes are whole pixels at each scale.
+    So a scale between two steps may fit and be a little larger."""
     _, across, down = screen
     wide = lambda k: widest(measure(design, rule, k)[2])
     highest = TALLEST * down / HIGH
