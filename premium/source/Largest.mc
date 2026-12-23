@@ -27,11 +27,11 @@ module Largest {
             return own;
         }
         var ids = [
-            Rez.Fonts.GeometricLargest,
+            Rez.Fonts.AbacusLargest,
             Rez.Fonts.NotationLargest,
-            Rez.Fonts.RoundedRoboticLargest,
-            Rez.Fonts.RoundishUprightLargest,
-            Rez.Fonts.WaistedSlantedLargest
+            Rez.Fonts.BricksLargest,
+            Rez.Fonts.CushionLargest,
+            Rez.Fonts.HourglassLargest
         ];
         return ids[design] as ResourceId;
     }
@@ -48,16 +48,16 @@ module Largest {
     // The largest font of the design's columns alone, or null on a screen where they share one.
     function ofColumns(design as Number) as ResourceId or Null {
         switch (design) {
-            case Designs.GEOMETRIC:
-                return Rez.Fonts has :GeometricLargestColumns ? Rez.Fonts.GeometricLargestColumns : null;
+            case Designs.ABACUS:
+                return Rez.Fonts has :AbacusLargestColumns ? Rez.Fonts.AbacusLargestColumns : null;
             case Designs.NOTATION:
                 return Rez.Fonts has :NotationLargestColumns ? Rez.Fonts.NotationLargestColumns : null;
-            case Designs.ROUNDED_ROBOTIC:
-                return Rez.Fonts has :RoundedRoboticLargestColumns ? Rez.Fonts.RoundedRoboticLargestColumns : null;
-            case Designs.ROUNDISH_UPRIGHT:
-                return Rez.Fonts has :RoundishUprightLargestColumns ? Rez.Fonts.RoundishUprightLargestColumns : null;
+            case Designs.BRICKS:
+                return Rez.Fonts has :BricksLargestColumns ? Rez.Fonts.BricksLargestColumns : null;
+            case Designs.CUSHION:
+                return Rez.Fonts has :CushionLargestColumns ? Rez.Fonts.CushionLargestColumns : null;
         }
-        return Rez.Fonts has :WaistedSlantedLargestColumns ? Rez.Fonts.WaistedSlantedLargestColumns : null;
+        return Rez.Fonts has :HourglassLargestColumns ? Rez.Fonts.HourglassLargestColumns : null;
     }
 
 }

@@ -76,7 +76,7 @@ So the face alone takes at most 1.2 % of what the Forerunner 255 allows. Opening
 setting, takes more: at most 2,600 in Lite and 3,500 in Premium, 2.2 and 2.9 % there.
 
 **Memory.** Lite, with Notation, its largest font, stacked in Paper, but for the pool, which is the larger of that
-one's and the default settings' (Waisted slanted in one line):
+one's and the default settings' (Hourglass in one line):
 
 | Product | Why | Heap at its peak | Smallest graphics pool it runs in |
 |:--|:--|:--|:--|
@@ -86,7 +86,7 @@ one's and the default settings' (Waisted slanted in one line):
 | `venu2s` | 5.0.0, round | 18.7 of 123.8 KB (15 %) | about 20 KB of 2,097 (1 %), and 30 KB (1.4 %) in always-on |
 
 Premium is the heavier: it has more settings, and larger fonts. With its heaviest settings, the largest font stacked in
-columns, in Paper by column; the pool is the larger of Notation's and Rounded Robotic's, whose largest fonts are the
+columns, in Paper by column; the pool is the larger of Notation's and Bricks', whose largest fonts are the
 biggest:
 
 | Product | Heap at its peak | Smallest graphics pool it runs in |
@@ -115,8 +115,8 @@ the one CI builds with, and the menu's, the heap and the pool with SDK 9.3.0):
 - **Instructions and pool.** The product's limit was lowered in the simulator's device definition, step by step,
   until the face stopped: to 100 instructions, and 1,000 bytes for the pool. The figure is the lowest limit it ran in.
 - **The start** is everything before the first update, in the build as it is, with the stored settings at their
-  defaults and at the heaviest, in Notation and in Rounded Robotic; the figure is the largest.
-- **An update** is the largest of 31, in one line and stacked, in Rounded Robotic, whose digits are the widest, and in
+  defaults and at the heaviest, in Notation and in Bricks; the figure is the largest.
+- **An update** is the largest of 31, in one line and stacked, in Bricks, whose digits are the widest, and in
   Premium's largest size. That build had its settings written in, so that its start took less than an update, and the
   time replaced, to draw all ten digits in turn, with an update asked for at once after the last. For always-on, it
   drew that scene at every update, with the minute moving on. The pool was measured with such builds too, their start
@@ -131,13 +131,14 @@ the one CI builds with, and the menu's, the heap and the pool with SDK 9.3.0):
   AMOLED products were sent to always-on, awake, off and to always-on again by the simulator's *Display Mode*
   first. The heap in use, for what always-on added, is `System.getSystemStats().usedMemory` at the 16th
   update, awake, and at the 40th, asleep since the 16th, in the builds before and after.
-- The face was run too on the same four products at their real limits, with the default settings, the heaviest, and
-  the menu, and passed.
+- The face was run too on the same four products at their real limits, with the default settings and the heaviest
+  (SDK 9.3.1) and with the menu (SDK 9.3.0), and passed.
 
 **One font is held at a time.** When a setting asks for another, the old one is gone once the new one is loaded, which
 Premium's `StackedTest` checks at every change. The simulator's pool lets the old one go a little later: with
 the build changed to load another design's largest font at every update, one right after the other, the fēnix 7X needs
-about 38 KB of pool, two fonts' worth, the Venu 2S about 54 KB, the Venu Sq 2 8 KB, and a call takes 1,000 instructions.
+about 38 KB of pool, two fonts' worth, the Venu 2S about 54 KB, the Venu Sq 2 8 KB, and a call takes 1,000
+instructions (SDK 9.3.0).
 
 **What the simulator cannot show:**
 
@@ -152,7 +153,7 @@ about 38 KB of pool, two fonts' worth, the Venu 2S about 54 KB, the Venu Sq 2 8 
 
 ## Launcher icons
 
-The icon is the Geometric design's digit 9, upright: two orange dots (`#FF5500`) and a white stem, on
+The icon is the Geometric style's digit 9, upright: two orange dots (`#FF5500`) and a white stem, on
 black, the same in both editions. It is drawn for each size, not scaled: the dots, the stem and the gaps
 between them are whole pixels, so that at 40 px the parts stay apart and their straight edges sharp. The
 three colours are among the 64 of a MIP screen.

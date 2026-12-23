@@ -10,13 +10,13 @@ import Toybox.Lang;
 class LargestMeshTest {
 
     // The period each font needs, written out: 1 in 2 for the one-line digits, 1 in 3 for the largest,
-    // and 1 in 4 for Rounded Robotic's on a rectangular screen.
+    // and 1 in 4 for Bricks' on a rectangular screen.
     static function periodOf(design as Number, layout as Number, size as Number) as Number {
         if (layout == Layout.LINE || size == StackedOptions.AS_IN_ONE_LINE) {
             return 2;
         }
         var rectangular = System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_RECTANGLE;
-        return design == Designs.ROUNDED_ROBOTIC && rectangular ? 4 : 3;
+        return design == Designs.BRICKS && rectangular ? 4 : 3;
     }
 
     // onUpdate, driven as the system drives it: asleep, in every design, layout, alignment and size, the
@@ -25,7 +25,7 @@ class LargestMeshTest {
     (:test)
     static function onUpdateUsesTheRightPeriodForEachSize(logger as Test.Logger) as Boolean {
         var screen = System.getDeviceSettings();
-        var face = new ClockedFace(new Settings(Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE));
+        var face = new ClockedFace(new Settings(Designs.ABACUS, Layout.LINE, Themes.ORANGE));
         for (var design = 0; design < Designs.COUNT; design++) {
             for (var layout = Layout.LINE; layout <= Layout.STACKED; layout++) {
                 for (var alignment = 0; alignment < 2; alignment++) {
@@ -79,9 +79,9 @@ class LargestMeshTest {
     (:test)
     static function aChangeOfSizeChangesThePicture(logger as Test.Logger) as Boolean {
         var digits = [2, 3, 4, 7] as Array<Number>;
-        var face = new Face(stacked(Designs.GEOMETRIC, StackedOptions.BY_ROW, StackedOptions.AS_IN_ONE_LINE));
+        var face = new Face(stacked(Designs.ABACUS, StackedOptions.BY_ROW, StackedOptions.AS_IN_ONE_LINE));
         var small = MeshTest.draw(face, 416, 416, digits, 47).bitmaps[0];
-        face.use(stacked(Designs.GEOMETRIC, StackedOptions.BY_ROW, StackedOptions.LARGEST));
+        face.use(stacked(Designs.ABACUS, StackedOptions.BY_ROW, StackedOptions.LARGEST));
         var large = MeshTest.draw(face, 416, 416, digits, 47).bitmaps[0];
         face.use(stacked(Designs.NOTATION, StackedOptions.BY_COLUMN, StackedOptions.LARGEST));
         var other = MeshTest.draw(face, 416, 416, digits, 47).bitmaps[0];
@@ -102,11 +102,11 @@ class LargestMeshTest {
             var b = theme == Themes.PAPER ? 0x55AAFF : Themes.COLOURS[theme][1];
             for (var alignment = 0; alignment < 2; alignment++) {
                 for (var size = 0; size < 2; size++) {
-                    MeshTest.assertColours(StackedOptions.settings(Designs.GEOMETRIC, Layout.STACKED, theme,
+                    MeshTest.assertColours(StackedOptions.settings(Designs.ABACUS, Layout.STACKED, theme,
                         StackedOptions.BY_COLUMN, alignment, size), [a, b, a, b]);
-                    MeshTest.assertColours(StackedOptions.settings(Designs.GEOMETRIC, Layout.STACKED, theme,
+                    MeshTest.assertColours(StackedOptions.settings(Designs.ABACUS, Layout.STACKED, theme,
                         StackedOptions.BY_ROW, alignment, size), [a, a, b, b]);
-                    MeshTest.assertColours(StackedOptions.settings(Designs.GEOMETRIC, Layout.LINE, theme,
+                    MeshTest.assertColours(StackedOptions.settings(Designs.ABACUS, Layout.LINE, theme,
                         StackedOptions.BY_COLUMN, alignment, size), [a, a, b, b]);
                 }
             }

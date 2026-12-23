@@ -27,8 +27,8 @@ MAIN_CHECKOUT := $(shell d=$$(git rev-parse --path-format=absolute --git-common-
 DEV_KEY ?= $(if $(MAIN_CHECKOUT),$(MAIN_CHECKOUT),.)/../garmin-keys/developer_key
 KEY := $(patsubst ~/%,$(HOME)/%,$(DEV_KEY))
 
-# The device to simulate (must match one in the manifest): the epix Pro (Gen 2) 47 mm, the
-# watch the owner wears.
+# The device to simulate (must match one in the manifest): the epix Pro (Gen 2) 47 mm, one of
+# the two watches the development build is worn on.
 ## The product to build for, one of the manifest's
 DEVICE ?= epix2pro47mm
 

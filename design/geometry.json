@@ -3,16 +3,16 @@
   "sources": {
     "design/mock/index.html": "5cb339a67a18f71ab83e8bff7072410bd3c00272f08aa3827b572c295d94704d",
     "tools/export-geometry.js": "46630ac61957c844851c1157bd28a9aa84d045cfe40def28e3c2459c05757072",
-    "tools/export-geometry.py": "d5a23eb88d8044c1573008e66052e232835c1d84f00208de5d58bcff60018825",
-    "design/settings/geometric.json": "f7764ffaf80335751a904c18e4d409db2cbc7403ece733f00695d3411ef933b9",
+    "tools/export-geometry.py": "ae1dd4dd79f2b0ea208907949c24d342e3674f039eee13cc28fe2e528d415cb2",
+    "design/settings/abacus.json": "2cee8e5b713fabe852c9866aa8c259539415a3fd4a6c9b138eedca930f985a19",
     "design/settings/notation.json": "bbe89cfa917d1c7c3d3cc4fd54b73519f50983b253ca6f02f0e5db4c2a66ad45",
-    "design/settings/rounded-robotic.json": "667fefda5fbabb5ebc4b2e6b54c97af113b5d2a49b310744d0fd823e3584c5e6",
-    "design/settings/roundish-upright.json": "2d9d755fadcbcc55232aedeee9d709bac3838ed554463e7f894a3b58526370cf",
-    "design/settings/waisted-slanted.json": "ad249210a283e509b086bc8f5e142fe01fdad1594f02b64af71907303a99065a"
+    "design/settings/bricks.json": "9b0c0f6adb957ef03a4da2f675b10edc88710db21d0411c17a167dbe2b7cc7b9",
+    "design/settings/cushion.json": "7e6816adac4389fff38733e72d0972e7d81fa25cc033e8b08ff4aaa786af5739",
+    "design/settings/hourglass.json": "679ee797a8df2357d860926b85154e6ea5aa31694960682d01c2070fcb647018"
   },
   "designs": {
-    "geometric": {
-      "name": "Geometric",
+    "abacus": {
+      "name": "Abacus",
       "settings": {"dot":"disc","bar":"round","d":25,"w":17,"g":6,"s":16,"space":"mono","stand":"up","even":10,"slant":0,"lay":"line","ch":"#ffffff","cm":"#fe6a48","cb":"#000000"},
       "digits": [
         {"digit": 0, "width": 79, "elements": [
@@ -119,8 +119,8 @@
         ]}
       ]
     },
-    "rounded-robotic": {
-      "name": "Rounded Robotic",
+    "bricks": {
+      "name": "Bricks",
       "settings": {"dot":"square","bar":"round","d":30,"w":25,"g":3,"s":16,"space":"mono","stand":"up","even":10,"slant":0,"lay":"line","ch":"#ffffff","cm":"#fe902a","cb":"#000000"},
       "digits": [
         {"digit": 0, "width": 91, "elements": [
@@ -173,8 +173,8 @@
         ]}
       ]
     },
-    "roundish-upright": {
-      "name": "Roundish upright",
+    "cushion": {
+      "name": "Cushion",
       "settings": {"dot":"rsq","bar":"rrect","d":30,"w":25,"g":5,"s":30,"space":"var","stand":"up","even":10,"slant":0,"lay":"stack","ch":"#e3e3e3","cm":"#ff6600","cb":"#000000"},
       "digits": [
         {"digit": 0, "width": 30, "elements": [
@@ -227,8 +227,8 @@
         ]}
       ]
     },
-    "waisted-slanted": {
-      "name": "Waisted slanted",
+    "hourglass": {
+      "name": "Hourglass",
       "settings": {"dot":"disc","bar":"round","d":25,"w":23,"g":6,"s":16,"space":"mono","stand":"even","even":3,"slant":0,"lay":"line","ch":"#ffffff","cm":"#fe6a48","cb":"#000000"},
       "digits": [
         {"digit": 0, "width": 85, "elements": [

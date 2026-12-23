@@ -76,7 +76,7 @@ class CheckSettings(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_default_changed_in_the_code_alone(self):
-        self.change(OPTIONS, r'Designs\.WAISTED_SLANTED, Layout', 'Designs.NOTATION, Layout')
+        self.change(OPTIONS, r'Designs\.HOURGLASS, Layout', 'Designs.NOTATION, Layout')
         self.refused("Options.DEFAULTS' default")
 
     def test_a_default_changed_in_the_properties_alone(self):
@@ -100,8 +100,8 @@ class CheckSettings(unittest.TestCase):
         self.refused("Options.KEYS' order")
 
     def test_the_settings_in_another_order(self):
-        self.change(OPTIONS, r'\[DESIGN, LAYOUT,(.*?)\[Designs\.WAISTED_SLANTED, Layout\.LINE,',
-                    r'[LAYOUT, DESIGN,\1[Layout.LINE, Designs.WAISTED_SLANTED,')
+        self.change(OPTIONS, r'\[DESIGN, LAYOUT,(.*?)\[Designs\.HOURGLASS, Layout\.LINE,',
+                    r'[LAYOUT, DESIGN,\1[Layout.LINE, Designs.HOURGLASS,')
         self.refused("Options.KEYS' order", "Options.DEFAULTS' default")
 
     def test_a_value_left_out_of_the_phone(self):
@@ -125,7 +125,7 @@ class CheckSettings(unittest.TestCase):
         self.refused('layout: the labels')
 
     def test_a_design_without_its_label(self):
-        self.change(DESIGNS, r'WAISTED_SLANTED\n', 'WAISTED_SLANTED,\n        ROUNDISH\n')
+        self.change(DESIGNS, r'HOURGLASS\n', 'HOURGLASS,\n        SWAY\n')
         self.refused('design: the labels', 'design: Designs.NAMES')
 
     def test_an_enum_that_does_not_start_at_zero(self):

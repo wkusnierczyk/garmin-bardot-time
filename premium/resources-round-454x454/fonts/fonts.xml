@@ -3,12 +3,12 @@
     <!-- The stacked time's largest digits, Premium's alone, and FontMetrics in place of Lite's:
          Lite's fonts and these, each with the columns' numbers (premium/source/Columns.mc). -->
     <fonts>
-        <font id="GeometricLargest" filename="GeometricLargest.fnt" antialias="true"/>
+        <font id="AbacusLargest" filename="AbacusLargest.fnt" antialias="true"/>
         <font id="NotationLargest" filename="NotationLargest.fnt" antialias="true"/>
-        <font id="RoundedRoboticLargest" filename="RoundedRoboticLargest.fnt" antialias="true"/>
-        <font id="RoundishUprightLargest" filename="RoundishUprightLargest.fnt" antialias="true"/>
-        <font id="RoundishUprightLargestColumns" filename="RoundishUprightLargestColumns.fnt" antialias="true"/>
-        <font id="WaistedSlantedLargest" filename="WaistedSlantedLargest.fnt" antialias="true"/>
+        <font id="BricksLargest" filename="BricksLargest.fnt" antialias="true"/>
+        <font id="CushionLargest" filename="CushionLargest.fnt" antialias="true"/>
+        <font id="CushionLargestColumns" filename="CushionLargestColumns.fnt" antialias="true"/>
+        <font id="HourglassLargest" filename="HourglassLargest.fnt" antialias="true"/>
     </fonts>
     <jsonData id="FontMetrics" filename="metrics.json"/>
 </resources>

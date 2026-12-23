@@ -36,7 +36,7 @@ SCRIPT = os.path.join(ROOT, 'tools', 'export-geometry.js')
 SETTINGS = os.path.join(ROOT, 'design', 'settings')
 OUT = os.path.join(ROOT, 'design', 'geometry.json')
 # The designs exported: Lite's five (issue #17). Premium's join when it gets fonts.
-DESIGNS = ('geometric', 'notation', 'rounded-robotic', 'roundish-upright', 'waisted-slanted')
+DESIGNS = ('abacus', 'notation', 'bricks', 'cushion', 'hourglass')
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 
 

@@ -685,7 +685,7 @@ cmd_install() {
 # The statuses are install's until the send: a listing that failed or found no watch
 # is 2, and retried. From the send on every failure is 1 (AFTER_SEND, above), and
 # nothing is deleted: the file the send may have left is what is wanted, and one that
-# is not empty, or a second one, is for the owner to look at, not for this to guess at.
+# is not empty, or a second one, is for a person to look at, not for this to guess at.
 cmd_log() {
   name=$1
   case $name in

@@ -1,6 +1,6 @@
 # Development
 
-How to build, test and install BarDot Time. The [README](../README.md) has the short version.
+How to build, test and install BarDot Time, and how the work on it is tracked.
 
 ## Contents
 
@@ -14,6 +14,7 @@ How to build, test and install BarDot Time. The [README](../README.md) has the s
 - [Sideloading to the watch](#sideloading-to-the-watch)
 - [CI](#ci)
 - [Releases](#releases)
+- [Issues and pull requests](#issues-and-pull-requests)
 - [Layout](#layout)
 
 ## What you need
@@ -26,8 +27,8 @@ How to build, test and install BarDot Time. The [README](../README.md) has the s
   from `~/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg`, so it follows an SDK update
   with no edit. On Linux, or for another SDK, pass `SDK_BIN=/path/to/sdk/bin` (and `CIQ_HOME`, the
   directory holding `Devices/`, for `make sideload`, `make icons` and `make check-icons`).
-- A developer key, which every local build signs with; pass `DEV_KEY=/path/to/developer_key` to use
-  another.
+- A developer key, which every local build signs with: name yours in each `make` command that builds, with
+  `DEV_KEY=/path/to/developer_key`. Without one the build stops.
 - `make` and Python 3. For the fonts, always-on's picture and the launcher icons (`make fonts`, `make always-on`, `make icons`, and their
   checks in `make check`), Pillow 11.3.0 and
   [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1, in the
@@ -203,7 +204,8 @@ refused.
 - **A default:** `Options.DEFAULTS`, and the same number in `properties.xml`. For a setting of Premium's it is the
   first value, 0, the one Lite uses.
 - **A design's name, as the wearer sees it:** its string in `resources/strings/strings.xml`, which the phone,
-  the watch's menu and the tests read, and the tables in the README and in `docs/settings.md`.
+  the watch's menu and the tests read, and the tables in the README and in `docs/settings.md`. The code, the fonts and
+  the [saved design](../design/README.md#saved-designs) go by the same name.
 - **A theme:** its name and its row of colours in `source/utils/Themes.mc`, with its colours on black in `onBlack`
   if its background is not black, its string, its label in
   `Options.labels` and its `listEntry` on the phone. A value's place is what is stored, so add new ones at the
@@ -246,22 +248,22 @@ the square around it. At most, in per cent of the pixels, the same in both layou
 
 | Design | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|
-| Geometric | 4.6 | 4.6 | 4.6 | 4.7 | 4.8 | 3.3 | 3.5 |
+| Abacus | 4.6 | 4.6 | 4.6 | 4.7 | 4.8 | 3.3 | 3.5 |
 | Notation | 5.4 | 5.5 | 5.3 | 5.4 | 5.2 | 3.8 | 3.9 |
-| Rounded Robotic | 5.6 | 5.6 | 5.8 | 5.7 | 5.8 | 4.0 | 4.0 |
-| Roundish upright | 3.5 | 3.6 | 3.7 | 3.6 | 3.5 | 2.5 | 2.5 |
-| Waisted slanted | 4.0 | 4.1 | 4.0 | 4.1 | 4.1 | 2.9 | 3.0 |
+| Bricks | 5.6 | 5.6 | 5.8 | 5.7 | 5.8 | 4.0 | 4.0 |
+| Cushion | 3.5 | 3.6 | 3.7 | 3.6 | 3.5 | 2.5 | 2.5 |
+| Hourglass | 4.0 | 4.1 | 4.0 | 4.1 | 4.1 | 2.9 | 3.0 |
 
 Premium's columns, at the size of one line, light the same to a hundredth. Its largest digits, by their own
 pictures ([below](#premiums-largest-digits-in-always-on)), in the alignment that lights more:
 
 | Design | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|
-| Geometric | 6.8 | 7.0 | 6.8 | 6.7 | 6.8 | 8.0 | 7.6 |
+| Abacus | 6.8 | 7.0 | 6.8 | 6.7 | 6.8 | 8.0 | 7.6 |
 | Notation | 6.3 | 6.5 | 6.2 | 6.3 | 6.3 | 6.5 | 6.3 |
-| Rounded Robotic | 9.4 | 9.5 | 9.7 | 9.5 | 9.4 | 8.6 | 8.5 |
-| Roundish upright | 5.9 | 5.9 | 6.1 | 6.2 | 6.2 | 7.2 | 7.5 |
-| Waisted slanted | 6.2 | 6.2 | 6.1 | 6.1 | 6.1 | 7.7 | 7.4 |
+| Bricks | 9.4 | 9.5 | 9.7 | 9.5 | 9.4 | 8.6 | 8.5 |
+| Cushion | 5.9 | 5.9 | 6.1 | 6.2 | 6.2 | 7.2 | 7.5 |
+| Hourglass | 6.2 | 6.2 | 6.1 | 6.1 | 6.1 | 7.7 | 7.4 |
 
 No pixel is lit two minutes in a row: not in the day, on a 24- or a 12-hour clock, nor over midnight, nor if
 the digits stayed the same while the minutes went on. The pattern goes by the clock's minute, so after a clock
@@ -278,7 +280,7 @@ it would still get the safe scene.
 
 **The simulator's burn-in view** runs a day in about a minute: *Settings*, *Display Mode*, *Always-On*; then
 *File*, *View Screen Heat Map*, *Start*. Its *Time Display* setting picks the 12- or 24-hour clock. On the
-epix Pro (Gen 2) 47 mm it found no burn-in in Rounded Robotic, the design that lights the most, in either
+epix Pro (Gen 2) 47 mm it found no burn-in in Bricks, the design that lights the most, in either
 layout: at most 3.3 % of a white screen's light in the Orange theme, and 3.5 % in Paper, the brightest. It
 checks the light alone on such a watch: with the pattern made to stand still, so that the same pixels stay
 lit, it found nothing either, and reported a burn-in only once the screen was all but white. So how long a
@@ -287,9 +289,9 @@ pixel stays lit rests on the count above.
 ### Premium's largest digits in always-on
 
 Larger digits need a longer period, which `Mesh.period` alone chooses. With 1 pixel lit in 2, the largest digits
-of Geometric and Rounded Robotic would light up to 10.5 and 14.6 % of a round screen, over the limit of 10, so for
+of Abacus and Bricks would light up to 10.5 and 14.6 % of a round screen, over the limit of 10, so for
 *Largest* 1 pixel in 3 is lit, and the pattern takes three minutes to come round. On a rectangular screen the digits
-fill more of it, and there Rounded Robotic, the design with the most ink, would still light 11 %: so on those screens it has 1 in 4. No pixel is lit two
+fill more of it, and there Bricks, the design with the most ink, would still light 11 %: so on those screens it has 1 in 4. No pixel is lit two
 minutes in a row at any of them.
 
 `premium/source/LargestMesh.mc` has the two periods and their pictures, `Mesh3` and `Mesh4`. They are in
@@ -449,6 +451,16 @@ either or both, to be chosen at the latest before adding a collaborator:
 - a **required reviewer** on the `release` environment (*Settings*, *Environments*, `release`): the
   `signed bundle` job then waits for an approval before it gets the key, at every release;
 - a **tag ruleset** restricting who may create `v*` tags (*Settings*, *Rules*, *Rulesets*).
+
+## Issues and pull requests
+
+Work is tracked in [issues](https://github.com/wkusnierczyk/garmin-bardot-time/issues), one branch and one pull request per
+issue.
+
+- **Milestones.** `Lite X.Y.Z` holds what that release ships. `Lite` and `Premium` hold what is wanted but not yet
+  scheduled.
+- **Labels.** Each issue has a type, `category:`, `urgency:`, `importance:`, `edition:` and `progress:`. `release:X.Y.Z`
+  marks the work for a release.
 
 ## Layout
 

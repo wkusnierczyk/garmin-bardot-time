@@ -18,7 +18,7 @@
 # version. Every tag gives each released edition a new version: its manifest must be
 # at the tag's version, so no bundle is ever signed again, from newer code, under the
 # name of one already in the store. A change to the tooling alone waits for the next
-# release, or is not tagged. Uploading to the store is the owner's, and outside this
+# release, or is not tagged. Uploading to the store is done by hand, outside this
 # workflow.
 #
 # Why the real key here, when CI signs with a throwaway. monkeyc signs, it
@@ -97,7 +97,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # A release is main's head after the owner fast-forwards main to the release
+      # A release is main's head after main is fast-forwarded to the release
       # branch, dev-<version>, so the tagged commit must
       # be on main. A tag on dev-<version> before the fast-forward, or on any other
       # commit, would sign a bundle of a commit main does not have.

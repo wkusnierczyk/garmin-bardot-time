@@ -8,11 +8,11 @@
     <!-- The settings, on the phone and in the watch's menu, in Options' order. A value's id is its
          setting's prefix and its name in the code, which tools/check-settings.py checks. -->
     <string id="SettingDesign">Design</string>
-    <string id="DesignGeometric">Geometric</string>
+    <string id="DesignAbacus">Abacus</string>
     <string id="DesignNotation">Notation</string>
-    <string id="DesignRoundedRobotic">Rounded Robotic</string>
-    <string id="DesignRoundishUpright">Roundish upright</string>
-    <string id="DesignWaistedSlanted">Waisted slanted</string>
+    <string id="DesignBricks">Bricks</string>
+    <string id="DesignCushion">Cushion</string>
+    <string id="DesignHourglass">Hourglass</string>
 
     <string id="SettingLayout">Layout</string>
     <string id="LayoutLine">One line</string>

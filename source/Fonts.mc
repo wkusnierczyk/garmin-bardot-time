@@ -16,11 +16,11 @@ module Fonts {
     // by its metrics.
     function id(design as Number) as ResourceId {
         var ids = [
-            Rez.Fonts.Geometric,
+            Rez.Fonts.Abacus,
             Rez.Fonts.Notation,
-            Rez.Fonts.RoundedRobotic,
-            Rez.Fonts.RoundishUpright,
-            Rez.Fonts.WaistedSlanted
+            Rez.Fonts.Bricks,
+            Rez.Fonts.Cushion,
+            Rez.Fonts.Hourglass
         ];
         return ids[design] as ResourceId;
     }

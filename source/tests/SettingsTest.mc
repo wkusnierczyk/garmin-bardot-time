@@ -179,7 +179,7 @@ class SettingsTest {
         var screen = System.getDeviceSettings();
         var width = screen.screenWidth;
         var height = screen.screenHeight;
-        var face = new Face(new Settings(Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE));
+        var face = new Face(new Settings(Designs.ABACUS, Layout.LINE, Themes.ORANGE));
         var digits = [2, 3, 4, 7] as Array<Number>;
         for (var design = 0; design < Designs.COUNT; design++) {
             for (var layout = Layout.LINE; layout <= Layout.STACKED; layout++) {
@@ -212,7 +212,7 @@ class SettingsTest {
         Test.assertMessage(before.fonts[0] == after.fonts[0], "the same font");
         face.use(new Settings(Designs.NOTATION, Layout.LINE, Themes.PAPER));
         Test.assertMessage(before.fonts[0] == draw(face, 280, 280, digits).fonts[0], "the same for the other layout");
-        face.use(new Settings(Designs.GEOMETRIC, Layout.LINE, Themes.PAPER));
+        face.use(new Settings(Designs.ABACUS, Layout.LINE, Themes.PAPER));
         Test.assertMessage(before.fonts[0] != draw(face, 280, 280, digits).fonts[0], "another for another design");
         return true;
     }
@@ -222,10 +222,10 @@ class SettingsTest {
     static function aChangeOnThePhoneReachesTheFace(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
         var app = Application.getApp() as App;
-        StoredSettings.write([Designs.GEOMETRIC, Layout.STACKED, Themes.ORANGE]);
+        StoredSettings.write([Designs.ABACUS, Layout.STACKED, Themes.ORANGE]);
         var face = app.getInitialView()[0] as Face;
         var before = draw(face, 280, 280, [1, 2, 3, 4]);
-        StoredSettings.write([Designs.GEOMETRIC, Layout.STACKED, Themes.PAPER]);
+        StoredSettings.write([Designs.ABACUS, Layout.STACKED, Themes.PAPER]);
         app.onSettingsChanged();
         var after = draw(face, 280, 280, [1, 2, 3, 4]);
         stored.restore();

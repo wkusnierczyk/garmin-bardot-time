@@ -27,7 +27,7 @@ face installed over USB rather than from the store has its settings on the watch
 
 | Setting | Edition | Values | Default |
 |:--|:--|:--|:--|
-| Design | Lite, Premium | Geometric, Notation, Rounded Robotic, Roundish upright, Waisted slanted | Waisted slanted |
+| Design | Lite, Premium | Abacus, Notation, Bricks, Cushion, Hourglass | Hourglass |
 | Layout | Lite, Premium | One line, Stacked | One line |
 | Theme | Lite, Premium | Orange, Ice, Meadow, Dusk, Paper | Orange |
 | Stacked colours | Premium | By row, By column | By row |
@@ -49,11 +49,11 @@ come from the [theme](#theme).
 
 | Design | Looks |
 |:--|:--|
-| Geometric | straight bars and round dots |
+| Abacus | straight bars and round dots |
 | Notation | thin bars and tilted, oval dots, like notes on their stems |
-| Rounded Robotic | thick, straight bars and square dots |
-| Roundish upright | bars narrow in the middle, and square dots with rounded corners |
-| Waisted slanted | bars narrower in the middle and round dots, leaning slightly to the right |
+| Bricks | thick, straight bars and square dots |
+| Cushion | bars narrow in the middle, and square dots with rounded corners |
+| Hourglass | bars narrower in the middle and round dots, leaning slightly to the right |
 
 ## Layout
 
@@ -123,7 +123,7 @@ the watch turns the screen off there, the face shows nothing.
   dotted. The black and the lit pixels swap each minute, so that no pixel is lit two minutes in a row. This is
   what protects the screen from burn-in.
 - **In Premium's Largest size only every third pixel is lit**, since so large a time lights more of the screen, and
-  in Rounded Robotic on a rectangular watch every fourth. They take turns each minute too. So the largest digits are
+  in Bricks on a rectangular watch every fourth. They take turns each minute too. So the largest digits are
   dimmer in always-on than those of one line.
 - **The background is always black.** The themes on black keep their colours. In **Paper**, whose own background is
   white, the black digits turn white and the blue ones a lighter blue, `#55AAFF`.

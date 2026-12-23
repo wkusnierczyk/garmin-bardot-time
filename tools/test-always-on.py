@@ -23,7 +23,7 @@ from PIL import Image
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROUND, SQUARE, MIP = ('round', 416, 416), ('rectangle', 320, 360), ('round', 280, 280)
 # Without the mesh this design lights more than 10 % of a round screen.
-HEAVIEST = 'RoundedRobotic'
+HEAVIEST = 'Bricks'
 
 
 def load():
@@ -99,12 +99,12 @@ class Counting(unittest.TestCase):
         self.assertEqual({(name, layout) for screen, name, layout, period in seen if period == 2 and screen == ROUND},
                          {(self.tool.fonts.font_id(d), 'Columns') for d in self.tool.fonts.DESIGNS})
         self.assertEqual({name for screen, name, _, period in seen if period == 4 and screen == SQUARE},
-                         {'RoundedRoboticLargest', 'RoundedRoboticLargestColumns'})
+                         {'BricksLargest', 'BricksLargestColumns'})
         self.assertFalse([1 for screen, _, _, period in seen if period == 4 and screen == ROUND])
 
     def test_a_grey_pixel_counts_as_lit(self):
-        font = font_of(self.tool, ROUND, 'WaistedSlanted')
-        home = os.path.join(self.tool.ROOT, 'resources-round-416x416', 'fonts', 'WaistedSlanted.png')
+        font = font_of(self.tool, ROUND, 'Hourglass')
+        home = os.path.join(self.tool.ROOT, 'resources-round-416x416', 'fonts', 'Hourglass.png')
         with Image.open(home) as sheet:
             data = sheet.tobytes()
         self.assertGreater(sum(0 < v < 255 for v in data), 0)
@@ -263,7 +263,7 @@ class Refusals(unittest.TestCase):
         code, out = self.check()
         self.assertIn('PROBLEM', code)
         self.assertRegex(out, rf'FAIL  {screen}, Premium: at most 1\d\.\d+ % of the pixels lit'
-                              rf' \(RoundedRoboticLargest\w*, \w+, 1 in {period},')
+                              rf' \(BricksLargest\w*, \w+, 1 in {period},')
         self.assertNotRegex(out, 'FAIL .*Lite')
 
     def test_the_largest_digits_with_lite_s_period_are_refused(self):
@@ -280,7 +280,7 @@ class Refusals(unittest.TestCase):
         self.over('rectangle-320x360', 3)
 
     def test_another_design_than_the_densest_with_the_longer_period_is_refused(self):
-        self.edit(self.LARGEST, 'Designs.ROUNDED_ROBOTIC;', 'Designs.GEOMETRIC;')
+        self.edit(self.LARGEST, 'Designs.BRICKS;', 'Designs.ABACUS;')
         self.over('rectangle-320x360', 3)
 
     def test_a_rectangular_screen_without_the_longer_period_s_picture_is_refused(self):

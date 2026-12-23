@@ -75,7 +75,7 @@ class MeshTest {
         var width = screen.screenWidth;
         var height = screen.screenHeight;
         var times = [[0, 0, 0, 0], [1, 1, 1, 1], [2, 0, 5, 0], [2, 3, 3, 3], [1, 8, 1, 7]] as Array<Array<Number>>;
-        var face = new Face(new Settings(Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE));
+        var face = new Face(new Settings(Designs.ABACUS, Layout.LINE, Themes.ORANGE));
         for (var design = 0; design < Designs.COUNT; design++) {
             var metrics = Fonts.metrics(design);
             for (var layout = Layout.LINE; layout <= Layout.STACKED; layout++) {
@@ -129,8 +129,8 @@ class MeshTest {
         for (var theme = 0; theme < Themes.COLOURS.size(); theme++) {
             var a = theme == Themes.PAPER ? 0xFFFFFF : Themes.COLOURS[theme][0];
             var b = theme == Themes.PAPER ? 0x55AAFF : Themes.COLOURS[theme][1];
-            assertColours(new Settings(Designs.GEOMETRIC, Layout.LINE, theme), [a, a, b, b]);
-            assertColours(new Settings(Designs.GEOMETRIC, Layout.STACKED, theme), [a, a, b, b]);
+            assertColours(new Settings(Designs.ABACUS, Layout.LINE, theme), [a, a, b, b]);
+            assertColours(new Settings(Designs.ABACUS, Layout.STACKED, theme), [a, a, b, b]);
         }
         return true;
     }
@@ -149,9 +149,9 @@ class MeshTest {
         var digits = [2, 3, 4, 7] as Array<Number>;
         var face = new Face(new Settings(Designs.NOTATION, Layout.LINE, Themes.ORANGE));
         var before = draw(face, 416, 416, digits, 47);
-        face.use(new Settings(Designs.GEOMETRIC, Layout.STACKED, Themes.PAPER));
+        face.use(new Settings(Designs.ABACUS, Layout.STACKED, Themes.PAPER));
         var after = draw(face, 416, 416, digits, 47);
-        var metrics = Fonts.metrics(Designs.GEOMETRIC);
+        var metrics = Fonts.metrics(Designs.ABACUS);
         Test.assertMessage(before.fonts[0] != after.fonts[0], "the new design's font");
         SettingsTest.assertSame(after.places, Layout.place(Layout.STACKED, 416, 416, metrics, digits, new [8] as Array<Number>));
         SettingsTest.assertSame(after.colours as Array<Number>, [0xFFFFFF, 0xFFFFFF, 0x55AAFF, 0x55AAFF]);
