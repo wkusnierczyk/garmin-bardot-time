@@ -159,9 +159,43 @@ DEVICE_LOG := $(APP).TXT
 # is never committed.
 SIDELOADS := .dev/sideloads
 GIT := git -c safe.directory="$(CURDIR)"
-SIDELOAD_COMMIT = $(shell commit=$$($(GIT) rev-parse HEAD 2>/dev/null | cut -c1-7); \
+
+# The settings' About page shows the version installed on the watch and the commit it was built
+# from (#8), and an app can read neither for itself: Connect IQ has no call for its version, and
+# the manifest's never reaches the .prg. So every build first writes both into a string
+# resource, STAMP, whose directory each edition's jungle puts last on its resource path, so
+# that it replaces the Unknown fallbacks in resources/strings. From Matrix Time's
+# (wkusnierczyk/garmin-matrix-time#181), one directory per edition, since their versions differ.
+#
+# The commit is the first seven hex digits of HEAD, cut rather than git's --short, whose length
+# grows with the repository, with -dirty after it when the tree differs from that commit. The
+# commit rather than the day, so that a build is a function of its commit. APP_COMMIT can be
+# given on the command line, for a build in a copy with no .git (make check-lite); so a recipe
+# reads it from its environment and checks its shape with case, which matches the whole
+# value. APP_VERSION can be spliced in: it is override, and only ever digits and dots.
+#
+# The stamp is written beside its place and renamed into it, so that two builds run in
+# parallel never read a half-written one.
+STAMP := $(EDITION)/resources-stamp/strings/stamp.xml
+APP_COMMIT := $(shell commit=$$($(GIT) rev-parse HEAD 2>/dev/null | cut -c1-7); \
   test -z "$$commit" || { test -z "$$($(GIT) status --porcelain 2>/dev/null)" && echo "$$commit" || \
   echo "$$commit-dirty"; })
+export APP_COMMIT
+# Spelt out: a range such as [a-f] matches capitals too in some locales, macOS's among them.
+HEXDIGIT := [0123456789abcdef]
+HEX := $(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)
+define stamp
+@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
+@test -n "$$APP_COMMIT" || { echo "No git commit to stamp into the About page: build from a git checkout, or pass APP_COMMIT."; exit 1; }
+@case "$$APP_COMMIT" in $(HEX) | $(HEX)-dirty) ;; *) \
+  printf 'APP_COMMIT must be seven hex digits, with -dirty or not, not "%s".\n' "$$APP_COMMIT"; exit 1 ;; esac
+@mkdir -p $(dir $(STAMP)) && printf '%s\n' \
+  '<!-- Written by make before every build; see STAMP in the Makefile. -->' \
+  '<resources>' \
+  '    <string id="AppVersion">$(APP_VERSION)</string>' \
+  "    <string id=\"AppCommit\">$$APP_COMMIT</string>" \
+  '</resources>' > $(STAMP).$$$$ && mv -f $(STAMP).$$$$ $(STAMP)
+endef
 
 # TCP port the Connect IQ simulator listens on. Probing the port reports that the
 # simulator is accepting connections, which is what monkeydo needs -- the app being
@@ -231,6 +265,7 @@ all: build
 build:
 	$(require_sdk)
 	$(require_key)
+	$(stamp)
 	@echo "Building $(EDITION) for $(DEVICE)..."
 	@$(MONKEYC) $(BUILD_FLAGS) -o "$(OUTPUT)"
 	@echo "Build complete: $(OUTPUT)"
@@ -296,6 +331,7 @@ run: build sim
 test: sim
 	$(require_sdk)
 	$(require_key)
+	$(stamp)
 	@echo "Running Unit Tests..."
 	@$(MONKEYC) $(TEST_FLAGS) -o test_build.prg
 	@echo "Loading tests into simulator..."
@@ -376,7 +412,7 @@ sideload:
 	  exit 1; }; \
 	$(SUBMAKE) --no-print-directory build DEVICE=$$watch && \
 	tools/sideload.sh retry "$(TRIES)" "$(BACKOFF)" install "$(OUTPUT)" || exit 1; \
-	kept=$(SIDELOADS)/$(APP)-$(or $(SIDELOAD_COMMIT),unknown)-$$watch; mkdir -p $(SIDELOADS) && \
+	kept=$(SIDELOADS)/$(APP)-$(APP_COMMIT)-$$watch; mkdir -p $(SIDELOADS) && \
 	  cp "$(OUTPUT)" "$$kept.prg" && \
 	  { test ! -f "$(OUTPUT).debug.xml" || cp "$(OUTPUT).debug.xml" "$$kept.prg.debug.xml"; } && \
 	  echo "Kept as sent: $$kept.prg, with its map of crash addresses, if the build wrote one." || { \
@@ -429,6 +465,7 @@ export: check-manifests
 	@rm -f $(EXPORT)
 	$(require_sdk)
 	$(require_key)
+	$(stamp)
 	@echo "Exporting $(EXPORT) for every product in $(MANIFEST)..."
 	@rm -rf "$(EXPORT_STAGE)" && mkdir -p "$(EXPORT_STAGE)"
 	@{ $(MONKEYC) $(EXPORT_FLAGS) -o "$(EXPORT_STAGE)/$(APP).iq"; echo "$(EXPORT_STATUS)$$?"; } | awk -v s='$(EXPORT_STATUS)' '\
@@ -565,7 +602,8 @@ check-tracked:
 
 ## Remove every build output
 clean:
-	@rm -Rf BarDotTime.prg BarDotTimePremium.prg BarDotTime*-settings.json test_build* *.debug.xml bin/ deploy/ gen/ internal-mir/ external-mir/ export/
+	@rm -Rf BarDotTime.prg BarDotTimePremium.prg BarDotTime*-settings.json test_build* *.debug.xml bin/ deploy/ gen/ internal-mir/ external-mir/ export/ \
+	  lite/resources-stamp premium/resources-stamp
 	@echo "Clean complete."
 
 # The help is the "## " line above each target and each ?= variable, so a description

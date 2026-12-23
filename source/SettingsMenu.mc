@@ -1,0 +1,71 @@
+using Toybox.Application;
+using Toybox.WatchUi;
+
+import Toybox.Lang;
+
+
+// The settings on the watch, what App.getSettingsView returns in both editions: the watch's own
+// menu, a row per setting in Options' order, its value under its name, and About last. Select steps
+// a setting to its next value. The phone and the watch read and write the same properties. After
+// Matrix Time's and Zipper Time's.
+class SettingsMenu extends WatchUi.Menu2 {
+
+    function initialize() {
+        Menu2.initialize({:title => Application.loadResource(Rez.Strings.AppName) as String});
+        for (var i = 0; i < Options.KEYS.size(); i++) {
+            var key = Options.KEYS[i];
+            addItem(new WatchUi.MenuItem(Application.loadResource(Options.name(key)) as String, labelOf(key), key, null));
+        }
+        // Its line says that it leads to a page, where every row above it has a value.
+        addItem(new WatchUi.MenuItem(Application.loadResource(Rez.Strings.AboutTitle) as String,
+            Application.loadResource(Rez.Strings.AboutSubLabel) as String, About.ID, null));
+    }
+
+    // The name of the value the face draws by, which is not always the one stored (Options.value).
+    static function labelOf(key as String) as String {
+        return Application.loadResource(Options.labels(key)[Options.value(key)]) as String;
+    }
+
+    // Every row's value again, after a change made here, or on the phone while the menu is open.
+    function refresh() as Void {
+        for (var i = 0; i < Options.KEYS.size(); i++) {
+            var item = getItem(i);
+            if (item != null) {
+                item.setSubLabel(labelOf(Options.KEYS[i]));
+            }
+        }
+    }
+
+    // The page a row opens, or null for a setting. Apart from the delegate's onSelect so that a
+    // test can check it: a watch face's tests may not push a view.
+    static function pageFor(id as String) as [WatchUi.Views, WatchUi.InputDelegates] or Null {
+        return id.equals(About.ID) ? [new AboutView(), new AboutDelegate()] : null;
+    }
+
+}
+
+
+class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
+
+    function initialize() {
+        Menu2InputDelegate.initialize();
+    }
+
+    function onSelect(item as WatchUi.MenuItem) as Void {
+        var id = item.getId() as String;
+        var page = SettingsMenu.pageFor(id);
+        if (page != null) {
+            WatchUi.pushView(page[0], page[1], WatchUi.SLIDE_LEFT);
+            return;
+        }
+        Options.step(id);
+        // The system calls onSettingsChanged for a change from the phone alone. It tells the face,
+        // and this menu.
+        (Application.getApp() as App).onSettingsChanged();
+    }
+
+    function onBack() as Void {
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+    }
+
+}

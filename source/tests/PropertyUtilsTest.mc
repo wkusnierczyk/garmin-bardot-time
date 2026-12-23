@@ -4,16 +4,15 @@ using Toybox.Test;
 import Toybox.Lang;
 
 
-// The helper is scaffolding for the settings work (#8), copied from Matrix Time, where it is
-// covered the same way. Nothing calls it yet. It is covered here all the same, because its
-// documented contract is exactly what wkusnierczyk/garmin-matrix-time#91 found it could not
-// honour: with no property table compiled in, Properties.getValue does not raise the
-// InvalidKeyException the try/catch is written for -- it fails a level lower down, with a
-// system error no catch clause sees, and the app goes down with it.
+// getPropertyElseDefault, which every setting is read through, copied from Matrix Time and covered
+// as it is there. Its documented contract is exactly what wkusnierczyk/garmin-matrix-time#91 found
+// it could not honour: with no property table compiled in, Properties.getValue does not raise the
+// InvalidKeyException the try/catch is written for -- it fails a level lower down, with a system
+// error no catch clause sees, and the app goes down with it.
 //
-// So these tests do not really test PropertyUtils.mc: they test that the resource
+// So the first two tests do not really test PropertyUtils.mc: they test that the resource
 // resources/properties/properties.xml is there and declares a property. Delete it, or empty
-// it out, and both tests below report ERROR rather than FAIL, because what they run into is
+// it out, and both report ERROR rather than FAIL, because what they run into is
 // not an assertion but the uncatchable failure itself (wkusnierczyk/garmin-matrix-time#93).
 (:test)
 class PropertyUtilsTest {
@@ -44,6 +43,26 @@ class PropertyUtilsTest {
             value instanceof Lang.Number,
             "the schema marker '" + MARKER + "' is declared and readable, but got: " + value);
         logger.debug("the property table is present: " + MARKER + " = " + value);
+        return true;
+    }
+
+
+    (:test)
+    static function aValueOfTheListIsKept(logger as Test.Logger) as Boolean {
+        Test.assertEqual(PropertyUtils.choice(0, 1, 3), 0);
+        Test.assertEqual(PropertyUtils.choice(2, 1, 3), 2);
+        return true;
+    }
+
+
+    // What a phone's app, another version or a damaged table could leave there.
+    (:test)
+    static function anythingElseReadsAsTheDefault(logger as Test.Logger) as Boolean {
+        var wrong = [null, -1, 3, 2147483647, "2", "", 2.0, 2l, 2.0d, true, [2]] as Array<Properties.ValueType or Null>;
+        for (var i = 0; i < wrong.size(); i++) {
+            Test.assertEqualMessage(PropertyUtils.choice(wrong[i], 1, 3), 1, "value " + i + ": " + wrong[i]);
+        }
+        Test.assertEqualMessage(PropertyUtils.getChoice("noSuchProperty", 1, 3), 1, "a missing key");
         return true;
     }
 
