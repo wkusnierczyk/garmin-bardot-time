@@ -43,8 +43,8 @@ The recommendation rests on what was measured: fidelity, build size and heap.
 - **The cost of a font** is that it cannot change by a parameter: each lean, weight or always-on variant is
   another font, per screen.
 
-Lite keeps each design's saved lean, and a lean setting, if any, is Premium's (#17). So Lite needs one font
-per design and screen. **If lean becomes a setting at all**, reconsider for that edition: a few
+Lite keeps each design's saved lean, so it needs one font per design and screen. **Premium gets lean as a setting,
+of any angle, later** (#17); reconsider then for that edition: a few
 fixed leans multiply the fonts (6 designs × 3 leans × 2 for always-on is 36 fonts, about 45 to 160 KB a device
 build), against cached polygons at 17 to 45 KB of heap (see [A mix](#a-mix)).
 
@@ -304,7 +304,7 @@ Two code paths are not worth it now *(assumed)*. Primitives serve two of the 20 
 font serves those two as well, with the same edges and 0.6 KB of heap. Whether primitives would draw them faster
 is unmeasured (see [Draw cost](#draw-cost)).
 
-The case for code is lean as a setting, which only Premium may have (#17):
+The case for code is lean as a setting, which only Premium gets, later and with any angle (#17):
 
 - **Fixed leans as fonts.** Every lean is a font per design and screen, and an always-on variant doubles it. With
   the measured 1.2 to 4.4 KB a font, 6 designs × 3 leans × 2 come to 36 fonts, about 45 to 160 KB in each device's
@@ -314,7 +314,7 @@ The case for code is lean as a setting, which only Premium may have (#17):
   draw the time, at 17 to 45 KB of heap with their data, and fonts would serve nothing else.
 - **`drawBitmap2` with a shear** might lean one font's glyphs at run time; not tried.
 
-Which of these, if any, is for #2 and #17 to decide with the bench build's figures.
+Which of these Premium uses is still to be decided, with the bench build's figures.
 
 ## Open
 
@@ -325,8 +325,8 @@ Needs a watch:
   The counts above leave the native work out, which only the watch can time. Not built yet.
 - **On a fēnix 7X, if one is at hand**: how the font's edges look in colour on the real MIP screen.
 
-Decided since, on #17: Premium gets a lean setting, later, with any angle. So its leaning digits cannot all be fonts, and
-how to draw them is weighed in [A mix](#a-mix).
+Decided since, on #17: Premium gets a lean setting, later, with any angle. How to draw it is still open; the ways are
+weighed in [A mix](#a-mix).
 
 Not measured: the graphics pool a font takes on the watch; `drawBitmap2` with a shear as a way to lean one font at
 run time.

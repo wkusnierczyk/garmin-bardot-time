@@ -316,6 +316,7 @@ For the first release, 0.1.0:
 - **Spacing and alignment** (#21). Gaps are measured ink to ink, with a digit gap per design; the stacked rows share a centre line, and Premium can line them up in columns instead ([Reading and ambiguity](#reading-and-ambiguity), [Spacing](../docs/fonts.md#spacing)).
 - **Screens** (#5, #18). 68 watches, AMOLED and 64-colour MIP, round and rectangular, from 260 px up ([Devices](devices.md#what-was-decided)). Where a design leaves white between two parts of a digit, at least one clean pixel of it stays on every screen ([Whole pixels](../docs/fonts.md#whole-pixels)).
 - **Legibility** (#4). All five designs are readable on both reference screens, on a mock-up at real size ([Legibility](#legibility)).
+- **Script styles** (#2). None of the five designs uses the strokes of a [script style](#notes-on-the-script-styles), so the review those styles need (#16) is not needed for 0.1.0.
 - **Rendering** (#3). Bitmap fonts made from the mock's geometry, one per design and resolution ([Rendering](rendering.md)).
 
 ## Open questions

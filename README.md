@@ -16,7 +16,7 @@ The face shows the hours and the minutes, and nothing else: the hours always wit
 
 ## What you can choose
 
-In the Connect IQ app on the phone, and on the watch from the face's *Customize* menu:
+You change the settings on the watch, from the face's *Customize* menu, or in the Connect IQ app on the phone. A face copied over USB has its settings on the watch alone.
 
 | Setting | Values | Default |
 |:--|:--|:--|
@@ -24,11 +24,13 @@ In the Connect IQ app on the phone, and on the watch from the face's *Customize*
 | Layout | One line, Stacked | One line |
 | Theme | Orange, Ice, Meadow, Dusk, Paper | Orange |
 
-- **The design** is how the bars and dots are drawn: Hourglass has bars narrow in the middle and round dots, Abacus straight bars and round dots, Notation thin bars and tilted, oval dots, Bricks thick bars and square dots, and Cushion bars narrow in the middle and rounded squares.
+- **The design** is how the bars and dots are drawn: Hourglass has bars narrow in the middle and round dots, Abacus straight bars and round dots, Notation thin bars and tilted, oval dots, Bricks thick bars and square dots, and Cushion bars narrow in the middle and rounded squares, as in the picture below.
 - **The layout** puts the minutes beside the hours, or below them.
 - **The theme** is two digit colours and a background, and goes with any design. Four are on black; Paper is on white.
 
-[Settings](docs/settings.md) describes each one, and the *About* page at the end of the watch's menu.
+![The ten digits in Abacus, Notation, Bricks, Cushion and Hourglass](design/images/designs.svg)
+
+[Settings](docs/settings.md) describes each setting, and the *About* page at the end of the watch's menu.
 
 **Always-on.** With the watch's always-on display set, an AMOLED watch keeps showing the time while your wrist is down: dimmer, in the same place, in the same design, layout and colours, but always on black, where Paper's black digits turn white and its blue ones lighter ([Always-on](docs/settings.md#always-on)). A memory-in-pixel (MIP) screen shows the whole face at all times.
 
@@ -41,18 +43,21 @@ Lite's menu on the watch lists Premium's three settings too, marked *Premium*; t
 
 ## Watches
 
-68 watches: every colour one with Connect IQ 5.0 or newer and a screen of at least 260 px, round or rectangular, AMOLED or MIP, except the Instinct Crossover AMOLED. Among them are the fēnix 7, 8 and 9, the epix (Gen 2) and epix Pro, the Forerunner 165, 255, 265, 570, 955, 965 and 970, the Venu 2, 3, 4, Sq 2 and X1, the vívoactive 5 and 6, the Enduro 3 and the Instinct 3 AMOLED. [Devices](docs/devices.md) has the full list, and what is left out.
+68 watches: every colour one with Connect IQ 5.0 or newer and a screen of at least 260 px, round or rectangular, AMOLED or MIP, except the Instinct Crossover AMOLED. Among them are the fēnix 7, 8 and 9, the epix (Gen 2) and epix Pro, the Forerunner 165, 255, 265, 570, 955, 965 and 970, the Venu 2, 3, 4, Sq 2 and X1, the vívoactive 5 and 6, the Enduro 3 and the Instinct 3 AMOLED. The smaller fēnix 7S and 7S Pro, and the Forerunner 255S and 255S Music, are not: their screens are under 260 px. [Devices](docs/devices.md) has the full list, and what is left out.
 
 ## Build
 
-You need [Git LFS](https://git-lfs.com/), installed before cloning, the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) with the devices' definitions, and a developer key ([in detail](docs/development.md#what-you-need)).
+You need [Git LFS](https://git-lfs.com/), installed before cloning, the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) with the devices' definitions, a developer key and, to install on a watch, `libmtp` (`brew install libmtp`) ([in detail](docs/development.md#what-you-need)).
 
 ```bash
 git clone https://github.com/wkusnierczyk/garmin-bardot-time.git
 cd garmin-bardot-time
-make run                      # build Lite for the epix Pro (Gen 2) 47 mm, into the simulator
-make sideload                 # build it for the watch connected over USB, and install it there
-make help                     # every target and variable
+# build Lite for the epix Pro (Gen 2) 47 mm, into the simulator
+make run DEV_KEY=/path/to/developer_key
+# build it for the watch connected over USB, and install it there
+make sideload DEV_KEY=/path/to/developer_key
+# every target and variable
+make help
 ```
 
 ## More

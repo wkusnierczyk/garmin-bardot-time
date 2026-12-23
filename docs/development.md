@@ -26,8 +26,8 @@ How to build, test and install BarDot Time, and how the work on it is tracked.
   from `~/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg`, so it follows an SDK update
   with no edit. On Linux, or for another SDK, pass `SDK_BIN=/path/to/sdk/bin` (and `CIQ_HOME`, the
   directory holding `Devices/`, for `make sideload`, `make icons` and `make check-icons`).
-- A developer key, which every local build signs with; pass `DEV_KEY=/path/to/developer_key` to use
-  another.
+- A developer key, which every local build signs with: name yours in each `make` command that builds, with
+  `DEV_KEY=/path/to/developer_key`. Without one the build stops.
 - `make` and Python 3. For the fonts, always-on's picture and the launcher icons (`make fonts`, `make always-on`, `make icons`, and their
   checks in `make check`), Pillow 11.3.0 and
   [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1, in the

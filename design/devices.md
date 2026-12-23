@@ -185,10 +185,10 @@ out the Crossover changes no resolution.)* A build carries its own resolution's 
 carries 5 Lite fonts (10 with always-on) whatever the set. What grows with the set is generation time, the
 checks, and the screens to look at.
 
-**Premium's adjustments** (any lean, dot size, bar width, spacing; #17) cannot be fonts, which are fixed
+**Premium's adjustments** (any lean, dot size, bar width, spacing; #17) do not suit fonts, which are fixed
 shapes; [Rendering](rendering.md#a-mix) weighs drawing those in code. If Premium draws in code, its shapes are in
-design units and cost nothing per resolution; only its saved designs as fonts would *(assumed)*. That is
-#2's and #17's to settle, not this note's.
+design units and cost nothing per resolution; only its saved designs as fonts would *(assumed)*. How Premium
+draws them is still open.
 
 Besides fonts, a resolution costs:
 
