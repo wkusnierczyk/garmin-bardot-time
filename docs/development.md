@@ -70,7 +70,8 @@ monkeyc -f "monkey.jungle;premium.jungle" ...    # Premium: manifest-premium.xml
 ```
 
 Premium adds `premium/source` to the source path and `premium/resources-base` to the resource path,
-whose `AppName` gives it its own name on the watch. A declaration annotated `(:premium)` is compiled
+whose `AppName` gives it its own name on the watch, and for each screen `premium/resources-<screen>`, with the
+fonts of its largest digits ([The digits' fonts](fonts.md#premiums-largest-digits)). A declaration annotated `(:premium)` is compiled
 into Premium alone, and one annotated `(:lite)` into Lite alone.
 
 - The two manifests differ only in the application id and the version. `make check-manifests` holds
@@ -85,36 +86,48 @@ into Premium alone, and one annotated `(:lite)` into Lite alone.
 
 ## Settings in the code
 
-What the settings do is in [Settings](settings.md). `source/utils/Options.mc` is the list: the settings
-in order, their names, their values' names, and their defaults. The watch's menu
+What the settings do is in [Settings](settings.md). `source/utils/Options.mc` is the list, one for each edition:
+the settings in order, their names, their values' names, and their defaults. Premium's list is Lite's and then its
+own, whose keys, names and values are in `premium/source/StackedOptions.mc`, so that Lite's program carries
+neither their code nor their strings. The watch's menu
 (`source/SettingsMenu.mc`) is made from it, with *About* last. A setting is stored as a number, its value's
 place in its list, and anything else that is found there, or nothing, reads as the default. `Settings` is
-what a scene draws by: the design, the layout, the four digits' colours and the background, read when
-the face starts and when a setting changes. The colours come from the theme alone, never from the design;
-`Themes.digits` gives them to the digits, by column only when the layout is stacked and the wearer chose it. The
-face loads another font only when the design changes, and lets the old one go first: both layouts draw the
-same digits.
+what a scene draws by: the font, the layout, the four digits' colours and the background, read when
+the face starts and when a setting changes. The colours come from the theme alone, never from the design. The
+face loads another font only when `Settings.font` changes, and lets the old one go first: in Lite that is the
+design, since both layouts draw the same digits.
+
+Where a digit goes and which font it is in are decided in one place, for any scene: `Layout.place(settings.layout, ...)`
+with `Fonts.metrics(settings.font)`, drawn in `Fonts.load(settings.font)`. Premium's own settings act through the same
+fields and nowhere else (`StackedOptions.settings`): *Columns* is one more layout (`premium/source/Columns.mc`),
+*Largest* a font with a number after the designs' (`premium/source/Largest.mc`), and *By column* another order of
+the colours.
 
 The phone's screen (`resources/settings/settings.xml`), the properties with their defaults
 (`resources/properties/properties.xml`) and the names (`resources/strings/strings.xml`) repeat the list, since
-the phone reads only those. One left out of any of them fails without a word, so `make check-settings`
-(`tools/check-settings.py`, part of `make check`) holds them to `Options.mc`: the same settings, names, values
-and defaults, in one order, and the values in the order of the code's enums. It also holds each theme to
+the phone reads only those. Premium's own are in three files of the same names in `premium/resources-base/`; its
+build reads both, Lite's first, so its phone screen has them in that order. One left out of any of them fails
+without a word, so `make check-settings` (`tools/check-settings.py`, part of `make check`) holds each edition's to
+its list in `Options.mc`: the same settings, names, values and defaults, in one order, and the values in the order
+of the code's enums. Premium's list must start with Lite's, in the same order and with the same defaults, and a
+setting of Premium's is refused anywhere in Lite: its list, its properties, its phone screen, its strings and
+its code. The check also holds each theme to
 colours that every screen can show: every channel `00`, `55`, `AA` or `FF`, the levels of a 64-colour MIP
 screen; each digit colour at a contrast of at least 4.5 to 1 with the background; and the two digit colours
 at least 2 to 1 apart. `make test-check-settings` makes one mistake at a time in a copy and expects each to be
 refused.
 
-- **A default:** `Options.DEFAULTS`, and the same number in `properties.xml`.
+- **A default:** `Options.DEFAULTS`, of both editions for one they share, and the same number in `properties.xml`.
 - **A design's name, as the wearer sees it:** its string in `resources/strings/strings.xml`, which the phone,
   the watch's menu and the tests read, and the tables in the README and in `docs/settings.md`.
 - **A theme:** its name and its row of colours in `source/utils/Themes.mc`, its string, its label in
-  `Options.labels` and its `listEntry` on the phone. A value's place is what is stored, so add new ones at the
+  `Options.sharedLabels` and its `listEntry` on the phone. A value's place is what is stored, so add new ones at the
   end once the face is released.
-- **A setting:** its key in `Options.KEYS`, its default, name and labels there; its property, its phone entry
-  and its strings; its field in `Settings`; and its line in `SETTINGS` in `tools/check-settings.py`.
-
-Both editions have the same settings, from `resources/`; the check refuses a setting declared for one alone.
+- **A setting of both editions:** its key in both lists `Options.KEYS`, its default in both `DEFAULTS`, its name and
+  labels there; its property, its phone entry and its strings; its field in `Settings`; and its line in `SETTINGS`
+  in `tools/check-settings.py`.
+- **A setting of Premium's:** the same, but in Premium's lists alone, with its key, name, labels and enum in
+  `premium/source/StackedOptions.mc`, its resources in `premium/resources-base/`, and its line in `PREMIUM_SETTINGS`.
 
 The About page's version and commit are written by `make` before every build, test build and export, into
 `lite/resources-stamp` or `premium/resources-stamp` (`STAMP` in the `Makefile`; not tracked), since an app can
@@ -272,10 +285,10 @@ either or both, to be chosen at the latest before adding a collaborator:
 | Path | Contents |
 |:--|:--|
 | `source/` | the face; `source/utils/` the arithmetic, `source/tests/` the tests |
-| `resources/` | what both editions share, the settings among it |
+| `resources/` | what both editions share, the settings of both among it |
 | `resources-round-<W>x<H>/`, `resources-rectangle-<W>x<H>/` | the digits' fonts for each screen, drawn by `make fonts` |
 | `resources-icon-<size>/` | the launcher icon in each size, drawn by `make icons`; `monkey.jungle` maps each product to its own |
-| `premium/` | what Premium alone has |
+| `premium/` | what Premium alone has: `premium/source/`, `premium/resources-base/`, and `premium/resources-<screen>/`, its fonts, drawn by `make fonts` |
 | `monkey.jungle`, `lite.jungle`, `premium.jungle` | the shared build settings, and each edition's |
 | `manifest.xml`, `manifest-premium.xml` | the editions' manifests |
 | `tools/` | the scripts behind the `Makefile` and CI; `tools/requirements.txt`, the Pillow the font tool needs |
