@@ -155,8 +155,9 @@ DEVICE_LOG := $(APP).TXT
 
 # Where make sideload keeps a copy of each .prg it sends, with its .prg.debug.xml, the map
 # that turns the addresses in a crash log on the watch back into lines of source. Named by
-# the commit, with -dirty when the tree differs from it, and the product. Under .dev, which
-# is never committed.
+# the commit the build was stamped with, as its About page shows it (STAMP), and the product:
+# read from the stamp, since the tree may have changed while make waited for the watch. Under
+# .dev, which is never committed.
 SIDELOADS := .dev/sideloads
 GIT := git -c safe.directory="$(CURDIR)"
 
@@ -168,7 +169,9 @@ GIT := git -c safe.directory="$(CURDIR)"
 # (wkusnierczyk/garmin-matrix-time#181), one directory per edition, since their versions differ.
 #
 # The commit is the first seven hex digits of HEAD, cut rather than git's --short, whose length
-# grows with the repository, with -dirty after it when the tree differs from that commit. The
+# grows with the repository, with -dirty after it when the tree differs from that commit. Only
+# a checkout of this repository counts, one whose top is this directory (an empty prefix): a
+# source archive unpacked inside another repository would be stamped with that one's commit. The
 # commit rather than the day, so that a build is a function of its commit. APP_COMMIT can be
 # given on the command line, for a build in a copy with no .git (make check-lite); so a recipe
 # reads it from its environment and checks its shape with case, which matches the whole
@@ -177,7 +180,8 @@ GIT := git -c safe.directory="$(CURDIR)"
 # The stamp is written beside its place and renamed into it, so that two builds run in
 # parallel never read a half-written one.
 STAMP := $(EDITION)/resources-stamp/strings/stamp.xml
-APP_COMMIT := $(shell commit=$$($(GIT) rev-parse HEAD 2>/dev/null | cut -c1-7); \
+APP_COMMIT := $(shell test -z "$$($(GIT) rev-parse --show-prefix 2>/dev/null)" || exit 0; \
+  commit=$$($(GIT) rev-parse HEAD 2>/dev/null | cut -c1-7); \
   test -z "$$commit" || { test -z "$$($(GIT) status --porcelain 2>/dev/null)" && echo "$$commit" || \
   echo "$$commit-dirty"; })
 export APP_COMMIT
@@ -412,7 +416,8 @@ sideload:
 	  exit 1; }; \
 	$(SUBMAKE) --no-print-directory build DEVICE=$$watch && \
 	tools/sideload.sh retry "$(TRIES)" "$(BACKOFF)" install "$(OUTPUT)" || exit 1; \
-	kept=$(SIDELOADS)/$(APP)-$(APP_COMMIT)-$$watch; mkdir -p $(SIDELOADS) && \
+	commit=$$(sed -n 's:.*"AppCommit">\([^<]*\)<.*:\1:p' $(STAMP)); \
+	kept=$(SIDELOADS)/$(APP)-$$commit-$$watch; mkdir -p $(SIDELOADS) && \
 	  cp "$(OUTPUT)" "$$kept.prg" && \
 	  { test ! -f "$(OUTPUT).debug.xml" || cp "$(OUTPUT).debug.xml" "$$kept.prg.debug.xml"; } && \
 	  echo "Kept as sent: $$kept.prg, with its map of crash addresses, if the build wrote one." || { \

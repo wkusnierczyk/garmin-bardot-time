@@ -109,7 +109,8 @@ Both editions have the same settings, from `resources/`; the check refuses a set
 The About page's version and commit are written by `make` before every build, test build and export, into
 `lite/resources-stamp` or `premium/resources-stamp` (`STAMP` in the `Makefile`; not tracked), since an app can
 read neither for itself: the version is the edition's manifest's, and the commit has `-dirty` after it when
-the tree differs from it. A build therefore needs a git checkout, or `APP_COMMIT=<seven hex digits>`. A build
+the tree differs from it. A build therefore needs a checkout of this repository, or `APP_COMMIT=<seven hex digits>`:
+a source archive unpacked inside another repository is refused rather than stamped with that one's commit. A build
 made without `make` shows the last stamp written, or `Unknown`. `AboutTest` fails on a build with no stamp,
 and CI checks that `make export` writes this commit's.
 
