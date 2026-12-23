@@ -31,13 +31,14 @@ class MeshTest {
     }
 
     // Wherever the digits are, the same pixels of the screen are lit in a given minute; and over a
-    // period's minutes each is lit in one, from one hour to the next too. For 1 in 2 and 1 in 3.
+    // period's minutes each is lit in one, from one hour to the next too. For 1 in 2, and Premium's 1 in
+    // 3 and 1 in 4.
     (:test)
     static function noPixelIsLitTwoMinutesRunning(logger as Test.Logger) as Boolean {
-        for (var period = 2; period <= 3; period++) {
+        for (var period = 2; period <= 4; period++) {
             for (var minute = 0; minute < 60; minute++) {
-                for (var x = 30; x < 33; x++) {
-                    for (var y = 150; y < 153; y++) {
+                for (var x = 30; x < 34; x++) {
+                    for (var y = 150; y < 154; y++) {
                         var lit = litAt(200, 201, Mesh.left(x, y, minute, period), y, period);
                         Test.assertEqualMessage(lit, (200 + 201 + minute) % period == 0,
                             "1 in " + period + ", minute " + minute + ", from " + x + ", " + y);
@@ -50,12 +51,13 @@ class MeshTest {
         return true;
     }
 
-    // The picture's size keeps the pattern going from one copy to the next, for both periods, and
+    // The picture's size keeps the pattern going from one copy to the next, for every period, and
     // the picture loaded is the one the arithmetic counts on.
     (:test)
     static function thePictureIsAsLargeAsItsSide(logger as Test.Logger) as Boolean {
         Test.assertEqual(Mesh.SIDE % 2, 0);
         Test.assertEqual(Mesh.SIDE % 3, 0);
+        Test.assertEqual(Mesh.SIDE % 4, 0);
         Test.assertEqual(60 % Mesh.PERIOD, 0);
         var picture = Mesh.load(Mesh.PERIOD);
         Test.assertEqual(picture.getWidth(), Mesh.SIDE);
@@ -87,7 +89,7 @@ class MeshTest {
                     Test.assertEqualMessage(drawn.background as Number, Graphics.COLOR_BLACK, name + ": the background");
                     SettingsTest.assertSame(drawn.places, awake.places);
                     Test.assertMessage(drawn.fonts[0] == awake.fonts[0], name + ": the font");
-                    assertCovered(drawn, digits, metrics, minute, name);
+                    assertCovered(drawn, digits, metrics, minute, Mesh.PERIOD, name);
                 }
             }
         }
@@ -97,14 +99,14 @@ class MeshTest {
     // Every pixel of every digit under a picture, the pictures side by side, all of them on the
     // minute's pattern and drawn after the digits.
     static function assertCovered(drawn as FaceRecorder, digits as Array<Number>, metrics as Array<Number>,
-                                  minute as Number, name as String) as Void {
+                                  minute as Number, period as Number, name as String) as Void {
         var at = drawn.pictures;
         Test.assertMessage(at.size() >= 2, name + ": no mesh");
         var right = 0;
         var bottom = 0;
         for (var i = 0; i < at.size(); i += 2) {
             Test.assertEqualMessage(drawn.before[i / 2], 4, name + ": the mesh comes after the digits");
-            Test.assertEqualMessage((at[i] + at[i + 1] + minute) % Mesh.PERIOD, 0, name + ": the pattern of the minute");
+            Test.assertEqualMessage((at[i] + at[i + 1] + minute) % period, 0, name + ": the pattern of the minute");
             Test.assertEqualMessage((at[i] - at[0]) % Mesh.SIDE, 0, name + ": side by side");
             Test.assertEqualMessage((at[i + 1] - at[1]) % Mesh.SIDE, 0, name + ": one under the other");
             right = at[i] + Mesh.SIDE > right ? at[i] + Mesh.SIDE : right;
@@ -153,7 +155,7 @@ class MeshTest {
         Test.assertMessage(before.fonts[0] != after.fonts[0], "the new design's font");
         SettingsTest.assertSame(after.places, Layout.place(Layout.STACKED, 416, 416, metrics, digits, new [8] as Array<Number>));
         SettingsTest.assertSame(after.colours as Array<Number>, [0xFFFFFF, 0xFFFFFF, 0x55AAFF, 0x55AAFF]);
-        assertCovered(after, digits, metrics, 47, "after the change");
+        assertCovered(after, digits, metrics, 47, Mesh.PERIOD, "after the change");
         var awake = SettingsTest.draw(face, 416, 416, digits);
         Test.assertEqual(awake.background as Number, 0xFFFFFF);
         SettingsTest.assertSame(awake.colours as Array<Number>, [0x000000, 0x000000, 0x0055FF, 0x0055FF]);

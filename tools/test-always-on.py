@@ -52,8 +52,7 @@ class Counting(unittest.TestCase):
         _, width, height = font.screen
         image = Image.new('L', (width, height))
         at = fonts.place(layout, font.screen, font.m, digits)
-        home = os.path.join(self.tool.ROOT, fonts.directory(font.screen), 'fonts')
-        with Image.open(os.path.join(home, f'{font.name}.png')) as sheet:
+        with Image.open(font.path) as sheet:
             for d, (x, y) in zip(digits, at):
                 start = sum(font.m[fonts.WIDTHS + i] + 1 for i in range(d))
                 box = (start, 0, start + font.m[fonts.WIDTHS + d], font.m[fonts.HEIGHT])
@@ -82,6 +81,26 @@ class Counting(unittest.TestCase):
                                                                       tallies), len(painted))
                                     # And the rule in words: lit where x + y + minute is a multiple.
                                     self.assertTrue(all((x + y + time) % period == 0 for x, y in painted))
+
+    def test_premium_s_count_is_what_painting_gives(self):
+        # Its own scenes, each through the mesh it has there: the columns, and the largest digits.
+        seen = set()
+        for screen in (ROUND, SQUARE):
+            for font, layout, mesh in self.tool.scenes(screen, 'Premium', lambda period: mesh_of(self.tool, period)):
+                seen.add((screen, font.name, layout, mesh.period))
+                tallies = font.tallies(mesh.period)
+                for time in (59, 671, 1413):
+                    with self.subTest(font=font.name, screen=screen, layout=layout, time=time, period=mesh.period):
+                        painted = self.painted(font, layout, time, 1, mesh.period)
+                        self.assertEqual(self.tool.lit_at(font, layout, time, 1, mesh, tallies), len(painted))
+                        self.assertTrue(all((x + y + time) % mesh.period == 0 for x, y in painted))
+        # Every design in columns at the size of one line, and largest in both alignments.
+        self.assertEqual(len(seen), 2 * 15)
+        self.assertEqual({(name, layout) for screen, name, layout, period in seen if period == 2 and screen == ROUND},
+                         {(self.tool.fonts.font_id(d), 'Columns') for d in self.tool.fonts.DESIGNS})
+        self.assertEqual({name for screen, name, _, period in seen if period == 4 and screen == SQUARE},
+                         {'RoundedRoboticLargest', 'RoundedRoboticLargestColumns'})
+        self.assertFalse([1 for screen, _, _, period in seen if period == 4 and screen == ROUND])
 
     def test_a_grey_pixel_counts_as_lit(self):
         font = font_of(self.tool, ROUND, 'WaistedSlanted')
@@ -146,9 +165,11 @@ class Refusals(unittest.TestCase):
         root, self.root = self.tool.ROOT, directory.name
         self.tool.ROOT = self.root
         os.makedirs(os.path.join(self.root, 'source'))
-        for path in ('source/Mesh.mc', 'monkey.jungle'):
+        os.makedirs(os.path.join(self.root, 'premium', 'source'))
+        for path in ('source/Mesh.mc', 'monkey.jungle', 'premium/source/LargestMesh.mc', 'premium.jungle'):
             shutil.copy(os.path.join(root, path), os.path.join(self.root, path))
-        for path in ['resources-always-on'] + [self.tool.fonts.directory(s) for s in (ROUND, SQUARE)]:
+        screens = [os.path.join(home, self.tool.fonts.directory(s)) for home in ('', 'premium') for s in (ROUND, SQUARE)]
+        for path in sorted(self.tool.PICTURES.values()) + screens:
             shutil.copytree(os.path.join(root, path), os.path.join(self.root, path))
         self.picture = os.path.join(self.root, 'resources-always-on', 'drawables', 'mesh_2.png')
 
@@ -173,15 +194,16 @@ class Refusals(unittest.TestCase):
     def test_the_repository_s_passes_on_the_amoled_screens_alone(self):
         code, out = self.check()
         self.assertIsNone(code)
-        self.assertIn('OK    round-416x416', out)
-        self.assertIn('OK    rectangle-320x360', out)
+        for edition in ('Lite', 'Premium'):
+            self.assertIn(f'OK    round-416x416, {edition}', out)
+            self.assertIn(f'OK    rectangle-320x360, {edition}', out)
         self.assertNotIn('280x280', out)
 
     def test_a_picture_that_is_clear_all_over_is_refused(self):
         Image.new('LA', (144, 144), (0, 0)).save(self.picture)
         code, out = self.check()
         self.assertIn('PROBLEM', code)
-        self.assertRegex(out, rf'FAIL  round-416x416: at most 1\d\.\d+ % of the pixels lit \({HEAVIEST}')
+        self.assertRegex(out, rf'FAIL  round-416x416, Lite: at most 1\d\.\d+ % of the pixels lit \({HEAVIEST}')
         self.assertIn('a pixel at most 10 min in a row', out)
 
     def test_a_picture_with_another_pattern_is_refused(self):
@@ -215,8 +237,8 @@ class Refusals(unittest.TestCase):
         self.assertIn('SIDE is 120', self.check()[0])
 
     def test_a_period_without_a_picture_is_refused(self):
-        self.edit('source/Mesh.mc', 'const PERIOD = 2;', 'const PERIOD = 3;')
-        self.assertIn('a period of 3 has no picture', self.check()[0])
+        self.edit('source/Mesh.mc', 'const PERIOD = 2;', 'const PERIOD = 5;')
+        self.assertIn('a period of 5 has no picture', self.check()[0])
 
     def test_a_period_that_does_not_divide_the_hour_is_refused(self):
         with self.assertRaisesRegex(self.tool.Wrong, 'must divide'):
@@ -231,6 +253,76 @@ class Refusals(unittest.TestCase):
         line = 'round-416x416.resourcePath = $(round-416x416.resourcePath);resources-always-on'
         self.edit('monkey.jungle', line, line + '\n' + line.replace('416', '280'))
         self.assertIn('must either give round-280x280 the mesh', self.check()[0])
+
+    # Premium's meshes for the largest digits, one thing wrong at a time.
+
+    LARGEST = 'premium/source/LargestMesh.mc'
+
+    def over(self, screen, period):
+        """The check refuses Premium on the screen, for too many pixels lit at 1 in `period`, and Lite nowhere."""
+        code, out = self.check()
+        self.assertIn('PROBLEM', code)
+        self.assertRegex(out, rf'FAIL  {screen}, Premium: at most 1\d\.\d+ % of the pixels lit'
+                              rf' \(RoundedRoboticLargest\w*, \w+, 1 in {period},')
+        self.assertNotRegex(out, 'FAIL .*Lite')
+
+    def test_the_largest_digits_with_lite_s_period_are_refused(self):
+        self.edit(self.LARGEST, 'const PERIOD = 3;', 'const PERIOD = 2;')
+        self.edit('premium.jungle', 'premium/resources-always-on\n', 'resources-always-on\n')
+        self.over('round-416x416', 2)
+
+    def test_a_period_for_the_largest_digits_without_a_picture_is_refused(self):
+        self.edit(self.LARGEST, 'const PERIOD = 3;', 'const PERIOD = 5;')
+        self.assertIn('a period of 5 has no picture', self.check()[0])
+
+    def test_the_densest_digits_with_the_others_period_are_refused(self):
+        self.edit(self.LARGEST, 'const LONGER_PERIOD = 4;', 'const LONGER_PERIOD = 3;')
+        self.over('rectangle-320x360', 3)
+
+    def test_another_design_than_the_densest_with_the_longer_period_is_refused(self):
+        self.edit(self.LARGEST, 'Designs.ROUNDED_ROBOTIC;', 'Designs.GEOMETRIC;')
+        self.over('rectangle-320x360', 3)
+
+    def test_a_rectangular_screen_without_the_longer_period_s_picture_is_refused(self):
+        self.edit('premium.jungle', 'rectangle-320x360.resourcePath = $(rectangle-320x360.resourcePath);'
+                  'premium/resources-always-on-rectangle', '')
+        self.over('rectangle-320x360', 3)
+
+    def test_an_amoled_screen_without_premium_s_picture_is_refused(self):
+        self.edit('premium.jungle', 'round-416x416.resourcePath = $(round-416x416.resourcePath);premium/resources-always-on', '')
+        self.assertIn('premium.jungle must give round-416x416 the mesh', self.check()[0])
+
+    def test_a_mip_screen_with_a_picture_of_premium_s_is_refused(self):
+        for picture in ('premium/resources-always-on', 'premium/resources-always-on-rectangle'):
+            with self.subTest(picture=picture):
+                self.setUp()
+                line = f'round-280x280.resourcePath = $(round-280x280.resourcePath);{picture}\n'
+                self.edit('premium.jungle', 'round-416x416.resourcePath = $(round-416x416.resourcePath);premium/resources-always-on\n',
+                          'round-416x416.resourcePath = $(round-416x416.resourcePath);premium/resources-always-on\n' + line)
+                self.assertIn('round-280x280', self.check()[0])
+
+    def test_a_wrong_picture_for_the_largest_digits_is_refused(self):
+        for period, home in ((3, 'resources-always-on'), (4, 'resources-always-on-rectangle')):
+            path = os.path.join(self.root, 'premium', home, 'drawables', f'mesh_{period}.png')
+            with self.subTest(period=period):
+                self.tool.draw(period - 1, 144).save(path)
+                self.assertIn(f'does not repeat every {period} pixels', self.check()[0])
+                self.tool.draw(period, 144).save(path)
+        # 1 in 2 does repeat every 4, but lights twice as many.
+        self.tool.draw(2, 144).save(path)
+        self.over('rectangle-320x360', 4)
+
+    def test_a_picture_of_the_mesh_declared_elsewhere_is_refused(self):
+        # In Lite's resources it would be in Lite's program; in Premium's it could take the place of the right one.
+        for path in ('resources/drawables/more.xml', 'resources-round-416x416/more.xml', 'premium/resources-base/more.xml'):
+            full = os.path.join(self.root, path)
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            with open(full, 'w', encoding='utf-8') as f:
+                f.write('<drawables><bitmap id="Mesh3" filename="mesh_3.png"/></drawables>')
+            with self.subTest(path=path):
+                self.assertEqual(self.tool.misplaced(self.tool.pictures(144)), [path])
+                self.assertIn(f'FAIL  {path}', self.check(None)[1])
+            os.remove(full)
 
     def test_drawing_puts_a_wrong_picture_right(self):
         os.remove(self.picture)

@@ -48,6 +48,7 @@ class FaceRecorder {
     var places as Array<Number> = [];
     var pictures as Array<Number> = [];
     var before as Array<Number> = [];
+    var bitmaps as Array<Graphics.BitmapType> = [];
     private var _colour as Graphics.ColorType = -1;
     private var _back as Graphics.ColorType = -1;
 
@@ -72,6 +73,7 @@ class FaceRecorder {
         pictures.add(x as Number);
         pictures.add(y as Number);
         before.add(texts.size());
+        bitmaps.add(bitmap);
     }
 
     function getWidth() as Number {

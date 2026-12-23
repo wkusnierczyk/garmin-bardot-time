@@ -36,3 +36,16 @@ round-454x454.resourcePath = $(round-454x454.resourcePath);premium/resources-rou
 round-466x466.resourcePath = $(round-466x466.resourcePath);premium/resources-round-466x466
 rectangle-320x360.resourcePath = $(rectangle-320x360.resourcePath);premium/resources-rectangle-320x360
 rectangle-448x486.resourcePath = $(rectangle-448x486.resourcePath);premium/resources-rectangle-448x486
+
+# Always-on's picture for the largest digits (premium/source/LargestMesh.mc), for the AMOLED screens
+# alone, those monkey.jungle gives Lite's. make check-always-on holds the two lists together.
+# The rectangular ones have a second picture, for the design whose digits have the most ink.
+round-360x360.resourcePath = $(round-360x360.resourcePath);premium/resources-always-on
+round-390x390.resourcePath = $(round-390x390.resourcePath);premium/resources-always-on
+round-416x416.resourcePath = $(round-416x416.resourcePath);premium/resources-always-on
+round-454x454.resourcePath = $(round-454x454.resourcePath);premium/resources-always-on
+round-466x466.resourcePath = $(round-466x466.resourcePath);premium/resources-always-on
+rectangle-320x360.resourcePath = $(rectangle-320x360.resourcePath);premium/resources-always-on
+rectangle-448x486.resourcePath = $(rectangle-448x486.resourcePath);premium/resources-always-on
+rectangle-320x360.resourcePath = $(rectangle-320x360.resourcePath);premium/resources-always-on-rectangle
+rectangle-448x486.resourcePath = $(rectangle-448x486.resourcePath);premium/resources-always-on-rectangle

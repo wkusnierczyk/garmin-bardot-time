@@ -118,6 +118,9 @@ the watch turns the screen off there, the face shows nothing.
 - **Every second pixel is black**, in a pattern as fine as the screen itself, so the digits look dimmer rather than
   dotted. The black and the lit pixels swap each minute, so that no pixel is lit two minutes in a row. This is
   what protects the screen from burn-in.
+- **In Premium's Largest size only every third pixel is lit**, since so large a time lights more of the screen, and
+  in Rounded Robotic on a rectangular watch every fourth. They take turns each minute too. So the largest digits are
+  dimmer in always-on than those of one line.
 - **The background is always black.** The themes on black keep their colours. In **Paper**, whose own background is
   white, the black digits turn white and the blue ones a lighter blue, `#55AAFF`.
 - **A setting changed meanwhile**, on the phone, shows there too.

@@ -50,7 +50,7 @@ its value; it needs no SDK. The ones used most:
 | `make test` | runs the unit tests in the simulator |
 | `make check` | the consistency checks, which need no SDK: the manifests, the fonts, [always-on](#always-on-in-the-code) and the launcher icons (with Pillow and `garmin-graphics-generator`), what those checks refuse, the fonts' [spacing](fonts.md#spacing), the icon's drawing, the [settings](#settings-in-the-code), the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
 | `make fonts` | draws the digits' fonts again from `design/geometry.json` ([The digits' fonts](fonts.md)) |
-| `make always-on` | draws again the picture always-on lays over the digits ([Always-on in the code](#always-on-in-the-code)) |
+| `make always-on` | draws again the pictures always-on lays over the digits ([Always-on in the code](#always-on-in-the-code)) |
 | `make icons` | draws the launcher icons again, and maps each product to its size ([Launcher icons](devices.md#launcher-icons)) |
 | `make check-lite` | checks that the Premium-only files leave the Lite build unchanged (below) |
 | `make check-release VERSION=x.y.z` | checks that `vx.y.z` can be tagged ([Releases](#releases)) |
@@ -147,7 +147,7 @@ from the display mode and the sleep callbacks. In always-on `Face.drawAlwaysOn` 
 by the same `drawDigits`, on black, and `Mesh` lays a picture over them (`resources-always-on/`, drawn by
 `make always-on`): 144 pixels a side, black, and clear where its own x + y is even. It is placed so that a
 pixel of the screen stays lit where x + y + the minute is even. An update costs the awake one and one to four
-more drawing calls, and allocates nothing more once the picture is loaded.
+more drawing calls, up to nine with Premium's largest digits, and allocates nothing more once the picture is loaded.
 
 **The rules.** An AMOLED watch turns its screen off when more than 10 % of the pixels are lit in always-on, or
 one is lit for more than 3 minutes. Since the Venu 2, so on every AMOLED watch here, the first rule is 10 % of
@@ -156,7 +156,7 @@ documents disagree on whether these watches still turn off for one pixel lit too
 older, stricter rules.
 
 **The count.** `make check-always-on`, part of `make check`, puts together every minute of a day from the
-committed fonts and picture, by the watch's own rules (`tools/always-on.py`), on each AMOLED screen, in every
+committed fonts and pictures, by the watch's own rules (`tools/always-on.py`), on each AMOLED screen, in every
 design and both layouts. A digit's grey edges count as lit, and a round screen's share is of its glass, not of
 the square around it. At most, in per cent of the pixels, the same in both layouts but for a hundredth or so:
 
@@ -167,6 +167,17 @@ the square around it. At most, in per cent of the pixels, the same in both layou
 | Rounded Robotic | 5.6 | 5.6 | 5.8 | 5.7 | 5.8 | 4.0 | 4.0 |
 | Roundish upright | 3.5 | 3.6 | 3.7 | 3.6 | 3.5 | 2.5 | 2.5 |
 | Waisted slanted | 4.0 | 4.1 | 4.0 | 4.1 | 4.1 | 2.9 | 3.0 |
+
+Premium's columns, at the size of one line, light the same to a hundredth. Its largest digits, by their own
+pictures ([below](#premiums-largest-digits-in-always-on)), in the alignment that lights more:
+
+| Design | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Geometric | 6.8 | 7.0 | 6.8 | 6.7 | 6.8 | 8.0 | 7.6 |
+| Notation | 6.3 | 6.5 | 6.2 | 6.3 | 6.3 | 6.5 | 6.3 |
+| Rounded Robotic | 9.4 | 9.5 | 9.7 | 9.5 | 9.4 | 8.6 | 8.5 |
+| Roundish upright | 5.9 | 5.9 | 6.1 | 6.2 | 6.2 | 7.2 | 7.5 |
+| Waisted slanted | 6.2 | 6.2 | 6.1 | 6.1 | 6.1 | 7.7 | 7.4 |
 
 No pixel is lit two minutes in a row: not in the day, on a 24- or a 12-hour clock, nor over midnight, nor if
 the digits stayed the same while the minutes went on. The pattern goes by the clock's minute, so after a clock
@@ -181,10 +192,6 @@ leaves the code annotated `(:amoled)` out of the MIP ones; a new family in neith
 scene follows the display mode, not `requiresBurnInProtection`, so were a watch to say it needs no protection,
 it would still get the safe scene.
 
-**Larger digits** need a longer period: with 1 pixel lit in 3, a third fewer. `Mesh.period` is the one place
-that chooses it. A picture for 3 is a line in `PICTURES` in `tools/always-on.py` and a branch in `Mesh.load`;
-the arithmetic and its tests cover both.
-
 **The simulator's burn-in view** runs a day in about a minute: *Settings*, *Display Mode*, *Always-On*; then
 *File*, *View Screen Heat Map*, *Start*. Its *Time Display* setting picks the 12- or 24-hour clock. On the
 epix Pro (Gen 2) 47 mm it found no burn-in in Rounded Robotic, the design that lights the most, in either
@@ -192,6 +199,22 @@ layout: at most 3.3 % of a white screen's light in the Orange theme, and 3.5 % i
 checks the light alone on such a watch: with the pattern made to stand still, so that the same pixels stay
 lit, it found nothing either, and reported a burn-in only once the screen was all but white. So how long a
 pixel stays lit rests on the count above.
+
+### Premium's largest digits in always-on
+
+Larger digits need a longer period, which `Mesh.period` alone chooses. With 1 pixel lit in 2, the largest digits
+of Geometric and Rounded Robotic would light 10.2 and 14 % of a round screen, over the limit of 10, so for *Largest*
+1 pixel in 3 is lit, and the pattern takes three minutes to come round. On a rectangular screen the digits fill more of it, and there Rounded
+Robotic, the design with the most ink, would still light 11 %: so on those screens it has 1 in 4. No pixel is lit two
+minutes in a row at any of them.
+
+`premium/source/LargestMesh.mc` has the two periods and their pictures, `Mesh3` and `Mesh4`. They are in
+`premium/resources-always-on/`, which `premium.jungle` gives the AMOLED screens, and
+`premium/resources-always-on-rectangle/`, which it gives the rectangular ones; Lite's build has neither, nor does
+a MIP product's. The count covers all of it: the columns, both alignments of the largest digits, and the picture
+each screen has. It fails if a period or a picture is wrong, if a screen has the pictures it should not have or lacks
+those it should, or if a picture of the mesh is declared anywhere else. A longer period for other digits is a line in
+`PICTURES` in `tools/always-on.py`, a branch in `LargestMesh`, and a line in the jungle.
 
 ## Unit tests
 
@@ -343,7 +366,7 @@ either or both, to be chosen at the latest before adding a collaborator:
 | `source/` | the face; `source/utils/` the arithmetic, `source/tests/` the tests |
 | `resources/` | what both editions share, the settings of both among it |
 | `resources-round-<W>x<H>/`, `resources-rectangle-<W>x<H>/` | the digits' fonts for each screen, drawn by `make fonts` |
-| `resources-always-on/` | the picture always-on lays over the digits, for the AMOLED screens, drawn by `make always-on` |
+| `resources-always-on/` | the picture always-on lays over the digits, for the AMOLED screens, drawn by `make always-on`; Premium's two for its largest digits are in `premium/resources-always-on/` and `premium/resources-always-on-rectangle/` |
 | `resources-icon-<size>/` | the launcher icon in each size, drawn by `make icons`; `monkey.jungle` maps each product to its own |
 | `premium/` | what Premium alone has: `premium/source/`, `premium/resources-base/`, and `premium/resources-<screen>/`, its fonts, drawn by `make fonts` |
 | `monkey.jungle`, `lite.jungle`, `premium.jungle` | the shared build settings, and each edition's |

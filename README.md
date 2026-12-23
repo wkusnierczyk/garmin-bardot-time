@@ -50,7 +50,7 @@ make run                      # ... and into the simulator
 make test                     # the unit tests, in the simulator
 make check                    # the consistency checks, which need no SDK (but see below)
 make fonts                    # the digits' fonts, drawn again from design/geometry.json
-make always-on                # the picture always-on lays over the digits
+make always-on                # the pictures always-on lays over the digits
 make icons                    # the launcher icons, in every size the watches ask for
 make sideload                 # onto the watch connected over USB
 make build EDITION=premium    # the same for Premium
