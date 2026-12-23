@@ -144,7 +144,7 @@ class LayoutTest {
         for (var design = 0; design < Designs.COUNT; design++) {
             var name = Designs.NAMES[design] as String;
             var m = Fonts.metrics(design);
-            var leaning = design == Designs.WAISTED_SLANTED;
+            var leaning = design == Designs.HOURGLASS;
             var widest = 0;
             for (var time = 0; time < 1440; time++) {
                 var digits = TimeText.digits(time / 60, time % 60, true);

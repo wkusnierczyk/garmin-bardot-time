@@ -35,7 +35,7 @@ class SettingsMenuTest {
     static function selectStepsASettingAndShowsIt(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
         var app = Application.getApp() as App;
-        StoredSettings.write([Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE]);
+        StoredSettings.write([Designs.ABACUS, Layout.LINE, Themes.ORANGE]);
         var face = app.getInitialView()[0] as Face;
         var views = app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates];
         var menu = views[0] as SettingsMenu;
@@ -70,7 +70,7 @@ class SettingsMenuTest {
         var first = ["By row", "Centre line", "As in one line"];
         var stored = new StoredSettings();
         var app = Application.getApp() as App;
-        StoredSettings.write([Designs.GEOMETRIC, Layout.STACKED, Themes.DUSK]);
+        StoredSettings.write([Designs.ABACUS, Layout.STACKED, Themes.DUSK]);
         var views = app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates];
         var menu = views[0] as SettingsMenu;
         var before = Settings.read();
@@ -126,12 +126,12 @@ class SettingsMenuTest {
         var views = app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates];
         var item = (views[0] as SettingsMenu).getItem(0) as WatchUi.MenuItem;
         var before = item.getSubLabel() as String;
-        Properties.setValue(Options.DESIGN, Designs.WAISTED_SLANTED);
+        Properties.setValue(Options.DESIGN, Designs.HOURGLASS);
         app.onSettingsChanged();
         var after = item.getSubLabel() as String;
         stored.restore();
-        Test.assertEqual(before, nameOf(Options.DESIGN, Designs.GEOMETRIC));
-        Test.assertEqual(after, nameOf(Options.DESIGN, Designs.WAISTED_SLANTED));
+        Test.assertEqual(before, nameOf(Options.DESIGN, Designs.ABACUS));
+        Test.assertEqual(after, nameOf(Options.DESIGN, Designs.HOURGLASS));
         return true;
     }
 

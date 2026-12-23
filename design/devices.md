@@ -42,16 +42,16 @@ still with (b) or (c) below for the Venu Sq 2, or 51 in six without it.
 
 - **MIP, on a condition.** The Lite designs are solid shapes in two colours on black, with no gradient and no
   transparency, and 64 colours only shift their hues and coarsen their edges. But by the note's 2 px rule
-  ([Small screens](#small-screens)), Roundish upright in one line (a Lite setting) closes its 8 to 1.5 px at
-  260 and 1.6 px at 280, and Rounded Robotic keeps only 2.1 to 2.5 px. So MIP comes in only with one of:
-  **(a)** Rounded Robotic's stem-to-dot gap `g` widened, for margin; **(b)** Roundish upright offered stacked
+  ([Small screens](#small-screens)), Cushion in one line (a Lite setting) closes its 8 to 1.5 px at
+  260 and 1.6 px at 280, and Bricks keeps only 2.1 to 2.5 px. So MIP comes in only with one of:
+  **(a)** Bricks' stem-to-dot gap `g` widened, for margin; **(b)** Cushion offered stacked
   only, or its dots spaced wider; **(c)** the font tool placing dot rows and stems on whole pixels at each
   resolution. (b) or (c) is needed; (c) covers both designs and is the one suggested; (a) is optional margin
-  for Rounded Robotic on top of (b) or (c), never instead of them. The alternative, AMOLED only for 0.1.0,
+  for Bricks on top of (b) or (c), never instead of them. The alternative, AMOLED only for 0.1.0,
   still needs (b) or (c) for the Venu Sq 2, or drops `venusq2` and `venusq2m`: 51 products in six resolutions.
 - **Rectangular, yes** (decided). It needs a layout rule for a non-square screen: 3 products, 2 resolutions.
-  Roundish upright in one line falls under 2 px on the Venu Sq 2 too, so the same (b) or (c) applies there.
-- **260 px and up.** At 240 and 218, Rounded Robotic falls under 2 px in its saved layout as well.
+  Cushion in one line falls under 2 px on the Venu Sq 2 too, so the same (b) or (c) applies there.
+- **260 px and up.** At 240 and 218, Bricks falls under 2 px in its saved layout as well.
 - **The list was provisional** until a run of the face on the weakest products in the simulator, at their
   real limits. It passed ([The weakest products](#the-weakest-products-for-the-limits-run)) *(built, #18)*.
 
@@ -192,7 +192,7 @@ design units and cost nothing per resolution; only its saved designs as fonts wo
 
 Besides fonts, a resolution costs:
 
-- **A visual check** in the simulator, one product per resolution, by the owner: the screens the limits run keeps
+- **A visual check** in the simulator, one product per resolution: the screens the limits run keeps
   help *(assumed)*.
 - **Icons:** generated per product by `garmin-graphics-generator` (#10); H or C without the Instinct Crossover
   AMOLED need 7 sizes: 40, 54, 56, 60, 61, 65, 70; the Crossover would add an eighth, 38 *(documented)*.
@@ -209,18 +209,18 @@ the fēnix 7X this way: a simulation, not the screen.
 
 **The Lite designs' shapes survive.** They are bars and dots of one solid colour each, with no gradient and no
 transparency (`design/settings/*.json`: no `rough`, `dry` or brush in Lite's five) *(documented)*. The
-textures that suffer, Dry brush Smear's bristles (broken streaks at 280 px in the simulator,
+textures that suffer, Bristle's bristles (broken streaks at 280 px in the simulator,
 [Rendering](rendering.md#edges)), are Premium's.
 
 **The colours shift** *(measured: snapped as [Method](#method) says)*:
 
 | Saved colour | Designs (Lite) | On 64 colours |
 |:--|:--|:--|
-| hours `#ffffff` | Geometric, Rounded Robotic, Waisted slanted | `#FFFFFF` |
-| hours `#e3e3e3` (light grey) | Notation, Roundish upright | `#FFFFFF`: the softer grey is lost |
-| minutes `#fe6a48` | Geometric, Waisted slanted | `#FF5555`, a pinker red |
-| minutes `#ff6600` | Notation, Roundish upright | `#FF5500` |
-| minutes `#fe902a` | Rounded Robotic | `#FFAA00`, a yellower orange |
+| hours `#ffffff` | Abacus, Bricks, Hourglass | `#FFFFFF` |
+| hours `#e3e3e3` (light grey) | Notation, Cushion | `#FFFFFF`: the softer grey is lost |
+| minutes `#fe6a48` | Abacus, Hourglass | `#FF5555`, a pinker red |
+| minutes `#ff6600` | Notation, Cushion | `#FF5500` |
+| minutes `#fe902a` | Bricks | `#FFAA00`, a yellower orange |
 
 Hours and minutes stay distinct in every Lite design, so the stacked colours by row and by column (#4) work if
 each theme's two or three colours snap to different palette entries *(assumed)*.
@@ -249,7 +249,7 @@ How either looks on a real MIP screen, which reflects light rather than emitting
 8's dots on whole pixels, are in [The digits' fonts](../docs/fonts.md#the-fonts-as-drawn).)*
 
 The digit heights and the two narrowest Lite features, in each design's saved layout (four in one line,
-Roundish upright stacked), and the narrowest in any layout Lite offers *(measured: the mock's sizing per
+Cushion stacked), and the narrowest in any layout Lite offers *(measured: the mock's sizing per
 screen; millimetres from each product's `ppi`, documented)*:
 
 | Screen | ppi | Digit height | Tightest 8 (saved) | Tightest stem-to-dot white (saved) | Tightest, any Lite layout |
@@ -270,41 +270,42 @@ screen; millimetres from each product's `ppi`, documented)*:
   millimetres on the fēnix 7S as on the epix, and the smallest is on the 360 px AMOLED watches.
 - **Pixels are.** Two gaps are tightest:
   - **The 8's three dots**, 46 − `d`/2 − the dot's height apart, in design units: 46 − 1.5 `d` for a disc. The
-    small ones come from the largest dots, `d` 30: Rounded Robotic 4.0 units, Roundish upright 3.4, Notation
+    small ones come from the largest dots, `d` 30: Bricks 4.0 units, Cushion 3.4, Notation
     5.3 (at the same `d`, square and pebble dots, being less than `d` high, leave more than a disc would: Notation's
-    pebble is 0.857 `d` high). Geometric and Waisted slanted (`d` 25) have 8.5. Rounded Robotic, saved in one line, is the tightest in the saved
+    pebble is 0.857 `d` high). Abacus and Hourglass (`d` 25) have 8.5. Bricks, saved in one line, is the tightest in the saved
     layouts (the table's fourth column).
-  - **Stem to dot.** Rounded Robotic's `g` is 3 units, under its 8's 4.0, but its square dot is 0.9 `d` wide,
+  - **Stem to dot.** Bricks' `g` is 3 units, under its 8's 4.0, but its square dot is 0.9 `d` wide,
     centred in a `d`-wide column, so the white between stem and dot is 4.5 units: 2.4 px at 260 and 2.5 at 280.
-    The others have more (Geometric 6, Waisted slanted 7.0, Roundish upright 7.6, their waists and lean
+    The others have more (Abacus 6, Hourglass 7.0, Cushion 7.6, their waists and lean
     included) or none by design (Notation's dots touch the stem).
 - **The threshold, 2 px** *(assumed)*: a gap at least 2 px wide always leaves one whole pixel of background,
   wherever it falls on the pixel grid; a narrower one can be all part-covered pixels, which anti-aliasing turns
   into a dim bridge, and 8 starts to read as 1 ([README](README.md#the-ten-digits)).
-- **What fails it.** **Roundish upright in one line**, which Lite offers since the stacked layout is a setting
+- **What fails it.** **Cushion in one line**, which Lite offers since the stacked layout is a setting
   (#17): 1.5 px at 260, 1.6 at 280 and 1.9 on the Venu Sq 2. It passes on every round AMOLED screen (2.1 px at
-  360). **Rounded Robotic** passes at 260 and 280 by 0.1 to 0.5 px (its 8 at 2.1 and 2.3 px, its stem white at
-  2.4 and 2.5 px), and falls under at 240 and 218. Geometric, Notation and Waisted slanted keep at least 3.5 px at
-  260 in their saved layouts (Notation's 8, 3.5 px; Geometric's stem white, 3.5; Waisted slanted's, 3.9), and
-  Roundish upright, stacked as saved, 2.7 px.
+  360). **Bricks** passes at 260 and 280 by 0.1 to 0.5 px (its 8 at 2.1 and 2.3 px, its stem white at
+  2.4 and 2.5 px), and falls under at 240 and 218. Abacus, Notation and Hourglass keep at least 3.5 px at
+  260 in their saved layouts (Notation's 8, 3.5 px; Abacus's stem white, 3.5; Hourglass's, 3.9), and
+  Cushion, stacked as saved, 2.7 px.
 - **So MIP, and the Venu Sq 2, need one of three** *(assumed: none tried)*:
-  - **(a) Widen Rounded Robotic's `g`**, from 3 to 5 or so, for margin: a change to the design, in every edition
+  - **(a) Widen Bricks' `g`**, from 3 to 5 or so, for margin: a change to the design, in every edition
     and on every screen. Optional, on top of (b) or (c): it fixes nothing that fails.
-  - **(b) Offer Roundish upright stacked only** (it was saved stacked), or space its dots wider: a #2 and #8
+  - **(b) Offer Cushion stacked only** (it was saved stacked), or space its dots wider: a #2 and #8
     question.
   - **(c) Place dot rows and stems on whole pixels** in the font tool, per resolution, like a font's hinting: a
     gap of 1 px then keeps one clean pixel. It changes no design and covers both, and also reopens 240 and 218.
     *Built by #7: the font tool does it ([The digits' fonts](../docs/fonts.md#whole-pixels)).*
-  (b) or (c) is needed for Roundish upright, with or without MIP while the Venu Sq 2 is in; (a) or (c) gives
-  Rounded Robotic more margin.
-- **Premium, not in the table:** Roundish and Stickies (`g` 1, leaning 10°) have about 2.34 units of white
+  (b) or (c) is needed for Cushion, with or without MIP while the Venu Sq 2 is in; (a) or (c) gives
+  Bricks more margin.
+- **Premium, not in the table:** Sway and Stickies (`g` 1, leaning 10°) have about 2.34 units of white
   between stem and dot *(measured: the outlines' nearest distance)*: 1.3 px at 260, 1.4 at 280 and 2.0 at 416 in
-  one line, with their 8's at 1.9 and 2.0 px at 260 and 280. Rounded BigDot's 8 has 1.0 px at 416 in one line, and
-  Notation twigs' 1.6 px at 260 *(assumed: its teardrop's height taken as 0.95 `d`)*; Notation slanted's brush dots
+  one line, with their 8's at 1.9 and 2.0 px at 260 and 280. Pin's 8 has 1.0 px at 416 in one line, and
+  Twig's 1.6 px at 260 *(assumed: its teardrop's height taken as 0.95 `d`)*; Tempo's brush dots
   leave its 8 about 2.2 px or more at 260. Those are the designs' questions (#2, #4), on every screen; (c) would help them too.
 
 Whether a BarDot time reads well at these sizes is for the eye: the legibility mock-up (#4) draws both first
-targets, and the owner's wrist settles it on the epix.
+targets, and a look at the epix on the wrist settles it there. *(Since found readable on both, on the mock-up:
+[Legibility](README.md#legibility).)*
 
 ## Memory
 
@@ -325,7 +326,7 @@ Memory does not separate the sets:
   gives it *(documented)*; 24 colour candidates omit it, among them `fr255`, `fr955` and `venu2s`, and no
   documented default was found. The store's own size limit was not looked at.
 - **Premium drawn in code** would add 26 to 44 KB of heap for cached polygons with their data *(measured,
-  Rendering: Roundish and Dry brush Smear)*, about 17 KB for Geometric *(assumed there)*: it fits every
+  Rendering: Sway and Bristle)*, about 17 KB for Abacus *(assumed there)*: it fits every
   candidate's 131,072 bytes alike.
 
 ## Rectangular screens
@@ -355,7 +356,7 @@ the rectangles need:
   ([The size of a digit](../docs/fonts.md#the-size-of-a-digit)). The mock still draws round screens alone.
 - **Two more resolutions of fonts** *(built, #18)*: 10 Lite fonts since #21, and none for always-on (#9).
 - **Two more always-on simulations** *(built, #9: part of `make check`)* **and visual checks**, on screens for which no watch is at hand.
-- **Legibility:** Roundish upright in one line is 1.9 px on the Venu Sq 2, so the condition of
+- **Legibility:** Cushion in one line is 1.9 px on the Venu Sq 2, so the condition of
   [Small screens](#small-screens) applies there even without MIP. With whole pixels it keeps 2 there
   *(built, #18)*.
 
@@ -399,9 +400,9 @@ All of it was taken, on every approved product
 
 **The policy.** Colour watches, round and rectangular, Connect IQ 5.0 or newer, AMOLED and 64-colour MIP,
 screens of 260 px and up; the Instinct Crossover AMOLED out (its hands). Every resolution has its fonts, one
-per design, the MIP ones made for the palette. **MIP, and Roundish upright's one-line layout on the
+per design, the MIP ones made for the palette. **MIP, and Cushion's one-line layout on the
 Venu Sq 2, on condition of (c), whole-pixel placement in the font tool**, with (b) as the fallback if the tool
-cannot do it; (a) only as optional margin for Rounded Robotic, on top of (b) or (c).
+cannot do it; (a) only as optional margin for Bricks, on top of (b) or (c).
 
 **The list for 0.1.0 (Lite)**: every approved product; which products are approved is open (MIP, the
 smallest screen, the Crossover):
@@ -415,15 +416,15 @@ smallest screen, the Crossover):
   fonts.
 - The two first targets stay the references: `epix2pro47mm` (the default `DEVICE`) and `fenix7x`.
 - **Final only after** the limits run on `fr255`, a 1 MiB-pool MIP product and a 5.0.0 product, once #7 draws
-  the digits, and the owner's look at one product per resolution. A product that fails it leaves the
+  the digits, and a look at one product per resolution. A product that fails it leaves the
   list; if that run or the font tool cannot be ready, set A (the two first targets) is the contingency, not
   the plan.
 
 **What grows later:**
 
 - **Premium** takes the same list; its 15 more designs add fonts per resolution only if they stay fonts (#17).
-  Its texture design (Dry brush Smear) and tight ones (Roundish, Stickies, Rounded BigDot, Notation slanted and
-  twigs) need a look at 260 and 280 px first.
+  Its texture design (Bristle) and tight ones (Sway, Stickies, Pin, Tempo and
+  Twig) need a look at 260 and 280 px first.
 - **240 and 218 px** (+4 products) if (c) is built and the limits run passes on `fr255s`.
 
 ## What was decided

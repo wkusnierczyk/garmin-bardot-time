@@ -18,7 +18,7 @@ module LargestMesh {
     const LONGER_PERIOD = 4;
 
     // The design whose digits have the most ink.
-    const DENSEST = Designs.ROUNDED_ROBOTIC;
+    const DENSEST = Designs.BRICKS;
 
     // Mesh.period, for Premium: by the font, since the pixels lit are the digits'.
     function period(settings as Settings) as Number {

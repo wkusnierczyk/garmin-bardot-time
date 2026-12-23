@@ -5,7 +5,7 @@ The digits are the mock's shapes, not a typeface (design/rendering.md). tools/ex
 exports them from the mock to design/geometry.json, in design units, a digit being 92 high; this
 draws them from that file alone. For each screen in SCREENS, resources-<shape>-<W>x<H>/fonts/ gets
 
-  <Design>.fnt, .png   the ten digits, '0' to '9', of a design (Geometric, RoundishUpright, ...).
+  <Design>.fnt, .png   the ten digits, '0' to '9', of a design (Abacus, Cushion, ...).
                        The one-line and the stacked time are drawn with the same digits
   metrics.json         per font, the sizes and the spacing the face places the digits by
                        (metrics_of; source/utils/Layout.mc says what each number is)
@@ -51,7 +51,7 @@ How a font is drawn:
 A digit's glyph is its ink's box and nothing more, which step 3 puts on whole pixels: the advance
 is the ink's width and holds no gap, since the face places each digit itself, by metrics.json.
 
-A leaning design's digits (Waisted slanted) stand in leaning boxes: two of them side by side are as
+A leaning design's digits (Hourglass) stand in leaning boxes: two of them side by side are as
 far apart as their boxes' slanted sides, not as their furthest ink, which may be the one's top and
 the other's foot. Those sides fall between pixels, so the metrics give them in SUBPIXELS of one.
 
@@ -104,16 +104,16 @@ SCREENS = (
 )
 # The gap between two digits side by side, per design (issue #21): ('inside', n) is n times the space
 # inside a digit, ('units', n) is n design units, a digit being 92 high. It is wider than the space
-# inside, so that a digit holds together and two stand apart: 1.5 times it, and 2 times in Geometric
-# and Rounded Robotic, whose space inside is so small that 1.5 leaves only 4 to 9 px at 280 and 416.
+# inside, so that a digit holds together and two stand apart: 1.5 times it, and 2 times in Abacus and
+# Bricks, whose space inside is so small that 1.5 leaves only 4 to 9 px at 280 and 416.
 # Notation's dots touch their bars, so it has no space inside to multiply; at 8 units the 2 and the 3
 # of 23:59 stay apart on both screens, and below that they start to join.
 DESIGNS = {
-    'geometric': ('inside', 2),
+    'abacus': ('inside', 2),
     'notation': ('units', 8),
-    'rounded-robotic': ('inside', 2),
-    'roundish-upright': ('inside', 1.5),
-    'waisted-slanted': ('inside', 1.5),
+    'bricks': ('inside', 2),
+    'cushion': ('inside', 1.5),
+    'hourglass': ('inside', 1.5),
 }
 # The other gaps, in digit gaps, and the size, for every design (issue #21).
 GROUPS = 1.5     # in one line, between the hours and the minutes: wider, so that they read as two groups
@@ -237,7 +237,7 @@ class Hinted:
 def inside_whites(placed):
     """The white between each dot and its bar, in pixels, on the drawn outlines: along the row
     through the dot's centre, from the bar's edge there to the dot's. A waisted bar's narrowing
-    counts, so the middle dots of Waisted slanted and Roundish upright have more white than their
+    counts, so the middle dots of Hourglass and Cushion have more white than their
     top and bottom ones. Negative where a dot overlaps its bar (Notation); none for 0 and 8, which
     have no bar, and 1, which has no dot beside it."""
     bar = next((p for e, p in placed if e['role'] == 'bar'), None)
