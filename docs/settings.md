@@ -40,13 +40,18 @@ come from the [theme](#theme).
 | Geometric | straight bars and round dots |
 | Notation | thin bars and tilted, oval dots, like notes on their stems |
 | Rounded Robotic | thick, straight bars and square dots |
-| Roundish upright | bars narrow in the middle, and square dots with rounded corners, each digit as wide as it needs to be |
+| Roundish upright | bars narrow in the middle, and square dots with rounded corners |
 | Waisted slanted | bars narrower in the middle and round dots, leaning slightly to the right |
 
 ## Layout
 
-- **One line:** the hours and the minutes side by side, across the middle of the screen.
-- **Stacked:** the hours above the minutes, with larger digits.
+- **One line:** the hours and the minutes side by side, across the middle of the screen, with a wider gap
+  between them than between two digits.
+- **Stacked:** the hours above the minutes, with the same digits. In both rows the left digits end, and the
+  right digits start, at one vertical line, and the whole time is centred on the screen.
+
+In both, the gaps between digits side by side do not depend on the digits, and the time is centred again each
+minute, so it moves when a digit changes to a wider or a narrower one.
 
 ## Theme
 

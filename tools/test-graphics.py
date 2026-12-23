@@ -7,6 +7,9 @@ fail. This runs them on made-up trees: fonts left over from a screen that is no 
 which a build could still pick by their directory's name, and icons whose colours are right but
 whose pixels are transparent.
 
+And test the fonts' spacing (#21), on the repository's own fonts: the figures decided for the
+two reference screens, and the rules on every screen, at every time of day.
+
     tools/test-graphics.py        (make test-graphics, part of make check)
 
 Needs Pillow, as the two tools do; no SDK.
@@ -15,6 +18,7 @@ import contextlib
 import glob
 import importlib.util
 import io
+import json
 import math
 import os
 import shutil
@@ -103,7 +107,7 @@ class Fonts(Tree):
     def test_drawing_again_removes_them(self):
         code, out = self.write()
         self.assertIsNone(code)
-        self.assertIn('resources-rectangle-320x360/fonts: 22 obsolete files removed', out)
+        self.assertIn('resources-rectangle-320x360/fonts: 12 obsolete files removed', out)
         self.assertFalse(os.path.exists(os.path.dirname(self.left)))
         self.assertIsNone(self.check()[0])
 
@@ -123,6 +127,132 @@ class Fonts(Tree):
         code, _ = self.write()
         self.assertIn('PROBLEM', code)
         self.assertEqual(sorted(os.listdir(self.left)), before)
+
+
+class Spacing(unittest.TestCase):
+    """The committed fonts and their metrics, for every screen, by the spacing rules (#21)."""
+
+    # As decided on the mock-up (#21): per design, on each reference screen, the digit gap, hours to
+    # minutes, a digit's height; stacked, tens to ones, and the rows.
+    DECIDED = {
+        'WaistedSlanted': {416: (12, 18, 86, 18, 24), 280: (8, 12, 59, 12, 16)},
+        'Geometric': {416: (12, 18, 94, 18, 24), 280: (8, 12, 63, 12, 16)},
+        'Notation': {416: (10, 15, 116, 16, 20), 280: (7, 11, 80, 10, 14)},
+        'RoundedRobotic': {416: (8, 12, 87, 12, 16), 280: (5, 8, 60, 8, 10)},
+        'RoundishUpright': {416: (14, 21, 78, 22, 28), 280: (9, 14, 52, 14, 18)},
+    }
+    LEANING = {'WaistedSlanted': 3}     # degrees to the right, as the design was saved; the others are upright
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load('make_fonts', 'make-fonts.py')
+        cls.fonts = []      # (screen, name, metrics, the ten glyphs)
+        for screen in cls.tool.SCREENS:
+            home = os.path.join(cls.tool.ROOT, cls.tool.directory(screen), 'fonts')
+            with open(os.path.join(home, 'metrics.json'), encoding='utf-8') as f:
+                table = json.load(f)
+            for name, m in table.items():
+                with Image.open(os.path.join(home, f'{name}.png')) as sheet:
+                    glyphs, x = [], 0
+                    for w in m[cls.tool.WIDTHS:cls.tool.LEADS]:
+                        glyphs.append(sheet.crop((x, 0, x + w, m[cls.tool.HEIGHT])))
+                        x += w + 1
+                cls.fonts.append((screen, name, m, glyphs))
+
+    def test_the_reference_screens_are_as_decided(self):
+        seen = 0
+        for screen, name, m, glyphs in self.fonts:
+            with self.subTest(font=name, screen=screen):
+                shape, width, _ = screen
+                if shape == 'round' and width in self.DECIDED[name]:
+                    t = self.tool
+                    self.assertEqual((m[t.GAP], m[t.HOURS_TO_MINUTES], m[t.HEIGHT], 2 * m[t.TO_LINE], m[t.BETWEEN_ROWS]),
+                                     self.DECIDED[name][width])
+                    seen += 1
+        self.assertEqual(seen, 10)
+
+    def test_every_design_has_a_font_on_every_screen(self):
+        self.assertEqual(len(self.fonts), len(self.tool.SCREENS) * len(self.tool.DESIGNS))
+        self.assertEqual({name for _, name, _, _ in self.fonts}, {self.tool.font_id(d) for d in self.tool.DESIGNS})
+
+    def test_a_glyph_is_its_ink_from_edge_to_edge(self):
+        # So the gaps between the glyphs are the gaps between the digits.
+        for screen, name, m, glyphs in self.fonts:
+            with self.subTest(font=name, screen=screen):
+                for glyph in glyphs:
+                    left, _, right, _ = glyph.getbbox()
+                    self.assertEqual((left, right), (0, glyph.width))
+
+    def leaning_box(self, glyph, degrees):
+        """The sides of the box around a digit that leans by `degrees`, at half its height, in pixels
+        from the glyph's left edge, measured on its pixels alone: in each row the ink's two ends, a
+        part-covered pixel counting for the part, slid back by the lean. A row without one fully
+        covered pixel, the cap of a dot, says nothing of where its ink ends, and is no box's side."""
+        tangent = math.tan(math.radians(degrees))
+        lefts, rights = [], []
+        for y in range(glyph.height):
+            row = glyph.crop((0, y, glyph.width, y + 1)).tobytes()
+            full = [x for x, v in enumerate(row) if v == 255]
+            if full:
+                slid = tangent * (glyph.height / 2 - (y + 0.5))
+                lefts.append(full[0] - sum(row[:full[0]]) / 255 - slid)
+                rights.append(full[-1] + 1 + sum(row[full[-1] + 1:]) / 255 - slid)
+        return min(lefts), max(rights)
+
+    def test_the_leads_and_spans_are_the_boxes_of_the_digits_as_drawn(self):
+        # The gaps are only as right as these numbers, which place the digits: measured here, not by
+        # the tool's own sums.
+        t = self.tool
+        for screen, name, m, glyphs in self.fonts:
+            for digit, glyph in enumerate(glyphs):
+                with self.subTest(font=name, screen=screen, digit=digit):
+                    left, right = self.leaning_box(glyph, self.LEANING.get(name, 0))
+                    lead, span = m[t.LEADS + digit] / t.SUBPIXELS, m[t.SPANS + digit] / t.SUBPIXELS
+                    self.assertAlmostEqual(lead, left, delta=0.25, msg='the lead')
+                    self.assertAlmostEqual(lead + span, right, delta=0.25, msg='the lead and the span')
+
+    def test_in_one_line_the_gaps_are_the_rules_at_every_time(self):
+        t = self.tool
+        for screen, name, m, glyphs in self.fonts:
+            with self.subTest(font=name, screen=screen):
+                gaps = (m[t.GAP], m[t.HOURS_TO_MINUTES], m[t.GAP])
+                for time in t.TIMES:
+                    xs = [x for x, _ in t.place('Line', screen, m, time)]
+                    for i, gap in enumerate(gaps):
+                        a, b = time[i], time[i + 1]
+                        if name in self.LEANING:
+                            # Between the leaning boxes, each placed to the nearest pixel.
+                            off = xs[i + 1] - xs[i] - gap + (m[t.LEADS + b] - m[t.LEADS + a] - m[t.SPANS + a]) / t.SUBPIXELS
+                            self.assertLessEqual(abs(off), 1, time)
+                        else:
+                            self.assertEqual(xs[i + 1] - xs[i] - m[t.WIDTHS + a], gap, time)
+
+    def test_the_widest_time_takes_88_percent_of_the_width(self):
+        # At most, and less by no more than the whole pixels of the gaps and the digits cost.
+        for screen, name, m, glyphs in self.fonts:
+            with self.subTest(font=name, screen=screen):
+                _, width, _ = screen
+                self.assertLessEqual(self.tool.widest(m), 0.88 * width)
+                self.assertGreater(self.tool.widest(m), 0.86 * width)
+
+    def test_no_pair_of_digits_touches_as_drawn(self):
+        for screen, name, m, glyphs in self.fonts:
+            with self.subTest(font=name, screen=screen):
+                self.assertEqual(self.tool.touching(glyphs, m), [])
+
+    def test_digits_that_touch_are_found(self):
+        t = self.tool
+        for screen, name, m, glyphs in self.fonts:
+            with self.subTest(font=name, screen=screen):
+                close = list(m)
+                close[t.GAP] = 0
+                pairs = t.touching(glyphs, close)
+                self.assertIn('88', pairs)
+
+    def test_a_design_without_a_digit_gap_is_refused(self):
+        with self.assertRaises(SystemExit) as stop:
+            self.tool.draw_font('quill', {}, KEPT)
+        self.assertIn('quill has no digit gap', stop.exception.code)
 
 
 class Icons(Tree):

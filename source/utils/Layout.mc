@@ -4,10 +4,11 @@ import Toybox.Lang;
 // Where the four digits go. Pure arithmetic on a font's metrics, so that it can be tested for
 // every time without a screen.
 //
-// The metrics are a font's row of FontMetrics, written by tools/make-fonts.py beside the font
-// (resources-<shape>-<W>x<H>/fonts/metrics.json), in pixels:
-// [height, gap, rows, inside, apart, the advances of 0 to 9]. A digit's ink is inside its
-// advance: the watch cuts a glyph's ink outside it.
+// Every gap is measured between the digits themselves, ink to ink, and the digits of both layouts
+// are the same (issue #21). The metrics are a font's row of FontMetrics, written by
+// tools/make-fonts.py beside the font (resources-<shape>-<W>x<H>/fonts/metrics.json): the tool
+// works out every size and gap, and the watch only adds them up. A digit's glyph is its ink's box,
+// so its advance is the ink's width.
 module Layout {
 
     enum {
@@ -15,69 +16,92 @@ module Layout {
         STACKED     // HH above MM
     }
 
-    // The metrics' fields.
+    // The metrics' fields, in pixels but for the last two.
     enum {
-        HEIGHT,     // a digit's height, the font's line
-        GAP,        // between two digits' advances, side by side
-        ROWS,       // between the stacked layout's two rows
-        INSIDE,     // the widest white between a dot and its stem, inside a digit
-        APART,      // the least ink separation of two digits side by side, GAP apart
-        ADVANCES    // the advance of 0; of 9 at ADVANCES + 9
+        HEIGHT = 0,             // a digit's height, the font's line
+        GAP = 1,                // between two digits side by side: the digit gap
+        HOURS_TO_MINUTES = 2,   // in one line, between the hours and the minutes
+        TO_LINE = 3,            // stacked, from the line both rows share to the digit on either side
+        BETWEEN_ROWS = 4,       // stacked, between the two rows
+        WIDTHS = 5,             // the ink's width of 0; of 9 at WIDTHS + 9
+        LEADS = 15,             // of 0 to 9: from the ink's left edge to the box's left side, in SUBPIXELS
+        SPANS = 25,             // of 0 to 9: from the box's left side to its right one, in SUBPIXELS
+        FIELDS = 35
     }
 
-    function advance(metrics as Array<Number>, digit as Number) as Number {
-        return metrics[ADVANCES + digit];
+    // The parts of a pixel that leads and spans count in. In one line two digits are as far apart as
+    // their boxes. An upright design's box is its ink's. A leaning design's leans with it, or the
+    // gaps would look uneven, and its sides fall between pixels.
+    const SUBPIXELS = 4096;
+
+    function width(metrics as Array<Number>, digit as Number) as Number {
+        return metrics[WIDTHS + digit];
     }
 
-    // The top left of each digit, [x0, y0, x1, y1, x2, y2, x3, y3], for drawText with
+    // The top left of each digit's ink, [x0, y0, x1, y1, x2, y2, x3, y3], for drawText with
     // TEXT_JUSTIFY_LEFT, written into `out` (eight numbers) and returned: the face passes the
     // same array at every update, so placing the time allocates nothing. digits is
-    // TimeText.digits'.
-    //
-    // In one line the four digits are spaced by the gap alone: the hours and the minutes are
-    // told apart by their colours, so they need no wider gap between them (issue #4). Stacked,
-    // the two rows are ROWS apart (the design's own gap; GAP may be wider, to keep digits side by
-    // side apart), centred together on the screen, and each pair is centred on its row. (The mock
-    // centres the rows at 3/10 and 7/10 of the height, which puts the corners of the widest
-    // stacked design a pixel past a round screen's edge.) The rule is the same on a rectangular
-    // screen, whose width and height are taken apart: its fonts are sized so that the width
-    // bounds the one-line time and the height the stacked one (tools/make-fonts.py, SHARES).
-    // A variable-width design's time moves as its digits change, centred each minute; a
-    // monotype one stands still.
+    // TimeText.digits'. The time is centred on the screen each minute, so it moves when a digit
+    // changes to one of another width. A round and a rectangular screen follow the same rules.
     function place(layout as Number, width as Number, height as Number,
                    metrics as Array<Number>, digits as Array<Number>,
                    out as Array<Number>) as Array<Number> {
-        var gap = metrics[GAP];
-        var h = metrics[HEIGHT];
-        var w0 = metrics[ADVANCES + digits[0]];
-        var w1 = metrics[ADVANCES + digits[1]];
-        var w2 = metrics[ADVANCES + digits[2]];
-        var w3 = metrics[ADVANCES + digits[3]];
-        if (layout == STACKED) {
-            var top = (height - (2 * h + metrics[ROWS])) / 2;
-            var bottom = top + h + metrics[ROWS];
-            var hours = (width - (w0 + gap + w1)) / 2;
-            var minutes = (width - (w2 + gap + w3)) / 2;
-            out[0] = hours;
-            out[1] = top;
-            out[2] = hours + w0 + gap;
-            out[3] = top;
-            out[4] = minutes;
-            out[5] = bottom;
-            out[6] = minutes + w2 + gap;
-            out[7] = bottom;
-            return out;
-        }
-        var x = (width - (w0 + w1 + w2 + w3 + 3 * gap)) / 2;
-        var y = (height - h) / 2;
-        out[0] = x;
-        out[2] = x + w0 + gap;
-        out[4] = out[2] + w1 + gap;
-        out[6] = out[4] + w2 + gap;
+        return layout == STACKED
+            ? stacked(width, height, metrics, digits, out)
+            : inLine(width, height, metrics, digits, out);
+    }
+
+    // The digits' boxes GAP apart, and the hours HOURS_TO_MINUTES from the minutes. Added up in
+    // SUBPIXELS, and each digit rounded to the nearest pixel by itself, so that nothing builds up.
+    function inLine(width as Number, height as Number, metrics as Array<Number>,
+                    digits as Array<Number>, out as Array<Number>) as Array<Number> {
+        var d0 = digits[0];
+        var d1 = digits[1];
+        var d2 = digits[2];
+        var d3 = digits[3];
+        var gap = metrics[GAP] * SUBPIXELS;
+        var groups = metrics[HOURS_TO_MINUTES] * SUBPIXELS;
+        var half = SUBPIXELS / 2;
+        // The left side of each digit's box in turn.
+        var side = (width * SUBPIXELS - metrics[SPANS + d0] - metrics[SPANS + d1]
+            - metrics[SPANS + d2] - metrics[SPANS + d3] - 2 * gap - groups) / 2;
+        out[0] = (side - metrics[LEADS + d0] + half) / SUBPIXELS;
+        side += metrics[SPANS + d0] + gap;
+        out[2] = (side - metrics[LEADS + d1] + half) / SUBPIXELS;
+        side += metrics[SPANS + d1] + groups;
+        out[4] = (side - metrics[LEADS + d2] + half) / SUBPIXELS;
+        side += metrics[SPANS + d2] + gap;
+        out[6] = (side - metrics[LEADS + d3] + half) / SUBPIXELS;
+        var y = (height - metrics[HEIGHT]) / 2;
         out[1] = y;
         out[3] = y;
         out[5] = y;
         out[7] = y;
+        return out;
+    }
+
+    // In both rows the tens end, and the ones start, TO_LINE from one vertical line, which is where
+    // it centres the box around all four digits on the screen, to half a pixel.
+    function stacked(width as Number, height as Number, metrics as Array<Number>,
+                     digits as Array<Number>, out as Array<Number>) as Array<Number> {
+        var w0 = metrics[WIDTHS + digits[0]];
+        var w1 = metrics[WIDTHS + digits[1]];
+        var w2 = metrics[WIDTHS + digits[2]];
+        var w3 = metrics[WIDTHS + digits[3]];
+        var line = (width + (w0 > w2 ? w0 : w2) - (w1 > w3 ? w1 : w3)) / 2;
+        var tens = line - metrics[TO_LINE];
+        var ones = line + metrics[TO_LINE];
+        var h = metrics[HEIGHT];
+        var top = (height - 2 * h - metrics[BETWEEN_ROWS]) / 2;
+        var bottom = top + h + metrics[BETWEEN_ROWS];
+        out[0] = tens - w0;
+        out[1] = top;
+        out[2] = ones;
+        out[3] = top;
+        out[4] = tens - w2;
+        out[5] = bottom;
+        out[6] = ones;
+        out[7] = bottom;
         return out;
     }
 

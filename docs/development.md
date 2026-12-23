@@ -47,7 +47,7 @@ its value; it needs no SDK. The ones used most:
 | `make build` | builds the `.prg` for `DEVICE` (default `epix2pro47mm`) |
 | `make run` | builds it, starts the simulator, and loads it there |
 | `make test` | runs the unit tests in the simulator |
-| `make check` | the consistency checks, which need no SDK: the manifests, the fonts and the launcher icons (with Pillow and `garmin-graphics-generator`), what those two checks refuse, the icon's drawing, the [settings](#settings-in-the-code), the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
+| `make check` | the consistency checks, which need no SDK: the manifests, the fonts and the launcher icons (with Pillow and `garmin-graphics-generator`), what those two checks refuse, the fonts' [spacing](fonts.md#spacing), the icon's drawing, the [settings](#settings-in-the-code), the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
 | `make fonts` | draws the digits' fonts again from `design/geometry.json` ([The digits' fonts](fonts.md)) |
 | `make icons` | draws the launcher icons again, and maps each product to its size ([Launcher icons](devices.md#launcher-icons)) |
 | `make check-lite` | checks that the Premium-only files leave the Lite build unchanged (below) |
@@ -91,8 +91,9 @@ in order, their names, their values' names, and their defaults. The watch's menu
 place in its list, and anything else that is found there, or nothing, reads as the default. `Settings` is
 what a scene draws by: the design, the layout, the four digits' colours and the background, read when
 the face starts and when a setting changes. The colours come from the theme alone, never from the design;
-`Themes.digits` gives them to the digits, by column only when the layout is stacked and the wearer chose it. The face loads another font only when the design or the layout
-changes, and lets the old one go first.
+`Themes.digits` gives them to the digits, by column only when the layout is stacked and the wearer chose it. The
+face loads another font only when the design changes, and lets the old one go first: both layouts draw the
+same digits.
 
 The phone's screen (`resources/settings/settings.xml`), the properties with their defaults
 (`resources/properties/properties.xml`) and the names (`resources/strings/strings.xml`) repeat the list, since
