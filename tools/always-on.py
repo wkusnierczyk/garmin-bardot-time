@@ -25,7 +25,8 @@ digits by Layout.place (repeated in tools/make-fonts.py) and the picture by Mesh
   - the most minutes in a row any pixel is lit, from the last minutes of the day before to the end
     of the day, on a 24-hour and on a 12-hour clock; and the same if the digits stayed as they are at
     any time of day while the minutes went on. The pattern goes by the clock's minute, so a clock
-    change by an odd number of minutes, which is not counted, can make it 2 minutes, once.
+    change by a number of minutes that brings the same pattern round again, which is not counted, can
+    make it 2 minutes, once.
 
 A share over LIMIT is refused, and so is a pixel lit two minutes in a row: the pattern moves by one
 each minute, so that must not happen at all. Newer watches limit the light instead, to 10 % of a

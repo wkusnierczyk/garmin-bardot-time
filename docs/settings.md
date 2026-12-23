@@ -34,6 +34,8 @@ face installed over USB rather than from the store has its settings on the watch
 | Stacked alignment | Premium | Centre line, Columns | Centre line |
 | Stacked size | Premium | As in one line, Largest | As in one line |
 
+Premium is an app of its own, beside Lite: it starts at these defaults, whatever was chosen in Lite.
+
 Lite always draws the stacked time by Premium's defaults. Its menu on the watch lists Premium's three settings
 too, in the same places, with the value Lite uses marked as Premium's, such as *By row · Premium*: selecting
 one does nothing. The phone lists only what can be changed there. Premium's own settings matter only while the

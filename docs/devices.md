@@ -44,8 +44,8 @@ more fonts for every screen.
 
 1. Check it against the policy above, and download its definition in the SDK manager.
 2. Add it to `manifest.xml`, and copy the line to `manifest-premium.xml` (`make check-manifests`).
-3. If its screen is new, add a line to `SCREENS` in `tools/make-fonts.py` and one to `premium.jungle`, and run `make fonts`
-   ([Adding a resolution](fonts.md#adding-a-resolution-or-a-design)).
+3. If its screen is new, add it to `SCREENS` in `tools/make-fonts.py` and to the two jungles, for the fonts and for
+   always-on, and run `make fonts` ([Adding a resolution](fonts.md#adding-a-resolution-or-a-design)).
 4. Run `make icons`: it maps the product to its icon, and adds the size if it is new.
 5. If its limits are lower than those of the products run below, run the face on it before listing it.
 
@@ -61,64 +61,65 @@ graphics pool of 1 MiB, the smallest; and watches on Connect IQ 5.0.0, the oldes
 
 It does, far under each limit, awake and in always-on, in both editions.
 
-**Lite**, with the default settings (Waisted slanted in one line)
-and with the largest font (Notation, here stacked in Paper by column). Each figure is the larger of the two;
-the pool's is approximate. Awake:
+**Instructions in a call.** A watch stops the face at 120,000 on the Forerunner 255, and at 240,000 on the other three.
+The face's start reads the settings and loads the font, and is one call; an update is another. At most, on each product:
 
-| Product | Why | Instructions in a call, at most | Heap at its peak | Smallest graphics pool it runs in |
-|:--|:--|:--|:--|:--|
-| `fr255` | half the watchdog | 700 of 120,000 (0.6 %) | 17.8 of 123.8 KB (14 %) | about 3 KB of 1,049 (0.3 %) |
-| `fenix7x` | MIP, 1 MiB pool | 700 of 240,000 (0.3 %) | 17.8 of 123.8 KB (14 %) | about 10 KB of 1,049 (1 %) |
-| `venusq2` | 5.0.0, rectangular | 700 of 240,000 (0.3 %) | 18.6 of 123.8 KB (15 %) | about 4 KB of 2,097 (0.2 %) |
-| `venu2s` | 5.0.0, round | 700 of 240,000 (0.3 %) | 18.7 of 123.8 KB (15 %) | about 20 KB of 2,097 (1 %) |
+| Product | Lite: start | Lite: update awake | Lite: in always-on | Premium: start | Premium: update awake | Premium: in always-on |
+|:--|--:|--:|--:|--:|--:|--:|
+| `fr255` | 700 | 600 | | 1,400 | 700 | |
+| `fenix7x` | 700 | 600 | | 1,300 | 700 | |
+| `venusq2` | 700 | 600 | 1,000 | 1,400 | 700 | 1,200 |
+| `venu2s` | 700 | 600 | 1,000 | 1,300 | 700 | 1,100 |
 
-With the settings menu opened over the face, settings stepped there, Premium's locked rows selected and About
-opened, it took at most 2,600 instructions (2.2 % of the Forerunner 255's) and 21.8 KB of heap (18 %). The pool with
-the menu, 41 KB, was measured with the larger fonts the stacked layout had before
+So the face alone takes at most 1.2 % of what the Forerunner 255 allows. Opening the settings menu, with a row for each
+setting, takes more: at most 2,600 in Lite and 3,500 in Premium, 2.2 and 2.9 % there.
+
+**Memory.** Lite, with Notation, its largest font, stacked in Paper, but for the pool, which is the larger of that
+one's and the default settings' (Waisted slanted in one line):
+
+| Product | Why | Heap at its peak | Smallest graphics pool it runs in |
+|:--|:--|:--|:--|
+| `fr255` | half the watchdog | 17.8 of 123.8 KB (14 %) | about 3 KB of 1,049 (0.3 %) |
+| `fenix7x` | MIP, 1 MiB pool | 17.8 of 123.8 KB (14 %) | about 10 KB of 1,049 (1 %) |
+| `venusq2` | 5.0.0, rectangular | 18.6 of 123.8 KB (15 %) | about 4 KB of 2,097 (0.2 %), in always-on too |
+| `venu2s` | 5.0.0, round | 18.7 of 123.8 KB (15 %) | about 20 KB of 2,097 (1 %), and 30 KB (1.4 %) in always-on |
+
+Premium is the heavier: it has more settings, and larger fonts. With its heaviest settings, the largest font stacked in
+columns, in Paper by column; the pool is the larger of Notation's and Rounded Robotic's, whose largest fonts are the
+biggest:
+
+| Product | Heap at its peak | Smallest graphics pool it runs in |
+|:--|:--|:--|
+| `fr255` | 24.3 of 123.8 KB (20 %) | about 4 KB of 1,049 (0.4 %) |
+| `fenix7x` | 24.4 of 123.8 KB (20 %) | about 21 KB of 1,049 (2 %) |
+| `venusq2` | 26.0 of 123.8 KB (21 %) | about 7 KB of 2,097 (0.3 %), in always-on too |
+| `venu2s` | 24.2 of 123.8 KB (20 %) | about 30 KB of 2,097 (1.4 %), and 40 KB (1.9 %) in always-on |
+
+The heap's peak is over both scenes on the two AMOLED products. It is the moment the fonts' metrics are read, a table of
+up to 13 fonts in Premium; at most 19.1 KB stay in use after it.
+
+With the settings menu opened over the face, settings stepped there and About opened, the heap's peak is 21.8 KB
+(18 %) in Lite, its locked rows selected too, and 29.3 KB (24 %) in Premium. Premium's pool with the menu, measured
+before always-on, was the awake face's. Lite's, 41 KB, was measured with the larger fonts the stacked layout had before
 [#21](https://github.com/wkusnierczyk/garmin-bardot-time/issues/21), and not again since.
 
-**In [always-on](settings.md#always-on)**, which only the AMOLED products have, the face lays a picture over the
-digits, and takes a little more. The heap's peak above is over both scenes; the rest:
+**[Always-on](settings.md#always-on)**, which only the AMOLED products have, lays a picture over the digits. Going back
+and forth between awake and always-on at every update takes no more than always-on alone. What it added to the heap in
+use, in Lite, against the build before it: on the AMOLED products 0.9 KB awake, and 1.3 KB once always-on has been
+shown, since the face then keeps its picture; on the MIP ones, 0.1 KB.
 
-| Product | Instructions in a call, at most | Smallest graphics pool it runs in |
-|:--|:--|:--|
-| `venusq2` | 1,000 of 240,000 (0.4 %) | about 4 KB of 2,097 (0.2 %) |
-| `venu2s` | 1,000 of 240,000 (0.4 %) | about 30 KB of 2,097 (1.4 %) |
-
-Going back and forth between awake and always-on at every update takes no more than always-on alone.
-
-What it added to the heap in use, against the build before it: on the AMOLED products 0.9 KB awake, and 1.3 KB
-once always-on has been shown, since the face then keeps its picture; on the MIP ones, 0.1 KB.
-
-**Premium** is the heavier: it has more settings, and larger fonts. With its heaviest settings, the largest font
-stacked in columns, in Paper by column, and each figure the larger of Notation's and Rounded Robotic's, whose largest
-fonts are the biggest:
-
-| Product | Scene | Instructions in a call, at most | Heap at its peak | Smallest graphics pool it runs in |
-|:--|:--|:--|:--|:--|
-| `fr255` | awake | 600 of 120,000 (0.5 %) | 24.3 of 123.8 KB (20 %) | about 4 KB of 1,049 (0.4 %) |
-| `fenix7x` | awake | 600 of 240,000 (0.3 %) | 24.4 of 123.8 KB (20 %) | about 21 KB of 1,049 (2 %) |
-| `venusq2` | awake | 600 of 240,000 (0.3 %) | | about 7 KB of 2,097 (0.3 %) |
-| | always-on | 1,100 of 240,000 (0.5 %) | 26.0 of 123.8 KB (21 %), both scenes | about 7 KB of 2,097 (0.3 %) |
-| `venu2s` | awake | 600 of 240,000 (0.3 %) | | about 30 KB of 2,097 (1.4 %) |
-| | always-on | 1,100 of 240,000 (0.5 %) | 24.2 of 123.8 KB (20 %), both scenes | about 40 KB of 2,097 (1.9 %) |
-
-Going back and forth between the two scenes at every update takes no more than always-on alone. The heap's peak, which
-is Notation's, is the moment the fonts' metrics are read, a table of up to 13 fonts in Premium; at most 19.1 KB stay in
-use after it.
-
-With the settings menu opened over the face, settings stepped there and About opened, Premium took at most 3,500
-instructions (2.9 % of the Forerunner 255's) and 29.3 KB of heap (24 %), always-on shown before and after. Its pool with
-the menu, measured before always-on, was the awake face's.
-
-**How it was measured** (2026-12-23, in the simulator of SDK 9.3.1):
+**How it was measured** (2026-12-23, in the simulator: the instructions of the start and of the updates with SDK 9.3.1,
+the one CI builds with, and the menu's, the heap and the pool with SDK 9.3.0):
 
 - **Instructions and pool.** The product's limit was lowered in the simulator's device definition, step by step,
-  until the face stopped: to 100 instructions, and 1,000 bytes for the pool.
-  The figure is the lowest limit it ran in, its start and 30 updates included. The build measured had the time
-  replaced, to draw all ten digits in turn, with an update asked for at once after the last. The pool's figures are
-  approximate: they depend on the digits drawn and differ by 1 KB or so from run to run. For always-on, the
-  build drew that scene, or the two in turn, at every update, with the minute moving on.
+  until the face stopped: to 100 instructions, and 1,000 bytes for the pool. The figure is the lowest limit it ran in.
+- **The start** is everything before the first update, in the build as it is, with the stored settings at their
+  defaults and at the heaviest, in Notation and in Rounded Robotic; the figure is the largest.
+- **An update** is the largest of 31, in one line and stacked, in Rounded Robotic, whose digits are the widest, and in
+  Premium's largest size. That build had its settings written in, so that its start took less than an update, and the
+  time replaced, to draw all ten digits in turn, with an update asked for at once after the last. For always-on, it
+  drew that scene at every update, with the minute moving on. The pool was measured with such builds too, their start
+  included; its figures are approximate: they depend on the digits drawn and differ by 1 KB or so from run to run.
 - **The settings** were opened as the watch opens them, by the simulator's *Trigger App Settings*, and driven by
   its buttons, on the first two products, or its touch screen; then back to the face, which had to go on drawing.
   With the buttons every setting was stepped, and Lite's locked rows selected; on the touch screens the design, the

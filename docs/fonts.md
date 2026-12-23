@@ -312,9 +312,15 @@ A build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 11 KB 
 ## Adding a resolution or a design
 
 - **A resolution:** a line in `SCREENS` in `tools/make-fonts.py`, as Connect IQ's device family names it
-  (`('round', 454, 454)`, `('rectangle', 320, 360)`), the family's line in `premium.jungle`, which puts
-  Premium's fonts on its path, then `make fonts`. A product whose screen is
-  missing fails to build, for want of its fonts. CI then builds and tests a product with the new screen
+  (`('round', 454, 454)`, `('rectangle', 320, 360)`), and the family's lines in the jungles, then `make fonts`:
+  - in `premium.jungle`, the line that puts Premium's fonts on its path;
+  - for an AMOLED screen, the lines that give it always-on's pictures: `resources-always-on` in `monkey.jungle`,
+    `premium/resources-always-on` in `premium.jungle`, and for a rectangular one
+    `premium/resources-always-on-rectangle` there too;
+  - for a MIP screen, the line in `monkey.jungle` that leaves out the code annotated `(:amoled)`.
+
+  `make check-always-on` checks these last two, and counts the pixels always-on lights on the new screen. A product whose
+  screen is missing fails to build, for want of its fonts. CI then builds and tests a product with the new screen
   by itself ([CI](development.md#ci)). To drop a screen, take its line out and run `make fonts`, which
   removes its fonts.
 - **A design:** its slug in `DESIGNS` in `tools/export-geometry.py`, its digit gap in `DESIGNS` in

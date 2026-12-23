@@ -191,8 +191,8 @@ pictures ([below](#premiums-largest-digits-in-always-on)), in the alignment that
 
 No pixel is lit two minutes in a row: not in the day, on a 24- or a 12-hour clock, nor over midnight, nor if
 the digits stayed the same while the minutes went on. The pattern goes by the clock's minute, so after a clock
-change by an odd number of minutes two real minutes in a row can have the same one, and a pixel stays lit for
-2 minutes at most, under the limit of 3. `make check` fails if a pixel is lit two minutes in a row, or if a
+change by a number of minutes that brings the same pattern round again, two real minutes in a row can have the same
+one, and a pixel stays lit for 2 minutes at most, under the limit of 3. `make check` fails if a pixel is lit two minutes in a row, or if a
 share passes 10 %, and `make test-always-on` makes the pattern wrong in one way at a time and expects each to
 be refused. `tools/always-on.py --report` prints every font's count.
 
@@ -213,9 +213,9 @@ pixel stays lit rests on the count above.
 ### Premium's largest digits in always-on
 
 Larger digits need a longer period, which `Mesh.period` alone chooses. With 1 pixel lit in 2, the largest digits
-of Geometric and Rounded Robotic would light 10.2 and 14 % of a round screen, over the limit of 10, so for *Largest*
-1 pixel in 3 is lit, and the pattern takes three minutes to come round. On a rectangular screen the digits fill more of it, and there Rounded
-Robotic, the design with the most ink, would still light 11 %: so on those screens it has 1 in 4. No pixel is lit two
+of Geometric and Rounded Robotic would light up to 10.5 and 14.6 % of a round screen, over the limit of 10, so for
+*Largest* 1 pixel in 3 is lit, and the pattern takes three minutes to come round. On a rectangular screen the digits
+fill more of it, and there Rounded Robotic, the design with the most ink, would still light 11 %: so on those screens it has 1 in 4. No pixel is lit two
 minutes in a row at any of them.
 
 `premium/source/LargestMesh.mc` has the two periods and their pictures, `Mesh3` and `Mesh4`. They are in

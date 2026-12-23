@@ -1,4 +1,5 @@
 using Toybox.Application;
+using Toybox.Application.Properties;
 using Toybox.Graphics;
 using Toybox.System;
 using Toybox.Test;
@@ -56,6 +57,48 @@ class StackedTest {
                 SettingsTest.assertSame(StackedOptions.settings(0, Layout.STACKED, theme, StackedOptions.BY_COLUMN,
                     alignment, StackedOptions.LARGEST).colours, [a, b, a, b]);
             }
+        }
+        return true;
+    }
+
+    // Each stored setting does its own work and no other's: all eight combinations, stored by the names
+    // the phone uses, against what each must come to, written out. Were two of the three taken for each
+    // other anywhere between the store and the face, some combination would differ.
+    (:test)
+    static function eachStoredSettingDoesItsOwn(logger as Test.Logger) as Boolean {
+        // Stacked colours, alignment and size as stored; then whether the font is a largest one, the
+        // layout, and the four digits' colours in Dusk: amber and red.
+        var a = 0xFFAA00;
+        var b = 0xFF0000;
+        var cases = [
+            [0, 0, 0, false, Layout.STACKED, [a, a, b, b]],
+            [0, 0, 1, true, Layout.STACKED, [a, a, b, b]],
+            [0, 1, 0, false, Columns.LAYOUT, [a, a, b, b]],
+            [0, 1, 1, true, Columns.LAYOUT, [a, a, b, b]],
+            [1, 0, 0, false, Layout.STACKED, [a, b, a, b]],
+            [1, 0, 1, true, Layout.STACKED, [a, b, a, b]],
+            [1, 1, 0, false, Columns.LAYOUT, [a, b, a, b]],
+            [1, 1, 1, true, Columns.LAYOUT, [a, b, a, b]]
+        ];
+        var stored = new StoredSettings();
+        StoredSettings.write([Designs.NOTATION, Layout.STACKED, Themes.DUSK]);
+        var got = [] as Array<Settings>;
+        for (var i = 0; i < cases.size(); i++) {
+            Properties.setValue("stackedColours", cases[i][0] as Number);
+            Properties.setValue("stackedAlignment", cases[i][1] as Number);
+            Properties.setValue("stackedSize", cases[i][2] as Number);
+            got.add(Settings.read());
+        }
+        stored.restore();
+        // The columns' largest digits are in a font of their own on some screens, as FontMetrics lists it.
+        var table = WatchUi.loadResource(Rez.JsonData.FontMetrics) as Dictionary<String, Array<Number>>;
+        var ofColumns = table.hasKey("NotationLargestColumns") ? "NotationLargestColumns" : "NotationLargest";
+        for (var i = 0; i < cases.size(); i++) {
+            var name = "stored " + cases[i].slice(0, 3);
+            var font = cases[i][3] as Boolean ? (cases[i][1] == 1 ? ofColumns : "NotationLargest") : "Notation";
+            Test.assertEqualMessage(Largest.name(got[i].font), font, name + ": the font");
+            Test.assertEqualMessage(got[i].layout, cases[i][4] as Number, name + ": the layout");
+            SettingsTest.assertSame(got[i].colours, cases[i][5] as Array<Number>);
         }
         return true;
     }
