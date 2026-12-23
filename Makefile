@@ -256,7 +256,7 @@ EXPORT_FLAGS := -e -r -w -y "$(KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite test-sideload \
         check-release test-release check-tracked test-ci-devices version clean help check-help \
-        fonts check-fonts fonts-geometry
+        fonts check-fonts fonts-geometry check-settings test-check-settings
 
 ## The default: build [DEVICE EDITION RELEASE]
 all: build
@@ -480,8 +480,8 @@ export: check-manifests
 	@mkdir -p $(dir $(EXPORT)) && mv "$(EXPORT_STAGE)/$(APP).iq" $(EXPORT)
 	@echo "Export complete: $(EXPORT)"
 
-## Run the consistency checks, which need no SDK: the manifests, the fonts, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
-check: check-manifests check-fonts test-sideload test-release test-ci-devices check-tracked check-help
+## Run the consistency checks, which need no SDK: the manifests, the fonts, the settings, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
+check: check-manifests check-fonts check-settings test-check-settings test-sideload test-release test-ci-devices check-tracked check-help
 
 # The time's digits are bitmap fonts of our own, one per design, layout and resolution, in
 # resources-<shape>-<W>x<H>/fonts/ (design/rendering.md). tools/make-fonts.py draws them from
@@ -528,6 +528,21 @@ fonts-geometry:
 check-manifests:
 	@echo "Checking the edition manifests against each other..."
 	@python3 tools/check-manifests.py
+
+# Each setting is written down four times: in source/utils/Options.mc, which the watch's menu is
+# made from, on the phone's screen, among the properties with its default, and in the strings.
+# One that is left out of any of them fails without a word, on that side alone. Pure Python,
+# no SDK.
+## Check that the phone's screen, the defaults, the watch's menu and the themes agree
+check-settings:
+	@echo "Checking the settings..."
+	@python3 tools/check-settings.py
+
+# Its refusals, one made-up mistake at a time, on a copy of the files it reads.
+## Test the refusals of the settings check
+test-check-settings:
+	@echo "Testing the settings check..."
+	@python3 tools/test-check-settings.py
 
 # The Lite invariant: a change that touches only Premium files -- premium/,
 # premium.jungle, manifest-premium.xml -- must leave the Lite release build byte for
