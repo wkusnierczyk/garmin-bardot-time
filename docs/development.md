@@ -45,7 +45,7 @@ its value; it needs no SDK. The ones used most:
 | `make build` | builds the `.prg` for `DEVICE` (default `epix2pro47mm`) |
 | `make run` | builds it, starts the simulator, and loads it there |
 | `make test` | runs the unit tests in the simulator |
-| `make check` | the consistency checks, which need no SDK: the manifests, the fonts and the launcher icons (with Pillow and `garmin-graphics-generator`), the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
+| `make check` | the consistency checks, which need no SDK: the manifests, the fonts and the launcher icons (with Pillow and `garmin-graphics-generator`), what those two checks refuse, the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
 | `make fonts` | draws the digits' fonts again from `design/geometry.json` ([The digits' fonts](fonts.md)) |
 | `make icons` | draws the launcher icons again, and maps each product to its size ([Launcher icons](devices.md#launcher-icons)) |
 | `make check-lite` | checks that the Premium-only files leave the Lite build unchanged (below) |

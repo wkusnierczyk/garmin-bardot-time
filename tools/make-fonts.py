@@ -46,6 +46,9 @@ A digit's glyph is its slot (monotype designs: every digit as wide as the widest
 (variable-width designs), as high as the digit; the advance is that width and holds no gap: the
 face places each digit itself, with the gap from metrics.json (source/utils/Layout.mc).
 
+Fonts under any other resources-<qualifier>/ are refused: a build picks them by the directory's
+name, so those of a screen no longer in SCREENS would still ship. Drawing removes this tool's own.
+
 design/geometry.json records the SHA-256 of the files it was exported from; every mode stops if
 one has changed since, since the fonts would then be drawn from a stale export.
 
@@ -59,9 +62,11 @@ Needs Pillow, the version the Makefile names (GRAPHICS_PILLOW_VERSION), and noth
 sampling is this file's own, so the pixels do not depend on Pillow's polygon filling.
 """
 import hashlib
+import glob
 import json
 import math
 import os
+import re
 import sys
 
 from PIL import Image
@@ -467,6 +472,37 @@ def directory(screen):
     return f'resources-{shape}-{width}x{height}'
 
 
+def obsolete():
+    """Every resources-<qualifier>/fonts directory that holds files and is no screen's in SCREENS."""
+    expected = {directory(screen) for screen in SCREENS}
+    homes = sorted(glob.glob(os.path.join(ROOT, 'resources-*', 'fonts')))
+    return [h for h in homes if os.path.basename(os.path.dirname(h)) not in expected
+            and set(os.listdir(h)) - {'.DS_Store'}]
+
+
+def remove_obsolete(home):
+    """Remove what this tool drew into an obsolete directory: the files its fonts.xml names, if that
+    carries the tool's note, and nothing else. The number removed; the directory goes if that
+    empties it."""
+    listing = os.path.join(home, 'fonts.xml')
+    if not os.path.exists(listing):
+        return 0
+    with open(listing, encoding='utf-8', errors='replace') as f:
+        text = f.read()
+    if NOTE not in text:
+        return 0
+    own = {'fonts.xml', 'metrics.json'}
+    for name in re.findall(r'filename="(\w+)\.fnt"', text):
+        own |= {f'{name}.fnt', f'{name}.png'}
+    own &= set(os.listdir(home))
+    for name in own:
+        os.remove(os.path.join(home, name))
+    for d in (home, os.path.dirname(home)):
+        if not os.listdir(d):
+            os.rmdir(d)
+    return len(own)
+
+
 def same(path, content):
     """Whether the file at path is content: the same text, or the same pixels. A PNG that does not
     decode (a Git LFS pointer in a checkout without LFS, a truncated file) is not."""
@@ -539,8 +575,19 @@ def main(arguments):
             else:
                 files[f].save(path, optimize=True)
         print(f"  {directory(screen)}/fonts: {len(files)} files, {len(bad)} written, {len(stray)} removed")
+    for home in obsolete() if arguments != ['--report'] else []:
+        name = os.path.relpath(home, ROOT)
+        if not check:
+            removed = remove_obsolete(home)
+            if removed:
+                print(f'  {name}: {removed} obsolete files removed')
+        left = sorted(set(os.listdir(home)) - {'.DS_Store'}) if os.path.isdir(home) else []
+        if left:
+            print(f"  FAIL  {name} is no screen's in SCREENS, but a build could pick its fonts"
+                  + ('' if check else f'; not drawn by this tool, so remove by hand: {", ".join(left)}'))
+            wrong += 1
     if wrong:
-        sys.exit(f"\n{wrong} PROBLEM(S): run make fonts\n")
+        sys.exit(f"\n{wrong} PROBLEM(S)" + (": run make fonts\n" if check else "\n"))
 
 
 if __name__ == '__main__':

@@ -222,7 +222,7 @@ EXPORT_FLAGS := -e -r -w -y "$(KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite test-sideload \
         check-release test-release check-tracked test-ci-devices version clean help check-help \
-        fonts check-fonts fonts-geometry icons check-icons
+        fonts check-fonts fonts-geometry icons check-icons test-graphics
 
 ## The default: build [DEVICE EDITION RELEASE]
 all: build
@@ -443,8 +443,8 @@ export: check-manifests
 	@mkdir -p $(dir $(EXPORT)) && mv "$(EXPORT_STAGE)/$(APP).iq" $(EXPORT)
 	@echo "Export complete: $(EXPORT)"
 
-## Run the consistency checks, which need no SDK: the manifests, the fonts, the launcher icons, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
-check: check-manifests check-fonts check-icons test-sideload test-release test-ci-devices check-tracked check-help
+## Run the consistency checks, which need no SDK: the manifests, the fonts, the launcher icons, what those two checks refuse, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
+check: check-manifests check-fonts check-icons test-graphics test-sideload test-release test-ci-devices check-tracked check-help
 
 # The time's digits are bitmap fonts of our own, one per design, layout and resolution, in
 # resources-<shape>-<W>x<H>/fonts/ (design/rendering.md). tools/make-fonts.py draws them from
@@ -524,6 +524,15 @@ check-icons:
 	@echo "Checking the launcher icons..."
 	@$(ICONS_TOOL) icons $(ICONS_TABLE) --check
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
+
+# check-fonts and check-icons pass on the repository, so nothing there shows that they would
+# fail: this runs them on made-up trees with fonts left over from a dropped screen, and with
+# icons that are transparent. Needs Pillow; no SDK.
+## Test what check-fonts and check-icons refuse, on made-up trees [GRAPHICS_PYTHON]
+test-graphics:
+	$(require_pillow)
+	@echo "Testing the checks of the fonts and the icons..."
+	@"$(GRAPHICS_PYTHON)" tools/test-graphics.py
 
 # manifest-premium.xml duplicates manifest.xml's product list, and everything else
 # in it but the application id and version. Checked rather than generated: the

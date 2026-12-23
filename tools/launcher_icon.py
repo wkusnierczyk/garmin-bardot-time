@@ -67,7 +67,9 @@ def check():
         name = os.path.relpath(path, ROOT)
         try:
             with Image.open(path) as image:
-                same = image.width == image.height and image.convert('RGB').tobytes() == render(image.width).tobytes()
+                # With the alpha: an icon of the right colours, all transparent, is an invisible one.
+                same = (image.width == image.height
+                        and image.convert('RGBA').tobytes() == render(image.width).convert('RGBA').tobytes())
         except (OSError, ValueError):   # missing, or a Git LFS pointer in a clone without LFS
             same = False
         print(f"  {'OK  ' if same else 'FAIL'}  {name}" + ('' if same else ' must be what tools/launcher_icon.py draws'))

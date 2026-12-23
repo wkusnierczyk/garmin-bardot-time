@@ -32,7 +32,9 @@ screen resolution, drawn from the mock's geometry. Why fonts and not shapes draw
 3. **The check.** `make check-fonts`, part of `make check`, draws them again and compares them with the
    committed ones, pixel by pixel, and fails on a file that differs, is missing, or is not drawn by the
    tool; a PNG that does not decode (a Git LFS pointer, in a clone without LFS) counts as different, and
-   `make fonts` replaces it. It needs no Chrome and no SDK, only Pillow 11.3.0 (`tools/requirements.txt`): another Pillow may
+   `make fonts` replaces it. Fonts in any other `resources-<qualifier>/` fail too: a build picks them by
+   the directory's name, so those of a dropped screen would still ship. `make fonts` removes the ones it
+   drew itself, and names any other file. It needs no Chrome and no SDK, only Pillow 11.3.0 (`tools/requirements.txt`): another Pillow may
    save a PNG differently. The check gives the same result on macOS and on Linux (checked in
    `python:3.12-slim`, `linux/amd64`).
 
@@ -191,7 +193,8 @@ A build carries its own screen's ten fonts: 15 KB of PNGs at 260, 27 KB at 416, 
 - **A resolution:** a line in `SCREENS` in `tools/make-fonts.py`, as Connect IQ's device family names it
   (`('round', 454, 454)`, `('rectangle', 320, 360)`), then `make fonts`. A product whose screen is
   missing fails to build, for want of its fonts. CI then builds and tests a product with the new screen
-  by itself ([CI](development.md#ci)).
+  by itself ([CI](development.md#ci)). To drop a screen, take its line out and run `make fonts`, which
+  removes its fonts.
 - **A design:** its slug in `DESIGNS` in `tools/export-geometry.py`, `make fonts-geometry` and `make
   fonts`, then its name in `Designs.NAMES` and its two fonts in `Fonts.id` (`source/`), in the same
   order. `FontsTest` measures every font the face names against its metrics.
