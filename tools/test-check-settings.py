@@ -115,6 +115,90 @@ class CheckSettings(unittest.TestCase):
         self.change(DESIGNS, r'WAISTED_SLANTED\n', 'WAISTED_SLANTED,\n        ROUNDISH\n')
         self.refused('design: the labels', 'design: Designs.NAMES')
 
+    def test_an_enum_that_does_not_start_at_zero(self):
+        self.change('source/utils/Layout.mc', r'\bLINE,', 'LINE = 1,')
+        self.refused('layout: the values')
+
+    def test_an_enum_with_a_value_twice(self):
+        self.change(THEMES, r'\bBY_POSITION\b(?=[^\n]*\n    \})', 'BY_POSITION = 0')
+        self.refused('colouring: the values')
+
+    def test_an_enum_with_a_gap(self):
+        self.change(THEMES, r'\bDUSK,', 'DUSK = 7,')
+        self.refused('theme: the values')
+
+    def test_an_enum_that_spells_out_its_places_passes(self):
+        self.change('source/utils/Layout.mc', r'\bLINE,', 'LINE = 0,')
+        self.assertEqual(self.run_check().returncode, 0)
+
+    def test_a_setting_that_is_no_list(self):
+        self.change(PHONE, r'<settingConfig type="list">', '<settingConfig type="boolean">')
+        self.refused('design: the phone must have one editable list')
+
+    def test_a_setting_that_cannot_be_changed(self):
+        self.change(PHONE, r'<settingConfig type="list">', '<settingConfig type="list" readonly="true">')
+        self.refused('design: the phone must have one editable list')
+
+    def test_a_setting_with_two_lists(self):
+        self.change(PHONE, r'(\n        </settingConfig>)', r'\1\n        <settingConfig type="list"/>')
+        self.refused('design: the phone must have one editable list')
+
+    def test_a_setting_with_no_list(self):
+        self.change(PHONE, r'<settingConfig type="list">.*?</settingConfig>', '')
+        self.refused('design: the phone must have one editable list')
+
+    def test_values_that_are_not_directly_in_the_list(self):
+        self.change(PHONE, r'(<settingConfig type="list">)(.*?)(</settingConfig>)', r'\1<defaults>\2</defaults>\3')
+        self.refused('design: the phone must have one editable list')
+
+    def test_a_setting_inside_a_group(self):
+        self.change(PHONE, r'(    <setting propertyKey="@Properties\.theme".*?</setting>)',
+                    r'<group id="g" title="@Strings.SettingTheme">\1</group>')
+        self.refused("Options.KEYS' order")
+
+    def test_a_setting_of_another_property(self):
+        self.change(PHONE, r'@Properties\.layout', '@Properties.design')
+        self.refused("Options.KEYS' order")
+
+    def test_a_property_not_referred_to_as_one(self):
+        self.change(PHONE, r'propertyKey="@Properties\.layout"', 'propertyKey="layout"')
+        self.refused("Options.KEYS' order")
+
+    def test_a_setting_without_a_property(self):
+        self.change(PHONE, r' propertyKey="@Properties\.layout"', '')
+        self.refused("Options.KEYS' order")
+
+    def test_a_setting_twice_on_the_phone(self):
+        self.change(PHONE, r'(    <setting propertyKey="@Properties\.layout".*?</setting>\n)', r'\1\1')
+        self.refused("Options.KEYS' order")
+
+    def test_a_property_twice(self):
+        self.change(PROPERTIES, r'(    <property id="layout".*?</property>\n)', r'\1\1')
+        self.refused("Options.DEFAULTS' default")
+
+    def test_two_settings_on_one_property(self):
+        self.change(OPTIONS, r'LAYOUT = "layout"', 'LAYOUT = "design"')
+        self.refused("Options.DEFAULTS' default", "Options.KEYS' order")
+
+    def test_a_title_not_referred_to_as_a_string(self):
+        self.change(PHONE, r'@Strings\.SettingLayout', 'SettingLayout')
+        self.refused("layout: the phone's name and values")
+
+    def test_a_value_not_referred_to_as_a_string(self):
+        self.change(PHONE, r'@Strings\.ThemeIce', 'ThemeIce')
+        self.refused("theme: the phone's name and values")
+
+    def test_an_empty_string(self):
+        self.change(STRINGS, r'(<string id="ThemeDusk">)[^<]*', r'\1')
+        self.refused('must be a string')
+
+    def test_a_name_of_one_edition(self):
+        path = os.path.join(self.tree, 'premium/resources-base/strings')
+        os.makedirs(path)
+        with open(os.path.join(path, 'strings.xml'), 'w', encoding='utf-8') as handle:
+            handle.write('<resources><string id="ThemeIce">Frost</string></resources>')
+        self.refused('no other file may declare any')
+
     def test_a_missing_string(self):
         self.change(STRINGS, r'    <string id="ThemeDusk">.*?</string>\n', '')
         self.refused('must be a string')

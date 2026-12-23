@@ -10,11 +10,13 @@ of any of them fails without a word:
   - the properties (resources/properties/properties.xml): each setting declared once, a number,
     with the list's default;
   - the phone's screen (resources/settings/settings.xml): the same settings in the same order,
-    with the same names, and the same values in the same order, numbered from 0;
-  - the strings: every name and label there, once;
+    with the same names, each an editable list of the same values in the same order, numbered
+    from 0;
+  - the strings: every name and label there, once, and not empty;
   - the code's enums: a label for each value, in the enum's order, by its name (ThemeOrange for
-    ORANGE), and Designs' fonts in the same order;
-  - both editions: no other resource directory declares a property or a phone screen;
+    ORANGE), the values counting from 0, and Designs' fonts in the same order;
+  - both editions: no other resource file declares a property or a phone setting, or a string of
+    a setting's;
   - the menu: a row for each of Options.KEYS, then About.
 
 And the themes (source/utils/Themes.mc), so that each reads on every screen:
@@ -57,7 +59,7 @@ def ok(cond, msg, detail=''):
 def code(path):
     """A source file without its comments."""
     with open(path, encoding='utf-8') as f:
-        return re.sub(r'//.*', '', f.read())
+        return re.sub(r'/\*.*?\*/|//[^\n]*', '', f.read(), flags=re.S)
 
 
 def find(pattern, text, what):
@@ -67,13 +69,23 @@ def find(pattern, text, what):
     return found.group(1)
 
 
-def enum(path, first):
-    """The names of the enum in `path` that has the name `first`."""
+def members(path, first):
+    """The enum in `path` that has the name `first`, as (name, what is assigned to it or None)."""
     for body in re.findall(r'\benum\s*\{(.*?)\}', code(path), re.S):
-        names = re.findall(r'\b[A-Z][A-Z_]*\b', body)
-        if first in names:
-            return names
+        got = [tuple(part.strip() for part in member.split('=', 1)) for member in body.split(',') if member.strip()]
+        if first in [m[0] for m in got]:
+            return [(m[0], m[1] if len(m) == 2 else None) for m in got]
     sys.exit(f"  FAIL  {path} has no enum with {first}; update tools/check-settings.py with it")
+
+
+def enum(path, first):
+    return [name for name, _ in members(path, first)]
+
+
+def reference(text, kind):
+    """The id in a reference such as @Strings.ThemeIce. Anything else as it is, which matches no id."""
+    found = re.fullmatch(rf'@{kind}\.(\w+)', (text or '').strip())
+    return found.group(1) if found else f'{text!r}, no @{kind} reference'
 
 
 def camel(name):
@@ -94,7 +106,7 @@ def branches(function, value):
     """A function of Options as {constant: what it returns}, the last return the last setting's."""
     body = find(rf'function {function}\(.*?\{{(.*?)\n    \}}', options, f'Options.{function}')
     got = {k: rez(v) for k, v in re.findall(rf'case (\w+): return ({value});', body, re.S)}
-    got[order[-1]] = rez(body[body.rindex('return'):])
+    got.setdefault(order[-1], rez(body[body.rindex('return'):]))
     return got
 
 
@@ -111,6 +123,9 @@ for key, default in zip(order, defaults):
     prefix, path, first = SETTINGS[key]
     values = enum(path, first)
     want.append((ids[key], names.get(key), labels.get(key)))
+    # What is stored is a value's place in its list, so the enum must count as the list does.
+    misplaced = [f'{name} = {given}' for i, (name, given) in enumerate(members(path, first)) if given not in (None, str(i))]
+    ok(not misplaced, f"{ids[key]}: the values in {path} must count from 0, one by one", f"{misplaced}")
     ok(labels.get(key) == [prefix + camel(v) for v in values],
        f"{ids[key]}: the labels must be {path}'s, in its order", f"{labels.get(key)} against {values}")
     ok(default in values, f"{ids[key]}: the default must be one of its values", default)
@@ -131,17 +146,21 @@ ok(declared == expected, "resources/properties/properties.xml must declare them 
 ok(len(properties) == len(declared) + 1, f"and the marker, {MARKER}, once")
 
 phone = []
-for s in ET.parse('resources/settings/settings.xml').getroot().iter('setting'):
-    entries = [(e.get('value'), (e.text or '').strip()) for e in s.iter('listEntry')]
-    phone.append((s.get('propertyKey').removeprefix('@Properties.'), [s.get('title').removeprefix('@Strings.')],
-                  [t.removeprefix('@Strings.') for _, t in entries]))
-    ok([v for v, _ in entries] == [str(i) for i in range(len(entries))], f"{phone[-1][0]}: the phone's values must count from 0")
+# Whatever stands at the top, so that a setting put into a group, say, is not taken for one of the list.
+for s in ET.parse('resources/settings/settings.xml').getroot():
+    key = reference(s.get('propertyKey'), 'Properties') if s.tag == 'setting' else f'<{s.tag}>'
+    config = s[0] if len(s) else s
+    ok([c.tag for c in s] == ['settingConfig'] and config.get('type') == 'list'
+       and config.get('readonly', 'false') in ('false', '0') and {e.tag for e in config} == {'listEntry'},
+       f"{key}: the phone must have one editable list for it, with its values directly in it")
+    phone.append((key, [reference(s.get('title'), 'Strings')], [reference(e.text, 'Strings') for e in config]))
+    ok([e.get('value') for e in config] == [str(i) for i in range(len(config))], f"{key}: the phone's values must count from 0")
 ok([p[0] for p in phone] == [w[0] for w in want], "the phone's screen must list them in Options.KEYS' order", f"{[p[0] for p in phone]}")
 for got, expected in zip(phone, want):
     ok(got[1:] == expected[1:], f"{expected[0]}: the phone's name and values must be the watch's, in order",
        f"{got[1:]}, not {expected[1:]}")
 
-strings = [s.get('id') for s in ET.parse('resources/strings/strings.xml').getroot().iter('string')]
+strings = [s.get('id') for s in ET.parse('resources/strings/strings.xml').getroot().iter('string') if (s.text or '').strip()]
 used = [i for _, title, entries in want for i in (title or []) + (entries or [])]
 missing = [i for i in used if strings.count(i) != 1]
 ok(not missing, "every name and label must be a string, once", f"{missing}")
@@ -149,10 +168,12 @@ ok(not missing, "every name and label must be a string, once", f"{missing}")
 others = []
 for path in (p for d in ('resources*', 'lite', 'premium') for p in glob.glob(f'{d}/**/*.xml', recursive=True)):
     with open(path, encoding='utf-8') as f:
-        if (re.search(r'<(property|setting)\s', f.read())
-                and path not in ('resources/properties/properties.xml', 'resources/settings/settings.xml')):
-            others.append(path)
-ok(not others, "the two editions must share the settings: no other file may declare any", f"{others}")
+        text = f.read()
+    named = path != 'resources/strings/strings.xml' and set(re.findall(r'<string\s[^>]*?\bid="(\w+)"', text)) & set(used)
+    if named or (re.search(r'<(property|setting)\s', text)
+                 and path not in ('resources/properties/properties.xml', 'resources/settings/settings.xml')):
+        others.append(path)
+ok(not others, "the two editions must share the settings: no other file may declare any, or name one or its values", f"{others}")
 
 rows = code('source/SettingsMenu.mc').split('addItem(')
 ok(len(rows) == 3 and 'i < Options.KEYS.size()' in rows[0] and 'key = Options.KEYS[i];' in rows[0]
