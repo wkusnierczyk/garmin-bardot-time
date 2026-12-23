@@ -1,0 +1,26 @@
+<settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- Premium's own settings on the phone, all three of the stacked time (#22). The build puts them
+         after those both editions have, in resources/settings/settings.xml. tools/check-settings.py
+         holds the two files, in that order, to the list in source/utils/Options.mc. -->
+    <setting propertyKey="@Properties.stackedColours" title="@Strings.SettingStackedColours">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.StackedColoursByRow</listEntry>
+            <listEntry value="1">@Strings.StackedColoursByColumn</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.stackedAlignment" title="@Strings.SettingStackedAlignment">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.StackedAlignmentCentreLine</listEntry>
+            <listEntry value="1">@Strings.StackedAlignmentColumns</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.stackedSize" title="@Strings.SettingStackedSize">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.StackedSizeAsInOneLine</listEntry>
+            <listEntry value="1">@Strings.StackedSizeLargest</listEntry>
+        </settingConfig>
+    </setting>
+
+</settings>

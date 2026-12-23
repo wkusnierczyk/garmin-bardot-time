@@ -50,7 +50,7 @@ its value; it needs no SDK. The ones used most:
 | `make test` | runs the unit tests in the simulator |
 | `make check` | the consistency checks, which need no SDK: the manifests, the fonts, [always-on](#always-on-in-the-code) and the launcher icons (with Pillow and `garmin-graphics-generator`), what those checks refuse, the fonts' [spacing](fonts.md#spacing), the icon's drawing, the [settings](#settings-in-the-code), the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
 | `make fonts` | draws the digits' fonts again from `design/geometry.json` ([The digits' fonts](fonts.md)) |
-| `make always-on` | draws again the picture always-on lays over the digits ([Always-on in the code](#always-on-in-the-code)) |
+| `make always-on` | draws again the pictures always-on lays over the digits ([Always-on in the code](#always-on-in-the-code)) |
 | `make icons` | draws the launcher icons again, and maps each product to its size ([Launcher icons](devices.md#launcher-icons)) |
 | `make check-lite` | checks that the Premium-only files leave the Lite build unchanged (below) |
 | `make check-release VERSION=x.y.z` | checks that `vx.y.z` can be tagged ([Releases](#releases)) |
@@ -72,7 +72,8 @@ monkeyc -f "monkey.jungle;premium.jungle" ...    # Premium: manifest-premium.xml
 ```
 
 Premium adds `premium/source` to the source path and `premium/resources-base` to the resource path,
-whose `AppName` gives it its own name on the watch. A declaration annotated `(:premium)` is compiled
+whose `AppName` gives it its own name on the watch, and for each screen `premium/resources-<screen>`, with the
+fonts of its largest digits ([The digits' fonts](fonts.md#premiums-largest-digits)). A declaration annotated `(:premium)` is compiled
 into Premium alone, and one annotated `(:lite)` into Lite alone.
 
 - The two manifests differ only in the application id and the version. `make check-manifests` holds
@@ -87,37 +88,59 @@ into Premium alone, and one annotated `(:lite)` into Lite alone.
 
 ## Settings in the code
 
-What the settings do is in [Settings](settings.md). `source/utils/Options.mc` is the list: the settings
-in order, their names, their values' names, and their defaults. The watch's menu
-(`source/SettingsMenu.mc`) is made from it, with *About* last. A setting is stored as a number, its value's
+What the settings do is in [Settings](settings.md). `source/utils/Options.mc` is the list, the same in both
+editions: the settings in order, their names, their values' names, and their defaults, Premium's own after the
+first `Options.LITE`. The watch's menu (`source/SettingsMenu.mc`) is made from it, with *About* last.
+
+**In Lite, Premium's settings are locked** (`Options.locked`): the menu marks each one's value (`LockedValue`,
+*By row · Premium*), select on it does nothing (`Options.step` writes nothing), and it reads as its default whatever is
+stored. Lite carries their rows' texts, each setting's name and the one value Lite uses, and nothing more: no
+property, no entry on the phone, no other value's name, and none of the code or fonts behind them, which are
+in `premium/`. Which edition it is, the menu and the list ask while the face runs, from `Edition.isPremium()`
+(`source/Edition.mc`), rather than being compiled for one.
+
+A setting is stored as a number, its value's
 place in its list, and anything else that is found there, or nothing, reads as the default. `Settings` is
-what a scene draws by: the design, the layout, the four digits' colours and the background, read when
-the face starts and when a setting changes. The colours come from the theme alone, never from the design;
-`Themes.digits` gives them to the digits, by column only when the layout is stacked and the wearer chose it. The
-face loads another font only when the design changes, and lets the old one go first: both layouts draw the
-same digits.
+what a scene draws by: the font, the layout, the four digits' colours and the background, read when
+the face starts and when a setting changes. The colours come from the theme alone, never from the design. The
+face loads another font only when `Settings.font` changes, and lets the old one go first: in Lite that is the
+design, since both layouts draw the same digits.
+
+Where a digit goes and which font it is in are decided in one place, for any scene: `Layout.place(settings.layout, ...)`
+with `Fonts.metrics(settings.font)`, drawn in `Fonts.load(settings.font)`. Premium's own settings act through the same
+fields and nowhere else (`StackedOptions.settings`): *Columns* is one more layout (`premium/source/Columns.mc`),
+*Largest* a font with a number after the designs' (`premium/source/Largest.mc`), and *By column* another order of
+the colours.
 
 The phone's screen (`resources/settings/settings.xml`), the properties with their defaults
 (`resources/properties/properties.xml`) and the names (`resources/strings/strings.xml`) repeat the list, since
-the phone reads only those. One left out of any of them fails without a word, so `make check-settings`
-(`tools/check-settings.py`, part of `make check`) holds them to `Options.mc`: the same settings, names, values
-and defaults, in one order, and the values in the order of the code's enums. It also holds each theme to
+the phone reads only those. Premium's own are in three files of the same names in `premium/resources-base/`; its
+build reads both, Lite's first, so its phone screen has them in that order. One left out of any of them fails
+without a word, so `make check-settings` (`tools/check-settings.py`, part of `make check`) holds each edition's to
+its part of the list: the same settings, names, values and defaults, in one order, and the values in the order
+of the code's enums. A setting of Premium's that Lite could change is refused: one that is not locked, or a
+property or a phone entry of Lite's for it; and so is any text of theirs in Lite but its locked rows', and a row that
+differs from Premium's first value. The check also holds each theme to
 colours that every screen can show: every channel `00`, `55`, `AA` or `FF`, the levels of a 64-colour MIP
 screen; each digit colour at a contrast of at least 4.5 to 1 with the background; and the two digit colours
 at least 2 to 1 apart. The same goes for the colours in always-on, on black (`Themes.onBlack`). `make test-check-settings` makes one mistake at a time in a copy and expects each to be
 refused.
 
-- **A default:** `Options.DEFAULTS`, and the same number in `properties.xml`.
+- **A default:** `Options.DEFAULTS`, and the same number in `properties.xml`. For a setting of Premium's it is the
+  first value, 0, the one Lite uses.
 - **A design's name, as the wearer sees it:** its string in `resources/strings/strings.xml`, which the phone,
   the watch's menu and the tests read, and the tables in the README and in `docs/settings.md`.
 - **A theme:** its name and its row of colours in `source/utils/Themes.mc`, with its colours on black in `onBlack`
   if its background is not black, its string, its label in
   `Options.labels` and its `listEntry` on the phone. A value's place is what is stored, so add new ones at the
   end once the face is released.
-- **A setting:** its key in `Options.KEYS`, its default, name and labels there; its property, its phone entry
-  and its strings; its field in `Settings`; and its line in `SETTINGS` in `tools/check-settings.py`.
-
-Both editions have the same settings, from `resources/`; the check refuses a setting declared for one alone.
+- **A setting of both editions:** its key in `Options.KEYS`, before Premium's, and `Options.LITE` one more; its
+  default, name and labels there; its property, its phone entry and its strings; its field in `Settings`; and its
+  line in `SETTINGS` in `tools/check-settings.py`.
+- **A setting of Premium's:** its key at the end of `Options.KEYS`, its default and name there, and its first label in
+  Lite's `Options.stackedLabels`; these two strings in `resources/strings/`. The rest is Premium's: its enum and labels in
+  `premium/source/StackedOptions.mc`, its property, its phone entry and its other strings in
+  `premium/resources-base/`; and its line in `PREMIUM_SETTINGS`.
 
 The About page's version and commit are written by `make` before every build, test build and export, into
 `lite/resources-stamp` or `premium/resources-stamp` (`STAMP` in the `Makefile`; not tracked), since an app can
@@ -134,7 +157,7 @@ from the display mode and the sleep callbacks. In always-on `Face.drawAlwaysOn` 
 by the same `drawDigits`, on black, and `Mesh` lays a picture over them (`resources-always-on/`, drawn by
 `make always-on`): 144 pixels a side, black, and clear where its own x + y is even. It is placed so that a
 pixel of the screen stays lit where x + y + the minute is even. An update costs the awake one and one to four
-more drawing calls, and allocates nothing more once the picture is loaded.
+more drawing calls, up to nine with Premium's largest digits, and allocates nothing more once the picture is loaded.
 
 **The rules.** An AMOLED watch turns its screen off when more than 10 % of the pixels are lit in always-on, or
 one is lit for more than 3 minutes. Since the Venu 2, so on every AMOLED watch here, the first rule is 10 % of
@@ -143,7 +166,7 @@ documents disagree on whether these watches still turn off for one pixel lit too
 older, stricter rules.
 
 **The count.** `make check-always-on`, part of `make check`, puts together every minute of a day from the
-committed fonts and picture, by the watch's own rules (`tools/always-on.py`), on each AMOLED screen, in every
+committed fonts and pictures, by the watch's own rules (`tools/always-on.py`), on each AMOLED screen, in every
 design and both layouts. A digit's grey edges count as lit, and a round screen's share is of its glass, not of
 the square around it. At most, in per cent of the pixels, the same in both layouts but for a hundredth or so:
 
@@ -155,10 +178,21 @@ the square around it. At most, in per cent of the pixels, the same in both layou
 | Roundish upright | 3.5 | 3.6 | 3.7 | 3.6 | 3.5 | 2.5 | 2.5 |
 | Waisted slanted | 4.0 | 4.1 | 4.0 | 4.1 | 4.1 | 2.9 | 3.0 |
 
+Premium's columns, at the size of one line, light the same to a hundredth. Its largest digits, by their own
+pictures ([below](#premiums-largest-digits-in-always-on)), in the alignment that lights more:
+
+| Design | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Geometric | 6.8 | 7.0 | 6.8 | 6.7 | 6.8 | 8.0 | 7.6 |
+| Notation | 6.3 | 6.5 | 6.2 | 6.3 | 6.3 | 6.5 | 6.3 |
+| Rounded Robotic | 9.4 | 9.5 | 9.7 | 9.5 | 9.4 | 8.6 | 8.5 |
+| Roundish upright | 5.9 | 5.9 | 6.1 | 6.2 | 6.2 | 7.2 | 7.5 |
+| Waisted slanted | 6.2 | 6.2 | 6.1 | 6.1 | 6.1 | 7.7 | 7.4 |
+
 No pixel is lit two minutes in a row: not in the day, on a 24- or a 12-hour clock, nor over midnight, nor if
 the digits stayed the same while the minutes went on. The pattern goes by the clock's minute, so after a clock
-change by an odd number of minutes two real minutes in a row can have the same one, and a pixel stays lit for
-2 minutes at most, under the limit of 3. `make check` fails if a pixel is lit two minutes in a row, or if a
+change by a number of minutes that brings the same pattern round again, two real minutes in a row can have the same
+one, and a pixel stays lit for 2 minutes at most, under the limit of 3. `make check` fails if a pixel is lit two minutes in a row, or if a
 share passes 10 %, and `make test-always-on` makes the pattern wrong in one way at a time and expects each to
 be refused. `tools/always-on.py --report` prints every font's count.
 
@@ -168,10 +202,6 @@ leaves the code annotated `(:amoled)` out of the MIP ones; a new family in neith
 scene follows the display mode, not `requiresBurnInProtection`, so were a watch to say it needs no protection,
 it would still get the safe scene.
 
-**Larger digits** need a longer period: with 1 pixel lit in 3, a third fewer. `Mesh.period` is the one place
-that chooses it. A picture for 3 is a line in `PICTURES` in `tools/always-on.py` and a branch in `Mesh.load`;
-the arithmetic and its tests cover both.
-
 **The simulator's burn-in view** runs a day in about a minute: *Settings*, *Display Mode*, *Always-On*; then
 *File*, *View Screen Heat Map*, *Start*. Its *Time Display* setting picks the 12- or 24-hour clock. On the
 epix Pro (Gen 2) 47 mm it found no burn-in in Rounded Robotic, the design that lights the most, in either
@@ -179,6 +209,22 @@ layout: at most 3.3 % of a white screen's light in the Orange theme, and 3.5 % i
 checks the light alone on such a watch: with the pattern made to stand still, so that the same pixels stay
 lit, it found nothing either, and reported a burn-in only once the screen was all but white. So how long a
 pixel stays lit rests on the count above.
+
+### Premium's largest digits in always-on
+
+Larger digits need a longer period, which `Mesh.period` alone chooses. With 1 pixel lit in 2, the largest digits
+of Geometric and Rounded Robotic would light up to 10.5 and 14.6 % of a round screen, over the limit of 10, so for
+*Largest* 1 pixel in 3 is lit, and the pattern takes three minutes to come round. On a rectangular screen the digits
+fill more of it, and there Rounded Robotic, the design with the most ink, would still light 11 %: so on those screens it has 1 in 4. No pixel is lit two
+minutes in a row at any of them.
+
+`premium/source/LargestMesh.mc` has the two periods and their pictures, `Mesh3` and `Mesh4`. They are in
+`premium/resources-always-on/`, which `premium.jungle` gives the AMOLED screens, and
+`premium/resources-always-on-rectangle/`, which it gives the rectangular ones; Lite's build has neither, nor does
+a MIP product's. The count covers all of it: the columns, both alignments of the largest digits, and the picture
+each screen has. It fails if a period or a picture is wrong, if a screen has the pictures it should not have or lacks
+those it should, or if a picture of the mesh is declared anywhere else. A longer period for other digits is a line in
+`PICTURES` in `tools/always-on.py`, a branch in `LargestMesh`, and a line in the jungle.
 
 ## Unit tests
 
@@ -328,11 +374,11 @@ either or both, to be chosen at the latest before adding a collaborator:
 | Path | Contents |
 |:--|:--|
 | `source/` | the face; `source/utils/` the arithmetic, `source/tests/` the tests |
-| `resources/` | what both editions share, the settings among it |
+| `resources/` | what both editions share, the settings of both among it, and the texts of Premium's rows in Lite's menu |
 | `resources-round-<W>x<H>/`, `resources-rectangle-<W>x<H>/` | the digits' fonts for each screen, drawn by `make fonts` |
-| `resources-always-on/` | the picture always-on lays over the digits, for the AMOLED screens, drawn by `make always-on` |
+| `resources-always-on/` | the picture always-on lays over the digits, for the AMOLED screens, drawn by `make always-on`; Premium's two for its largest digits are in `premium/resources-always-on/` and `premium/resources-always-on-rectangle/` |
 | `resources-icon-<size>/` | the launcher icon in each size, drawn by `make icons`; `monkey.jungle` maps each product to its own |
-| `premium/` | what Premium alone has |
+| `premium/` | what Premium alone has: `premium/source/`, `premium/resources-base/`, and `premium/resources-<screen>/`, its fonts, drawn by `make fonts` |
 | `monkey.jungle`, `lite.jungle`, `premium.jungle` | the shared build settings, and each edition's |
 | `manifest.xml`, `manifest-premium.xml` | the editions' manifests |
 | `tools/` | the scripts behind the `Makefile` and CI; `tools/requirements.txt`, the Pillow the font tool needs |

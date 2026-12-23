@@ -7,6 +7,9 @@ import Toybox.Lang;
 // The designs' fonts and their metrics, from this screen's resources-<shape>-<W>x<H>/fonts/,
 // which tools/make-fonts.py writes. One font a design, the same digits in one line and stacked
 // (issue #21), and one is loaded at a time: hours and minutes are the same font in two colours.
+//
+// A font is a number, Settings.font: the design. Premium has larger ones for the stacked time, with
+// numbers after the designs' (premium/source/Largest.mc).
 module Fonts {
 
     // Each design's font, in Designs' order. FontsTest holds each to the name Designs.NAMES gives,
@@ -22,14 +25,27 @@ module Fonts {
         return ids[design] as ResourceId;
     }
 
-    function load(design as Number) as Graphics.FontType {
-        return WatchUi.loadResource(id(design)) as Graphics.FontType;
+    (:lite) function load(font as Number) as Graphics.FontType {
+        return WatchUi.loadResource(id(font)) as Graphics.FontType;
     }
 
-    // The font's row of FontMetrics (Layout). The whole table is read and only the row kept.
-    function metrics(design as Number) as Array<Number> {
+    (:premium) function load(font as Number) as Graphics.FontType {
+        return WatchUi.loadResource(font < Designs.COUNT ? id(font) : Largest.id(font)) as Graphics.FontType;
+    }
+
+    // The font's row of FontMetrics (Layout).
+    (:lite) function metrics(font as Number) as Array<Number> {
+        return row(Designs.NAMES[font] as String);
+    }
+
+    (:premium) function metrics(font as Number) as Array<Number> {
+        return row(Largest.name(font));
+    }
+
+    // The whole table is read and only the row kept.
+    function row(name as String) as Array<Number> {
         var table = WatchUi.loadResource(Rez.JsonData.FontMetrics) as Dictionary<String, Array<Number>>;
-        return table[Designs.NAMES[design] as String] as Array<Number>;
+        return table[name] as Array<Number>;
     }
 
 }

@@ -9,6 +9,8 @@ import Toybox.Lang;
 // tools/make-fonts.py beside the font (resources-<shape>-<W>x<H>/fonts/metrics.json): the tool
 // works out every size and gap, and the watch only adds them up. A digit's glyph is its ink's box,
 // so its advance is the ink's width.
+//
+// Premium has one more way to place the stacked digits, in columns (premium/source/Columns.mc).
 module Layout {
 
     enum {
@@ -43,9 +45,20 @@ module Layout {
     // same array at every update, so placing the time allocates nothing. digits is
     // TimeText.digits'. The time is centred on the screen each minute, so it moves when a digit
     // changes to one of another width. A round and a rectangular screen follow the same rules.
-    function place(layout as Number, width as Number, height as Number,
+    (:lite) function place(layout as Number, width as Number, height as Number,
                    metrics as Array<Number>, digits as Array<Number>,
                    out as Array<Number>) as Array<Number> {
+        return layout == STACKED
+            ? stacked(width, height, metrics, digits, out)
+            : inLine(width, height, metrics, digits, out);
+    }
+
+    (:premium) function place(layout as Number, width as Number, height as Number,
+                   metrics as Array<Number>, digits as Array<Number>,
+                   out as Array<Number>) as Array<Number> {
+        if (layout == Columns.LAYOUT) {
+            return Columns.place(width, height, metrics, digits, out);
+        }
         return layout == STACKED
             ? stacked(width, height, metrics, digits, out)
             : inLine(width, height, metrics, digits, out);

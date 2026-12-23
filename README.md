@@ -25,15 +25,14 @@ In the Connect IQ app on the phone, and on the watch from the face's *Customize*
 | Design | Geometric, Notation, Rounded Robotic, Roundish upright, Waisted slanted | Waisted slanted |
 | Layout | One line, Stacked | One line |
 | Theme | Orange, Ice, Meadow, Dusk, Paper | Orange |
-| Stacked colours | By row, By column | By row |
 
-Any theme goes with any design.
+Any theme goes with any design. Premium has three more, for the stacked time: its colours by row or by column, its digits on a centre line or in columns, and their size, as in one line or the largest that fits. Lite's menu on the watch lists them too, marked *Premium*; they cannot be changed there.
 
 [Settings](docs/settings.md) describes each one, the themes' colours, and the *About* page at the end of the watch's menu.
 
 ## Editions
 
-BarDot Time is laid out as two store apps built from one source tree: **BarDot Time**, Lite, the free edition, and **BarDot Time Premium**, the paid one. Lite comes first; until Premium is planned, the two differ in their names alone, and have the same settings.
+BarDot Time is laid out as two store apps built from one source tree: **BarDot Time**, Lite, the free edition, and **BarDot Time Premium**, the paid one. Lite comes first. Premium has all of it, and three [settings](docs/settings.md) of its own for the stacked time; what else it adds is still being planned.
 
 ## Devices
 
@@ -51,7 +50,7 @@ make run                      # ... and into the simulator
 make test                     # the unit tests, in the simulator
 make check                    # the consistency checks, which need no SDK (but see below)
 make fonts                    # the digits' fonts, drawn again from design/geometry.json
-make always-on                # the picture always-on lays over the digits
+make always-on                # the pictures always-on lays over the digits
 make icons                    # the launcher icons, in every size the watches ask for
 make sideload                 # onto the watch connected over USB
 make build EDITION=premium    # the same for Premium

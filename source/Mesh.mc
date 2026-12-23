@@ -14,6 +14,9 @@ import Toybox.Lang;
 // draws the pictures and counts every minute of a day against both, with this file's PERIOD and
 // SIDE (make check-always-on, part of make check).
 //
+// Premium's largest digits have a longer period, and a picture of their own
+// (premium/source/LargestMesh.mc).
+//
 // Left out of a MIP product's build, with its picture (monkey.jungle).
 (:amoled)
 module Mesh {
@@ -32,13 +35,21 @@ module Mesh {
 
     // The one place that chooses the period, by what the settings draw. Larger digits need a longer
     // one.
-    function period(settings as Settings) as Number {
+    (:lite) function period(settings as Settings) as Number {
         return PERIOD;
     }
 
-    // The picture for a period: tools/always-on.py draws one for each in its PERIODS.
-    function load(period as Number) as Graphics.BitmapType {
+    (:premium) function period(settings as Settings) as Number {
+        return LargestMesh.period(settings);
+    }
+
+    // The picture for a period: tools/always-on.py draws one for each in its PICTURES.
+    (:lite) function load(period as Number) as Graphics.BitmapType {
         return WatchUi.loadResource(Rez.Drawables.Mesh2) as Graphics.BitmapType;
+    }
+
+    (:premium) function load(period as Number) as Graphics.BitmapType {
+        return WatchUi.loadResource(LargestMesh.id(period)) as Graphics.BitmapType;
     }
 
     // Where the picture's left edge goes, at x or up to period - 1 pixels left of it, when its top is

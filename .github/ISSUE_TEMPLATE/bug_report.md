@@ -11,7 +11,7 @@ assignees: wkusnierczyk
 A clear and concise description of what the face does wrong.
 
 **Reproduce**
-The steps that lead to it, starting from the settings: Design, Layout, Theme and Stacked colours.
+The steps that lead to it, starting from the settings: Design, Layout and Theme, and in Premium Stacked colours, Stacked alignment and Stacked size.
 
 **Expected**
 A clear and concise description of what you expected to happen.

@@ -8,7 +8,8 @@ which a build could still pick by their directory's name, and icons whose colour
 whose pixels are transparent.
 
 And test the fonts' spacing (#21), on the repository's own fonts: the figures decided for the
-two reference screens, and the rules on every screen, at every time of day.
+two reference screens, and the rules on every screen, at every time of day. The same for Premium's
+largest fonts, and its columns (#22).
 
     tools/test-graphics.py        (make test-graphics, part of make check)
 
@@ -66,6 +67,7 @@ class Fonts(Tree):
         shutil.copytree(self.drawn(), self.root, dirs_exist_ok=True)
         self.tool.SCREENS = (KEPT,)             # the second screen is dropped, its fonts left
         self.left = os.path.join(self.root, 'resources-rectangle-320x360', 'fonts')
+        self.premium_left = os.path.join(self.root, 'premium', 'resources-rectangle-320x360', 'fonts')
 
     template = None
 
@@ -88,13 +90,33 @@ class Fonts(Tree):
     def test_fonts_of_a_dropped_screen_are_refused(self):
         code, out = self.check()
         self.assertIn('PROBLEM', code)
-        self.assertIn('FAIL  resources-rectangle-320x360/fonts', out)
-        self.assertIn('OK    resources-round-260x260/fonts', out)
+        for edition in ('', 'premium/'):
+            self.assertIn(f'FAIL  {edition}resources-rectangle-320x360/fonts', out)
+            self.assertIn(f'OK    {edition}resources-round-260x260/fonts', out)
+
+    def test_premium_s_fonts_of_a_dropped_screen_are_refused_alone(self):
+        shutil.rmtree(self.left)
+        code, out = self.check()
+        self.assertIn('PROBLEM', code)
+        self.assertIn('FAIL  premium/resources-rectangle-320x360/fonts', out)
+
+    def test_a_premium_font_that_differs_or_is_missing_is_refused(self):
+        self.write()
+        home = os.path.join(self.root, 'premium', 'resources-round-260x260', 'fonts')
+        with open(os.path.join(home, 'GeometricLargest.png'), 'w', encoding='utf-8') as f:
+            f.write('version https://git-lfs.github.com/spec/v1\n')
+        os.remove(os.path.join(home, 'metrics.json'))
+        code, out = self.check()
+        self.assertIn('2 PROBLEM', code)
+        for name in ('GeometricLargest.png', 'metrics.json'):
+            self.assertIn(f'FAIL  premium/resources-round-260x260/fonts/{name}', out)
 
     def test_fonts_under_any_other_qualifier_are_refused(self):
         shutil.rmtree(self.left)
+        shutil.rmtree(self.premium_left)
         self.assertIsNone(self.check()[0])
-        for qualifier in ('resources-round', 'resources-fenix7', 'resources-round-260x260-eng'):
+        for qualifier in ('resources-round', 'resources-fenix7', 'resources-round-260x260-eng',
+                          'premium/resources-base', 'premium/resources-round'):
             home = os.path.join(self.root, qualifier, 'fonts')
             os.makedirs(home)
             with open(os.path.join(home, 'fonts.xml'), 'w', encoding='utf-8') as f:
@@ -104,11 +126,47 @@ class Fonts(Tree):
             self.assertIn(f'FAIL  {qualifier}/fonts', out)
             shutil.rmtree(os.path.dirname(home))
 
+    def test_fonts_anywhere_else_in_a_resource_directory_are_refused(self):
+        # A build takes every XML file of its resource directories, whatever its name and its directory.
+        for left in (self.left, self.premium_left):
+            shutil.rmtree(left)
+        font = '<resources><fonts><font id="GeometricLargest" filename="G.fnt"/></fonts></resources>'
+        metrics = '<resources><jsonData id="FontMetrics" filename="m.json"/></resources>'
+        for path, text in (('resources/fonts/fonts.xml', font), ('resources/fonts/G.fnt', ''),
+                           ('resources/drawables/more.xml', font), ('resources/more.xml', metrics),
+                           ('resources-round-260x260/more/fonts.xml', font), ('lite/resources-stamp/fonts.xml', font),
+                           ('premium/resources-base/more.xml', metrics), ('premium/resources/fonts/Mine.ttf', ''),
+                           ('resources/broken.xml', '<resources>')):
+            with self.subTest(path=path):
+                full = os.path.join(self.root, path)
+                os.makedirs(os.path.dirname(full), exist_ok=True)
+                with open(full, 'w', encoding='utf-8') as f:
+                    f.write(text)
+                self.assertEqual([p for p, _ in self.tool.misplaced()], [full])
+                if path == 'resources/fonts/fonts.xml':     # each run draws the fonts, so one path stands for all
+                    for run in (self.check, self.write):
+                        code, out = run()
+                        self.assertIn('1 PROBLEM', code)
+                        self.assertIn(f'FAIL  {path} ', out)
+                        self.assertTrue(os.path.exists(full), 'left for its owner to remove')
+                os.remove(full)
+        self.assertEqual(self.tool.misplaced(), [])
+
+    def test_other_resources_pass(self):
+        for left in (self.left, self.premium_left):
+            shutil.rmtree(left)
+        os.makedirs(os.path.join(self.root, 'resources', 'strings'))
+        with open(os.path.join(self.root, 'resources', 'strings', 'strings.xml'), 'w', encoding='utf-8') as f:
+            f.write('<resources><!-- <font id="G"/> --><string id="A">B</string><jsonData id="C" filename="c.json"/></resources>')
+        self.assertEqual(self.tool.misplaced(), [])
+
     def test_drawing_again_removes_them(self):
         code, out = self.write()
         self.assertIsNone(code)
         self.assertIn('resources-rectangle-320x360/fonts: 12 obsolete files removed', out)
+        self.assertRegex(out, r'premium/resources-rectangle-320x360/fonts: \d+ obsolete files removed')
         self.assertFalse(os.path.exists(os.path.dirname(self.left)))
+        self.assertFalse(os.path.exists(os.path.dirname(self.premium_left)))
         self.assertIsNone(self.check()[0])
 
     def test_a_file_the_tool_did_not_draw_is_kept_and_named(self):
@@ -253,6 +311,199 @@ class Spacing(unittest.TestCase):
         with self.assertRaises(SystemExit) as stop:
             self.tool.draw_font('quill', {}, KEPT)
         self.assertIn('quill has no digit gap', stop.exception.code)
+
+
+class Largest(unittest.TestCase):
+    """Premium's fonts and metrics (#22), as committed, for every screen."""
+
+    LEANING = Spacing.LEANING
+    # How many of the fonts are a design's columns' own (#22).
+    OWN = 13
+    # As the mock-up has the columns, on the reference screens (#22): per font, a digit's height and the
+    # columns' distance; where the digits of 23:59 start, from the left; and the two rows, from the top.
+    MOCKED = {
+        (416, 'Geometric'): (94, 93, 121, 214, 121, 214, 102, 220),
+        (280, 'Geometric'): (63, 62, 82, 144, 82, 144, 69, 148),
+        (416, 'Notation'): (116, 92, 121, 213, 121, 213, 82, 218),
+        (280, 'Notation'): (80, 63, 81, 144, 81, 144, 53, 147),
+        (416, 'RoundedRobotic'): (87, 92, 120, 212, 120, 212, 113, 216),
+        (416, 'RoundedRoboticLargestColumns'): (139, 146, 68, 214, 68, 214, 56, 221),
+        (280, 'RoundedRobotic'): (60, 62, 80, 142, 80, 142, 75, 145),
+        (416, 'RoundishUpright'): (78, 93, 122, 215, 122, 215, 116, 222),
+        (280, 'RoundishUpright'): (52, 63, 82, 145, 82, 145, 79, 149),
+        (280, 'RoundishUprightLargestColumns'): (85, 103, 45, 148, 45, 148, 39, 156),
+        (416, 'WaistedSlanted'): (86, 94, 123, 214, 120, 215, 110, 220),
+        (280, 'WaistedSlanted'): (59, 65, 81, 144, 79, 145, 73, 148),
+        (280, 'WaistedSlantedLargestColumns'): (90, 99, 51, 147, 48, 148, 37, 153),
+        (416, 'GeometricLargest'): (140, 138, 79, 217, 79, 217, 50, 226),
+        (280, 'GeometricLargest'): (94, 93, 53, 146, 53, 146, 34, 152),
+        (416, 'NotationLargest'): (155, 124, 91, 215, 91, 215, 40, 221),
+        (280, 'NotationLargest'): (104, 83, 62, 145, 62, 145, 27, 149),
+        (280, 'RoundedRoboticLargest'): (92, 97, 48, 145, 48, 145, 39, 149),
+        (416, 'RoundishUprightLargest'): (126, 149, 71, 220, 71, 220, 59, 231),
+        (416, 'WaistedSlantedLargest'): (132, 145, 77, 217, 72, 220, 58, 226),
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load('make_fonts', 'make-fonts.py')
+        cls.lite, cls.premium, cls.names = {}, {}, {}
+        for screen in cls.tool.SCREENS:
+            homes = [os.path.join(cls.tool.ROOT, edition, cls.tool.directory(screen), 'fonts')
+                     for edition in cls.tool.EDITIONS]
+            for home, tables in zip(homes, (cls.lite, cls.premium)):
+                with open(os.path.join(home, 'metrics.json'), encoding='utf-8') as f:
+                    tables[screen] = json.load(f)
+            cls.names[screen] = sorted(f[:-4] for f in os.listdir(homes[1]) if f.endswith('.png'))
+
+    def fonts(self):
+        """(screen, name, metrics, glyphs), of the largest fonts alone."""
+        t = self.tool
+        for screen, names in self.names.items():
+            home = os.path.join(t.ROOT, 'premium', t.directory(screen), 'fonts')
+            for name in names:
+                m = self.premium[screen][name]
+                with Image.open(os.path.join(home, f'{name}.png')) as sheet:
+                    glyphs, x = [], 0
+                    for w in m[t.WIDTHS:t.LEADS]:
+                        glyphs.append(sheet.crop((x, 0, x + w, m[t.HEIGHT])))
+                        x += w + 1
+                yield screen, name, m, glyphs
+
+    def test_premium_s_metrics_are_lite_s_and_its_own(self):
+        designs = [self.tool.font_id(d) for d in self.tool.DESIGNS]
+        for screen, table in self.premium.items():
+            with self.subTest(screen=screen):
+                self.assertEqual(sorted(table), sorted(designs + self.names[screen]))
+                self.assertLessEqual({f'{d}Largest' for d in designs}, set(self.names[screen]))
+                for name, m in table.items():
+                    self.assertEqual(len(m), self.tool.STARTS + 10, name)
+                    if name in designs:
+                        self.assertEqual(m[:self.tool.APART], self.lite[screen][name], name)
+
+    def alignments(self, screen, name):
+        """The layouts a largest font is for."""
+        if name.endswith('Columns'):
+            return ('Columns',)
+        return ('Stacked',) if f'{name}Columns' in self.names[screen] else self.tool.STACKS
+
+    def test_every_time_fits_at_every_size_and_alignment(self):
+        t = self.tool
+        for screen, table in self.premium.items():
+            for name, m in table.items():
+                with self.subTest(font=name, screen=screen):
+                    self.assertTrue(t.fits(screen, m, self.alignments(screen, name) if 'Largest' in name else t.STACKS))
+
+    def test_the_largest_are_larger_than_lite_s_and_nearly_fill_the_screen(self):
+        # On a round screen some digit of some time comes within 2 % of the screen's width of the circle;
+        # on a rectangle the time takes 88 % of the width or of the height, and not 2 % less.
+        t = self.tool
+        for screen, name, m, _ in self.fonts():
+            with self.subTest(font=name, screen=screen):
+                shape, across, down = screen
+                self.assertGreater(m[t.HEIGHT], 1.25 * self.lite[screen][name.split('Largest')[0]][t.HEIGHT])
+                high = 2 * m[t.HEIGHT] + m[t.BETWEEN_ROWS]
+                reach, wide = 0, 0
+                for layout in self.alignments(screen, name):
+                    for time in t.TIMES:
+                        at = t.place(layout, screen, m, time)
+                        ends = [(x, x + m[t.WIDTHS + d]) for (x, _), d in zip(at, time)]
+                        wide = max(wide, max(b for _, b in ends) - min(a for a, _ in ends))
+                        reach = max([reach] + [math.hypot(max(across / 2 - a, b - across / 2), high / 2) for a, b in ends])
+                if shape == 'round':
+                    self.assertGreater(2 * reach, 0.96 * across)
+                else:
+                    self.assertLessEqual(high, 0.88 * down)
+                    self.assertLessEqual(wide, 0.88 * across)
+                    self.assertGreater(max(high / down, wide / across), 0.86)
+
+    def test_the_columns_have_a_font_of_their_own_only_where_it_is_worth_it(self):
+        # Sharing one may cost the columns 2 % of the height at most; where it would cost more, they do not.
+        t = self.tool
+        own = 0
+        for screen, name, m, _ in self.fonts():
+            if name.endswith('Columns'):
+                own += 1
+                with self.subTest(font=name, screen=screen):
+                    self.assertGreater(0.98 * m[t.HEIGHT], self.premium[screen][name[:-len('Columns')]][t.HEIGHT])
+        self.assertEqual(own, self.OWN)
+
+    def test_the_gaps_follow_the_digit_gap(self):
+        t = self.tool
+        for screen, name, m, _ in self.fonts():
+            with self.subTest(font=name, screen=screen):
+                gap = m[t.GAP]
+                self.assertEqual((m[t.TO_LINE], m[t.BETWEEN_ROWS]), (math.floor(0.75 * gap + 0.5), 2 * gap))
+
+    def test_a_glyph_is_its_ink_and_no_pair_touches(self):
+        for screen, name, m, glyphs in self.fonts():
+            with self.subTest(font=name, screen=screen):
+                self.assertTrue(all((g.getbbox()[0], g.getbbox()[2]) == (0, g.width) for g in glyphs))
+                self.assertEqual(self.tool.touching(glyphs, m), [])
+
+    def middle(self, glyph, digit, degrees):
+        """The digit's middle column at half its height, in pixels from the glyph's left edge, measured on
+        its pixels: the stem, in the row with the least ink above the middle dots and in the one below
+        them, where there is nothing else, each slid back by the lean; or the dots of 0 and 8, in the
+        middle row."""
+        tangent, height = math.tan(math.radians(degrees)), glyph.height
+        rows = [glyph.crop((0, y, glyph.width, y + 1)).tobytes() for y in range(height)]
+        halves = [(height // 2, height // 2 + 1)] if digit in (0, 8) else [
+            (height // 5, height // 2), (height // 2, height - height // 5)]
+        found = []
+        for lo, hi in halves:
+            y = min(range(lo, hi), key=lambda y: sum(rows[y]))
+            ink = [x for x, v in enumerate(rows[y]) if v]
+            a, b = ink[0] + 1 - rows[y][ink[0]] / 255, ink[-1] + rows[y][ink[-1]] / 255
+            found.append((a + b) / 2 - tangent * (height / 2 - (y + 0.5)))
+        return sum(found) / len(found)
+
+    def test_the_columns_line_up_symmetric_about_the_middle(self):
+        # Measured on the pixels: a digit's middle column (its stem, or the dots of 0 and 8) is on the
+        # same line whichever digit it is, the tens' as far left of the screen's middle as the ones' right.
+        t = self.tool
+        for screen, name, m, glyphs in list(self.fonts()) + self.lines():
+            half = m[t.APART] / 2
+            lean = self.LEANING.get(name.split('Largest')[0], 0)
+            for digit, glyph in enumerate(glyphs):
+                with self.subTest(font=name, screen=screen, digit=digit):
+                    at = m[t.STARTS + digit] + self.middle(glyph, digit, lean)
+                    # 0 and 8 go to the nearest pixel; a leaning stem's edges fall between pixels.
+                    self.assertLessEqual(abs(at + half), 0.6 if digit in (0, 8) else 0.3 if lean else 0.01)
+
+    def lines(self):
+        """The one-line fonts, with Premium's metrics: the columns' other size."""
+        t = self.tool
+        out = []
+        for screen in t.SCREENS:
+            for name in self.lite[screen]:
+                m = self.premium[screen][name]
+                with Image.open(os.path.join(t.ROOT, t.directory(screen), 'fonts', f'{name}.png')) as sheet:
+                    glyphs, x = [], 0
+                    for w in m[t.WIDTHS:t.LEADS]:
+                        glyphs.append(sheet.crop((x, 0, x + w, m[t.HEIGHT])))
+                        x += w + 1
+                out.append((screen, name, m, glyphs))
+        return out
+
+    def test_the_columns_are_one_digit_gap_apart(self):
+        # Between the ink of the widest tens digit and of the widest ones digit, up to a pixel more on
+        # either side of the middle.
+        t = self.tool
+        for screen, table in self.premium.items():
+            for name, m in table.items():
+                with self.subTest(font=name, screen=screen):
+                    right = max(m[t.STARTS + d] + m[t.WIDTHS + d] for d in range(10))
+                    left = min(m[t.APART] + m[t.STARTS + d] for d in range(10))
+                    self.assertIn(left - right - m[t.GAP], (0, 1, 2))
+
+    def test_the_reference_screens_are_as_decided(self):
+        t = self.tool
+        for (width, name), decided in self.MOCKED.items():
+            m = self.premium[('round', width, width)][name]
+            at = t.place('Columns', ('round', width, width), m, (2, 3, 5, 9))
+            with self.subTest(font=name, width=width):
+                self.assertEqual((m[t.HEIGHT], m[t.APART]) + tuple(x for x, _ in at) + (at[0][1], at[2][1]), decided)
 
 
 class Icons(Tree):

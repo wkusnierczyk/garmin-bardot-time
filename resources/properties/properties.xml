@@ -1,14 +1,14 @@
 <properties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
 
-    <!-- The settings, in both editions, each with its default. Each is its value's place in the
+    <!-- The settings, in both editions, each with its default; Premium declares its own beside them
+         (premium/resources-base/properties/properties.xml). Each is its value's place in the
          setting's list of values. source/utils/Options.mc is the list these follow, and
          tools/check-settings.py holds them to it (make check): a default is changed there and
          here. -->
     <property id="design" type="number">4</property>
     <property id="layout" type="number">0</property>
     <property id="theme" type="number">0</property>
-    <property id="stackedColours" type="number">0</property>
 
     <!-- A schema marker, and a hack, from before there were settings: with no declared property
          at all, Properties.getValue does not raise the documented InvalidKeyException; it

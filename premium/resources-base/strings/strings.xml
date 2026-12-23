@@ -7,4 +7,10 @@
          title, and the Venu 2S clips its second line. -->
     <string id="SettingsTitle">BarDot Premium</string>
 
+    <!-- The values of Premium's settings that Lite does not have. The settings' names, and the value
+         Lite uses, are in resources/strings/strings.xml, since Lite's menu lists them. -->
+    <string id="StackedColoursByColumn">By column</string>
+    <string id="StackedAlignmentColumns">Columns</string>
+    <string id="StackedSizeLargest">Largest</string>
+
 </resources>

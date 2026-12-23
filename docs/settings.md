@@ -1,7 +1,7 @@
 # Settings
 
-What you can change about BarDot Time, where, and what each choice looks like. Lite and Premium have
-the same settings.
+What you can change about BarDot Time, where, and what each choice looks like. Premium has Lite's
+settings, and three of its own, all of the stacked time.
 
 ## Contents
 
@@ -9,7 +9,9 @@ the same settings.
 - [Design](#design)
 - [Layout](#layout)
 - [Theme](#theme)
-- [Stacked colours](#stacked-colours)
+- [Stacked colours](#stacked-colours), Premium
+- [Stacked alignment](#stacked-alignment), Premium
+- [Stacked size](#stacked-size), Premium
 - [Always-on](#always-on)
 - [About](#about)
 
@@ -23,12 +25,21 @@ the same settings.
 Both change the same settings, so a change made on one shows on the other, and on the face at once. A
 face installed over USB rather than from the store has its settings on the watch alone.
 
-| Setting | Values | Default |
-|:--|:--|:--|
-| Design | Geometric, Notation, Rounded Robotic, Roundish upright, Waisted slanted | Waisted slanted |
-| Layout | One line, Stacked | One line |
-| Theme | Orange, Ice, Meadow, Dusk, Paper | Orange |
-| Stacked colours | By row, By column | By row |
+| Setting | Edition | Values | Default |
+|:--|:--|:--|:--|
+| Design | Lite, Premium | Geometric, Notation, Rounded Robotic, Roundish upright, Waisted slanted | Waisted slanted |
+| Layout | Lite, Premium | One line, Stacked | One line |
+| Theme | Lite, Premium | Orange, Ice, Meadow, Dusk, Paper | Orange |
+| Stacked colours | Premium | By row, By column | By row |
+| Stacked alignment | Premium | Centre line, Columns | Centre line |
+| Stacked size | Premium | As in one line, Largest | As in one line |
+
+Premium is an app of its own, beside Lite: it starts at these defaults, whatever was chosen in Lite.
+
+Lite always draws the stacked time by Premium's defaults. Its menu on the watch lists Premium's three settings
+too, in the same places, with the value Lite uses marked as Premium's, such as *By row · Premium*: selecting
+one does nothing. The phone lists only what can be changed there. Premium's own settings matter only while the
+layout is stacked; in one line they change nothing, but are kept, and show again when you go back to stacked.
 
 ## Design
 
@@ -49,7 +60,8 @@ come from the [theme](#theme).
 - **One line:** the hours and the minutes side by side, across the middle of the screen, with a wider gap
   between them than between two digits.
 - **Stacked:** the hours above the minutes, with the same digits. In both rows the left digits end, and the
-  right digits start, at one vertical line, and the whole time is centred on the screen.
+  right digits start, at one vertical line, and the whole time is centred on the screen. Premium can
+  [align](#stacked-alignment) and [size](#stacked-size) them otherwise.
 
 In both, the gaps between digits side by side do not depend on the digits, and the time is centred again each
 minute, so it moves when a digit changes to a wider or a narrower one.
@@ -73,13 +85,31 @@ bright as the other, so the two can be told apart by brightness alone.
 
 ## Stacked colours
 
-Which digits take which of the theme's two colours in the stacked layout:
+Premium only. Which digits take which of the theme's two colours in the stacked layout:
 
-- **By row:** the hours in the first colour, the minutes in the second.
+- **By row:** the hours in the first colour, the minutes in the second, as in one line.
 - **By column:** the tens of both rows in the first colour, the ones in the second.
 
-It applies to the stacked layout alone. In one line the hours and the minutes always have a colour each,
-whatever is chosen here; the choice is kept, and shows again when you go back to stacked.
+## Stacked alignment
+
+Premium only. How the two rows stand above each other:
+
+- **Centre line:** in both rows the left digits end, and the right digits start, at one vertical line. The
+  gap between them is always the same, and the whole time moves a little when a digit changes to a wider or
+  a narrower one.
+- **Columns:** the bars stand above each other, those of the left digits and those of the right ones, and
+  never move. A 0 and an 8, which have no bar, have their dots there. The gap between two digits then
+  depends on which they are: a 1 leaves more room beside it than a 4.
+
+## Stacked size
+
+Premium only. How large the stacked digits are:
+
+- **As in one line:** the digits of the one-line time.
+- **Largest:** as large as every time of day fits the screen, 1.3 to 1.6 times as high as in one
+  line on a round screen, and up to 2.1 times on a rectangular one, depending on the design. On a rectangular
+  screen the time keeps the margins of the one-line time, 6 % on each side, and the same above and below. In some
+  designs the digits in columns are a little larger than those on the centre line.
 
 ## Always-on
 
@@ -92,6 +122,9 @@ the watch turns the screen off there, the face shows nothing.
 - **Every second pixel is black**, in a pattern as fine as the screen itself, so the digits look dimmer rather than
   dotted. The black and the lit pixels swap each minute, so that no pixel is lit two minutes in a row. This is
   what protects the screen from burn-in.
+- **In Premium's Largest size only every third pixel is lit**, since so large a time lights more of the screen, and
+  in Rounded Robotic on a rectangular watch every fourth. They take turns each minute too. So the largest digits are
+  dimmer in always-on than those of one line.
 - **The background is always black.** The themes on black keep their colours. In **Paper**, whose own background is
   white, the black digits turn white and the blue ones a lighter blue, `#55AAFF`.
 - **A setting changed meanwhile**, on the phone, shows there too.

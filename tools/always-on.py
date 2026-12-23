@@ -9,10 +9,13 @@ a multiple of the period.
 The pictures, one for each period in PICTURES: <directory>/drawables/mesh_<period>.png, black, and
 clear where its own x + y is a multiple of the period, SIDE pixels a side; and drawables.xml, which
 names them Mesh<period>. PERIOD, SIDE and MARGIN are read from source/Mesh.mc, the one place that
-says them. The period of Mesh.load's picture must have a line in PICTURES.
+says them. Premium's largest digits (#22) have longer periods, in premium/source/LargestMesh.mc:
+PERIOD, and LONGER_PERIOD for the DENSEST design where 1 pixel in PERIOD would be over the limit, on the
+screens premium.jungle gives that picture. Each period must have a line in PICTURES.
 
-The count is of the committed fonts and the committed picture, not of what they should be: for each
-AMOLED screen, design and layout, every minute of a day is put together as the watch does it, the
+The count is of the committed fonts and the committed pictures, not of what they should be: for each
+AMOLED screen, design and layout, and in Premium both alignments of the stacked time in both sizes,
+every minute of a day is put together as the watch does it, the
 digits by Layout.place (repeated in tools/make-fonts.py) and the picture by Mesh.left and Mesh.lay
 (repeated here). It finds
 
@@ -22,36 +25,47 @@ digits by Layout.place (repeated in tools/make-fonts.py) and the picture by Mesh
   - the most minutes in a row any pixel is lit, from the last minutes of the day before to the end
     of the day, on a 24-hour and on a 12-hour clock; and the same if the digits stayed as they are at
     any time of day while the minutes went on. The pattern goes by the clock's minute, so a clock
-    change by an odd number of minutes, which is not counted, can make it 2 minutes, once.
+    change by a number of minutes that brings the same pattern round again, which is not counted, can
+    make it 2 minutes, once.
 
 A share over LIMIT is refused, and so is a pixel lit two minutes in a row: the pattern moves by one
 each minute, so that must not happen at all. Newer watches limit the light instead, to 10 % of a
 white screen's, which is never more than the share of the pixels.
 
 The AMOLED screens are those that monkey.jungle gives the picture; every other screen in
-tools/make-fonts.py's SCREENS must leave out the code that is annotated (:amoled).
+tools/make-fonts.py's SCREENS must leave out the code that is annotated (:amoled). premium.jungle must
+give Premium's picture to the same screens, and to no other, and the one for LONGER_PERIOD to none but
+those.
 
 Usage:
   tools/always-on.py            draw the pictures
-  tools/always-on.py --check    compare them with what would be drawn, and count
+  tools/always-on.py --check    compare them with what would be drawn, look for any other that is
+                                named as they are, and count
   tools/always-on.py --report   print the count of each font and layout; check nothing
 
 Needs Pillow, as tools/make-fonts.py does.
 """
+import glob
 import importlib.util
 import json
 import math
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 from PIL import Image
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
-# The periods that have a picture, and the resource directory of each. One for a period of 3, for
-# digits too large for 2, is a line here, a branch in Mesh.load, and the directory in the jungle.
-PICTURES = {2: 'resources-always-on'}
+# The periods that have a picture, and the resource directory of each: 3 is for Premium's largest
+# digits, too large for 2, and 4 for the densest of those on a rectangular screen, too large for 3; both in
+# Premium's resources, so that Lite does not carry them. Another is a line here, a branch in Mesh.load or
+# LargestMesh.id, and the directory in the jungle.
+PICTURES = {2: 'resources-always-on', 3: 'premium/resources-always-on', 4: 'premium/resources-always-on-rectangle'}
+# The files that say the mesh: both editions', and Premium's for its largest digits.
+MESH, LARGEST_MESH = 'source/Mesh.mc', 'premium/source/LargestMesh.mc'
+LITE, PREMIUM = 'Lite', 'Premium'
 LIMIT = 10.0    # per cent of the screen's pixels
 IN_A_ROW = 1    # minutes
 DAY = 1440
@@ -67,13 +81,29 @@ class Wrong(Exception):
     """What the count cannot be made of, or must not be."""
 
 
-def constant(name):
-    """A number in source/Mesh.mc."""
-    with open(os.path.join(ROOT, 'source', 'Mesh.mc'), encoding='utf-8') as f:
+def constant(name, path=MESH):
+    """A number in source/Mesh.mc, or in another file."""
+    with open(os.path.join(ROOT, path), encoding='utf-8') as f:
         found = re.findall(rf'^\s*const {name} = (\d+);', f.read(), re.M)
     if len(found) != 1:
-        raise Wrong(f'source/Mesh.mc must have one const {name}, a number; update tools/always-on.py with it')
+        raise Wrong(f'{path} must have one const {name}, a number; update tools/always-on.py with it')
     return int(found[0])
+
+
+def densest():
+    """The design that LargestMesh gives the longer period, as its fonts are named."""
+    with open(os.path.join(ROOT, LARGEST_MESH), encoding='utf-8') as f:
+        found = re.findall(r'^\s*const DENSEST = Designs\.(\w+);', f.read(), re.M)
+    if len(found) != 1:
+        raise Wrong(f'{LARGEST_MESH} must have one const DENSEST, a design; update tools/always-on.py with it')
+    return fonts.font_id(found[0].replace('_', '-').lower())
+
+
+def given(jungle, screen, period):
+    """Whether a jungle gives a screen the picture for the period."""
+    family = fonts.directory(screen)[len('resources-'):]
+    with open(os.path.join(ROOT, jungle), encoding='utf-8') as f:
+        return bool(re.search(rf'^{family}\.resourcePath = .*;{re.escape(PICTURES[period])}$', f.read(), re.M))
 
 
 # ------------------------------------------------------------------ the pictures
@@ -102,6 +132,20 @@ def pictures(side):
         for period in periods:
             files[f'{home}/drawables/mesh_{period}.png'] = draw(period, side)
     return files
+
+
+def misplaced(files):
+    """The XML files of either edition's resource directories, but those this tool draws, that declare a
+    picture by a name of the mesh's: a build could take it in place of the tool's, and Lite one of
+    Premium's."""
+    out = []
+    for edition in fonts.EDITIONS + ('lite',):
+        for path in sorted(glob.glob(os.path.join(ROOT, edition, 'resources*', '**', '*.xml'), recursive=True)):
+            name = os.path.relpath(path, ROOT)
+            if name not in files and any(re.fullmatch(r'Mesh\d*', (e.get('id') or '').strip())
+                                         for e in ET.parse(path).getroot().iter('bitmap')):
+                out.append(name)
+    return out
 
 
 def picture_of(period):
@@ -148,10 +192,12 @@ def covered(at, m, digits, minute, period, side, margin):
 # ------------------------------------------------------------------ the count
 
 class Font:
-    """A committed font: its metrics, and each digit's lit pixels."""
+    """A committed font: its metrics, the file of its glyphs, and each digit's lit pixels."""
 
-    def __init__(self, screen, name, metrics, sheet):
-        self.screen, self.name, self.m = screen, name, metrics
+    def __init__(self, screen, name, metrics, path):
+        self.screen, self.name, self.m, self.path = screen, name, metrics, path
+        with Image.open(path) as image:
+            sheet = image.convert('L')
         width = screen[1]
         self.glyphs = []    # per digit, its lit pixels as one number: bit y * width + x
         self.lit = []       # per digit, the same as (x, y)
@@ -174,15 +220,37 @@ class Font:
         return out
 
 
-def committed(screen):
-    """The fonts in a screen's directory."""
-    home = os.path.join(ROOT, fonts.directory(screen), 'fonts')
+def committed(screen, edition=LITE):
+    """The fonts an edition's build has for a screen, by its FontMetrics. Premium's are Lite's, with
+    more metrics, and its own."""
+    lite, premium = (os.path.join(ROOT, home, fonts.directory(screen), 'fonts') for home in fonts.EDITIONS)
+    home = premium if edition == PREMIUM else lite
     with open(os.path.join(home, 'metrics.json'), encoding='utf-8') as f:
         table = json.load(f)
+    return [Font(screen, name, metrics, os.path.join(home if home == lite or 'Largest' in name else lite, f'{name}.png'))
+            for name, metrics in table.items()]
+
+
+def scenes(screen, edition, mesh_for):
+    """Every (font, layout, mesh) an edition can draw always-on with, by the rule of Settings in Lite
+    and of StackedOptions, Largest and LargestMesh in Premium; mesh_for gives a period's mesh. What
+    Premium shares with Lite is counted as Lite's alone."""
+    table = {font.name: font for font in committed(screen, edition)}
+    mesh = mesh_for(constant('PERIOD'))
+    if edition == LITE:
+        return [(font, layout, mesh) for font in table.values() for layout in fonts.LAYOUTS]
+    longer = constant('LONGER_PERIOD', LARGEST_MESH)
+    dense = densest() if given('premium.jungle', screen, longer) else None
     out = []
-    for name, metrics in table.items():
-        with Image.open(os.path.join(home, f'{name}.png')) as sheet:
-            out.append(Font(screen, name, metrics, sheet.convert('L')))
+    for name, font in table.items():
+        largest = mesh_for(longer if name.split('Largest')[0] == dense else constant('PERIOD', LARGEST_MESH))
+        if 'Largest' not in name:
+            out.append((font, 'Columns', mesh))
+        elif name.endswith('Columns'):
+            out.append((font, 'Columns', largest))
+        else:       # the columns' too, unless they have one of their own
+            layouts = ('Stacked',) if f'{name}Columns' in table else fonts.STACKS
+            out += [(font, layout, largest) for layout in layouts]
     return out
 
 
@@ -249,6 +317,7 @@ class Count:
     def __init__(self, font, layout, mesh):
         m, width, period = font.m, font.screen[1], mesh.period
         tallies = font.tallies(period)
+        self.period = period
         most, time = max((max(lit_at(font, layout, t, lower, mesh, tallies) for lower in (0, 1)), -t)
                          for t in range(DAY))
         self.share, self.at = 100 * most / area(font.screen), clock(-time)
@@ -282,16 +351,22 @@ def clock(time):
 
 
 def amoled():
-    """The screens monkey.jungle gives the picture. Every other must leave (:amoled) out."""
+    """The screens monkey.jungle gives the picture. Every other must leave (:amoled) out, and
+    premium.jungle must give Premium's to the same."""
     with open(os.path.join(ROOT, 'monkey.jungle'), encoding='utf-8') as f:
         jungle = f.read()
     meshed, without = [], []
     for screen in fonts.SCREENS:
         family = fonts.directory(screen)[len('resources-'):]
-        picture = re.search(rf'^{family}\.resourcePath = .*;{re.escape(PICTURES[constant("PERIOD")])}$', jungle, re.M)
+        picture = given('monkey.jungle', screen, constant('PERIOD'))
         out = re.search(rf'^{family}\.excludeAnnotations = .*;amoled$', jungle, re.M)
-        if bool(picture) == bool(out):
+        if picture == bool(out):
             raise Wrong(f'monkey.jungle must either give {family} the mesh or leave (:amoled) out of it')
+        if picture != given('premium.jungle', screen, constant('PERIOD', LARGEST_MESH)):
+            raise Wrong(f'premium.jungle must give {family} the mesh of the largest digits if monkey.jungle gives it'
+                        ' the other, and only then')
+        if not picture and given('premium.jungle', screen, constant('LONGER_PERIOD', LARGEST_MESH)):
+            raise Wrong(f'premium.jungle must give {family} no mesh: it is not an AMOLED screen')
         (meshed if picture else without).append(screen)
     return meshed, without
 
@@ -308,9 +383,11 @@ def main(arguments):
 
 
 def run(mode):
-    period, side, margin = constant('PERIOD'), constant('SIDE'), constant('MARGIN')
-    if period not in PICTURES:
-        raise Wrong(f'a period of {period} has no picture: PICTURES in tools/always-on.py')
+    side, margin = constant('SIDE'), constant('MARGIN')
+    periods = (constant('PERIOD'), constant('PERIOD', LARGEST_MESH), constant('LONGER_PERIOD', LARGEST_MESH))
+    for period in periods:
+        if period not in PICTURES:
+            raise Wrong(f'a period of {period} has no picture: PICTURES in tools/always-on.py')
     problems = 0
     if mode != '--report':
         for path, content in pictures(side).items():
@@ -327,17 +404,19 @@ def run(mode):
                 else:
                     content.save(full, optimize=True)
                 print(f'  {path} written')
+        for path in misplaced(pictures(side)):
+            print(f'  FAIL  {path} declares a picture of the mesh, which only the files this tool draws may')
+            problems += 1
         if not mode:
-            return 0
-    mesh = Mesh(period, clear_places(picture_of(period), period, side), side, margin)
-    for screen in amoled()[0]:
-        family = fonts.directory(screen)[len('resources-'):]
-        counts = [(Count(font, layout, mesh), font.name, layout)
-                  for font in committed(screen) for layout in fonts.LAYOUTS]
+            return problems
+    meshes = {p: Mesh(p, clear_places(picture_of(p), p, side), side, margin) for p in periods}
+    for screen, edition in ((s, e) for s in amoled()[0] for e in (LITE, PREMIUM)):
+        family = f"{fonts.directory(screen)[len('resources-'):]}, {edition}"
+        counts = [(Count(font, layout, mesh), font.name, layout) for font, layout, mesh in scenes(screen, edition, meshes.get)]
         if mode == '--report':
             print(family)
             for count, name, layout in counts:
-                print(f'  {name}, {layout}: at most {count.share:.2f} % lit, at {count.at};'
+                print(f'  {name}, {layout}, 1 in {count.period}: at most {count.share:.2f} % lit, at {count.at};'
                       f' a pixel at most {count.run} min in a row, {count.still} with the digits unchanged')
             continue
         worst, name, layout = max(counts, key=lambda c: c[0].share)
@@ -345,7 +424,7 @@ def run(mode):
         good = worst.share <= LIMIT and max(longest, still) <= IN_A_ROW
         problems += not good
         print(f'  {"OK  " if good else "FAIL"}  {family}: at most {worst.share:.2f} % of the pixels lit'
-              f' ({name}, {layout}, {worst.at}; the limit is {LIMIT:.0f}), a pixel at most {longest} min in a row,'
+              f' ({name}, {layout}, 1 in {worst.period}, {worst.at}; the limit is {LIMIT:.0f}), a pixel at most {longest} min in a row,'
               f' {still} with the digits unchanged (the limit is {IN_A_ROW})')
     return problems
 

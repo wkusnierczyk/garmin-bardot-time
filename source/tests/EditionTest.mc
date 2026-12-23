@@ -23,6 +23,7 @@ function liteDeclarationsStayOutOfPremium(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(
         Application.loadResource(Rez.Strings.AppName), "BarDot Time",
         "a (:lite) declaration is compiled only into Lite, which is named BarDot Time");
+    Test.assertMessage(!Edition.isPremium(), "Lite behaves as Lite");
     return true;
 }
 
@@ -32,5 +33,6 @@ function premiumDeclarationsStayOutOfLite(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(
         Application.loadResource(Rez.Strings.AppName), "BarDot Time Premium",
         "a (:premium) declaration is compiled only into Premium, which is named BarDot Time Premium");
+    Test.assertMessage(Edition.isPremium(), "Premium behaves as Premium");
     return true;
 }

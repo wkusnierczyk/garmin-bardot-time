@@ -25,9 +25,16 @@
     <string id="ThemeDusk">Dusk</string>
     <string id="ThemePaper">Paper</string>
 
+    <!-- Premium's settings, which Lite's menu on the watch lists too: their names, and the one value
+         Lite uses, which LockedValue marks. Their other values are Premium's alone
+         (premium/resources-base/strings/strings.xml). -->
     <string id="SettingStackedColours">Stacked colours</string>
     <string id="StackedColoursByRow">By row</string>
-    <string id="StackedColoursByColumn">By column</string>
+    <string id="SettingStackedAlignment">Stacked alignment</string>
+    <string id="StackedAlignmentCentreLine">Centre line</string>
+    <string id="SettingStackedSize">Stacked size</string>
+    <string id="StackedSizeAsInOneLine">As in one line</string>
+    <string id="LockedValue">$1$ · Premium</string>
 
     <!-- The About page. The last two are fallbacks: make writes the real ones before every build
          (STAMP in the Makefile). -->

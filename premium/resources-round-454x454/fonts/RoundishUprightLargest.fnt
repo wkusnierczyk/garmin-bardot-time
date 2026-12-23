@@ -1,0 +1,14 @@
+info face="RoundishUprightLargest" size=136 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=136 base=136 scaleW=877 scaleH=137 pages=1 packed=0
+page id=0 file="RoundishUprightLargest.png"
+chars count=10
+char id=48 x=0 y=0 width=41 height=136 xoffset=0 yoffset=0 xadvance=41 page=0 chnl=15
+char id=49 x=42 y=0 width=34 height=136 xoffset=0 yoffset=0 xadvance=34 page=0 chnl=15
+char id=50 x=77 y=0 width=137 height=136 xoffset=0 yoffset=0 xadvance=137 page=0 chnl=15
+char id=51 x=215 y=0 width=85 height=136 xoffset=0 yoffset=0 xadvance=85 page=0 chnl=15
+char id=52 x=301 y=0 width=137 height=136 xoffset=0 yoffset=0 xadvance=137 page=0 chnl=15
+char id=53 x=439 y=0 width=137 height=136 xoffset=0 yoffset=0 xadvance=137 page=0 chnl=15
+char id=54 x=577 y=0 width=85 height=136 xoffset=0 yoffset=0 xadvance=85 page=0 chnl=15
+char id=55 x=663 y=0 width=85 height=136 xoffset=0 yoffset=0 xadvance=85 page=0 chnl=15
+char id=56 x=749 y=0 width=41 height=136 xoffset=0 yoffset=0 xadvance=41 page=0 chnl=15
+char id=57 x=791 y=0 width=85 height=136 xoffset=0 yoffset=0 xadvance=85 page=0 chnl=15
