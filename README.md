@@ -49,13 +49,15 @@ cd garmin-bardot-time
 make build                    # BarDotTime.prg, Lite, for the epix Pro (Gen 2) 47 mm
 make run                      # ... and into the simulator
 make test                     # the unit tests, in the simulator
-make check                    # the consistency checks, which need no SDK (the fonts' and the icons' need Pillow)
+make check                    # the consistency checks, which need no SDK (but see below)
 make fonts                    # the digits' fonts, drawn again from design/geometry.json
 make icons                    # the launcher icons, in every size the watches ask for
 make sideload                 # onto the watch connected over USB
 make build EDITION=premium    # the same for Premium
 make help                     # every target and variable
 ```
+
+`make check` also needs Python with Pillow 11.3.0 and [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1, for the fonts and the launcher icons ([how to install them](docs/development.md#what-you-need)).
 
 The details are in [`docs/development.md`](docs/development.md), the fonts' in [`docs/fonts.md`](docs/fonts.md), and how a setting is added in [Settings in the code](docs/development.md#settings-in-the-code).
 

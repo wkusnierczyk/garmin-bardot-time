@@ -16,5 +16,8 @@ function premiumSourceStaysOutOfLite(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(
         Application.loadResource(Rez.Strings.AppName), "BarDot Time Premium",
         "premium/source is compiled only into Premium, which is named BarDot Time Premium");
+    Test.assertEqualMessage(
+        Application.loadResource(Rez.Strings.SettingsTitle), "BarDot Premium",
+        "the settings menu's title is Premium's own, short enough for every watch's");
     return true;
 }

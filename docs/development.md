@@ -23,7 +23,7 @@ How to build, test and install BarDot Time. The [README](../README.md) has the s
   definitions of the devices in `manifest.xml`. The `Makefile` reads the SDK the manager has selected
   from `~/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg`, so it follows an SDK update
   with no edit. On Linux, or for another SDK, pass `SDK_BIN=/path/to/sdk/bin` (and `CIQ_HOME`, the
-  directory holding `Devices/`, for `make sideload`).
+  directory holding `Devices/`, for `make sideload`, `make icons` and `make check-icons`).
 - A developer key, which every local build signs with; pass `DEV_KEY=/path/to/developer_key` to use
   another.
 - `make` and Python 3. For the fonts and the launcher icons (`make fonts`, `make icons`, and their
@@ -32,7 +32,8 @@ How to build, test and install BarDot Time. The [README](../README.md) has the s
   Python `GRAPHICS_PYTHON` names: by default the one in
   `~/.local/share/venvs/garmin-graphics-generator`, else `python3`. In a virtual environment:
   `pip install -r tools/requirements.txt`, then `pip install --no-deps
-  git+https://github.com/wkusnierczyk/garmin-graphics-generator@v0.8.1`. For `make sideload`, `libmtp` (`brew install libmtp`) and `perl`.
+  git+https://github.com/wkusnierczyk/garmin-graphics-generator@v0.8.1`. `make check` fails without either. For `make
+  sideload`, `libmtp` (`brew install libmtp`) and `perl`.
 
 macOS and Linux are supported; Windows is not.
 
@@ -165,7 +166,9 @@ Every push to `main` or a release branch (`dev-*`) and every pull request runs
     the products from `manifest.xml`, parsed as XML, and their families from the device definitions, so
     the set grows with the manifest; `make test-ci-devices` tests it),
     and, on Lite's job, `make check-lite` on the same products;
-  - `make export` of each edition, which builds every product in its manifest;
+  - `make export` of each edition, which builds every product in its manifest, and fails on a launcher icon
+    that is not the size its product asks for: `monkeyc` only warns and scales it, and `make check-icons`
+    has no device definitions to compare with on the bare runner;
   - `make test` of each edition on those same products, one per screen family, in three jobs per edition,
     each taking every third family.
 
@@ -269,6 +272,8 @@ either or both, to be chosen at the latest before adding a collaborator:
 |:--|:--|
 | `source/` | the face; `source/utils/` the arithmetic, `source/tests/` the tests |
 | `resources/` | what both editions share, the settings among it |
+| `resources-round-<W>x<H>/`, `resources-rectangle-<W>x<H>/` | the digits' fonts for each screen, drawn by `make fonts` |
+| `resources-icon-<size>/` | the launcher icon in each size, drawn by `make icons`; `monkey.jungle` maps each product to its own |
 | `premium/` | what Premium alone has |
 | `monkey.jungle`, `lite.jungle`, `premium.jungle` | the shared build settings, and each edition's |
 | `manifest.xml`, `manifest-premium.xml` | the editions' manifests |

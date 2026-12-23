@@ -10,7 +10,7 @@
 #   ~/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg
 # macOS only. On another platform, pass CIQ_HOME or SDK_BIN explicitly.
 # Override for CI or a pinned build:  make build SDK_BIN=/path/to/sdk/bin
-## The SDK manager's directory: SDK_BIN's default, and the devices sideload knows
+## The SDK manager's directory: SDK_BIN's default, and the device definitions sideload and icons read
 CIQ_HOME ?= $(HOME)/Library/Application Support/Garmin/ConnectIQ
 # Trailing slashes are stripped in the shell: the file's format is not guaranteed,
 # and make's own text functions split on whitespace, which the macOS path contains.
@@ -452,8 +452,11 @@ sideload:
 #     all, as when the shell running monkeyc is killed before it prints one, fails
 #     the export rather than reading as status 0 (wkusnierczyk/garmin-matrix-time#255);
 #   - stderr, which stays out of the pipe entirely. Only stdout carries the
-#     progress lines, so a compiler error reaches the terminal unfiltered and
-#     unbuffered, exactly as before;
+#     progress lines, so a compiler error reaches the terminal unfiltered. It is
+#     kept in a file and printed when monkeyc ends, to be read for one warning first:
+#     a launcher icon that is not the size the product asks for, which monkeyc only
+#     scales. make check-icons catches that where the device definitions are, but CI's
+#     checks run where they are not, and an export always has them;
 #   - live output. The counter is the only sign the build is moving, so awk
 #     flushes per line rather than holding them until the end.
 #
@@ -473,7 +476,7 @@ export: check-manifests
 	$(stamp)
 	@echo "Exporting $(EXPORT) for every product in $(MANIFEST)..."
 	@rm -rf "$(EXPORT_STAGE)" && mkdir -p "$(EXPORT_STAGE)"
-	@{ $(MONKEYC) $(EXPORT_FLAGS) -o "$(EXPORT_STAGE)/$(APP).iq"; echo "$(EXPORT_STATUS)$$?"; } | awk -v s='$(EXPORT_STATUS)' '\
+	@{ $(MONKEYC) $(EXPORT_FLAGS) -o "$(EXPORT_STAGE)/$(APP).iq" 2>"$(EXPORT_STAGE)/stderr"; echo "$(EXPORT_STATUS)$$?"; } | awk -v s='$(EXPORT_STATUS)' '\
 	  { status = "" } \
 	  match($$0, s "[0-9]+$$") { status = substr($$0, RSTART + length(s)); if (RSTART == 1) next; \
 	    $$0 = substr($$0, 1, RSTART - 1) } \
@@ -481,7 +484,9 @@ export: check-manifests
 	    printf "%*d OUT OF %s DEVICES BUILT\n", length($$4), $$1, $$4; fflush(); next } \
 	  { print; fflush() } \
 	  END { if (status == "") { print "monkeyc reported no exit status." > "/dev/stderr"; exit 1 } \
-	    exit status }'
+	    exit status }'; status=$$?; cat "$(EXPORT_STAGE)/stderr" >&2; test $$status -eq 0 || exit $$status; \
+	  if grep -qi 'launcher icon' "$(EXPORT_STAGE)/stderr"; then \
+	    echo "A launcher icon is not the size its product asks for (above): run make icons."; exit 1; fi
 	@mkdir -p $(dir $(EXPORT)) && mv "$(EXPORT_STAGE)/$(APP).iq" $(EXPORT)
 	@echo "Export complete: $(EXPORT)"
 
@@ -541,6 +546,9 @@ fonts-geometry:
 GRAPHICS_TOOL_VERSION := 0.8.1
 ICONS_TOOL = "$(GRAPHICS_PYTHON)" -c 'import sys; from garmin_graphics_generator.cli import main; \
   sys.argv[0] = "garmin-graphics-generator"; sys.exit(main())'
+# Where the definitions are, so that CIQ_HOME serves here too. The tool leaves it out of the
+# command it records in monkey.jungle, so no machine's path is ever written there.
+ICONS_DEVICES = -d "$(CIQ_HOME)/Devices"
 ICONS_TABLE := --readme docs/devices.md --readme-anchor 'Each product gets the launcher icon its device asks for'
 
 define require_icons_tool
@@ -552,19 +560,19 @@ define require_icons_tool
   echo "or name another Python with GRAPHICS_PYTHON."; exit 1; }
 endef
 
-## Draw the launcher icons, and write their mapping and docs/devices.md's table, from the SDK's device definitions [GRAPHICS_PYTHON]
+## Draw the launcher icons, and write their mapping and docs/devices.md's table, from the SDK's device definitions [GRAPHICS_PYTHON CIQ_HOME]
 icons:
 	$(require_pillow)
 	$(require_icons_tool)
 	@echo "Drawing the launcher icons..."
-	@$(ICONS_TOOL) icons -R tools/launcher_icon.py $(ICONS_TABLE)
+	@$(ICONS_TOOL) icons $(ICONS_DEVICES) -R tools/launcher_icon.py $(ICONS_TABLE)
 
-## Check the launcher icons, their mapping and docs/devices.md's table [GRAPHICS_PYTHON]
+## Check the launcher icons, their mapping and docs/devices.md's table [GRAPHICS_PYTHON CIQ_HOME]
 check-icons:
 	$(require_pillow)
 	$(require_icons_tool)
 	@echo "Checking the launcher icons..."
-	@$(ICONS_TOOL) icons $(ICONS_TABLE) --check
+	@$(ICONS_TOOL) icons $(ICONS_DEVICES) $(ICONS_TABLE) --check
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
 # check-fonts and check-icons pass on the repository, so nothing there shows that they would

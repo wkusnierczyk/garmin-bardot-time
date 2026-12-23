@@ -390,7 +390,9 @@ jobs:
       # A different check from the per-family builds rather than a larger one:
       # monkeyc -e builds EVERY product the manifest names, not one per family, and
       # fails if any one of them lacks a device definition, or uses an API its Connect
-      # IQ version lacks. Otherwise the only thing that builds the whole list is a
+      # IQ version lacks. make export also fails on a launcher icon of the wrong size, which
+      # monkeyc only warns about, and which make check-icons cannot see in the checks job,
+      # where there are no definitions to compare with. Otherwise the only thing that builds the whole list is a
       # release being cut, at the worst moment.
       #
       # Through make export, so CI, a developer and release.yml export with one command
