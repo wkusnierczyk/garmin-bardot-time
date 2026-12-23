@@ -1,6 +1,6 @@
 # Rendering: bitmap fonts, or shapes drawn in code
 
-The spike of issue #3, 2026-12-22. It answers the *Rendering* question in the [README](README.md#open-questions):
+The spike of issue #3, 2026-12-22. It answers the *Rendering* question of the [design document](README.md#what-was-decided):
 how the digits get onto the watch.
 
 ## Contents
@@ -55,8 +55,8 @@ Each claim says where it comes from:
 - *(documented)*: the Connect IQ SDK 9.3.1 API documentation (`doc/Toybox/Graphics/Dc.html` in the SDK, online as
   [`Toybox.Graphics.Dc`](https://developer.garmin.com/connect-iq/api-docs/Toybox/Graphics/Dc.html)) or the device
   definitions (`compiler.json`, `simulator.json`).
-- *(measured)*: measured in this spike, as [Method](#method) describes, or measured earlier in another of the
-  owner's faces or apps, which it names.
+- *(measured)*: measured in this spike, as [Method](#method) describes, or measured earlier in another
+  face or app of this family, which it names.
 - *(assumed)*: reasoned, not measured.
 
 KB here is 1,000 bytes.
@@ -76,7 +76,7 @@ are scratch code, not in the repository.
    greyscale PNG with an AngelCode `.fnt` (the glyphs of `0` to `9`, the advance the digit's slot plus the gap
    `s`), declared with `antialias="true"`. Five designs, both screens.
 3. **A prototype face** draws a fixed `23:36` in each of four ways:
-   - *primitives*: Geometric by `fillRoundedRectangle` and `fillCircle`, positions worked out on the watch from
+   - *primitives*: Abacus by `fillRoundedRectangle` and `fillCircle`, positions worked out on the watch from
      `w`, `d`, `g`, `s` and the digit table, at equal distance;
    - *polygons*: `fillPolygon` per element from the exported points (a `jsonData` resource in design units), the
      points scaled and placed every frame;
@@ -107,10 +107,10 @@ half; stacked, 68 % and a third. That gives a digit, 92 design units high, at:
 | Layout | 416 px (epix Pro 47 mm) | 280 px (fēnix 7X) | Designs |
 |:--|--:|--:|:--|
 | In one line | 74 to 104 px | 50 to 70 px | 19 of the 20 saved |
-| Stacked | 118 px | 80 px | Roundish upright |
+| Stacked | 118 px | 80 px | Cushion |
 
 *(measured: the scale `face()` computes for each saved design.)* A digit's slot, gap included, came to 90 px at 416
-for all five fonts and 60 px at 280 (61 px for Dry brush Smear), since the line is sized by its width. All five
+for all five fonts and 60 px at 280 (61 px for Bristle), since the line is sized by its width. All five
 are monotype designs; the five variable-width saved designs need an advance per glyph. A font of ten digits is a sheet of about
 46,000 pixels at 416 and 22,000 at 280 *(measured)*.
 
@@ -121,22 +121,22 @@ Instructions to draw `23:36`, `epix2pro47mm` *(measured, the watchdog count)*:
 | Approach | Design | Instructions a frame |
 |:--|:--|--:|
 | Font | any of the five | 55 |
-| Primitives | Geometric | 900 |
-| Cached polygons | Geometric, Roundish | 680 |
-| Cached polygons | Dry brush Smear (holes) | 1,360 |
-| Polygons built each frame | Geometric | 10,400 to 10,900 |
-| Polygons built each frame | Waisted slanted | 11,400 to 12,000 |
-| Polygons built each frame | Roundish | 15,000 to 16,000 |
-| Polygons built each frame | Dry brush Smear | 24,000 to 26,600 |
+| Primitives | Abacus | 900 |
+| Cached polygons | Abacus, Sway | 680 |
+| Cached polygons | Bristle (holes) | 1,360 |
+| Polygons built each frame | Abacus | 10,400 to 10,900 |
+| Polygons built each frame | Hourglass | 11,400 to 12,000 |
+| Polygons built each frame | Sway | 15,000 to 16,000 |
+| Polygons built each frame | Bristle | 24,000 to 26,600 |
 
 - With few turns before the watchdog the figure is a range: n turns put a frame between 240,000 / (n + 1) and
   240,000 / n, less the loop's 28. Above, a single figure is the upper end, within 1 % of the lower.
-- Anti-aliasing does not change the count (Geometric, Roundish: the same with and without), since it is native work.
-- Building the points dominates the polygons: about 45 instructions a vertex (`23:36` has 224 in Geometric, 347
-  in Roundish, 565 in Dry brush Smear). Once built, a polygon costs the same
-  whatever its vertices. Dry brush Smear's uncached frame, up to 26,600, did not fit ten times in one update: the watchdog
+- Anti-aliasing does not change the count (Abacus, Sway: the same with and without), since it is native work.
+- Building the points dominates the polygons: about 45 instructions a vertex (`23:36` has 224 in Abacus, 347
+  in Sway, 565 in Bristle). Once built, a polygon costs the same
+  whatever its vertices. Bristle's uncached frame, up to 26,600, did not fit ten times in one update: the watchdog
   stopped the timing loop.
-- **On the watch, roughly** *(assumed)*: on the owner's epix Pro, Rockits' frames took 3.0 to 3.9 µs per counted
+- **On the watch, roughly** *(assumed)*: on an epix Pro, Rockits' frames took 3.0 to 3.9 µs per counted
   instruction, measured as a frame's whole time, its drawing calls included, over its count
   (wkusnierczyk/garmin-rockits#136). That ratio belongs to Rockits' mix of arithmetic and anti-aliased lines, not
   to these frames, so applying it is a guess at the total time, not a measure: about 0.2 ms for a font frame, 2 to
@@ -155,20 +155,20 @@ watch face has 126,784 in the simulator (131,072 in `compiler.json`, *documented
 
 | Approach | Design | Heap added | Resources added to the build, epix / fēnix |
 |:--|:--|--:|--:|
-| Primitives | Geometric | 0 | 0 |
-| Font | Geometric | 0.6 KB | 1.2 / 0.9 KB |
-| Font | Roundish, Waisted slanted | 0.6 KB | 1.6 / 1.0 KB |
-| Font | Pen and brush | 0.6 KB | 2.8 / 1.7 KB |
-| Font | Dry brush Smear | 0.6 KB | 4.4 / 2.6 KB |
-| Polygons, all ten digits loaded | Geometric | 6.5 KB | 4.7 KB |
-| Polygons, all ten digits loaded | Roundish | 9.0 KB | 7.0 KB |
-| Polygons, all ten digits loaded | Dry brush Smear | 14.9 KB | 11.6 KB |
-| Cached polygons: the data above, plus the points of the four digits shown | Roundish | 25.7 KB (cache 16.7) | 7.0 KB |
-| Cached polygons: the data above, plus the points of the four digits shown | Dry brush Smear | 44.4 KB (cache 29.6) | 11.6 KB |
+| Primitives | Abacus | 0 | 0 |
+| Font | Abacus | 0.6 KB | 1.2 / 0.9 KB |
+| Font | Sway, Hourglass | 0.6 KB | 1.6 / 1.0 KB |
+| Font | Ink | 0.6 KB | 2.8 / 1.7 KB |
+| Font | Bristle | 0.6 KB | 4.4 / 2.6 KB |
+| Polygons, all ten digits loaded | Abacus | 6.5 KB | 4.7 KB |
+| Polygons, all ten digits loaded | Sway | 9.0 KB | 7.0 KB |
+| Polygons, all ten digits loaded | Bristle | 14.9 KB | 11.6 KB |
+| Cached polygons: the data above, plus the points of the four digits shown | Sway | 25.7 KB (cache 16.7) | 7.0 KB |
+| Cached polygons: the data above, plus the points of the four digits shown | Bristle | 44.4 KB (cache 29.6) | 11.6 KB |
 
 Every variant compiled the same code, so the last column is the resources alone: primitives show 0 because their
 code is in every build. The code that draws polygons or primitives is a few hundred bytes either way *(assumed)*.
-Cached Geometric was not measured for heap; at 48 bytes a point its 224 points would be about 11 KB, 17 KB with
+Cached Abacus was not measured for heap; at 48 bytes a point its 224 points would be about 11 KB, 17 KB with
 its data *(assumed)*.
 
 - A font's bitmaps are not in the heap: loading one added 0.6 KB however large its sheet *(measured)*. From API
@@ -177,7 +177,7 @@ its data *(assumed)*.
   much of the pool a font takes on the watch was not measured.
 - A build carries the fonts of its own screen only, so a face offering six designs carries six fonts: about 10 to
   25 KB, plus any always-on fonts *(assumed, from the table)*.
-- A cached point is an array of two floats, about 48 bytes *(measured: 16.7 KB for the 347 points of Roundish's
+- A cached point is an array of two floats, about 48 bytes *(measured: 16.7 KB for the 347 points of Sway's
   `23:36`)*. A
   production version would load only the digits shown and keep the data packed, but the arrays `fillPolygon` takes
   stay *(assumed)*.
@@ -191,8 +191,8 @@ Screens dumped from the simulator, at 1:1 *(measured, by eye)*:
   API 3.2.0 *(documented)*.
 - **fēnix 7X (MIP, 64 colours)**: both blend the edge into the few colours the screen has, a pixel or two of darker
   shades, coarser than on the epix. A font's edge in a colour such as orange picks up off-hue pixels (greenish on
-  yellow-orange), anti-aliased shapes less so. Without anti-aliasing, `fillCircle` drew Geometric's discs visibly
-  smaller on the fēnix. Dry brush Smear's bristles survive at 280 px as broken streaks, in both.
+  yellow-orange), anti-aliased shapes less so. Without anti-aliasing, `fillCircle` drew Abacus's discs visibly
+  smaller on the fēnix. Bristle's bristles survive at 280 px as broken streaks, in both.
 - The simulator's MIP is an imitation of the screen; how these edges look on a real fēnix 7X is open.
 
 ## Shapes in code, style by style
@@ -202,10 +202,10 @@ transform on a `Dc` (only `drawBitmap2` takes one).
 
 | Style | In code | How *(measured: the exported shapes)* |
 |:--|:--|:--|
-| Geometric, Rounded square, upright | primitives | rounded rectangles and circles; Geometric and Rounded Robotic only, of the 20 saved |
+| Geometric, Rounded square, upright | primitives | rounded rectangles and circles; Abacus and Bricks only, of the 20 saved |
 | Any style leaning or slanted | polygons | a sheared bar is no primitive; dots keep their shape |
-| Waisted, Soft waist, Roundish (waist) | polygons | 20 to 38 points an element |
-| Pebble, Teardrop, Short stroke | polygons | 13 to 30 points an element (Hangul, Notation, Notation twigs, Geometric pebble slanted) |
+| Waisted, Soft waist, and the design Sway (waist) | polygons | 20 to 38 points an element |
+| Pebble, Teardrop, Short stroke | polygons | 13 to 30 points an element (the designs Hangul, Notation, Twig and Pebble) |
 | Mongolian | polygons | 37 points (the bar) |
 | Pen, Broad nib | polygons | 16 to 18 points |
 | Brush | polygons | up to 31 points; rough edges add points |
@@ -268,7 +268,7 @@ API's `DeviceSettings.requiresBurnInProtection` speak of AMOLED only)*.
 
 **How much `23:36` lights** at full size *(measured: the simulator's screens; every pixel with any channel above 40
 of 255 counted as lit)*. It is a sample, not the worst case: `23:36` has the most elements of any time, but not
-the most ink in every design (in Pen and brush and Dry brush Smear `23:44` inks more), and the threshold leaves out
+the most ink in every design (in Ink and Bristle `23:44` inks more), and the threshold leaves out
 dim pixels the rule counts as on:
 
 | Denominator | epix Pro 47 mm | fēnix 7X |
@@ -277,7 +277,7 @@ dim pixels the rule counts as on:
 | Lit pixels, of the whole square (416² = 173,056; 280² = 78,400) | 5.2 to 6.4 % | 5.5 to 6.8 % |
 | Lit pixels, of the round display (π r²) | 6.6 to 8.1 % | 7.0 to 8.7 % |
 
-The ranges cover the five fonts and Geometric by primitives, which lights within 0.5 % of Geometric's font. Luminance here is
+The ranges cover the five fonts and Abacus by primitives, which lights within 0.5 % of Abacus's font. Luminance here is
 each pixel's relative luminance (sRGB, gamma 2.2) summed over the square; how the watch weighs it is not
 documented, so that row is a guess at the rule's measure *(assumed)*; the pixel rows are the original Venu's
 measure, for comparison. The sampled frames are well under 10 % by every
@@ -318,14 +318,15 @@ Which of these, if any, is for #2 and #17 to decide with the bench build's figur
 
 ## Open
 
-Needs the owner:
+Needs a watch:
 
 - **On the wrist, epix Pro 47 mm**: the time of a frame, font against cached polygons, from a bench build that
   draws `23:36` in each way, times a batch of frames with `System.getTimer()`, and shows the figures on its screen.
   The counts above leave the native work out, which only the watch can time. Not built yet.
 - **On a fēnix 7X, if one is at hand**: how the font's edges look in colour on the real MIP screen.
-- **A decision for #2 and #17**: whether Premium has a lean setting, and if so fixed leans (fonts) or any angle
-  (code).
+
+Decided since, on #17: Premium gets a lean setting, later, with any angle. So its leaning digits cannot all be fonts, and
+how to draw them is weighed in [A mix](#a-mix).
 
 Not measured: the graphics pool a font takes on the watch; `drawBitmap2` with a shear as a way to lean one font at
 run time.
