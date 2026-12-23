@@ -36,8 +36,8 @@ tooling alone; here that would sign BarDotTime-0.1.0.iq again from newer code,
 under the name of the bundle already in the store, so it is refused (Codex
 review of #11). A change to the tooling alone waits for the next release, or is
 not tagged. A forgotten bump is caught by the same rule, and a mistyped tag by
-the dated CHANGELOG section it needs. Uploading a bundle to the store is the
-owner's, and outside the repository.
+the dated CHANGELOG section it needs. Uploading a bundle to the store is
+done by hand, outside the repository.
 
 The CHANGELOG section is not pedantry. A release whose notes are written
 afterwards is how Matrix Time's 0.2.1 came to exist: the store took 0.2.0 from

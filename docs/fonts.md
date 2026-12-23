@@ -58,7 +58,7 @@ screen resolution, drawn from the mock's geometry. Why fonts and not shapes draw
 
 ## What a font holds
 
-Each font is named after its design: `Geometric`, `RoundishUpright`, and so on, five in all for Lite
+Each font is named after its design: `Abacus`, `Cushion`, and so on, five in all for Lite
 (issue #17). Both layouts draw the same digits, so a design has one font a screen. It has the ten digits,
 `0` to `9`, each glyph as high as the digit and exactly as wide as its ink: every bar and dot is on
 whole pixels ([below](#whole-pixels)), so the ink's box is too. The advance is that width and holds no gap,
@@ -99,10 +99,10 @@ it. It is wider than the space inside a digit, so that a digit holds together an
 
 | Design | Digit gap | Why |
 |:--|:--|:--|
-| Waisted slanted | 1.5 × the space inside a digit | its waisted bars leave enough inside: 8 px of gap at 280 |
-| Roundish upright | 1.5 × | the same: 9 px at 280 |
-| Geometric | 2 × | its space inside is small: 1.5 × leaves only 6 px at 280 |
-| Rounded Robotic | 2 × | the smallest space inside: 1.5 × leaves only 4 px at 280 |
+| Hourglass | 1.5 × the space inside a digit | its waisted bars leave enough inside: 8 px of gap at 280 |
+| Cushion | 1.5 × | the same: 9 px at 280 |
+| Abacus | 2 × | its space inside is small: 1.5 × leaves only 6 px at 280 |
+| Bricks | 2 × | the smallest space inside: 1.5 × leaves only 4 px at 280 |
 | Notation | 8 units, a digit being 92 high | its dots touch their bars, so there is no space inside to multiply; below 8, the 2 and the 3 of 23:59 start to join |
 
 **The space inside a digit** is the average white between a dot and its bar, level with the dot's centre,
@@ -116,7 +116,7 @@ over all the dots of the ten digits, as drawn on whole pixels. A waisted bar's n
   The rows are 2 digit gaps apart. The whole time is then centred on the screen, by the box around both rows, to
   half a pixel. So 20:50, whose 2 and 5 are wide and whose 0s are a single dot, does not lean to the left.
 
-**A leaning design** (Waisted slanted, 3°) is measured between leaning boxes: two digits are as far apart
+**A leaning design** (Hourglass, 3°) is measured between leaning boxes: two digits are as far apart
 as the slanted sides of the boxes around them. Measured upright, the head of one and the
 foot of the other would decide, and the gaps would look uneven. Those sides fall between pixels, hence
 the fractions in the metrics; each digit goes to the nearest pixel, so a gap can be a pixel off.
@@ -183,7 +183,7 @@ The size comes down from 42 % of the screen's height in steps of half a per cent
 which every time fits. On a round screen the circle is the bound: some digit of some time comes within a
 few pixels of it. **On a rectangular screen the time takes at most 88 % of the width**, as one line does, **and
 of the height**: its corners are round, so digits up to its edges would be cut there. The height bounds
-Geometric and Notation, the narrow designs, and the width the other three.
+Abacus and Notation, the narrow designs, and the width the other three.
 
 **One font serves both alignments, unless that costs the columns more than 2 % of a digit's height.**
 The centre line needs a little more room than the columns, since the whole time moves to stay centred, so
@@ -196,31 +196,31 @@ asks the build whether it has one; no font is there twice.
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `GeometricLargest` | 87 | 94 | 120 | 129 | 140 | 152 | 157 | 140 | 188 |
-| `GeometricLargestColumns` |  |  |  | 133 |  |  |  |  |  |
+| `AbacusLargest` | 87 | 94 | 120 | 129 | 140 | 152 | 157 | 140 | 188 |
+| `AbacusLargestColumns` |  |  |  | 133 |  |  |  |  |  |
 | `NotationLargest` | 97 | 104 | 133 | 144 | 155 | 169 | 174 | 145 | 196 |
 | `NotationLargestColumns` |  |  |  | 147 |  |  |  |  |  |
-| `RoundedRoboticLargest` | 85 | 92 | 118 | 129 | 136 | 151 | 155 | 136 | 191 |
-| `RoundedRoboticLargestColumns` | 87 |  |  |  | 139 |  |  | 139 |  |
-| `RoundishUprightLargest` | 78 | 83 | 108 | 117 | 126 | 136 | 140 | 122 | 170 |
-| `RoundishUprightLargestColumns` | 80 | 85 |  |  |  | 139 | 143 | 128 | 179 |
-| `WaistedSlantedLargest` | 83 | 88 | 115 | 124 | 132 | 144 | 148 | 130 | 185 |
-| `WaistedSlantedLargestColumns` |  | 90 |  |  |  |  |  | 136 |  |
+| `BricksLargest` | 85 | 92 | 118 | 129 | 136 | 151 | 155 | 136 | 191 |
+| `BricksLargestColumns` | 87 |  |  |  | 139 |  |  | 139 |  |
+| `CushionLargest` | 78 | 83 | 108 | 117 | 126 | 136 | 140 | 122 | 170 |
+| `CushionLargestColumns` | 80 | 85 |  |  |  | 139 | 143 | 128 | 179 |
+| `HourglassLargest` | 83 | 88 | 115 | 124 | 132 | 144 | 148 | 130 | 185 |
+| `HourglassLargestColumns` |  | 90 |  |  |  |  |  | 136 |  |
 
 **The digit gap:**
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `GeometricLargest` | 11 | 12 | 15 | 17 | 18 | 20 | 20 | 18 | 24 |
-| `GeometricLargestColumns` |  |  |  | 17 |  |  |  |  |  |
+| `AbacusLargest` | 11 | 12 | 15 | 17 | 18 | 20 | 20 | 18 | 24 |
+| `AbacusLargestColumns` |  |  |  | 17 |  |  |  |  |  |
 | `NotationLargest` | 8 | 9 | 12 | 13 | 13 | 15 | 15 | 13 | 17 |
 | `NotationLargestColumns` |  |  |  | 13 |  |  |  |  |  |
-| `RoundedRoboticLargest` | 8 | 9 | 11 | 12 | 14 | 14 | 15 | 13 | 19 |
-| `RoundedRoboticLargestColumns` | 8 |  |  |  | 13 |  |  | 13 |  |
-| `RoundishUprightLargest` | 15 | 16 | 20 | 22 | 23 | 25 | 26 | 23 | 32 |
-| `RoundishUprightLargestColumns` | 14 | 16 |  |  |  | 26 | 26 | 24 | 33 |
-| `WaistedSlantedLargest` | 11 | 12 | 16 | 17 | 18 | 20 | 21 | 18 | 26 |
-| `WaistedSlantedLargestColumns` |  | 13 |  |  |  |  |  | 19 |  |
+| `BricksLargest` | 8 | 9 | 11 | 12 | 14 | 14 | 15 | 13 | 19 |
+| `BricksLargestColumns` | 8 |  |  |  | 13 |  |  | 13 |  |
+| `CushionLargest` | 15 | 16 | 20 | 22 | 23 | 25 | 26 | 23 | 32 |
+| `CushionLargestColumns` | 14 | 16 |  |  |  | 26 | 26 | 24 | 33 |
+| `HourglassLargest` | 11 | 12 | 16 | 17 | 18 | 20 | 21 | 18 | 26 |
+| `HourglassLargestColumns` |  | 13 |  |  |  |  |  | 19 |  |
 
 Premium's build carries its screen's fonts beside Lite's five: 12 to 25 KB of PNGs more on a round screen, 26 KB
 at 320 × 360 and 30 KB at 448 × 486. One font at a time is loaded, as in Lite.
@@ -234,12 +234,12 @@ dot on whole pixels, as a font's hinting would.
   a fraction of a pixel so that its box starts and ends on pixel edges. The dots of a row share the
   row's pixels, in every digit.
 - Where the design leaves white between two parts (the three dots of an 8, a dot and its stem), at least
-  one whole pixel of it stays black: the dots shrink a pixel, or move a pixel outward, if rounding
+  one whole pixel of it stays clear: the dots shrink a pixel, or move a pixel outward, if rounding
   closed it. Where parts overlap (Notation's dots on their stems), at least a pixel still overlaps.
-- A leaning stem (Waisted slanted, 3°) cannot have whole-pixel edges; its box is still snapped.
+- A leaning stem (Hourglass, 3°) cannot have whole-pixel edges; its box is still snapped.
 
 So the white between the dots of an 8, the narrowest feature, is whole pixels too: the second table below.
-It is 1 px only in Roundish upright at 260, and 2 px or more everywhere else.
+It is 1 px only in Cushion at 260, and 2 px or more everywhere else.
 
 ## The fonts as drawn
 
@@ -250,61 +250,61 @@ nine screens are the products' ([Devices](devices.md)).
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `Geometric` | 59 | 63 | 81 | 87 | 94 | 103 | 106 | 72 | 102 |
+| `Abacus` | 59 | 63 | 81 | 87 | 94 | 103 | 106 | 72 | 102 |
 | `Notation` | 74 | 80 | 101 | 110 | 116 | 128 | 130 | 89 | 126 |
-| `RoundedRobotic` | 55 | 60 | 75 | 81 | 87 | 96 | 99 | 67 | 94 |
-| `RoundishUpright` | 49 | 52 | 68 | 73 | 78 | 85 | 87 | 60 | 84 |
-| `WaistedSlanted` | 54 | 59 | 75 | 82 | 86 | 95 | 98 | 67 | 94 |
+| `Bricks` | 55 | 60 | 75 | 81 | 87 | 96 | 99 | 67 | 94 |
+| `Cushion` | 49 | 52 | 68 | 73 | 78 | 85 | 87 | 60 | 84 |
+| `Hourglass` | 54 | 59 | 75 | 82 | 86 | 95 | 98 | 67 | 94 |
 
 **The white between the 8's dot rows**, the narrowest feature:
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `Geometric` | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 6 | 9 |
+| `Abacus` | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 6 | 9 |
 | `Notation` | 4 | 5 | 6 | 6 | 7 | 7 | 8 | 5 | 7 |
-| `RoundedRobotic` | 2 | 2 | 3 | 3 | 3 | 4 | 4 | 2 | 4 |
-| `RoundishUpright` | 1 | 2 | 3 | 2 | 2 | 2 | 3 | 2 | 3 |
-| `WaistedSlanted` | 4 | 5 | 7 | 8 | 8 | 8 | 8 | 6 | 8 |
+| `Bricks` | 2 | 2 | 3 | 3 | 3 | 4 | 4 | 2 | 4 |
+| `Cushion` | 1 | 2 | 3 | 2 | 2 | 2 | 3 | 2 | 3 |
+| `Hourglass` | 4 | 5 | 7 | 8 | 8 | 8 | 8 | 6 | 8 |
 
 **The digit gap:**
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `Geometric` | 7 | 8 | 10 | 11 | 12 | 13 | 13 | 9 | 12 |
+| `Abacus` | 7 | 8 | 10 | 11 | 12 | 13 | 13 | 9 | 12 |
 | `Notation` | 6 | 7 | 9 | 10 | 10 | 11 | 11 | 8 | 11 |
-| `RoundedRobotic` | 5 | 5 | 8 | 8 | 8 | 9 | 9 | 6 | 10 |
-| `RoundishUpright` | 8 | 9 | 12 | 14 | 14 | 15 | 16 | 11 | 16 |
-| `WaistedSlanted` | 7 | 8 | 11 | 12 | 12 | 13 | 13 | 10 | 12 |
+| `Bricks` | 5 | 5 | 8 | 8 | 8 | 9 | 9 | 6 | 10 |
+| `Cushion` | 8 | 9 | 12 | 14 | 14 | 15 | 16 | 11 | 16 |
+| `Hourglass` | 7 | 8 | 11 | 12 | 12 | 13 | 13 | 10 | 12 |
 
 **One line, between the hours and the minutes:**
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `Geometric` | 11 | 12 | 15 | 17 | 18 | 20 | 20 | 14 | 18 |
+| `Abacus` | 11 | 12 | 15 | 17 | 18 | 20 | 20 | 14 | 18 |
 | `Notation` | 9 | 11 | 14 | 15 | 15 | 17 | 17 | 12 | 17 |
-| `RoundedRobotic` | 8 | 8 | 12 | 12 | 12 | 14 | 14 | 9 | 15 |
-| `RoundishUpright` | 12 | 14 | 18 | 21 | 21 | 23 | 24 | 17 | 24 |
-| `WaistedSlanted` | 11 | 12 | 17 | 18 | 18 | 20 | 20 | 15 | 18 |
+| `Bricks` | 8 | 8 | 12 | 12 | 12 | 14 | 14 | 9 | 15 |
+| `Cushion` | 12 | 14 | 18 | 21 | 21 | 23 | 24 | 17 | 24 |
+| `Hourglass` | 11 | 12 | 17 | 18 | 18 | 20 | 20 | 15 | 18 |
 
 **Stacked, between the tens and the ones:**
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `Geometric` | 10 | 12 | 16 | 16 | 18 | 20 | 20 | 14 | 18 |
+| `Abacus` | 10 | 12 | 16 | 16 | 18 | 20 | 20 | 14 | 18 |
 | `Notation` | 10 | 10 | 14 | 16 | 16 | 16 | 16 | 12 | 16 |
-| `RoundedRobotic` | 8 | 8 | 12 | 12 | 12 | 14 | 14 | 10 | 16 |
-| `RoundishUpright` | 12 | 14 | 18 | 22 | 22 | 22 | 24 | 16 | 24 |
-| `WaistedSlanted` | 10 | 12 | 16 | 18 | 18 | 20 | 20 | 16 | 18 |
+| `Bricks` | 8 | 8 | 12 | 12 | 12 | 14 | 14 | 10 | 16 |
+| `Cushion` | 12 | 14 | 18 | 22 | 22 | 22 | 24 | 16 | 24 |
+| `Hourglass` | 10 | 12 | 16 | 18 | 18 | 20 | 20 | 16 | 18 |
 
 **Stacked, between the rows:**
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `Geometric` | 14 | 16 | 20 | 22 | 24 | 26 | 26 | 18 | 24 |
+| `Abacus` | 14 | 16 | 20 | 22 | 24 | 26 | 26 | 18 | 24 |
 | `Notation` | 12 | 14 | 18 | 20 | 20 | 22 | 22 | 16 | 22 |
-| `RoundedRobotic` | 10 | 10 | 16 | 16 | 16 | 18 | 18 | 12 | 20 |
-| `RoundishUpright` | 16 | 18 | 24 | 28 | 28 | 30 | 32 | 22 | 32 |
-| `WaistedSlanted` | 14 | 16 | 22 | 24 | 24 | 26 | 26 | 20 | 24 |
+| `Bricks` | 10 | 10 | 16 | 16 | 16 | 18 | 18 | 12 | 20 |
+| `Cushion` | 16 | 18 | 24 | 28 | 28 | 30 | 32 | 22 | 32 |
+| `Hourglass` | 14 | 16 | 22 | 24 | 24 | 26 | 26 | 20 | 24 |
 
 A build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 11 KB at 416, 13 KB at 466 and
 448 × 486.

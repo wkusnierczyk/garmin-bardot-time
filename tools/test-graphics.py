@@ -103,12 +103,12 @@ class Fonts(Tree):
     def test_a_premium_font_that_differs_or_is_missing_is_refused(self):
         self.write()
         home = os.path.join(self.root, 'premium', 'resources-round-260x260', 'fonts')
-        with open(os.path.join(home, 'GeometricLargest.png'), 'w', encoding='utf-8') as f:
+        with open(os.path.join(home, 'AbacusLargest.png'), 'w', encoding='utf-8') as f:
             f.write('version https://git-lfs.github.com/spec/v1\n')
         os.remove(os.path.join(home, 'metrics.json'))
         code, out = self.check()
         self.assertIn('2 PROBLEM', code)
-        for name in ('GeometricLargest.png', 'metrics.json'):
+        for name in ('AbacusLargest.png', 'metrics.json'):
             self.assertIn(f'FAIL  premium/resources-round-260x260/fonts/{name}', out)
 
     def test_fonts_under_any_other_qualifier_are_refused(self):
@@ -130,7 +130,7 @@ class Fonts(Tree):
         # A build takes every XML file of its resource directories, whatever its name and its directory.
         for left in (self.left, self.premium_left):
             shutil.rmtree(left)
-        font = '<resources><fonts><font id="GeometricLargest" filename="G.fnt"/></fonts></resources>'
+        font = '<resources><fonts><font id="AbacusLargest" filename="G.fnt"/></fonts></resources>'
         metrics = '<resources><jsonData id="FontMetrics" filename="m.json"/></resources>'
         for path, text in (('resources/fonts/fonts.xml', font), ('resources/fonts/G.fnt', ''),
                            ('resources/drawables/more.xml', font), ('resources/more.xml', metrics),
@@ -193,13 +193,13 @@ class Spacing(unittest.TestCase):
     # As decided on the mock-up (#21): per design, on each reference screen, the digit gap, hours to
     # minutes, a digit's height; stacked, tens to ones, and the rows.
     DECIDED = {
-        'WaistedSlanted': {416: (12, 18, 86, 18, 24), 280: (8, 12, 59, 12, 16)},
-        'Geometric': {416: (12, 18, 94, 18, 24), 280: (8, 12, 63, 12, 16)},
+        'Hourglass': {416: (12, 18, 86, 18, 24), 280: (8, 12, 59, 12, 16)},
+        'Abacus': {416: (12, 18, 94, 18, 24), 280: (8, 12, 63, 12, 16)},
         'Notation': {416: (10, 15, 116, 16, 20), 280: (7, 11, 80, 10, 14)},
-        'RoundedRobotic': {416: (8, 12, 87, 12, 16), 280: (5, 8, 60, 8, 10)},
-        'RoundishUpright': {416: (14, 21, 78, 22, 28), 280: (9, 14, 52, 14, 18)},
+        'Bricks': {416: (8, 12, 87, 12, 16), 280: (5, 8, 60, 8, 10)},
+        'Cushion': {416: (14, 21, 78, 22, 28), 280: (9, 14, 52, 14, 18)},
     }
-    LEANING = {'WaistedSlanted': 3}     # degrees to the right, as the design was saved; the others are upright
+    LEANING = {'Hourglass': 3}     # degrees to the right, as the design was saved; the others are upright
 
     @classmethod
     def setUpClass(cls):
@@ -322,26 +322,26 @@ class Largest(unittest.TestCase):
     # As the mock-up has the columns, on the reference screens (#22): per font, a digit's height and the
     # columns' distance; where the digits of 23:59 start, from the left; and the two rows, from the top.
     MOCKED = {
-        (416, 'Geometric'): (94, 93, 121, 214, 121, 214, 102, 220),
-        (280, 'Geometric'): (63, 62, 82, 144, 82, 144, 69, 148),
+        (416, 'Abacus'): (94, 93, 121, 214, 121, 214, 102, 220),
+        (280, 'Abacus'): (63, 62, 82, 144, 82, 144, 69, 148),
         (416, 'Notation'): (116, 92, 121, 213, 121, 213, 82, 218),
         (280, 'Notation'): (80, 63, 81, 144, 81, 144, 53, 147),
-        (416, 'RoundedRobotic'): (87, 92, 120, 212, 120, 212, 113, 216),
-        (416, 'RoundedRoboticLargestColumns'): (139, 146, 68, 214, 68, 214, 56, 221),
-        (280, 'RoundedRobotic'): (60, 62, 80, 142, 80, 142, 75, 145),
-        (416, 'RoundishUpright'): (78, 93, 122, 215, 122, 215, 116, 222),
-        (280, 'RoundishUpright'): (52, 63, 82, 145, 82, 145, 79, 149),
-        (280, 'RoundishUprightLargestColumns'): (85, 103, 45, 148, 45, 148, 39, 156),
-        (416, 'WaistedSlanted'): (86, 94, 123, 214, 120, 215, 110, 220),
-        (280, 'WaistedSlanted'): (59, 65, 81, 144, 79, 145, 73, 148),
-        (280, 'WaistedSlantedLargestColumns'): (90, 99, 51, 147, 48, 148, 37, 153),
-        (416, 'GeometricLargest'): (140, 138, 79, 217, 79, 217, 50, 226),
-        (280, 'GeometricLargest'): (94, 93, 53, 146, 53, 146, 34, 152),
+        (416, 'Bricks'): (87, 92, 120, 212, 120, 212, 113, 216),
+        (416, 'BricksLargestColumns'): (139, 146, 68, 214, 68, 214, 56, 221),
+        (280, 'Bricks'): (60, 62, 80, 142, 80, 142, 75, 145),
+        (416, 'Cushion'): (78, 93, 122, 215, 122, 215, 116, 222),
+        (280, 'Cushion'): (52, 63, 82, 145, 82, 145, 79, 149),
+        (280, 'CushionLargestColumns'): (85, 103, 45, 148, 45, 148, 39, 156),
+        (416, 'Hourglass'): (86, 94, 123, 214, 120, 215, 110, 220),
+        (280, 'Hourglass'): (59, 65, 81, 144, 79, 145, 73, 148),
+        (280, 'HourglassLargestColumns'): (90, 99, 51, 147, 48, 148, 37, 153),
+        (416, 'AbacusLargest'): (140, 138, 79, 217, 79, 217, 50, 226),
+        (280, 'AbacusLargest'): (94, 93, 53, 146, 53, 146, 34, 152),
         (416, 'NotationLargest'): (155, 124, 91, 215, 91, 215, 40, 221),
         (280, 'NotationLargest'): (104, 83, 62, 145, 62, 145, 27, 149),
-        (280, 'RoundedRoboticLargest'): (92, 97, 48, 145, 48, 145, 39, 149),
-        (416, 'RoundishUprightLargest'): (126, 149, 71, 220, 71, 220, 59, 231),
-        (416, 'WaistedSlantedLargest'): (132, 145, 77, 217, 72, 220, 58, 226),
+        (280, 'BricksLargest'): (92, 97, 48, 145, 48, 145, 39, 149),
+        (416, 'CushionLargest'): (126, 149, 71, 220, 71, 220, 59, 231),
+        (416, 'HourglassLargest'): (132, 145, 77, 217, 72, 220, 58, 226),
     }
 
     @classmethod

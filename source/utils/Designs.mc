@@ -7,16 +7,16 @@ import Toybox.Lang;
 module Designs {
 
     // Lite's five (issue #17), each with the lean it was saved with. In the order of NAMES, and of
-    // the setting's values.
+    // the setting's values, which are stored as numbers.
     enum {
-        GEOMETRIC,
+        ABACUS,
         NOTATION,
-        ROUNDED_ROBOTIC,
-        ROUNDISH_UPRIGHT,
-        WAISTED_SLANTED
+        BRICKS,
+        CUSHION,
+        HOURGLASS
     }
 
     const COUNT = 5;
-    const NAMES = ["Geometric", "Notation", "RoundedRobotic", "RoundishUpright", "WaistedSlanted"];
+    const NAMES = ["Abacus", "Notation", "Bricks", "Cushion", "Hourglass"];
 
 }

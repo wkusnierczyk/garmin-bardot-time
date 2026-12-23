@@ -107,7 +107,7 @@ class StackedTest {
     (:test)
     static function theChoicesAreKeptWhileInOneLine(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
-        StoredSettings.write([Designs.GEOMETRIC, Layout.STACKED, Themes.DUSK, StackedOptions.BY_COLUMN,
+        StoredSettings.write([Designs.ABACUS, Layout.STACKED, Themes.DUSK, StackedOptions.BY_COLUMN,
             StackedOptions.COLUMNS, StackedOptions.LARGEST]);
         var before = Settings.read();
         Options.step(Options.LAYOUT);
@@ -117,7 +117,7 @@ class StackedTest {
         stored.restore();
         SettingsTest.assertSame(before.colours, [0xFFAA00, 0xFF0000, 0xFFAA00, 0xFF0000]);
         SettingsTest.assertSame(line.colours, [0xFFAA00, 0xFFAA00, 0xFF0000, 0xFF0000]);
-        Test.assertEqual(line.font, Designs.GEOMETRIC);
+        Test.assertEqual(line.font, Designs.ABACUS);
         SettingsTest.assertSame(after.colours, before.colours);
         Test.assertEqual(after.font, before.font);
         Test.assertEqual(after.layout, Columns.LAYOUT);
@@ -239,7 +239,7 @@ class StackedTest {
         var width = System.getDeviceSettings().screenWidth;
         var height = System.getDeviceSettings().screenHeight;
         var digits = [1, 2, 3, 0] as Array<Number>;
-        StoredSettings.write([Designs.GEOMETRIC, Layout.STACKED, Themes.ORANGE]);
+        StoredSettings.write([Designs.ABACUS, Layout.STACKED, Themes.ORANGE]);
         var face = app.getInitialView()[0] as Face;
         var menu = new SettingsMenuDelegate();
         var wrong = null;
@@ -274,7 +274,7 @@ class StackedTest {
     static function theMenuStepsPremiumsOwnSettings(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
         var app = Application.getApp() as App;
-        StoredSettings.write([Designs.WAISTED_SLANTED, Layout.STACKED, Themes.ORANGE]);
+        StoredSettings.write([Designs.HOURGLASS, Layout.STACKED, Themes.ORANGE]);
         var views = app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates];
         var labels = [] as Array<String>;
         for (var i = 3; i < 6; i++) {
@@ -292,7 +292,7 @@ class StackedTest {
             Test.assertEqual(labels[i], want[i]);
         }
         Test.assertEqual(settings.layout, Columns.LAYOUT);
-        Test.assertEqual(settings.font, Largest.font(Designs.WAISTED_SLANTED, true));
+        Test.assertEqual(settings.font, Largest.font(Designs.HOURGLASS, true));
         Test.assertEqual(settings.colours[1], settings.colours[3]);
         return true;
     }

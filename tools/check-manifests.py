@@ -12,7 +12,7 @@ Matrix Time's (wkusnierczyk/garmin-matrix-time#135), with the ids pinned as Catp
     separate app in the store and on the watch rather than an update of Lite. Two ids that
     merely differ could still be swapped, and an upload of Premium's bundle under Lite's id
     publishes the paid edition free (wkusnierczyk/garmin-heartrate-time#127);
-  - the version may differ: the owner gives each edition a new one on its own terms;
+  - the version may differ: each edition gets a new one on its own terms;
   - nothing else may. The name is @Strings.AppName in both, and Premium's own name comes from
     premium/resources-base/strings/strings.xml, not from the manifest.
 

@@ -28,7 +28,7 @@ module Options {
     // holds to this. The default design was decided in #2. Premium's own start at their first value,
     // which is what Lite does and the only one it names.
     const KEYS = [DESIGN, LAYOUT, THEME, STACKED_COLOURS, STACKED_ALIGNMENT, STACKED_SIZE] as Array<String>;
-    const DEFAULTS = [Designs.WAISTED_SLANTED, Layout.LINE, Themes.ORANGE, 0, 0, 0] as Array<Number>;
+    const DEFAULTS = [Designs.HOURGLASS, Layout.LINE, Themes.ORANGE, 0, 0, 0] as Array<Number>;
 
     // How many of them Lite has: the first ones.
     const LITE = 3;
@@ -52,9 +52,8 @@ module Options {
     // The names of the setting's values, in the order of the enum each is stored as.
     function labels(key as String) as Array<ResourceId> {
         switch (key) {
-            case DESIGN: return [Rez.Strings.DesignGeometric, Rez.Strings.DesignNotation,
-                Rez.Strings.DesignRoundedRobotic, Rez.Strings.DesignRoundishUpright,
-                Rez.Strings.DesignWaistedSlanted] as Array<ResourceId>;
+            case DESIGN: return [Rez.Strings.DesignAbacus, Rez.Strings.DesignNotation, Rez.Strings.DesignBricks,
+                Rez.Strings.DesignCushion, Rez.Strings.DesignHourglass] as Array<ResourceId>;
             case LAYOUT: return [Rez.Strings.LayoutLine, Rez.Strings.LayoutStacked] as Array<ResourceId>;
             case THEME: return [Rez.Strings.ThemeOrange, Rez.Strings.ThemeIce, Rez.Strings.ThemeMeadow,
                 Rez.Strings.ThemeDusk, Rez.Strings.ThemePaper] as Array<ResourceId>;

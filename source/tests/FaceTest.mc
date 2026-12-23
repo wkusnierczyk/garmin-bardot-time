@@ -35,7 +35,7 @@ class FaceTest {
     // an odd and an even minute, since one of them alone could agree with a mesh that never moves.
     (:test)
     static function sleepAndWakingChangeTheScene(logger as Test.Logger) as Boolean {
-        var face = new ClockedFace(new Settings(Designs.GEOMETRIC, Layout.LINE, Themes.PAPER));
+        var face = new ClockedFace(new Settings(Designs.ABACUS, Layout.LINE, Themes.PAPER));
         for (var minute = 47; minute <= 48; minute++) {
             face.minute = minute;
             assertAwake(update(face), minute, "awake, at " + minute);
@@ -54,7 +54,7 @@ class FaceTest {
     // The face's own clock is the system's. Read before and after, in case the minute turns between.
     (:test)
     static function theFaceGoesByTheSystemsClock(logger as Test.Logger) as Boolean {
-        var face = new Face(new Settings(Designs.GEOMETRIC, Layout.LINE, Themes.PAPER));
+        var face = new Face(new Settings(Designs.ABACUS, Layout.LINE, Themes.PAPER));
         var before = System.getClockTime();
         var read = face.clock();
         var after = System.getClockTime();

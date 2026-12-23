@@ -55,7 +55,7 @@ RESOURCES = {LITE: ['resources'], PREMIUM: ['resources', 'premium/resources-base
 # Each setting, by its constant in Options: its labels' prefix, and the file and the first name of its
 # enum. Lite's, and Premium's own.
 SETTINGS = {
-    'DESIGN': ('Design', 'source/utils/Designs.mc', 'GEOMETRIC'),
+    'DESIGN': ('Design', 'source/utils/Designs.mc', 'ABACUS'),
     'LAYOUT': ('Layout', 'source/utils/Layout.mc', 'LINE'),
     'THEME': ('Theme', 'source/utils/Themes.mc', 'ORANGE'),
 }

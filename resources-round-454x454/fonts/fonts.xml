@@ -3,11 +3,11 @@
     <!-- FontMetrics: per font the sizes and the spacing the face places its digits by
          (source/utils/Layout.mc). -->
     <fonts>
-        <font id="Geometric" filename="Geometric.fnt" antialias="true"/>
+        <font id="Abacus" filename="Abacus.fnt" antialias="true"/>
         <font id="Notation" filename="Notation.fnt" antialias="true"/>
-        <font id="RoundedRobotic" filename="RoundedRobotic.fnt" antialias="true"/>
-        <font id="RoundishUpright" filename="RoundishUpright.fnt" antialias="true"/>
-        <font id="WaistedSlanted" filename="WaistedSlanted.fnt" antialias="true"/>
+        <font id="Bricks" filename="Bricks.fnt" antialias="true"/>
+        <font id="Cushion" filename="Cushion.fnt" antialias="true"/>
+        <font id="Hourglass" filename="Hourglass.fnt" antialias="true"/>
     </fonts>
     <jsonData id="FontMetrics" filename="metrics.json"/>
 </resources>

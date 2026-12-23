@@ -4,7 +4,7 @@ Design document for the digits of a watch face. Each digit is built from two ele
 
 ![The ten digits in the Geometric style](images/digits.svg)
 
-Status: design exploration. The digit structure is settled. Style, lean and spacing are explored in the [interactive mock](mock/index.html). The watch face draws five of the [saved designs](#saved-designs), which the wearer chooses among in its [settings](../docs/settings.md).
+Status: the digit structure is settled, and so is what the watch face's first release shows ([What was decided](#what-was-decided)): five of the [saved designs](#saved-designs), which the wearer chooses among in its [settings](../docs/settings.md). The [interactive mock](mock/index.html) is where other styles, leans and spacings are explored.
 
 How the digits are drawn on the watch is weighed in [Rendering](rendering.md): bitmap fonts, or shapes drawn in code.
 
@@ -22,7 +22,9 @@ The scope is the time display of the BarDot Time watch face. A general-purpose f
 - [Lean and balance](#lean-and-balance)
 - [Styles](#styles)
 - [Saved designs](#saved-designs)
+- [Legibility](#legibility)
 - [Settings format](#settings-format)
+- [What was decided](#what-was-decided)
 - [Open questions](#open-questions)
 
 ## Principle
@@ -71,7 +73,7 @@ With variable-width digits, some numbers contain the same bars and dots in the s
 | 13 | 61 |
 | 38 | 86 |
 
-For a clock this is harmless as long as **hours always have two digits**. Checked over all hours and minutes, the only clash is 18 with an unpadded 6. For numbers of varying length, such as steps or heart rate, clashes are common, so the gap between digits must be clearly larger than the gap inside a digit.
+For a clock the rule is that **hours always have two digits**, as minutes do. Then no hour shares its sequence with another hour, nor a minute with another minute, and colour or the row tells hours from minutes. Without the rule there would be one clash, 18 with an unpadded 6. At a glance, though, an 18 can still look like a 6 ([Legibility](#legibility)). For numbers of varying length, such as steps or heart rate, clashes are common, so the gap between digits must be clearly larger than the gap inside a digit.
 
 Two widths are supported:
 
@@ -191,38 +193,82 @@ Some shapes already carry meaning elsewhere:
 
 ## Saved designs
 
-20 named designs, exported from the mock on 2026-12-22.
+20 named designs, exported from the mock on 2026-12-22 and renamed since ([Former names](#former-names)). Both editions of the watch face offer the first release's five: Abacus, Bricks, Cushion, Hourglass and Notation.
 
 ![The saved designs](images/saved-designs.svg)
 
 | Design | Bar | Dot | Lean | Stem to dot | Width |
 |---|---|---|---|---|---|
-| [Broad nib slanted](settings/broad-nib-slanted.json) | Pen | Pen | equal, 10° right | equal distance, digit 5 corrected | variable |
-| [Broad nib slanted inverted](settings/broad-nib-slanted-inverted.json) | Pen | Pen | equal, 10° right | equal distance, digit 5 corrected | variable |
-| [Brush invert-slanted](settings/brush-invert-slanted.json) | Brush | Brush | equal, 10° left | equal space | monotype |
-| [Dry brush Smear](settings/dry-brush-smear.json) | Brush | Brush | equal, 10° right | equal space | monotype |
-| [Geometric](settings/geometric.json) | Straight | Disc | upright | equal space | monotype |
-| [Geometric pebble slanted](settings/geometric-pebble-slanted.json) | Straight | Pebble | equal, 11° right | equal space, digit 5 corrected | monotype |
+| [Abacus](settings/abacus.json) | Straight | Disc | upright | equal space | monotype |
+| [Bricks](settings/bricks.json) | Straight | Square | upright | equal space | monotype |
+| [Bristle](settings/bristle.json) | Brush | Brush | equal, 10° right | equal space | monotype |
+| [Brush](settings/brush.json) | Brush | Brush | equal, 10° left | equal space | monotype |
+| [Cushion](settings/cushion.json) | Rounded corners | Rounded square | upright | equal distance | variable |
 | [Hangul](settings/hangul.json) | Hangul | Short stroke | upright | equal space | monotype |
-| [Mongolian SemiCondensed](settings/mongolian-semicondensed.json) | Mongolian | Pebble | equal, 5° right | equal distance, digits 2, 3, 4, 5, 6, 7, 9 corrected | monotype |
+| [Hook](settings/hook.json) | Mongolian | Pebble | equal, 5° right | equal distance, digits 2, 3, 4, 5, 6, 7, 9 corrected | monotype |
+| [Hourglass](settings/hourglass.json) | Straight | Disc | equal, 3° right | equal distance, digit 4 corrected | monotype |
+| [Ink](settings/ink.json) | Pen | Brush | equal, 5° right | equal space, digit 5 corrected | monotype |
+| [Nib](settings/nib.json) | Pen | Pebble | equal, 5° right | equal space, digit 5 corrected | monotype |
 | [Notation](settings/notation.json) | Straight | Pebble | upright | equal space | monotype |
-| [Notation slanted](settings/notation-slanted.json) | Straight | Brush | equal, 10° right | equal space | monotype |
-| [Notation twigs](settings/notation-twigs.json) | Straight | Teardrop | equal, 10° right | equal space | monotype |
-| [Pen and brush](settings/pen-and-brush.json) | Pen | Brush | equal, 5° right | equal space, digit 5 corrected | monotype |
-| [Pen and pebble](settings/pen-and-pebble.json) | Pen | Pebble | equal, 5° right | equal space, digit 5 corrected | monotype |
-| [Rounded BigDot](settings/rounded-bigdot.json) | Round ends | Disc | upright | equal distance | variable |
-| [Rounded Robotic](settings/rounded-robotic.json) | Straight | Square | upright | equal space | monotype |
-| [Roundish](settings/roundish.json) | Rounded corners | Rounded square | equal, 10° right | equal distance | monotype |
-| [Roundish upright](settings/roundish-upright.json) | Rounded corners | Rounded square | upright | equal distance | variable |
-| [Soft waist Toolbox](settings/soft-waist-toolbox.json) | Round ends | Ring | upright | equal distance | variable |
+| [Pebble](settings/pebble.json) | Straight | Pebble | equal, 11° right | equal space, digit 5 corrected | monotype |
+| [Pennant](settings/pennant.json) | Pen | Pen | equal, 10° right | equal distance, digit 5 corrected | variable |
+| [Pin](settings/pin.json) | Round ends | Disc | upright | equal distance | variable |
+| [Quill](settings/quill.json) | Pen | Pen | equal, 10° right | equal distance, digit 5 corrected | variable |
+| [Spanner](settings/spanner.json) | Round ends | Ring | upright | equal distance | variable |
 | [Stickies](settings/stickies.json) | Rounded corners | Rounded square | equal, 10° right | equal space | monotype |
-| [Waisted slanted](settings/waisted-slanted.json) | Straight | Disc | equal, 3° right | equal distance, digit 4 corrected | monotype |
+| [Sway](settings/sway.json) | Rounded corners | Rounded square | equal, 10° right | equal distance | monotype |
+| [Tempo](settings/tempo.json) | Straight | Brush | equal, 10° right | equal space | monotype |
+| [Twig](settings/twig.json) | Straight | Teardrop | equal, 10° right | equal space | monotype |
 
-19 of them place hours and minutes in one line; Roundish upright stacks them. 13 use equal lean, 7 are upright, and none use balance.
+19 of them place hours and minutes in one line; Cushion stacks them. 13 use equal lean, 7 are upright, and none use balance.
+
+A design is not a [style](#styles), though some share a name: Brush, Hangul, Notation and Twig are both, and Pebble is also a dot. Twig, for one, was made from the Notation style.
+
+### Former names
+
+Older issues and pull requests use these. Hangul, Notation and Stickies kept their names.
+
+| Design | Until 2026-12-23 |
+|---|---|
+| Abacus | Geometric |
+| Bricks | Rounded Robotic |
+| Bristle | Dry brush Smear |
+| Brush | Brush invert-slanted |
+| Cushion | Roundish upright |
+| Hook | Mongolian SemiCondensed |
+| Hourglass | Waisted slanted |
+| Ink | Pen and brush |
+| Nib | Pen and pebble |
+| Pebble | Geometric pebble slanted |
+| Pennant | Broad nib slanted inverted |
+| Pin | Rounded BigDot |
+| Quill | Broad nib slanted |
+| Spanner | Soft waist Toolbox |
+| Sway | Roundish |
+| Tempo | Notation slanted |
+| Twig | Notation twigs |
+
+## Legibility
+
+All five of the watch face's designs are readable on both reference screens, in one line and stacked (#4, checked on 2026-12-23):
+
+| Design | epix Pro (Gen 2) 47 mm: 416 x 416, AMOLED | fēnix 7X: 280 x 280, MIP, 64 colours |
+|---|---|---|
+| Abacus | readable; digits 94 px high, 8 px between the dots of 8 | readable; 63 px, 6 px |
+| Bricks | readable; 87 px, 3 px | readable; 60 px, 2 px |
+| Cushion | readable; 78 px, 2 px | readable; 52 px, 2 px |
+| Hourglass | readable; 86 px, 8 px | readable; 59 px, 5 px |
+| Notation | readable; 116 px, 7 px | readable; 80 px, 5 px |
+
+**How it was looked at.** On a mock-up, by eye: each dial drawn at its screen's own resolution and shown at the watch's real size, the fēnix's in its 64 colours. The digits to look hardest at were 7, 9 and 3, which have one, two and three dots on the left, and 8, whose dots must stay apart or it reads as 1. The mock-up still had the mock's sizes and spacing. The pixels in the table are those of the [fonts](../docs/fonts.md#the-fonts-as-drawn) the watch draws now, whose gaps were picked afterwards on a second mock-up, drawn pixel by pixel as the watch does (#21). How they look on a real watch is still open ([Open questions](#open-questions)).
+
+**Colour by column** (the tens in one colour, the ones in the other) helps where the digits of the two rows line up, and confuses where they do not.
+
+**A known limit: 18 resembles a 6.** Both are a bar and three dots, so at a glance 18:16 can be read as 6 and 16, though by rule it cannot be, since hours and minutes always have two digits ([Reading and ambiguity](#reading-and-ambiguity)). With gaps measured ink to ink, only the width of one gap tells them apart: in Bricks at 416 px, 8 px between the 1 and the 8, against 4 px between the bar and the dots of a 6; in Notation, whose dots touch the bar in a 6, 10 px against none.
 
 ## Settings format
 
-Each file in [settings](settings) holds one design: its `name`, the `style` it started from, the time it was `saved`, and the complete `settings`.
+Each file in [settings](settings) holds one design: its `name`, the `style` it started from, the time it was `saved`, and the complete `settings`. The mock cannot import these files yet, and a design saved in the mock stays in that browser.
 
 | Key | Meaning | Values |
 |---|---|---|
@@ -258,9 +304,24 @@ Each file in [settings](settings) holds one design: its `name`, the `style` it s
 
 Designs saved before a setting existed do not have its key. The defaults are `turn` `no`, `mirror` `no` and `corner` 50.
 
+## What was decided
+
+For the first release, 0.1.0:
+
+- **Designs** (#2, #17). Five, in both editions: Abacus, Notation, Bricks, Cushion and Hourglass, in the order the settings list them. The other 15 are for Premium, later.
+- **The default design** is Hourglass (#2).
+- **Lean** (#2, #17). Lite has no lean setting: each design keeps the lean it was saved with, Hourglass 3° to the right and the other four upright. So does Premium for now. It is to get lean as a setting, of any angle, by default equal lean of about 10° to the right.
+- **Settings** (#17, #22). Lite and Premium: the design, the layout (one line or stacked) and the theme. Premium alone: the stacked time's colours (by row or by column), alignment (centre line or columns) and size (as in one line, or the largest that fits). [Settings](../docs/settings.md) describes them.
+- **Colours** (#2). A theme goes with any design, so the colours saved with a design are the mock's alone. Colour by column is for the stacked layout only, and Premium's.
+- **Spacing and alignment** (#21). Gaps are measured ink to ink, with a digit gap per design; the stacked rows share a centre line, and Premium can line them up in columns instead ([Reading and ambiguity](#reading-and-ambiguity), [Spacing](../docs/fonts.md#spacing)).
+- **Screens** (#5, #18). 68 watches, AMOLED and 64-colour MIP, round and rectangular, from 260 px up ([Devices](devices.md#what-was-decided)). Where a design leaves white between two parts of a digit, at least one clean pixel of it stays on every screen ([Whole pixels](../docs/fonts.md#whole-pixels)).
+- **Legibility** (#4). All five designs are readable on both reference screens, on a mock-up at real size ([Legibility](#legibility)).
+- **Script styles** (#2). None of the five designs uses the strokes of a [script style](#notes-on-the-script-styles), so the review those styles need (#16) is not needed for 0.1.0.
+- **Rendering** (#3). Bitmap fonts made from the mock's geometry, one per design and resolution ([Rendering](rendering.md)).
+
 ## Open questions
 
-- **Default lean.** Decided (#17): Lite has no lean setting, and its designs keep the lean they were saved with. In Premium, equal lean at a small angle, about 10° to the right.
-- **Watch setting.** Decided (#2, #17): Lite offers Geometric, Notation, Rounded Robotic, Roundish upright and Waisted slanted, the default; Premium all 20, with lean as a setting of its own. The colours are a setting apart from the design: a theme goes with any design, so the colours saved with a design are the mock's alone. The settings as built are in [Settings](../docs/settings.md).
-- **Small screens.** Settled, but for the look on the watches themselves. The face supports 68 products, AMOLED and 64-colour MIP, round and rectangular, from 260 px up ([Devices](devices.md#what-was-decided)). The font tool places every dot and stem on whole pixels, so where a design leaves white between the dots of 8, or between a dot and its stem, at least one clean pixel of it stays, on every screen ([Whole pixels](../docs/fonts.md#whole-pixels)). On the mock-up at real size (#4), all five Lite designs were readable on both reference screens, the epix Pro 47 mm (416 x 416) and the fenix 7X (280 x 280, 64 colours) (owner, 2026-12-23). Still open is how they look on the watches: the mock and the simulator only approximate the screens, the coarse edges in the fenix's few colours above all ([Rendering](rendering.md#edges)). Dry brush Smear, not one of the five, keeps its bristles at 280 px only as broken streaks in the simulator.
-- **Rendering.** Bitmap fonts made from the designs, or drawing the shapes in code. Measured in [Rendering](rendering.md), which recommends fonts drawn from the mock's geometry, one per design and resolution, and weighs the alternatives if lean becomes a setting (Premium only, #17).
+- **How the face looks and wears on real watches.** The mock and the simulator only approximate the screens. To look at:
+  - the coarse edges in the fēnix's 64 colours, on a screen that reflects light ([Rendering](rendering.md#edges));
+  - 18:16 in one line, the known limit above;
+  - whether the designs stay readable at a glance, in daylight and in the dark, and in always-on.
