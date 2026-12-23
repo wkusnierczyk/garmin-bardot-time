@@ -32,6 +32,7 @@ test_build-settings.json
 # The About page's build stamps, which make writes before every build (STAMP in the Makefile).
 /lite/resources-stamp/
 /premium/resources-stamp/
+/dev/resources-stamp/
 
 # IDE/Editor settings
 .settings/

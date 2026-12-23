@@ -1,0 +1,8 @@
+<properties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- The switch between the editions (dev/source/Edition.mc): Premium when true. It has no entry on
+         the phone, since a sideloaded face has no settings there. -->
+    <property id="devPremium" type="boolean">false</property>
+
+</properties>

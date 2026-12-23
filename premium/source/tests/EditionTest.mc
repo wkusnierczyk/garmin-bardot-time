@@ -10,8 +10,9 @@ import Toybox.Lang;
 // code there. On Lite's path it would run in the Lite suite and fail on the Lite name.
 //
 // It asserts that premium/resources-base/strings/strings.xml overrides Lite's AppName, which
-// is what gives the Premium build a name of its own on the watch.
-(:test)
+// is what gives the Premium build a name of its own on the watch. The development build has
+// premium/source too, but a name of its own, so it leaves this test out (dev.jungle excludes (:store)).
+(:test :store)
 function premiumSourceStaysOutOfLite(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(
         Application.loadResource(Rez.Strings.AppName), "BarDot Time Premium",
