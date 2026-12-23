@@ -1,0 +1,78 @@
+# Settings
+
+What you can change about BarDot Time, where, and what each choice looks like. Lite and Premium have
+the same settings.
+
+## Contents
+
+- [Where to change them](#where-to-change-them)
+- [Design](#design)
+- [Layout](#layout)
+- [Theme](#theme)
+- [Colour by](#colour-by)
+- [About](#about)
+
+## Where to change them
+
+- **On the phone:** in the Connect IQ app, on the watch face's page, *Settings*.
+- **On the watch:** in the face's *Customize* menu, where you pick the watch face. Each row is a
+  setting with its value under it; selecting it goes to the next value, and after the last, back to the
+  first.
+
+Both change the same settings, so a change made on one shows on the other, and on the face at once. A
+face installed over USB rather than from the store has its settings on the watch alone.
+
+| Setting | Values | Default |
+|:--|:--|:--|
+| Design | Geometric, Notation, Rounded Robotic, Roundish upright, Waisted slanted | Geometric |
+| Layout | One line, Stacked | One line |
+| Theme | Orange, Ice, Meadow, Dusk, Paper | Orange |
+| Colour by | Hours and minutes, Digit position | Hours and minutes |
+
+## Design
+
+How the bars and dots are drawn. The digits themselves are the same in every design
+([The ten digits](../design/README.md#the-ten-digits)).
+
+| Design | Looks |
+|:--|:--|
+| Geometric | straight bars and round dots |
+| Notation | thin bars and tilted, oval dots, like notes on their stems |
+| Rounded Robotic | thick, straight bars and square dots |
+| Roundish upright | bars narrow in the middle, and square dots with rounded corners, each digit as wide as it needs to be |
+| Waisted slanted | bars narrower in the middle and round dots, leaning slightly to the right |
+
+## Layout
+
+- **One line:** the hours and the minutes side by side, across the middle of the screen.
+- **Stacked:** the hours above the minutes, with larger digits.
+
+## Theme
+
+Two digit colours and a background:
+
+| Theme | First colour | Second colour | Background | Notes |
+|:--|:--|:--|:--|:--|
+| Orange | white `#FFFFFF` | orange `#FF5500` | black `#000000` | |
+| Ice | white `#FFFFFF` | sky blue `#00AAFF` | black `#000000` | |
+| Meadow | yellow `#FFFF00` | green `#00AA00` | black `#000000` | |
+| Dusk | amber `#FFAA00` | red `#FF0000` | black `#000000` | warm and dim, for the dark |
+| Paper | black `#000000` | blue `#0055FF` | white `#FFFFFF` | like print: best on a watch whose screen reflects daylight; on an AMOLED screen it lights every pixel, which uses more battery |
+
+The colours are the same on every watch: they are chosen from the 64 that a memory-in-pixel (MIP) screen,
+such as the fēnix 7X's, can show, so nothing shifts there. In each theme one colour is at least twice as
+bright as the other, so the two can be told apart by brightness alone.
+
+## Colour by
+
+Which digits take which of the theme's two colours.
+
+- **Hours and minutes:** the hours in the first colour, the minutes in the second.
+- **Digit position:** the first digit of the hours and of the minutes in the first colour, the second digit
+  of each in the second. Stacked, the time then reads as two coloured columns.
+
+## About
+
+The last row of the watch's menu is not a setting: it opens a page with the version installed on the watch
+and its build, the first seven digits of the commit it was made from. The phone shows the store's latest
+version, which may be newer than the watch's.
