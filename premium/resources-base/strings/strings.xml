@@ -3,5 +3,8 @@
 
     <!-- Overrides resources/strings/strings.xml in the Premium build only. -->
     <string id="AppName">BarDot Time Premium</string>
+    <!-- Not the whole name: the Venu Sq 2 and the Forerunner 265s cut that short in the settings menu's
+         title, and the Venu 2S clips its second line. -->
+    <string id="SettingsTitle">BarDot Premium</string>
 
 </resources>

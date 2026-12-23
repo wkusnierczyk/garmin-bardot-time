@@ -10,7 +10,7 @@
 #   ~/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg
 # macOS only. On another platform, pass CIQ_HOME or SDK_BIN explicitly.
 # Override for CI or a pinned build:  make build SDK_BIN=/path/to/sdk/bin
-## The SDK manager's directory: SDK_BIN's default, and the devices sideload knows
+## The SDK manager's directory: SDK_BIN's default, and the device definitions sideload and icons read
 CIQ_HOME ?= $(HOME)/Library/Application Support/Garmin/ConnectIQ
 # Trailing slashes are stripped in the shell: the file's format is not guaranteed,
 # and make's own text functions split on whitespace, which the macOS path contains.
@@ -28,7 +28,7 @@ DEV_KEY ?= $(if $(MAIN_CHECKOUT),$(MAIN_CHECKOUT),.)/../garmin-keys/developer_ke
 KEY := $(patsubst ~/%,$(HOME)/%,$(DEV_KEY))
 
 # The device to simulate (must match one in the manifest): the epix Pro (Gen 2) 47 mm, the
-# watch the owner wears. The product list is provisional until #5.
+# watch the owner wears.
 ## The product to build for, one of the manifest's
 DEVICE ?= epix2pro47mm
 
@@ -260,7 +260,7 @@ EXPORT_FLAGS := -e -r -w -y "$(KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export check check-manifests check-lite test-sideload \
         check-release test-release check-tracked test-ci-devices version clean help check-help \
-        fonts check-fonts fonts-geometry check-settings test-check-settings
+        fonts check-fonts fonts-geometry icons check-icons test-graphics check-settings test-check-settings
 
 ## The default: build [DEVICE EDITION RELEASE]
 all: build
@@ -412,7 +412,7 @@ sideload:
 	grep -q '<iq:product id="'"$$watch"'"/>' $(MANIFEST) || { \
 	  echo "The watch is a $$watch, which this face does not support:"; \
 	  echo "$(MANIFEST) lists no <iq:product> for it, so there is nothing to build."; \
-	  echo "The product list is provisional until #5; see docs/development.md."; \
+	  echo "docs/devices.md lists the watches it runs on, and why."; \
 	  exit 1; }; \
 	$(SUBMAKE) --no-print-directory build DEVICE=$$watch && \
 	tools/sideload.sh retry "$(TRIES)" "$(BACKOFF)" install "$(OUTPUT)" || exit 1; \
@@ -452,8 +452,11 @@ sideload:
 #     all, as when the shell running monkeyc is killed before it prints one, fails
 #     the export rather than reading as status 0 (wkusnierczyk/garmin-matrix-time#255);
 #   - stderr, which stays out of the pipe entirely. Only stdout carries the
-#     progress lines, so a compiler error reaches the terminal unfiltered and
-#     unbuffered, exactly as before;
+#     progress lines, so a compiler error reaches the terminal unfiltered. It is
+#     kept in a file and printed when monkeyc ends, to be read for one warning first:
+#     a launcher icon that is not the size the product asks for, which monkeyc only
+#     scales. make check-icons catches that where the device definitions are, but CI's
+#     checks run where they are not, and an export always has them;
 #   - live output. The counter is the only sign the build is moving, so awk
 #     flushes per line rather than holding them until the end.
 #
@@ -473,7 +476,7 @@ export: check-manifests
 	$(stamp)
 	@echo "Exporting $(EXPORT) for every product in $(MANIFEST)..."
 	@rm -rf "$(EXPORT_STAGE)" && mkdir -p "$(EXPORT_STAGE)"
-	@{ $(MONKEYC) $(EXPORT_FLAGS) -o "$(EXPORT_STAGE)/$(APP).iq"; echo "$(EXPORT_STATUS)$$?"; } | awk -v s='$(EXPORT_STATUS)' '\
+	@{ $(MONKEYC) $(EXPORT_FLAGS) -o "$(EXPORT_STAGE)/$(APP).iq" 2>"$(EXPORT_STAGE)/stderr"; echo "$(EXPORT_STATUS)$$?"; } | awk -v s='$(EXPORT_STATUS)' '\
 	  { status = "" } \
 	  match($$0, s "[0-9]+$$") { status = substr($$0, RSTART + length(s)); if (RSTART == 1) next; \
 	    $$0 = substr($$0, 1, RSTART - 1) } \
@@ -481,12 +484,14 @@ export: check-manifests
 	    printf "%*d OUT OF %s DEVICES BUILT\n", length($$4), $$1, $$4; fflush(); next } \
 	  { print; fflush() } \
 	  END { if (status == "") { print "monkeyc reported no exit status." > "/dev/stderr"; exit 1 } \
-	    exit status }'
+	    exit status }'; status=$$?; cat "$(EXPORT_STAGE)/stderr" >&2; test $$status -eq 0 || exit $$status; \
+	  if grep -qi 'launcher icon' "$(EXPORT_STAGE)/stderr"; then \
+	    echo "A launcher icon is not the size its product asks for (above): run make icons."; exit 1; fi
 	@mkdir -p $(dir $(EXPORT)) && mv "$(EXPORT_STAGE)/$(APP).iq" $(EXPORT)
 	@echo "Export complete: $(EXPORT)"
 
-## Run the consistency checks, which need no SDK: the manifests, the fonts, the settings, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
-check: check-manifests check-fonts check-settings test-check-settings test-sideload test-release test-ci-devices check-tracked check-help
+## Run the consistency checks, which need no SDK: the manifests, the fonts, the launcher icons, what those two checks refuse, the settings, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
+check: check-manifests check-fonts check-icons test-graphics check-settings test-check-settings test-sideload test-release test-ci-devices check-tracked check-help
 
 # The time's digits are bitmap fonts of our own, one per design, layout and resolution, in
 # resources-<shape>-<W>x<H>/fonts/ (design/rendering.md). tools/make-fonts.py draws them from
@@ -494,9 +499,9 @@ check: check-manifests check-fonts check-settings test-check-settings test-sidel
 # Pillow, and check-fonts the version the fonts were drawn with, since it compares pixels: the
 # one garmin-graphics-generator's environment has (as Cateye Time's artwork).
 GRAPHICS_PILLOW_VERSION := 11.3.0
-## garmin-graphics-generator's virtual environment, whose Pillow draws the fonts
+## garmin-graphics-generator's virtual environment, which draws the fonts and the icons
 GRAPHICS_VENV ?= $(HOME)/.local/share/venvs/garmin-graphics-generator
-## The Python the fonts are drawn with: GRAPHICS_VENV's, else python3
+## The Python the fonts and the icons are drawn with: GRAPHICS_VENV's, else python3
 GRAPHICS_PYTHON ?= $(shell test -x "$(GRAPHICS_VENV)/bin/python" && printf '%s' "$(GRAPHICS_VENV)/bin/python" || echo python3)
 
 define require_pillow
@@ -524,6 +529,60 @@ check-fonts:
 fonts-geometry:
 	@echo "Exporting the geometry from the mock..."
 	@python3 tools/export-geometry.py
+
+# The launcher icons, one per size the products ask for. The size is per product, not per
+# screen, so monkey.jungle maps each product to its resources-icon-<size>/. All of it is written
+# by garmin-graphics-generator's icons command, from the sizes in the SDK's device definitions and
+# the drawing in tools/launcher_icon.py (a placeholder until #10): the icons, the fallback
+# resources/drawables/launcher_icon.png (the largest size), the block between the markers in
+# monkey.jungle, and the table in docs/devices.md after the sentence in ICONS_TABLE. Both
+# editions share them: monkey.jungle is in both builds.
+#
+# Its check needs no SDK: it compares the mapping with the device definitions where they are, and
+# skips that where they are not (CI). It looks at sizes, not pixels, so the renderer's own check
+# follows. The tool runs in GRAPHICS_PYTHON, whose Pillow draws the fonts too; 0.8.1 is the first
+# release that writes the renderer into the jungle's "Regenerate with:" line, so every machine
+# writes that line alike.
+GRAPHICS_TOOL_VERSION := 0.8.1
+ICONS_TOOL = "$(GRAPHICS_PYTHON)" -c 'import sys; from garmin_graphics_generator.cli import main; \
+  sys.argv[0] = "garmin-graphics-generator"; sys.exit(main())'
+# Where the definitions are, so that CIQ_HOME serves here too. The tool leaves it out of the
+# command it records in monkey.jungle, so no machine's path is ever written there.
+ICONS_DEVICES = -d "$(CIQ_HOME)/Devices"
+ICONS_TABLE := --readme docs/devices.md --readme-anchor 'Each product gets the launcher icon its device asks for'
+
+define require_icons_tool
+@have=$$("$(GRAPHICS_PYTHON)" -c 'from importlib.metadata import version; print(version("garmin-graphics-generator"))' 2>/dev/null); \
+  test "$$have" = "$(GRAPHICS_TOOL_VERSION)" || { \
+  echo "make $@ needs garmin-graphics-generator $(GRAPHICS_TOOL_VERSION); $(GRAPHICS_PYTHON) has $${have:-none}."; \
+  echo "Install it there:"; \
+  echo "  pip install --no-deps git+https://github.com/wkusnierczyk/garmin-graphics-generator@v$(GRAPHICS_TOOL_VERSION)"; \
+  echo "or name another Python with GRAPHICS_PYTHON."; exit 1; }
+endef
+
+## Draw the launcher icons, and write their mapping and docs/devices.md's table, from the SDK's device definitions [GRAPHICS_PYTHON CIQ_HOME]
+icons:
+	$(require_pillow)
+	$(require_icons_tool)
+	@echo "Drawing the launcher icons..."
+	@$(ICONS_TOOL) icons $(ICONS_DEVICES) -R tools/launcher_icon.py $(ICONS_TABLE)
+
+## Check the launcher icons, their mapping and docs/devices.md's table [GRAPHICS_PYTHON CIQ_HOME]
+check-icons:
+	$(require_pillow)
+	$(require_icons_tool)
+	@echo "Checking the launcher icons..."
+	@$(ICONS_TOOL) icons $(ICONS_DEVICES) $(ICONS_TABLE) --check
+	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
+
+# check-fonts and check-icons pass on the repository, so nothing there shows that they would
+# fail: this runs them on made-up trees with fonts left over from a dropped screen, and with
+# icons that are transparent. Needs Pillow; no SDK.
+## Test what check-fonts and check-icons refuse, on made-up trees [GRAPHICS_PYTHON]
+test-graphics:
+	$(require_pillow)
+	@echo "Testing the checks of the fonts and the icons..."
+	@"$(GRAPHICS_PYTHON)" tools/test-graphics.py
 
 # manifest-premium.xml duplicates manifest.xml's product list, and everything else
 # in it but the application id and version. Checked rather than generated: the

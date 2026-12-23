@@ -2,6 +2,8 @@
     xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
 
     <string id="AppName">BarDot Time</string>
+    <!-- The title of the watch's settings menu: Premium's is shorter than its name. -->
+    <string id="SettingsTitle">BarDot Time</string>
 
     <!-- The settings, on the phone and in the watch's menu, in Options' order. A value's id is its
          setting's prefix and its name in the code, which tools/check-settings.py checks. -->

@@ -39,7 +39,9 @@ module Layout {
     // the two rows are ROWS apart (the design's own gap; GAP may be wider, to keep digits side by
     // side apart), centred together on the screen, and each pair is centred on its row. (The mock
     // centres the rows at 3/10 and 7/10 of the height, which puts the corners of the widest
-    // stacked design a pixel past a round screen's edge.)
+    // stacked design a pixel past a round screen's edge.) The rule is the same on a rectangular
+    // screen, whose width and height are taken apart: its fonts are sized so that the width
+    // bounds the one-line time and the height the stacked one (tools/make-fonts.py, SHARES).
     // A variable-width design's time moves as its digits change, centred each minute; a
     // monotype one stands still.
     function place(layout as Number, width as Number, height as Number,
@@ -77,6 +79,15 @@ module Layout {
         out[5] = y;
         out[7] = y;
         return out;
+    }
+
+    // Whether the box from (x0, y0) to (x1, y1), pixel edges, is on the screen: inside a round
+    // one's circle, or a rectangle's edges. tools/make-fonts.py sizes the fonts by the same rule.
+    function onScreen(round as Boolean, x0 as Number, y0 as Number, x1 as Number, y1 as Number,
+                      width as Number, height as Number) as Boolean {
+        return round
+            ? insideCircle(x0, y0, x1, y1, width)
+            : (x0 >= 0 && y0 >= 0 && x1 <= width && y1 <= height);
     }
 
     // Whether the box from (x0, y0) to (x1, y1), pixel edges, is inside a round screen of

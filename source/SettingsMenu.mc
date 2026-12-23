@@ -11,7 +11,7 @@ import Toybox.Lang;
 class SettingsMenu extends WatchUi.Menu2 {
 
     function initialize() {
-        Menu2.initialize({:title => Application.loadResource(Rez.Strings.AppName) as String});
+        Menu2.initialize({:title => Application.loadResource(Rez.Strings.SettingsTitle) as String});
         for (var i = 0; i < Options.KEYS.size(); i++) {
             var key = Options.KEYS[i];
             addItem(new WatchUi.MenuItem(Application.loadResource(Options.name(key)) as String, labelOf(key), key, null));
