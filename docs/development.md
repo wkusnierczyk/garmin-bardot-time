@@ -7,6 +7,7 @@ How to build, test and install BarDot Time. The [README](../README.md) has the s
 - [What you need](#what-you-need)
 - [Targets](#targets)
 - [Editions in the build](#editions-in-the-build)
+- [Settings in the code](#settings-in-the-code)
 - [Unit tests](#unit-tests)
 - [Sideloading to the watch](#sideloading-to-the-watch)
 - [CI](#ci)
@@ -45,7 +46,7 @@ its value; it needs no SDK. The ones used most:
 | `make build` | builds the `.prg` for `DEVICE` (default `epix2pro47mm`) |
 | `make run` | builds it, starts the simulator, and loads it there |
 | `make test` | runs the unit tests in the simulator |
-| `make check` | the consistency checks, which need no SDK: the manifests, the fonts and the launcher icons (with Pillow and `garmin-graphics-generator`), what those two checks refuse, the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
+| `make check` | the consistency checks, which need no SDK: the manifests, the fonts and the launcher icons (with Pillow and `garmin-graphics-generator`), what those two checks refuse, the [settings](#settings-in-the-code), the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
 | `make fonts` | draws the digits' fonts again from `design/geometry.json` ([The digits' fonts](fonts.md)) |
 | `make icons` | draws the launcher icons again, and maps each product to its size ([Launcher icons](devices.md#launcher-icons)) |
 | `make check-lite` | checks that the Premium-only files leave the Lite build unchanged (below) |
@@ -81,6 +82,46 @@ into Premium alone, and one annotated `(:lite)` into Lite alone.
 - The edition tests (`source/tests/EditionTest.mc`, `premium/source/tests/EditionTest.mc`) fail when
   either jungle's exclusion is dropped, or when `premium/source` reaches Lite.
 
+## Settings in the code
+
+What the settings do is in [Settings](settings.md). `source/utils/Options.mc` is the list: the settings
+in order, their names, their values' names, and their defaults. The watch's menu
+(`source/SettingsMenu.mc`) is made from it, with *About* last. A setting is stored as a number, its value's
+place in its list, and anything else that is found there, or nothing, reads as the default. `Settings` is
+what a scene draws by: the design, the layout, the four digits' colours and the background, read when
+the face starts and when a setting changes. The colours come from the theme alone, never from the design;
+`Themes.digits` gives them to the digits, by column only when the layout is stacked and the wearer chose it. The face loads another font only when the design or the layout
+changes, and lets the old one go first.
+
+The phone's screen (`resources/settings/settings.xml`), the properties with their defaults
+(`resources/properties/properties.xml`) and the names (`resources/strings/strings.xml`) repeat the list, since
+the phone reads only those. One left out of any of them fails without a word, so `make check-settings`
+(`tools/check-settings.py`, part of `make check`) holds them to `Options.mc`: the same settings, names, values
+and defaults, in one order, and the values in the order of the code's enums. It also holds each theme to
+colours that every screen can show: every channel `00`, `55`, `AA` or `FF`, the levels of a 64-colour MIP
+screen; each digit colour at a contrast of at least 4.5 to 1 with the background; and the two digit colours
+at least 2 to 1 apart. `make test-check-settings` makes one mistake at a time in a copy and expects each to be
+refused.
+
+- **A default:** `Options.DEFAULTS`, and the same number in `properties.xml`.
+- **A design's name, as the wearer sees it:** its string in `resources/strings/strings.xml`, which the phone,
+  the watch's menu and the tests read, and the tables in the README and in `docs/settings.md`.
+- **A theme:** its name and its row of colours in `source/utils/Themes.mc`, its string, its label in
+  `Options.labels` and its `listEntry` on the phone. A value's place is what is stored, so add new ones at the
+  end once the face is released.
+- **A setting:** its key in `Options.KEYS`, its default, name and labels there; its property, its phone entry
+  and its strings; its field in `Settings`; and its line in `SETTINGS` in `tools/check-settings.py`.
+
+Both editions have the same settings, from `resources/`; the check refuses a setting declared for one alone.
+
+The About page's version and commit are written by `make` before every build, test build and export, into
+`lite/resources-stamp` or `premium/resources-stamp` (`STAMP` in the `Makefile`; not tracked), since an app can
+read neither for itself: the version is the edition's manifest's, and the commit has `-dirty` after it when
+the tree differs from it. A build therefore needs a checkout of this repository, or `APP_COMMIT=<seven hex digits>`:
+a source archive unpacked inside another repository is refused rather than stamped with that one's commit. A build
+made without `make` shows the last stamp written, or `Unknown`. `AboutTest` fails on a build with no stamp,
+and CI checks that `make export` writes this commit's.
+
 ## Unit tests
 
 `make test` builds the suite for `DEVICE` and `EDITION`, starts the simulator if it is not running,
@@ -90,8 +131,8 @@ one product per screen ([CI](#ci)).
 
 The arithmetic lives in pure modules under `source/utils/`, with its tests in `source/tests/`.
 `PropertyUtilsTest` tests that `resources/properties/properties.xml` declares at least one property:
-without one, `Properties.getValue` fails in a way no `catch` sees. Until there are settings, the one
-property is `settingsSchema`, a marker that exists only so that the property table does.
+without one, `Properties.getValue` fails in a way no `catch` sees. `settingsSchema`, a marker the settings
+do not use, keeps it so whatever becomes of them.
 
 ## Sideloading to the watch
 
@@ -227,7 +268,7 @@ either or both, to be chosen at the latest before adding a collaborator:
 | Path | Contents |
 |:--|:--|
 | `source/` | the face; `source/utils/` the arithmetic, `source/tests/` the tests |
-| `resources/` | what both editions share |
+| `resources/` | what both editions share, the settings among it |
 | `premium/` | what Premium alone has |
 | `monkey.jungle`, `lite.jungle`, `premium.jungle` | the shared build settings, and each edition's |
 | `manifest.xml`, `manifest-premium.xml` | the editions' manifests |

@@ -4,7 +4,7 @@ Design document for the digits of a watch face. Each digit is built from two ele
 
 ![The ten digits in the Geometric style](images/digits.svg)
 
-Status: design exploration. The digit structure is settled. Style, lean and spacing are explored in the [interactive mock](mock/index.html), and nothing runs on a watch yet.
+Status: design exploration. The digit structure is settled. Style, lean and spacing are explored in the [interactive mock](mock/index.html). The watch face draws five of the [saved designs](#saved-designs), which the wearer chooses among in its [settings](../docs/settings.md).
 
 How the digits are drawn on the watch is weighed in [Rendering](rendering.md): bitmap fonts, or shapes drawn in code.
 
@@ -251,7 +251,7 @@ Designs saved before a setting existed do not have its key. The defaults are `tu
 
 ## Open questions
 
-- **Default lean.** Equal lean at a small angle, or upright.
-- **Watch setting.** The wearer should be able to choose between several styles. Still open are which designs to include, and whether lean is a separate setting.
+- **Default lean.** Decided (#17): Lite has no lean setting, and its designs keep the lean they were saved with. In Premium, equal lean at a small angle, about 10° to the right.
+- **Watch setting.** Decided (#2, #17): Lite offers Geometric, Notation, Rounded Robotic, Roundish upright and Waisted slanted, the default; Premium all 20, with lean as a setting of its own. The colours are a setting apart from the design: a theme goes with any design, so the colours saved with a design are the mock's alone. The settings as built are in [Settings](../docs/settings.md).
 - **Small screens.** Settled, but for the look on the watches themselves. The face supports 68 products, AMOLED and 64-colour MIP, round and rectangular, from 260 px up ([Devices](devices.md#what-was-decided)). The font tool places every dot and stem on whole pixels, so where a design leaves white between the dots of 8, or between a dot and its stem, at least one clean pixel of it stays, on every screen ([Whole pixels](../docs/fonts.md#whole-pixels)). On the mock-up at real size (#4), all five Lite designs were readable on both reference screens, the epix Pro 47 mm (416 x 416) and the fenix 7X (280 x 280, 64 colours) (owner, 2026-12-23). Still open is how they look on the watches: the mock and the simulator only approximate the screens, the coarse edges in the fenix's few colours above all ([Rendering](rendering.md#edges)). Dry brush Smear, not one of the five, keeps its bristles at 280 px only as broken streaks in the simulator.
 - **Rendering.** Bitmap fonts made from the designs, or drawing the shapes in code. Measured in [Rendering](rendering.md), which recommends fonts drawn from the mock's geometry, one per design and resolution, and weighs the alternatives if lean becomes a setting (Premium only, #17).

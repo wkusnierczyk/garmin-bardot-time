@@ -3,4 +3,37 @@
 
     <string id="AppName">BarDot Time</string>
 
+    <!-- The settings, on the phone and in the watch's menu, in Options' order. A value's id is its
+         setting's prefix and its name in the code, which tools/check-settings.py checks. -->
+    <string id="SettingDesign">Design</string>
+    <string id="DesignGeometric">Geometric</string>
+    <string id="DesignNotation">Notation</string>
+    <string id="DesignRoundedRobotic">Rounded Robotic</string>
+    <string id="DesignRoundishUpright">Roundish upright</string>
+    <string id="DesignWaistedSlanted">Waisted slanted</string>
+
+    <string id="SettingLayout">Layout</string>
+    <string id="LayoutLine">One line</string>
+    <string id="LayoutStacked">Stacked</string>
+
+    <string id="SettingTheme">Theme</string>
+    <string id="ThemeOrange">Orange</string>
+    <string id="ThemeIce">Ice</string>
+    <string id="ThemeMeadow">Meadow</string>
+    <string id="ThemeDusk">Dusk</string>
+    <string id="ThemePaper">Paper</string>
+
+    <string id="SettingStackedColours">Stacked colours</string>
+    <string id="StackedColoursByRow">By row</string>
+    <string id="StackedColoursByColumn">By column</string>
+
+    <!-- The About page. The last two are fallbacks: make writes the real ones before every build
+         (STAMP in the Makefile). -->
+    <string id="AboutTitle">About</string>
+    <string id="AboutSubLabel">Build information</string>
+    <string id="AboutVersion">Version</string>
+    <string id="AboutBuild">Build</string>
+    <string id="AppVersion">Unknown</string>
+    <string id="AppCommit">Unknown</string>
+
 </resources>

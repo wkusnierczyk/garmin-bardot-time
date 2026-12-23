@@ -197,13 +197,13 @@ A build carries its own screen's ten fonts: 15 KB of PNGs at 260, 27 KB at 416, 
   removes its fonts.
 - **A design:** its slug in `DESIGNS` in `tools/export-geometry.py`, `make fonts-geometry` and `make
   fonts`, then its name in `Designs.NAMES` and its two fonts in `Fonts.id` (`source/`), in the same
-  order. `FontsTest` measures every font the face names against its metrics.
+  order, and its value of the *Design* setting ([Settings in the code](development.md#settings-in-the-code)). `FontsTest` measures every font the face names against its metrics.
 
 ## On the watch
 
 `Fonts` loads the chosen design's font for the layout and its row of `FontMetrics`, once. At each update
-the face draws the four digits with one `drawText` each: hours in one colour and minutes in another,
-from the one font, since `setColor` tints a glyph. An update allocates nothing for it: the digits'
-strings are a constant table, and `Layout.place` writes into an array the face keeps. For now the design is Geometric in one line, and the
-colours are white and Geometric's orange: the default design is chosen after the legibility check
-(#4), and the design, the layout and the colours become settings (#8).
+the face draws the four digits with one `drawText` each, in the theme's two colours from the one font,
+since `setColor` tints a glyph. An update allocates nothing for it: the digits'
+strings are a constant table, and `Layout.place` writes into an array the face keeps. The design, the
+layout and the colours are the wearer's [settings](settings.md); when the design or the layout changes, the
+old font is let go before the new one is loaded, so one font is held at a time.

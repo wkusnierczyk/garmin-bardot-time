@@ -22,4 +22,6 @@ base.excludeAnnotations = $(base.excludeAnnotations);lite
 #
 # Not premium/resources: that name is kept for garmin-font-scaler's configuration of any
 # Premium fonts, which must stay off every resource path.
-base.resourcePath = $(base.resourcePath);premium/resources-base
+#
+# Then the build stamp, as in lite.jungle.
+base.resourcePath = $(base.resourcePath);premium/resources-base;premium/resources-stamp

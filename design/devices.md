@@ -219,7 +219,7 @@ textures that suffer, Dry brush Smear's bristles (broken streaks at 280 px in th
 | minutes `#ff6600` | Notation, Roundish upright | `#FF5500` |
 | minutes `#fe902a` | Rounded Robotic | `#FFAA00`, a yellower orange |
 
-Hours and minutes stay distinct in every Lite design, so the colouring by group, and by position (#4), works if
+Hours and minutes stay distinct in every Lite design, so the stacked colours by row and by column (#4) work if
 each theme's two or three colours snap to different palette entries *(assumed)*.
 
 **The edges pick up off-hue pixels.** An anti-aliased edge blends the colour into black, and the blend snaps
@@ -227,12 +227,13 @@ too *(measured: arithmetic over every coverage)*. All three minute colours land 
 band of coverage just under half: from 0.30 for `#fe902a`, from 0.40 for `#fe6a48`, and from 0.42 for
 `#ff6600`, the narrowest; lower coverage gives `#550000`. That is the greenish fringe
 [Rendering](rendering.md#edges) saw on the fēnix in the simulator. Whites go through greys. Two ways out, both
-cheap because the MIP resolutions have fonts of their own *(assumed: neither tried)*:
+cheap because the MIP resolutions have fonts of their own *(assumed; the themes have since taken the second)*:
 
 - **The MIP fonts' coverage** made by the tool for the palette: hard edges, or a few levels chosen so the blend
   lands on palette colours of the same hue.
 - **The theme colours** chosen from the 64 (as Foodie Time does, `source/utils/Colours.mc`), with blends that
-  stay on hue. The themes are not designed yet (#8). If they need a separate MIP palette, it can sit in the MIP
+  stay on hue. The themes are so chosen ([Settings](../docs/settings.md#theme)), and the
+  same on every screen. Should they ever need a separate MIP palette, it can sit in the MIP
   resolutions' resource folders while every MIP resolution is MIP only; Ferrata Time's `tools/mip-jungle.py`
   keys it on `pixelFormat` instead, which holds even if a future product shares a resolution across display
   types.
