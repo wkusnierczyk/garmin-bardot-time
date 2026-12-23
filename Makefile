@@ -1,6 +1,6 @@
 # Adapted from Matrix Time's (wkusnierczyk/garmin-matrix-time): build, sim, run, test,
-# sideload, export, the checks, clean and help, for the two editions. Its icons, graphics,
-# hero and preview targets come with the work that needs them (#10, #13). Its release
+# sideload, export, the checks, clean and help, for the two editions. Its graphics,
+# hero and preview targets come with the work that needs them (#13). Its release
 # tooling, check-release and test-release, came with CI (#11), from Heartrate Time's.
 
 # ================= CONFIGURATION =================
@@ -490,7 +490,7 @@ export: check-manifests
 	@mkdir -p $(dir $(EXPORT)) && mv "$(EXPORT_STAGE)/$(APP).iq" $(EXPORT)
 	@echo "Export complete: $(EXPORT)"
 
-## Run the consistency checks, which need no SDK: the manifests, the fonts, the launcher icons, what those two checks refuse, the settings, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
+## Run the consistency checks, which need no SDK: the manifests, the fonts, the launcher icons, what those two checks refuse, the icon's drawing, the settings, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
 check: check-manifests check-fonts check-icons test-graphics check-settings test-check-settings test-sideload test-release test-ci-devices check-tracked check-help
 
 # The time's digits are bitmap fonts of our own, one per design, layout and resolution, in
@@ -533,10 +533,10 @@ fonts-geometry:
 # The launcher icons, one per size the products ask for. The size is per product, not per
 # screen, so monkey.jungle maps each product to its resources-icon-<size>/. All of it is written
 # by garmin-graphics-generator's icons command, from the sizes in the SDK's device definitions and
-# the drawing in tools/launcher_icon.py (a placeholder until #10): the icons, the fallback
-# resources/drawables/launcher_icon.png (the largest size), the block between the markers in
-# monkey.jungle, and the table in docs/devices.md after the sentence in ICONS_TABLE. Both
-# editions share them: monkey.jungle is in both builds.
+# the drawing in tools/launcher_icon.py: the icons, the fallback resources/drawables/launcher_icon.png
+# (the largest size), the block between the markers in monkey.jungle, and the table in
+# docs/devices.md after the sentence in ICONS_TABLE. Both editions share them: monkey.jungle is in
+# both builds.
 #
 # Its check needs no SDK: it compares the mapping with the device definitions where they are, and
 # skips that where they are not (CI). It looks at sizes, not pixels, so the renderer's own check
@@ -577,11 +577,12 @@ check-icons:
 
 # check-fonts and check-icons pass on the repository, so nothing there shows that they would
 # fail: this runs them on made-up trees with fonts left over from a dropped screen, and with
-# icons that are transparent. Needs Pillow; no SDK.
-## Test what check-fonts and check-icons refuse, on made-up trees [GRAPHICS_PYTHON]
+# icons that are transparent. It also tests the icon's drawing: its colours, shapes and
+# spacing at every size. Needs Pillow; no SDK.
+## Test what check-fonts and check-icons refuse, on made-up trees, and the icon's drawing [GRAPHICS_PYTHON]
 test-graphics:
 	$(require_pillow)
-	@echo "Testing the checks of the fonts and the icons..."
+	@echo "Testing the checks of the fonts and the icons, and the icon's drawing..."
 	@"$(GRAPHICS_PYTHON)" tools/test-graphics.py
 
 # manifest-premium.xml duplicates manifest.xml's product list, and everything else
