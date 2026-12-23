@@ -42,7 +42,7 @@ class SettingsMenuTest {
         var delegate = views[1] as SettingsMenuDelegate;
         var labels = [] as Array<String>;
         for (var i = 0; i < Options.KEYS.size(); i++) {
-            var item = menu.getItem(i) as WatchUi.MenuItem;
+            var item = rowOf(menu, Options.KEYS[i]);
             delegate.onSelect(item);
             labels.add(item.getSubLabel() as String);
         }
@@ -78,7 +78,7 @@ class SettingsMenuTest {
         var texts = [] as Array<String>;
         var stepped = false;
         for (var i = 0; i < want.size(); i++) {
-            var item = menu.getItem(i) as WatchUi.MenuItem;
+            var item = rowOf(menu, i < Options.KEYS.size() ? Options.KEYS[i] : About.ID);
             texts.add(item.getLabel());
             if (i >= Options.LITE && i < Options.KEYS.size()) {
                 texts.add(item.getSubLabel() as String);
@@ -124,7 +124,7 @@ class SettingsMenuTest {
         var app = Application.getApp() as App;
         StoredSettings.write([0, 0, 0]);
         var views = app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates];
-        var item = (views[0] as SettingsMenu).getItem(0) as WatchUi.MenuItem;
+        var item = rowOf(views[0] as SettingsMenu, Options.DESIGN);
         var before = item.getSubLabel() as String;
         Properties.setValue(Options.DESIGN, Designs.WAISTED_SLANTED);
         app.onSettingsChanged();
@@ -143,6 +143,12 @@ class SettingsMenuTest {
             Test.assertMessage(SettingsMenu.pageFor(Options.KEYS[i]) == null, Options.KEYS[i] + " opens none");
         }
         return true;
+    }
+
+    // A row of the menu the app gives the system, by its setting: the development build's has more rows
+    // than SettingsMenu (dev/source/DevMenu.mc).
+    static function rowOf(menu as SettingsMenu, id as String) as WatchUi.MenuItem {
+        return menu.getItem(menu.findItemById(id)) as WatchUi.MenuItem;
     }
 
     // A value's name, from the strings, so that a design can be renamed there alone.
