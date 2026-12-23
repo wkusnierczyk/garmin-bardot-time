@@ -7,18 +7,10 @@
          title, and the Venu 2S clips its second line. -->
     <string id="SettingsTitle">BarDot Premium</string>
 
-    <!-- Premium's settings, on the phone and in the watch's menu, in Options' order, as in
-         resources/strings/strings.xml. -->
-    <string id="SettingStackedColours">Stacked colours</string>
-    <string id="StackedColoursByRow">By row</string>
+    <!-- The values of Premium's settings that Lite does not have. The settings' names, and the value
+         Lite uses, are in resources/strings/strings.xml, since Lite's menu lists them. -->
     <string id="StackedColoursByColumn">By column</string>
-
-    <string id="SettingStackedAlignment">Stacked alignment</string>
-    <string id="StackedAlignmentCentreLine">Centre line</string>
     <string id="StackedAlignmentColumns">Columns</string>
-
-    <string id="SettingStackedSize">Stacked size</string>
-    <string id="StackedSizeAsInOneLine">As in one line</string>
     <string id="StackedSizeLargest">Largest</string>
 
 </resources>

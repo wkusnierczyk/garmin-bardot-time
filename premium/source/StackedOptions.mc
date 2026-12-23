@@ -2,16 +2,13 @@ import Toybox.Lang;
 
 
 // Premium's settings, all three of the stacked time (#22): how its digits take the theme's two
-// colours, how the two rows are aligned, and how large the digits are. Lite has none of them, and
-// always draws by the first value of each. They matter in the stacked layout alone; in one line the
+// colours, how the two rows are aligned, and how large the digits are. Lite always draws by the first
+// value of each, and has nothing of this. They matter in the stacked layout alone; in one line the
 // stored values are kept, and show again once the layout is stacked.
 //
-// Their place in the list, and their defaults, are in Options.
+// Their keys, their names, their place in the list and their defaults are in Options, since Lite's
+// menu lists them too, locked.
 module StackedOptions {
-
-    const COLOURS = "stackedColours";
-    const ALIGNMENT = "stackedAlignment";
-    const SIZE = "stackedSize";
 
     enum {
         BY_ROW,     // the hours in the theme's first colour, the minutes in its second
@@ -28,24 +25,12 @@ module StackedOptions {
         LARGEST         // as large as every time of day fits the screen (Largest)
     }
 
-    function includes(key as String) as Boolean {
-        return key.equals(COLOURS) || key.equals(ALIGNMENT) || key.equals(SIZE);
-    }
-
-    function name(key as String) as ResourceId {
-        switch (key) {
-            case COLOURS: return Rez.Strings.SettingStackedColours;
-            case ALIGNMENT: return Rez.Strings.SettingStackedAlignment;
-        }
-        return Rez.Strings.SettingStackedSize;
-    }
-
-    // As Options.labels.
+    // As Options.labels, for these three.
     function labels(key as String) as Array<ResourceId> {
         switch (key) {
-            case COLOURS: return [Rez.Strings.StackedColoursByRow,
+            case Options.STACKED_COLOURS: return [Rez.Strings.StackedColoursByRow,
                 Rez.Strings.StackedColoursByColumn] as Array<ResourceId>;
-            case ALIGNMENT: return [Rez.Strings.StackedAlignmentCentreLine,
+            case Options.STACKED_ALIGNMENT: return [Rez.Strings.StackedAlignmentCentreLine,
                 Rez.Strings.StackedAlignmentColumns] as Array<ResourceId>;
         }
         return [Rez.Strings.StackedSizeAsInOneLine, Rez.Strings.StackedSizeLargest] as Array<ResourceId>;

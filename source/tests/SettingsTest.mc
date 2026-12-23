@@ -15,20 +15,25 @@ class StoredSettings {
     private var _values as Array<Properties.ValueType or Null> = [];
 
     function initialize() {
-        for (var i = 0; i < Options.KEYS.size(); i++) {
+        for (var i = 0; i < count(); i++) {
             _values.add(Properties.getValue(Options.KEYS[i]));
         }
     }
 
+    // How many settings the edition has, and so properties: Lite has none for those it locks.
+    static function count() as Number {
+        return Edition.isPremium() ? Options.KEYS.size() : Options.LITE;
+    }
+
     function restore() as Void {
-        for (var i = 0; i < Options.KEYS.size(); i++) {
+        for (var i = 0; i < count(); i++) {
             Properties.setValue(Options.KEYS[i], _values[i] as Properties.ValueType);
         }
     }
 
     // The first settings' values, in Options' order; the others, Premium's own, get their defaults.
     static function write(values as Array<Number>) as Void {
-        for (var i = 0; i < Options.KEYS.size(); i++) {
+        for (var i = 0; i < count(); i++) {
             Properties.setValue(Options.KEYS[i], i < values.size() ? values[i] : Options.DEFAULTS[i]);
         }
     }
@@ -95,7 +100,7 @@ class SettingsTest {
     static function everyStoredValueIsRead(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
         var wrong = null;
-        for (var i = 0; i < Options.KEYS.size(); i++) {
+        for (var i = 0; i < StoredSettings.count(); i++) {
             var key = Options.KEYS[i];
             for (var value = 0; value < Options.labels(key).size(); value++) {
                 Properties.setValue(key, value);
@@ -113,7 +118,7 @@ class SettingsTest {
     static function aValueOutsideItsListReadsAsTheDefault(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
         var wrong = null;
-        for (var i = 0; i < Options.KEYS.size(); i++) {
+        for (var i = 0; i < StoredSettings.count(); i++) {
             var key = Options.KEYS[i];
             var outside = [-1, Options.labels(key).size(), 1000];
             for (var j = 0; j < outside.size(); j++) {
@@ -124,7 +129,7 @@ class SettingsTest {
             }
         }
         // And the face draws by the defaults, rather than failing on an index.
-        StoredSettings.write([1000, 1000, 1000, 1000, 1000, 1000].slice(0, Options.KEYS.size()) as Array<Number>);
+        StoredSettings.write([1000, 1000, 1000, 1000, 1000, 1000].slice(0, StoredSettings.count()) as Array<Number>);
         var settings = Settings.read();
         stored.restore();
         Test.assertMessage(wrong == null, "not the default: " + wrong);
@@ -138,7 +143,7 @@ class SettingsTest {
     static function aStepGoesToTheNextValueAndRoundToTheFirst(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
         var wrong = null;
-        for (var i = 0; i < Options.KEYS.size(); i++) {
+        for (var i = 0; i < StoredSettings.count(); i++) {
             var key = Options.KEYS[i];
             var count = Options.labels(key).size();
             Properties.setValue(key, 0);

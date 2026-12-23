@@ -202,8 +202,8 @@ class StackedTest {
         var wrong = null;
         for (var row = 0; row < 8 && wrong == null; row++) {
             // The three settings step through their eight combinations; the design and the layout once in each.
-            var keys = [StackedOptions.SIZE, row % 2 == 1 ? StackedOptions.ALIGNMENT : Options.THEME,
-                row % 4 == 3 ? StackedOptions.COLOURS : Options.DESIGN, Options.LAYOUT, Options.LAYOUT];
+            var keys = [Options.STACKED_SIZE, row % 2 == 1 ? Options.STACKED_ALIGNMENT : Options.THEME,
+                row % 4 == 3 ? Options.STACKED_COLOURS : Options.DESIGN, Options.LAYOUT, Options.LAYOUT];
             for (var i = 0; i < keys.size() && wrong == null; i++) {
                 var before = Settings.read().font;
                 var old = (SettingsTest.draw(face, width, height, digits).fonts[0] as Object).weak();

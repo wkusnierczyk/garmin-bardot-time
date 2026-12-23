@@ -3,13 +3,13 @@
 
     python3 tools/check-settings.py [ROOT]     (make check-settings, part of make check)
 
-source/utils/Options.mc is the list, one for each edition: the settings in order, their names, their
-values' labels and their defaults; the names and labels of Premium's own are in
-premium/source/StackedOptions.mc (#22). The watch's menu is made from it. Held to each edition's list,
-since a setting or a value left out of any of them fails without a word:
+source/utils/Options.mc is the list: the settings in order, their names, their values' labels and their
+defaults. Both editions list them all in the watch's menu, which is made from it. The first LITE of them
+are Lite's; the others are Premium's (#22), which Lite locks at their defaults. Held to it, since a
+setting or a value left out of any of them fails without a word:
 
-  - the properties (properties/properties.xml): each setting declared once, a number, with the list's
-    default;
+  - the properties (properties/properties.xml): each setting the edition has declared once, a number,
+    with the list's default;
   - the phone's screen (settings/settings.xml): the same settings in the same order, with the same
     names, each an editable list of the same values in the same order, numbered from 0;
   - the strings (strings/strings.xml): every name and label there, once, and not empty;
@@ -18,13 +18,17 @@ since a setting or a value left out of any of them fails without a word:
   - the menu: a row for each of Options.KEYS, then About.
 
 Lite's files are in resources/; Premium's build reads those and then its own, in
-premium/resources-base/, so there each file is the two, one after the other.
+premium/resources-base/, so there each file is the two, one after the other. The labels of Premium's
+settings are in premium/source/StackedOptions.mc.
 
 And between the editions:
 
-  - Premium's list starts with Lite's, in the same order, with the same defaults;
-  - a setting of Premium's is in none of Lite's: not in its list, its properties, its phone screen or
-    its strings, nor is its name or a value of it in source/, which Lite's program is made from;
+  - a setting of Premium's cannot be changed in Lite: it is not among the first LITE, Options.locked
+    says so by the edition, Options.step refuses a locked one and Options.value ignores what is stored
+    for it; and neither the properties nor the phone's screen of Lite have it;
+  - Lite has its row's texts and no more: its name, the one value Lite uses, which is Premium's first
+    and the default, and LockedValue, which marks it. Its other values are in none of Lite's resources,
+    nor in source/;
   - no other resource file declares a property or a phone setting, or a string of a setting's.
 
 And the themes (source/utils/Themes.mc), so that each reads on every screen:
@@ -48,18 +52,20 @@ SHARED, OWN = 'source/utils/Options.mc', 'premium/source/StackedOptions.mc'
 LITE, PREMIUM = 'Lite', 'Premium'
 # Each edition's resources, in the order its build reads them.
 RESOURCES = {LITE: ['resources'], PREMIUM: ['resources', 'premium/resources-base']}
-# Each setting, by its constant in the module that names it: its labels' prefix, and the file and the
-# first name of its enum. Lite's, and Premium's own.
+# Each setting, by its constant in Options: its labels' prefix, and the file and the first name of its
+# enum. Lite's, and Premium's own.
 SETTINGS = {
     'DESIGN': ('Design', 'source/utils/Designs.mc', 'GEOMETRIC'),
     'LAYOUT': ('Layout', 'source/utils/Layout.mc', 'LINE'),
     'THEME': ('Theme', 'source/utils/Themes.mc', 'ORANGE'),
 }
 PREMIUM_SETTINGS = {
-    'StackedOptions.COLOURS': ('StackedColours', OWN, 'BY_ROW'),
-    'StackedOptions.ALIGNMENT': ('StackedAlignment', OWN, 'CENTRE_LINE'),
-    'StackedOptions.SIZE': ('StackedSize', OWN, 'AS_IN_ONE_LINE'),
+    'STACKED_COLOURS': ('StackedColours', OWN, 'BY_ROW'),
+    'STACKED_ALIGNMENT': ('StackedAlignment', OWN, 'CENTRE_LINE'),
+    'STACKED_SIZE': ('StackedSize', OWN, 'AS_IN_ONE_LINE'),
 }
+# How Lite marks the value it fixes one of Premium's settings at.
+LOCKED = '$1$ · Premium'
 CONTRAST = 4.5
 APART = 2.0
 
@@ -117,31 +123,31 @@ def rez(text):
 
 options, own = code(SHARED), code(OWN)
 ids = dict(re.findall(r'const (\w+) = "(\w+)";', options))
-ids.update((f'StackedOptions.{name}', key) for name, key in re.findall(r'const (\w+) = "(\w+)";', own))
 
 
-def listed(constant, edition):
-    """An edition's own constant in Options, a list, as the names in it."""
-    what = f"{edition}'s Options.{constant}"
-    return re.findall(r'[\w.]+', find(rf'\(:{edition.lower()}\) const {constant} = \[(.*?)\]', options, what))
+def listed(constant):
+    """A list of Options, as the names in it."""
+    return re.findall(r'[\w.]+', find(rf'\bconst {constant} = \[(.*?)\]', options, f'Options.{constant}'))
 
 
-def branches(source, function, last):
+def branches(source, function, last, annotation=''):
     """A function of names or labels as {constant: what it returns}, its last return the setting's
     that has no case, `last`."""
-    body = find(rf'function {function}\(.*?\{{(.*?)\n    \}}', source, function)
-    got = {k: rez(v) for k, v in re.findall(r'case (\w+): return ([^;]*?);', body, re.S)}
-    got.setdefault(last, rez(body[body.rindex('return'):]))
+    body = find(rf'{annotation}\s*function {function}\(.*?\{{(.*?)\n    \}}', source, function)
+    got = {k.split('.')[-1]: rez(v) for k, v in re.findall(r'case ([\w.]+): return ([^;]*?);', body, re.S)}
+    if last:
+        got.setdefault(last, rez(body[body.rindex('return'):]))
     return got
 
 
-# The names and the labels of every setting, by its constant.
-names, labels = (
-    {**branches(options, shared, 'THEME'),
-     **{f'StackedOptions.{key}': value for key, value in branches(own, function, 'SIZE').items()}}
-    for shared, function in (('sharedName', 'name'), ('sharedLabels', 'labels')))
+# The names and the labels of every setting, by its constant; and the labels Lite has of Premium's.
+names = branches(options, 'name', 'STACKED_SIZE')
+labels = {**branches(options, 'labels', None), **branches(own, 'labels', 'STACKED_SIZE')}
+fixed = branches(options, 'stackedLabels', 'STACKED_SIZE', r'\(:lite\)')
 
-lists = {edition: (listed('KEYS', edition), listed('DEFAULTS', edition)) for edition in RESOURCES}
+everything, all_defaults = listed('KEYS'), listed('DEFAULTS')
+count = int(find(r'\bconst LITE = (\d+);', options, 'Options.LITE'))
+lists = {LITE: (everything[:count], all_defaults[:count]), PREMIUM: (everything, all_defaults)}
 used = {}       # each edition's names and labels
 
 
@@ -157,7 +163,7 @@ def check(edition):
     defaults = [d.split('.')[-1] for d in defaults]
     known = {**SETTINGS, **(PREMIUM_SETTINGS if edition == PREMIUM else {})}
     right = sorted(order) == sorted(known) and len(defaults) == len(order)
-    ok(right, f"{edition}'s Options.KEYS must be the settings this check knows, with a default each", f"{order}, {defaults}")
+    ok(right, f"{edition}'s part of Options.KEYS must be the settings this check knows, with a default each", f"{order}, {defaults}")
     if not right:
         return      # the rest would compare with a list that is wrong
     want = []       # the list, as the phone's screen must have it
@@ -171,6 +177,10 @@ def check(edition):
         ok(not misplaced, f"{ids[key]}: the values in {path} must count from 0, one by one", f"{misplaced}")
         ok(labels.get(key) == [prefix + camel(v) for v in values],
            f"{ids[key]}: the labels must be {path}'s, in its order", f"{labels.get(key)} against {values}")
+        if key in PREMIUM_SETTINGS:
+            # What Lite does, and the only value it names.
+            ok(default == '0', f"{ids[key]}: the default must be the first value, 0", default)
+            default = values[0]
         ok(default in values, f"{ids[key]}: the default must be one of its values", default)
         number[ids[key]] = str(values.index(default)) if default in values else None
 
@@ -201,8 +211,12 @@ def check(edition):
     strings = [((s.get('id') or '').strip(), (s.text or '').strip())
                for e in merged(edition, 'strings/strings.xml') for s in e.iter('string')]
     used[edition] = [i for _, title, entries in want for i in (title or []) + (entries or [])]
+    if edition == LITE:     # the locked rows' too
+        used[edition] += [i for key in PREMIUM_SETTINGS for i in (names.get(key) or []) + (fixed.get(key) or [])]
     missing = [i for i in used[edition] if [bool(text) for name, text in strings if name == i] != [True]]
     ok(not missing, "every name and label must be a string, once, and not empty", f"{missing}")
+    marks = [text for name, text in strings if name == 'LockedValue']
+    ok(marks == [LOCKED], f"LockedValue must be '{LOCKED}', once", f"{marks}")
     empty = [name for name, text in strings if not text]
     ok(not empty, "no other string may be empty either", f"{empty}")
 
@@ -211,34 +225,53 @@ for edition in RESOURCES:
     check(edition)
 
 print("\nTHE TWO EDITIONS")
-(lite, lite_defaults), (premium, premium_defaults) = lists[LITE], lists[PREMIUM]
-ok(premium[:len(lite)] == lite and premium_defaults[:len(lite)] == lite_defaults,
-   "Premium's list must start with Lite's, in the same order, with the same defaults",
-   f"{premium}, {premium_defaults} against {lite}, {lite_defaults}")
+ok(everything[count:] == list(PREMIUM_SETTINGS),
+   "after Lite's, the list must have Premium's own settings, in the order this check knows", f"{everything[count:]}")
+# Lite's rows for them, by the same names, with the one value Lite uses.
+for key, (prefix, path, first) in PREMIUM_SETTINGS.items():
+    ok(names.get(key) == [f'Setting{prefix}'] and fixed.get(key) == [prefix + camel(first)],
+       f"{ids.get(key)}: Lite's row must have its name and its first value alone", f"{names.get(key)}, {fixed.get(key)}")
 
-# What of Premium's settings Lite would carry: the settings by their constant, their property, or
-# their strings, which start with the property's name.
-stray = [key for key in lite if key in PREMIUM_SETTINGS]
+# That select, or a stored value, changes none of them in Lite.
+flat = re.sub(r'\s+', ' ', options)
+edition = re.sub(r'\s+', ' ', code('source/Edition.mc'))
+ok(all(f'(:{e}) function isPremium() as Boolean {{ return {v}; }}' in edition for e, v in (('lite', 'false'), ('premium', 'true')))
+   and 'function locked(key as String) as Boolean { return !Edition.isPremium() && KEYS.indexOf(key) >= LITE; }' in flat,
+   "Lite must lock every setting after its own: Options.locked, by Edition.isPremium")
+ok('function step(key as String) as Boolean { if (locked(key)) { return false; } ' in flat
+   and flat.count('Properties.setValue(') == 1,
+   "a locked setting must not be changed: Options.step must refuse it first, and nothing else write one")
+ok('return locked(key) ? fixed : ' in flat, "a locked setting must read as its default: Options.value")
+menu = re.sub(r'\s+', ' ', code('source/SettingsMenu.mc'))
+ok('setValue(' not in menu and 'if (Options.step(id)) {' in menu and 'return Options.locked(key) ? Lang.format(' in menu
+   and 'Rez.Strings.LockedValue' in menu, "the watch's menu must mark a locked row, and change a setting by Options.step alone")
+
+# What of Premium's settings Lite would carry besides those rows: their property, their phone setting,
+# or another of their strings, which start with their labels' prefix.
+stray = []
 keys = {ids[key] for key in PREMIUM_SETTINGS if key in ids}
+rows_texts = [i for prefix, _, first in PREMIUM_SETTINGS.values() for i in (f'Setting{prefix}', prefix + camel(first))]
 strings_of = tuple(prefix for prefix, _, _ in PREMIUM_SETTINGS.values()) + tuple(
     f'Setting{prefix}' for prefix, _, _ in PREMIUM_SETTINGS.values())
 for path in (p for d in ('resources*', 'lite') for p in sorted(glob.glob(f'{d}/**/*.xml', recursive=True))):
     for e in ET.parse(path).getroot().iter():
         name = {'property': e.get('id'), 'setting': reference(e.get('propertyKey'), 'Properties'),
                 'string': e.get('id')}.get(e.tag) or ''
-        if name.strip() in keys or e.tag == 'string' and name.strip().startswith(strings_of):
-            stray.append(f'{name.strip()} in {path}')
+        name = name.strip()
+        if e.tag != 'string' and name in keys or e.tag == 'string' and name.startswith(strings_of) and name not in rows_texts:
+            stray.append(f'{name} in {path}')
 for path in sorted(glob.glob('source/**/*.mc', recursive=True)):
     if os.path.dirname(path) != 'source/tests':
-        stray += [f'{i} in {path}' for i in rez(code(path)) if i.startswith(strings_of)]
-        stray += [f'"{i}" in {path}' for i in re.findall(r'"(\w+)"', code(path)) if i in keys]
-ok(not stray, "Lite must have none of Premium's settings", f"{stray}")
+        stray += [f'{i} in {path}' for i in rez(code(path)) if i.startswith(strings_of) and i not in rows_texts]
+        if path != SHARED:
+            stray += [f'"{i}" in {path}' for i in re.findall(r'"(\w+)"', code(path)) if i in keys]
+ok(not stray, "Lite must have no more of Premium's settings than their rows", f"{stray}")
 
 designs = code('source/utils/Designs.mc')
 fonts = re.findall(r'"(\w+)"', find(r'const NAMES = \[(.*?)\]', designs, 'Designs.NAMES'))
-count = int(find(r'const COUNT = (\d+);', designs, 'Designs.COUNT'))
+how_many = int(find(r'const COUNT = (\d+);', designs, 'Designs.COUNT'))
 values = [camel(v) for v in enum(*SETTINGS['DESIGN'][1:])]
-ok(fonts == values and count == len(values), "design: Designs.NAMES and COUNT must be the enum's", f"{fonts}, {count}")
+ok(fonts == values and how_many == len(values), "design: Designs.NAMES and COUNT must be the enum's", f"{fonts}, {how_many}")
 
 others = []
 theirs = [f'{d}/{path}' for d in RESOURCES[PREMIUM]
@@ -246,7 +279,7 @@ theirs = [f'{d}/{path}' for d in RESOURCES[PREMIUM]
 for path in (p for d in ('resources*', 'lite', 'premium') for p in glob.glob(f'{d}/**/*.xml', recursive=True)):
     if path in theirs:
         continue
-    if any(e.tag in ('property', 'setting') or (e.tag == 'string' and (e.get('id') or '').strip() in used.get(PREMIUM, []))
+    if any(e.tag in ('property', 'setting') or (e.tag == 'string' and (e.get('id') or '').strip() in used.get(PREMIUM, []) + ['LockedValue'])
            for e in ET.parse(path).getroot().iter()):
         others.append(path)
 ok(not others, "no other file may declare any, or name one or its values", f"{others}")

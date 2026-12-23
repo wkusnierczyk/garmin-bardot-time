@@ -26,7 +26,7 @@ In the Connect IQ app on the phone, and on the watch from the face's *Customize*
 | Layout | One line, Stacked | One line |
 | Theme | Orange, Ice, Meadow, Dusk, Paper | Orange |
 
-Any theme goes with any design. Premium has three more, for the stacked time: its colours by row or by column, its digits on a centre line or in columns, and their size, as in one line or the largest that fits.
+Any theme goes with any design. Premium has three more, for the stacked time: its colours by row or by column, its digits on a centre line or in columns, and their size, as in one line or the largest that fits. Lite's menu on the watch lists them too, marked *Premium*; they cannot be changed there.
 
 [Settings](docs/settings.md) describes each one, the themes' colours, and the *About* page at the end of the watch's menu.
 

@@ -50,14 +50,69 @@ class SettingsMenuTest {
         var drawn = SettingsTest.draw(face, 280, 280, [1, 2, 3, 4]);
         stored.restore();
         app.onSettingsChanged();
-        for (var i = 0; i < Options.KEYS.size(); i++) {
+        for (var i = 0; i < StoredSettings.count(); i++) {
             Test.assertEqualMessage(labels[i], nameOf(Options.KEYS[i], 1), Options.KEYS[i] + " shows its second value");
         }
-        // Lite's three settings are at their second values; Premium's own are in StackedTest.
+        // Lite's three settings are at their second values; Premium's own are in StackedTest, and in
+        // Lite below.
         Test.assertEqual(settings.font % Designs.COUNT, Designs.NOTATION);
         Test.assertMessage(settings.layout != Layout.LINE, "stacked");
         Test.assertEqual(drawn.colours[0] as Number, Themes.COLOURS[Themes.ICE][0]);
         SettingsTest.assertSame(drawn.colours as Array<Number>, settings.colours);
+        return true;
+    }
+
+    // Both editions list the same rows, in the same order. In Lite, Premium's three show the value Lite
+    // uses, marked; select on one changes nothing, stores nothing, and does not tell the face.
+    (:test)
+    static function premiumsRowsAreLockedInLiteAlone(logger as Test.Logger) as Boolean {
+        var want = ["Design", "Layout", "Theme", "Stacked colours", "Stacked alignment", "Stacked size", "About"];
+        var first = ["By row", "Centre line", "As in one line"];
+        var stored = new StoredSettings();
+        var app = Application.getApp() as App;
+        StoredSettings.write([Designs.GEOMETRIC, Layout.STACKED, Themes.DUSK]);
+        var views = app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates];
+        var menu = views[0] as SettingsMenu;
+        var before = Settings.read();
+        var after = before;
+        var texts = [] as Array<String>;
+        var stepped = false;
+        for (var i = 0; i < want.size(); i++) {
+            var item = menu.getItem(i) as WatchUi.MenuItem;
+            texts.add(item.getLabel());
+            if (i >= Options.LITE && i < Options.KEYS.size()) {
+                texts.add(item.getSubLabel() as String);
+                if (!Edition.isPremium()) {
+                    (views[1] as SettingsMenuDelegate).onSelect(item);
+                    stepped = stepped || Options.step(Options.KEYS[i]);
+                    texts.add(item.getSubLabel() as String);
+                }
+            }
+        }
+        after = Settings.read();
+        stored.restore();
+        app.onSettingsChanged();
+        var at = 0;
+        for (var i = 0; i < want.size(); i++) {
+            Test.assertEqual(texts[at], want[i]);
+            at++;
+            if (i >= Options.LITE && i < Options.KEYS.size()) {
+                var value = first[i - Options.LITE];
+                Test.assertEqual(Options.locked(Options.KEYS[i]), !Edition.isPremium());
+                Test.assertEqual(texts[at], Edition.isPremium() ? value : value + " · Premium");
+                at++;
+                if (!Edition.isPremium()) {
+                    Test.assertEqualMessage(texts[at], value + " · Premium", want[i] + ": select changes nothing");
+                    at++;
+                }
+            } else if (i < Options.LITE) {
+                Test.assertMessage(!Options.locked(Options.KEYS[i]), want[i] + " is both editions'");
+            }
+        }
+        Test.assertMessage(!stepped, "a locked setting is never written");
+        Test.assertEqual(after.font, before.font);
+        Test.assertEqual(after.layout, before.layout);
+        SettingsTest.assertSame(after.colours, before.colours);
         return true;
     }
 

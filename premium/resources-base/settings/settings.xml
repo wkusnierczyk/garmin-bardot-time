@@ -3,7 +3,7 @@
 
     <!-- Premium's own settings on the phone, all three of the stacked time (#22). The build puts them
          after those both editions have, in resources/settings/settings.xml. tools/check-settings.py
-         holds the two files, in that order, to Premium's list in source/utils/Options.mc. -->
+         holds the two files, in that order, to the list in source/utils/Options.mc. -->
     <setting propertyKey="@Properties.stackedColours" title="@Strings.SettingStackedColours">
         <settingConfig type="list">
             <listEntry value="0">@Strings.StackedColoursByRow</listEntry>

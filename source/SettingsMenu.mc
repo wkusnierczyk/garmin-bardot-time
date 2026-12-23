@@ -5,9 +5,11 @@ import Toybox.Lang;
 
 
 // The settings on the watch, what App.getSettingsView returns in both editions: the watch's own
-// menu, a row per setting in Options' order, each edition's own, its value under its name, and About last. Select steps
-// a setting to its next value. The phone and the watch read and write the same properties. After
-// Matrix Time's and Zipper Time's.
+// menu, a row per setting in Options' order, its value under its name, and About last. Select steps
+// a setting to its next value. In Lite, Premium's settings are listed in the same places: the value
+// Lite uses, marked as Premium's, and select on them does nothing. The phone and the watch read and
+// write the same properties. After Matrix Time's and Zipper Time's, the marked rows after Heartrate
+// Time's.
 class SettingsMenu extends WatchUi.Menu2 {
 
     function initialize() {
@@ -21,9 +23,12 @@ class SettingsMenu extends WatchUi.Menu2 {
             Application.loadResource(Rez.Strings.AboutSubLabel) as String, About.ID, null));
     }
 
-    // The name of the value the face draws by, which is not always the one stored (Options.value).
+    // The name of the value the face draws by, which is not always the one stored (Options.value);
+    // marked, "By row · Premium", on a setting the edition fixes.
     static function labelOf(key as String) as String {
-        return Application.loadResource(Options.labels(key)[Options.value(key)]) as String;
+        var value = Application.loadResource(Options.labels(key)[Options.value(key)]) as String;
+        return Options.locked(key)
+            ? Lang.format(Application.loadResource(Rez.Strings.LockedValue) as String, [value]) : value;
     }
 
     // Every row's value again, after a change made here, or on the phone while the menu is open.
@@ -58,10 +63,11 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
             WatchUi.pushView(page[0], page[1], WatchUi.SLIDE_LEFT);
             return;
         }
-        Options.step(id);
         // The system calls onSettingsChanged for a change from the phone alone. It tells the face,
         // and this menu.
-        (Application.getApp() as App).onSettingsChanged();
+        if (Options.step(id)) {
+            (Application.getApp() as App).onSettingsChanged();
+        }
     }
 
     function onBack() as Void {

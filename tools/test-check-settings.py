@@ -23,6 +23,7 @@ OPTIONS = 'source/utils/Options.mc'
 THEMES = 'source/utils/Themes.mc'
 DESIGNS = 'source/utils/Designs.mc'
 MENU = 'source/SettingsMenu.mc'
+EDITION = 'source/Edition.mc'
 PROPERTIES = 'resources/properties/properties.xml'
 PHONE = 'resources/settings/settings.xml'
 STRINGS = 'resources/strings/strings.xml'
@@ -31,7 +32,7 @@ STACKED = 'premium/source/StackedOptions.mc'
 PREMIUM = 'premium/resources-base/'
 PREMIUM_PROPERTIES, PREMIUM_PHONE = PREMIUM + 'properties/properties.xml', PREMIUM + 'settings/settings.xml'
 PREMIUM_STRINGS = PREMIUM + 'strings/strings.xml'
-FILES = (OPTIONS, THEMES, DESIGNS, MENU, PROPERTIES, PHONE, STRINGS, 'source/utils/Layout.mc',
+FILES = (OPTIONS, THEMES, DESIGNS, MENU, EDITION, PROPERTIES, PHONE, STRINGS, 'source/utils/Layout.mc',
          STACKED, PREMIUM_PROPERTIES, PREMIUM_PHONE, PREMIUM_STRINGS)
 
 
@@ -76,7 +77,7 @@ class CheckSettings(unittest.TestCase):
 
     def test_a_default_changed_in_the_code_alone(self):
         self.change(OPTIONS, r'Designs\.WAISTED_SLANTED, Layout', 'Designs.NOTATION, Layout')
-        self.refused("Options.DEFAULTS' default", "Premium's list must start with Lite's")
+        self.refused("Options.DEFAULTS' default")
 
     def test_a_default_changed_in_the_properties_alone(self):
         self.change(PROPERTIES, r'(id="theme" type="number">)0', r'\g<1>1')
@@ -233,7 +234,7 @@ class CheckSettings(unittest.TestCase):
 
     def test_a_premium_string_in_another_file_of_lite_s(self):
         self.write('resources-round-416x416/strings.xml', '<resources><string id="StackedSizeHuge">Huge</string></resources>')
-        self.refused("Lite must have none of Premium's settings")
+        self.refused("Lite must have no more of Premium's settings")
 
     def test_a_name_of_one_edition_in_another_file(self):
         self.write(PREMIUM + 'strings/more.xml', '<resources><string id = "ThemeIce" >Frost</string></resources>')
@@ -261,9 +262,9 @@ class CheckSettings(unittest.TestCase):
 
     # Premium's own settings: one place forgotten at a time.
 
-    def test_a_premium_default_changed_in_the_code_alone(self):
-        self.change(OPTIONS, r'StackedOptions\.CENTRE_LINE', 'StackedOptions.COLUMNS')
-        self.refused("Options.DEFAULTS' default")
+    def test_a_premium_default_that_is_not_the_first_value(self):
+        self.change(OPTIONS, r'Themes\.ORANGE, 0, 0, 0', 'Themes.ORANGE, 0, 1, 0')
+        self.refused("stackedAlignment: the default must be the first value")
 
     def test_a_premium_default_changed_in_the_properties_alone(self):
         self.change(PREMIUM_PROPERTIES, r'(id="stackedSize" type="number">)0', r'\g<1>1')
@@ -278,12 +279,12 @@ class CheckSettings(unittest.TestCase):
         self.refused("Options.KEYS' order")
 
     def test_a_premium_setting_left_out_of_the_list(self):
-        self.change(OPTIONS, r', StackedOptions\.SIZE\]', ']')
-        self.refused("Premium's Options.KEYS")
+        self.change(OPTIONS, r', STACKED_SIZE\]', ']')
+        self.refused("Premium's part of Options.KEYS")
 
     def test_premium_s_own_settings_in_another_order(self):
-        self.change(OPTIONS, r'StackedOptions\.COLOURS, StackedOptions\.ALIGNMENT', 'StackedOptions.ALIGNMENT, StackedOptions.COLOURS')
-        self.refused("Options.KEYS' order")
+        self.change(OPTIONS, r'STACKED_COLOURS, STACKED_ALIGNMENT', 'STACKED_ALIGNMENT, STACKED_COLOURS')
+        self.refused("Options.KEYS' order", "after Lite's, the list must have Premium's")
 
     def test_two_premium_values_swapped_on_the_phone(self):
         self.change(PREMIUM_PHONE, r'(value="0">@Strings\.)StackedSizeAsInOneLine(.*?value="1">@Strings\.)StackedSizeLargest',
@@ -298,25 +299,63 @@ class CheckSettings(unittest.TestCase):
         self.change(PREMIUM_STRINGS, r'    <string id="StackedSizeLargest">.*?</string>\n', '')
         self.refused('must be a string, once')
 
-    # The two lists against each other.
+    # The rows Lite has of them: the same names, the one value it uses, and the mark.
 
-    def test_premium_s_list_with_lite_s_in_another_order(self):
-        self.change(OPTIONS, r'(\(:premium\) const KEYS = \[)DESIGN, LAYOUT, THEME', r'\1LAYOUT, DESIGN, THEME')
-        self.change(OPTIONS, r'(\(:premium\) const DEFAULTS = \[)Designs\.WAISTED_SLANTED, Layout\.LINE',
-                    r'\1Layout.LINE, Designs.WAISTED_SLANTED')
-        self.refused("Premium's list must start with Lite's")
+    def test_a_row_of_lite_s_with_another_value(self):
+        self.change(OPTIONS, r'return \[Rez\.Strings\.StackedSizeAsInOneLine\]', 'return [Rez.Strings.StackedSizeLargest]')
+        self.refused("stackedSize: Lite's row must have")
 
-    def test_premium_s_own_setting_before_lite_s(self):
-        self.change(OPTIONS, r'(\(:premium\) const KEYS = \[DESIGN, LAYOUT, )THEME,\s*StackedOptions\.COLOURS,',
-                    r'\1StackedOptions.COLOURS, THEME,')
-        self.refused("Premium's list must start with Lite's")
+    def test_a_row_of_lite_s_with_a_second_value(self):
+        self.change(OPTIONS, r'(return \[Rez\.Strings\.StackedColoursByRow)\]', r'\1, Rez.Strings.StackedColoursByColumn]')
+        self.refused("stackedColours: Lite's row must have", "no more of Premium's settings than their rows")
 
-    # A setting of Premium's in Lite, by each way it could get there.
+    def test_two_names_swapped(self):
+        self.change(OPTIONS, r'(case STACKED_COLOURS: return Rez\.Strings\.)SettingStackedColours(.*?)SettingStackedAlignment',
+                    r'\1SettingStackedAlignment\2SettingStackedColours')
+        self.refused("stackedColours: Lite's row must have", "stackedAlignment: Lite's row must have")
 
-    def test_a_premium_setting_in_lite_s_list(self):
-        self.change(OPTIONS, r'(\(:lite\) const KEYS = \[DESIGN, LAYOUT, THEME)', r'\1, StackedOptions.COLOURS')
-        self.change(OPTIONS, r'(\(:lite\) const DEFAULTS = \[.*?Themes\.ORANGE)', r'\1, StackedOptions.BY_ROW')
-        self.refused("Lite's Options.KEYS", "Lite must have none of Premium's settings")
+    def test_a_mark_that_says_something_else(self):
+        for text in ('$1$', '$1$ · Plus', 'Premium'):
+            with self.subTest(text=text):
+                self.setUp()
+                self.change(STRINGS, r'(<string id="LockedValue">)[^<]*', lambda m, text=text: m.group(1) + text)
+                self.refused('LockedValue must be')
+
+    def test_a_locked_row_without_the_mark(self):
+        self.change(MENU, r'Options\.locked\(key\)', 'false')
+        self.refused('must mark a locked row')
+
+    # A setting of Premium's that Lite could change, by each way it could come to that.
+
+    def test_a_premium_setting_among_lite_s(self):
+        self.change(OPTIONS, r'const LITE = 3;', 'const LITE = 4;')
+        self.refused("Lite's part of Options.KEYS", "after Lite's, the list must have Premium's")
+
+    def test_a_premium_setting_before_lite_s_last(self):
+        self.change(OPTIONS, r'THEME, STACKED_COLOURS', 'STACKED_COLOURS, THEME')
+        self.refused("Lite's part of Options.KEYS")
+
+    def test_a_lock_that_does_not_hold(self):
+        for path, pattern, instead in (
+                (OPTIONS, r'>= LITE;', '> LITE;'),
+                (OPTIONS, r'return !Edition\.isPremium\(\) && ', 'return Edition.isPremium() && '),
+                (EDITION, r'return false;', 'return true;')):
+            with self.subTest(instead=instead):
+                self.setUp()
+                self.change(path, pattern, instead)
+                self.refused("Lite must lock every setting after its own")
+
+    def test_a_step_that_does_not_ask_the_lock(self):
+        self.change(OPTIONS, r'        if \(locked\(key\)\) \{\n            return false;\n        \}\n', '')
+        self.refused('a locked setting must not be changed')
+
+    def test_a_menu_that_writes_a_setting_itself(self):
+        self.change(MENU, r'if \(Options\.step\(id\)\) \{', 'Properties.setValue(id, 1); if (Options.step(id)) {')
+        self.refused('change a setting by Options.step alone')
+
+    def test_a_locked_setting_read_as_it_is_stored(self):
+        self.change(OPTIONS, r'return locked\(key\) \? fixed : ', 'return ')
+        self.refused('must read as its default')
 
     def move(self, start, end, premium, shared):
         """Take what is between the two patterns out of Premium's file, and put it into the shared one."""
@@ -327,25 +366,25 @@ class CheckSettings(unittest.TestCase):
 
     def test_a_premium_property_in_lite(self):
         self.move('<property id="stackedColours"', '</property>', PREMIUM_PROPERTIES, PROPERTIES)
-        self.refused("Lite must have none of Premium's settings")
+        self.refused("Lite must have no more of Premium's settings")
 
     def test_a_premium_setting_on_lite_s_phone(self):
         self.move(r'<setting propertyKey="@Properties\.stackedColours"', '</setting>', PREMIUM_PHONE, PHONE)
-        self.refused("Lite must have none of Premium's settings")
+        self.refused("Lite must have no more of Premium's settings")
 
     def test_a_premium_string_in_lite(self):
-        for string in ('SettingStackedSize', 'StackedColoursByColumn'):
+        for string in ('StackedSizeLargest', 'StackedColoursByColumn'):
             with self.subTest(string=string):
                 self.setUp()
                 self.move(f'<string id="{string}"', '</string>', PREMIUM_STRINGS, STRINGS)
-                self.refused("Lite must have none of Premium's settings")
+                self.refused("Lite must have no more of Premium's settings")
 
     def test_a_premium_setting_in_lite_s_code(self):
-        for code in ('Rez.Strings.StackedColoursByRow', '"stackedAlignment"'):
+        for code in ('Rez.Strings.StackedColoursByColumn', '"stackedAlignment"'):
             with self.subTest(code=code):
                 self.setUp()
                 self.change(THEMES, r'(module Themes \{\n)', rf'\1    const MORE = {code};\n')
-                self.refused("Lite must have none of Premium's settings")
+                self.refused("Lite must have no more of Premium's settings")
 
     def test_a_row_after_about(self):
         self.change(MENU, r'(as String, About\.ID, null\)\);\n)', r'\1        addItem(new WatchUi.MenuItem("More", null, "more", null));\n')

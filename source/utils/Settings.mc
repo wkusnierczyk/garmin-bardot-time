@@ -31,8 +31,8 @@ class Settings {
 
     (:premium) static function read() as Settings {
         return StackedOptions.settings(Options.value(Options.DESIGN), Options.value(Options.LAYOUT),
-            Options.value(Options.THEME), Options.value(StackedOptions.COLOURS),
-            Options.value(StackedOptions.ALIGNMENT), Options.value(StackedOptions.SIZE));
+            Options.value(Options.THEME), Options.value(Options.STACKED_COLOURS),
+            Options.value(Options.STACKED_ALIGNMENT), Options.value(Options.STACKED_SIZE));
     }
 
 }

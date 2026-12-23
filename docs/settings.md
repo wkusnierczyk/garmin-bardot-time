@@ -34,7 +34,9 @@ face installed over USB rather than from the store has its settings on the watch
 | Stacked alignment | Premium | Centre line, Columns | Centre line |
 | Stacked size | Premium | As in one line, Largest | As in one line |
 
-Lite always draws the stacked time by Premium's defaults. Premium's own settings matter only while the
+Lite always draws the stacked time by Premium's defaults. Its menu on the watch lists Premium's three settings
+too, in the same places, with the value Lite uses marked as Premium's, such as *By row · Premium*: selecting
+one does nothing. The phone lists only what can be changed there. Premium's own settings matter only while the
 layout is stacked; in one line they change nothing, but are kept, and show again when you go back to stacked.
 
 ## Design
