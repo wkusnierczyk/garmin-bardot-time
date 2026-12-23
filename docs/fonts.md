@@ -1,6 +1,6 @@
 # The digits' fonts
 
-How the BarDot digits get onto the watch: as bitmap fonts of our own, one per design, layout and
+How the BarDot digits get onto the watch: as bitmap fonts of our own, one per design and
 screen resolution, drawn from the mock's geometry. Why fonts and not shapes drawn in code is in
 [Rendering](../design/rendering.md); which screens and why, in [Devices](../design/devices.md).
 
@@ -9,6 +9,7 @@ screen resolution, drawn from the mock's geometry. Why fonts and not shapes draw
 - [The pipeline](#the-pipeline)
 - [Targets](#targets)
 - [What a font holds](#what-a-font-holds)
+- [Spacing](#spacing)
 - [The size of a digit](#the-size-of-a-digit)
 - [Whole pixels](#whole-pixels)
 - [The fonts as drawn](#the-fonts-as-drawn)
@@ -26,7 +27,7 @@ screen resolution, drawn from the mock's geometry. Why fonts and not shapes draw
    design's saved settings): `make fonts` and `make check-fonts` stop while any of them differs, so a
    changed design cannot pass with fonts drawn from its old export.
 2. **The fonts.** `tools/make-fonts.py` draws the fonts from `design/geometry.json` alone, with Pillow,
-   into `resources-<shape>-<W>x<H>/fonts/` for each screen: the size from the layout, every bar and dot
+   into `resources-<shape>-<W>x<H>/fonts/` for each screen: the size and the gaps from the [spacing](#spacing) rules, every bar and dot
    placed on whole pixels, the coverage sampled 16 x 16 to a pixel and kept as greys (`monkeyc` takes a
    glyph's coverage from its brightness, not its alpha).
 3. **The check.** `make check-fonts`, part of `make check`, draws them again and compares them with the
@@ -35,7 +36,8 @@ screen resolution, drawn from the mock's geometry. Why fonts and not shapes draw
    `make fonts` replaces it. Fonts in any other `resources-<qualifier>/` fail too: a build picks them by
    the directory's name, so those of a dropped screen would still ship. `make fonts` removes the ones it
    drew itself, and names any other file. It needs no Chrome and no SDK, only Pillow 11.3.0 (`tools/requirements.txt`): another Pillow may
-   save a PNG differently. The check gives the same result on macOS and on Linux (checked in
+   save a PNG differently. `make test-graphics`, part of `make check` too, holds the committed fonts and
+   their metrics to the [spacing](#spacing) rules, at every time of day on every screen. The check gives the same result on macOS and on Linux (checked in
    `python:3.12-slim`, `linux/amd64`).
 
 ## Targets
@@ -53,67 +55,91 @@ screen resolution, drawn from the mock's geometry. Why fonts and not shapes draw
 
 ## What a font holds
 
-Each font is named `<Design><Layout>`: `GeometricLine`, `RoundishUprightStacked`, and so on, ten in
-all for Lite's five designs (issue #17). A font has the ten digits, `0` to `9`, each glyph as high as
-the digit. A monotype design's glyphs are all as wide as its slot; a variable-width design's
-(Roundish upright) each as wide as the digit. The advance is that width and holds no gap: the face
-places each digit itself.
+Each font is named after its design: `Geometric`, `RoundishUpright`, and so on, five in all for Lite
+(issue #17). Both layouts draw the same digits, so a design has one font a screen. It has the ten digits,
+`0` to `9`, each glyph as high as the digit and exactly as wide as its ink: every bar and dot is on
+whole pixels ([below](#whole-pixels)), so the ink's box is too. The advance is that width and holds no gap,
+since the face places each digit itself. The watch draws a glyph only from its pen position to its advance
+and cuts ink outside it, a negative `xoffset` included (seen in the simulator), so no ink may be outside.
 
-Beside the fonts, `metrics.json` (resource `FontMetrics`) gives each font's numbers, in pixels:
-`[height, gap, rows, inside, apart, advances of 0 to 9]`.
+Beside the fonts, `metrics.json` (resource `FontMetrics`) gives each font's numbers, 35 of them:
 
-- **height**: a digit's height.
-- **gap**: between the advances of two digits side by side: the design's `s` at the font's scale,
-  widened where needed (below). In one line the hours and minutes are the same gap apart: their colours
-  tell them apart (issue #4).
-- **rows**: between the stacked layout's two rows, the design's `s`, not widened.
-- **inside**: the widest white between a dot and its stem inside a digit, measured on the drawn
-  outlines along the row through the dot's centre, so a waisted stem's narrowing counts.
-- **apart**: the least separation of two digits' ink side by side, `gap` apart, over every pair of
-  digits.
-- The rule (issue #4): `apart` is at least twice `inside`, compared in whole pixels with `inside`
-  rounded up and `apart` down (with a hair of slack for floating-point sums), so the metrics' integers
-  hold it as the unrounded measures do; every mode of the tool, `--check` included, also checks it on
-  the unrounded measures. Where the design's `s` falls short, the tool widens `gap` a pixel at a time;
-  where the wider time then leaves the screen, it draws the font a hundredth smaller at a time
-  until every time fits. The measuring is the tool's, on the outlines; the unit tests check that the
-  integers `FontMetrics` gives the watch hold the rule, so a stale or hand-edited `metrics.json` fails.
-- Every digit's ink is inside its advance. The watch draws a glyph only from its pen position to its
-  advance and cuts ink outside it, a negative `xoffset` included (seen in the simulator), so where a part
-  reaches past the slot (a leaning digit's outer dots, moved for their pixel of white) the cell is
-  widened to the ink: for a monotype design, every digit's cell alike.
+| Numbers | In | What |
+|:--|:--|:--|
+| 1 | pixels | a digit's height |
+| 1 | pixels | the digit gap, between two digits side by side |
+| 1 | pixels | in one line, the gap between the hours and the minutes |
+| 1 | pixels | stacked, from the line both rows share to the digit on either side of it |
+| 1 | pixels | stacked, the gap between the two rows |
+| 10 | pixels | the ink's width of each digit, 0 to 9 |
+| 10 | 1/4096 of a pixel | each digit's lead: from its ink's left edge to its box's left side |
+| 10 | 1/4096 of a pixel | each digit's span: from its box's left side to its right one |
 
-`source/utils/Layout.mc` places the four digits from these numbers, and `LayoutTest` checks, for every
-font on the product's screen, that every one of the 1,440 times stays on the screen: inside the circle
-of a round one, inside the edges of a rectangular one. The tool makes the same check (`fits`) as it
-draws.
+The tool works all of them out, so the watch only adds them up (`source/utils/Layout.mc`).
+
+## Spacing
+
+Every gap is measured between the digits themselves, ink to ink, and not between slots of equal width,
+whose empty sides make the gaps look uneven (issue #21).
+
+**The digit gap** is each design's own, and `DESIGNS` in `tools/make-fonts.py` is the one place that says
+it. It is wider than the space inside a digit, so that a digit holds together and two stand apart:
+
+| Design | Digit gap | Why |
+|:--|:--|:--|
+| Waisted slanted | 1.5 × the space inside a digit | its waisted bars leave enough inside: 8 px of gap at 280 |
+| Roundish upright | 1.5 × | the same: 9 px at 280 |
+| Geometric | 2 × | its space inside is small: 1.5 × leaves only 6 px at 280 |
+| Rounded Robotic | 2 × | the smallest space inside: 1.5 × leaves only 4 px at 280 |
+| Notation | 8 units, a digit being 92 high | its dots touch their bars, so there is no space inside to multiply; below 8, the 2 and the 3 of 23:59 start to join |
+
+**The space inside a digit** is the average white between a dot and its bar, level with the dot's centre,
+over all the dots of the ten digits, as drawn on whole pixels. A waisted bar's narrowing counts.
+
+**The other gaps** follow from the digit gap, alike in every design, each rounded to whole pixels:
+
+- **In one line**, the hours and the minutes are 1.5 digit gaps apart. The time is centred each minute, so it
+  moves when a digit changes to one of another width.
+- **Stacked**, both rows share one vertical line: the tens end, and the ones start, 0.75 digit gaps from it.
+  The rows are 2 digit gaps apart. The whole time is then centred on the screen, by the box around both rows, to
+  half a pixel. So 20:50, whose 2 and 5 are wide and whose 0s are a single dot, does not lean to the left.
+
+**A leaning design** (Waisted slanted, 3°) is measured between leaning boxes: two digits are as far apart
+as the slanted sides of the boxes around them. Measured upright, the head of one and the
+foot of the other would decide, and the gaps would look uneven. Those sides fall between pixels, hence
+the fractions in the metrics; each digit goes to the nearest pixel, so a gap can be a pixel off.
+Stacked, the common line is upright, and so are the boxes.
+
+What holds the rules:
+
+- `make check`: the fonts redrawn and compared; the figures of the two reference screens, 416 and 280 px, as
+  they were decided on a mock-up; on every screen and at every time, the gaps in one line; and the widest time
+  within its share of the width.
+- The tool itself, in every mode, stops if two digits side by side touch: for each of the 100 pairs, at least
+  one clear pixel between their ink in every row, corners included.
+- `LayoutTest`, on the product's own screen, for every design at each of the 1,440 times: the whole time on the
+  screen in both layouts, measured on the ink; equal gaps in one line, and 1.5 of them between the hours and
+  the minutes; both stacked rows on the common line, and their box centred; and no pair of digits touching.
+
+18 is a bar and three dots, as 6 is, so at these gaps only the width of a gap tells the two apart in one line
+(18:16).
 
 ## The size of a digit
 
-A digit is as large as the time's share of the screen allows, the width and the height taken apart
-(`SHARES` in `tools/make-fonts.py`):
+The digits are as large as one line allows: **the widest of the 1,440 times takes 88 % of the screen's
+width**, its gaps included. A digit is also at most half the height of the screen, which none comes near. The
+sizes are sought in steps of half a per cent, and the gaps and the digits' boxes are whole pixels, so the
+widest time comes to between 86 and 88 % (`tools/make-fonts.py --report` prints it for each font).
 
-| Screen | In one line: the four digits' width | a digit's height | Stacked: a row's width | a digit's height |
-|:--|:--|:--|:--|:--|
-| Round | **88 % of the width** | 50 % | 68 % of the width | **33 %** |
-| Rectangular | **88 % of the width** | 50 % | 88 % of the width | **33 % of the height** |
+Were some time to leave the screen at that size, in either layout, the tool would draw the font a hundredth
+smaller, again, until every time fits (`fits`, which repeats `LayoutTest`'s check). None does, on any of the nine
+screens.
 
-The round shares are the mock's (its `face()`). Its 68 % keeps the corners of the two rows inside the
-circle, and it is what bounds the wider designs there. A rectangle has no circle to clear, so a row may
-be as wide as the one-line time: the width then bounds the one-line time, and the height the stacked
-one, in every design but one (Roundish upright on the Venu Sq 2, where the width bounds it 2 px sooner).
-The time is centred on both kinds of screen, across and down.
-
-- **A monotype design** takes these shares as the mock measures the time: per design unit, in one line
-  min(0.88 of the width / (2 *pair* + 2 *s* + 8), 0.5 of the height / 92), stacked min(the row's share
-  of the width / *pair*, 0.33 of the height / 92), where *pair* is two digit slots and the gap *s*
-  between them.
-- **A variable-width design** (Roundish upright, `space` `var`) is not as wide as that, so it is sized by
-  its widest actual time over the 1,440, with the gap the rule gives: that time takes the row's share of
-  the width, under the same height limits. Its widest time has four of its widest digits (`22:55`), so in
-  one line the gain is the mock's extra gap between hours and minutes (45 to 47 px at 280, 66 to 71 at
-  416); stacked, its widest row is two of its widest digits, the mock's own measure, and on a round screen
-  it is a pixel smaller.
+The stacked time uses the same digits, so it takes 43 or 44 % of a round reference screen's width. **A
+rectangular screen follows the same rules**: its width bounds the one line. Stacked, the time is a compact
+block in the middle: 42 to 45 % of the width and, depending on the design, 39 to 54 % of the height
+on the Venu Sq 2 (320 × 360); 43 to 45 % and 41 to 56 % on the Venu X1 (448 × 486). Notation, whose digits
+are the narrowest for their height, is the tallest.
 
 ## Whole pixels
 
@@ -128,65 +154,76 @@ dot on whole pixels, as a font's hinting would.
   closed it. Where parts overlap (Notation's dots on their stems), at least a pixel still overlaps.
 - A leaning stem (Waisted slanted, 3°) cannot have whole-pixel edges; its box is still snapped.
 
-So the 8's dots of Rounded Robotic in one line, 2.3 px apart at 280 by the design, are 2 whole pixels
-apart there, and Roundish upright's in one line, about 1.7 px at its size there, keep 1. The white left between dot rows, the narrowest
-feature, is in the second table below. It is 1 px only in Roundish upright's one line at 260 and 280,
-and 2 px or more everywhere else.
+So the white between the dots of an 8, the narrowest feature, is whole pixels too: the second table below.
+It is 1 px only in Roundish upright at 260, and 2 px or more everywhere else.
 
 ## The fonts as drawn
 
 In pixels, per screen (`tools/make-fonts.py --report` prints these, with the rest of the metrics). The
 nine screens are the products' ([Devices](devices.md)).
 
-**A digit's height.** One marked * is drawn 2 or 3 % smaller than its share of the screen, so that the
-time fits with its widened gap; one marked † is a variable-width design's, sized by its widest time
-([above](#the-size-of-a-digit)).
+**A digit's height:**
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `GeometricLine` | 54 | 58 | 75 | 81 | 87 | 95 | 97 | 67 | 93 |
-| `GeometricStacked` | 86 | 92 | 119 | 129 | 137 | 150 | 154 | 119 | 160 |
-| `NotationLine` | 60 | 64 | 83 | 90 | 96 | 104 | 107 | 74 | 103 |
-| `NotationStacked` | 86 | 92 | 119 | 129 | 137 | 150 | 154 | 119 | 160 |
-| `RoundedRoboticLine` | 48 | 52 | 67 | 72 | 77 | 84 | 87 | 59 | 83 |
-| `RoundedRoboticStacked` | 82 | 88 | 114 | 123 | 131 | 143 | 147 | 119 | 160 |
-| `RoundishUprightLine` | 44† | 47† | 62† | 67† | 71† | 77† | 80† | 54† | 76† |
-| `RoundishUprightStacked` | 74† | 79† | 101† | 110† | 117† | 129† | 131† | 117† | 160† |
-| `WaistedSlantedLine` | 51 | 55 | 71 | 77 | 82 | 89 | 92 | 63 | 88 |
-| `WaistedSlantedStacked` | 83* | 90* | 116* | 125* | 133* | 145* | 151* | 119 | 160 |
+| `Geometric` | 59 | 63 | 81 | 87 | 94 | 103 | 106 | 72 | 102 |
+| `Notation` | 74 | 80 | 101 | 110 | 116 | 128 | 130 | 89 | 126 |
+| `RoundedRobotic` | 55 | 60 | 75 | 81 | 87 | 96 | 99 | 67 | 94 |
+| `RoundishUpright` | 49 | 52 | 68 | 73 | 78 | 85 | 87 | 60 | 84 |
+| `WaistedSlanted` | 54 | 59 | 75 | 82 | 86 | 95 | 98 | 67 | 94 |
 
 **The white between the 8's dot rows**, the narrowest feature:
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `GeometricLine` | 4 | 5 | 7 | 7 | 7 | 8 | 9 | 6 | 9 |
-| `GeometricStacked` | 8 | 8 | 11 | 12 | 13 | 13 | 14 | 11 | 14 |
-| `NotationLine` | 3 | 3 | 5 | 5 | 5 | 6 | 6 | 4 | 5 |
-| `NotationStacked` | 5 | 5 | 7 | 7 | 8 | 8 | 8 | 7 | 9 |
-| `RoundedRoboticLine` | 2 | 2 | 2 | 3 | 3 | 3 | 4 | 3 | 4 |
-| `RoundedRoboticStacked` | 4 | 4 | 5 | 5 | 5 | 6 | 6 | 5 | 7 |
-| `RoundishUprightLine` | 1 | 1 | 2 | 2 | 3 | 3 | 3 | 2 | 2 |
-| `RoundishUprightStacked` | 3 | 3 | 4 | 4 | 4 | 4 | 5 | 4 | 6 |
-| `WaistedSlantedLine` | 4 | 5 | 7 | 7 | 8 | 8 | 8 | 6 | 8 |
-| `WaistedSlantedStacked` | 7 | 8 | 10 | 11 | 12 | 14 | 14 | 11 | 14 |
+| `Geometric` | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 6 | 9 |
+| `Notation` | 4 | 5 | 6 | 6 | 7 | 7 | 8 | 5 | 7 |
+| `RoundedRobotic` | 2 | 2 | 3 | 3 | 3 | 4 | 4 | 2 | 4 |
+| `RoundishUpright` | 1 | 2 | 3 | 2 | 2 | 2 | 3 | 2 | 3 |
+| `WaistedSlanted` | 4 | 5 | 7 | 8 | 8 | 8 | 8 | 6 | 8 |
 
-**The gap between digits.** One marked * is widened past the design's `s` (in brackets) by the rule
-[above](#what-a-font-holds).
+**The digit gap:**
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `GeometricLine` | 9 | 10 | 13 | 14 | 15 | 16 | 17 | 12 | 16 |
-| `GeometricStacked` | 15 | 16 | 21 | 22 | 24 | 26 | 27 | 21 | 28 |
-| `NotationLine` | 13 | 14 | 18 | 20 | 21 | 23 | 23 | 16 | 22 |
-| `NotationStacked` | 19 | 20 | 26 | 28 | 30 | 33 | 33 | 26 | 35 |
-| `RoundedRoboticLine` | 8 | 9 | 12 | 13 | 13 | 15 | 15 | 10 | 14 |
-| `RoundedRoboticStacked` | 14 | 15 | 20 | 21 | 23 | 25 | 26 | 21 | 28 |
-| `RoundishUprightLine` | 18* (14) | 18* (15) | 21* (20) | 25* (22) | 25* (23) | 28* (25) | 28* (26) | 21* (18) | 26* (25) |
-| `RoundishUprightStacked` | 24 | 26 | 36* (33) | 37* (36) | 42* (38) | 43* (42) | 44* (43) | 42* (38) | 54* (52) |
-| `WaistedSlantedLine` | 14* (9) | 16* (10) | 20* (12) | 20* (13) | 22* (14) | 24* (16) | 24* (16) | 18* (11) | 24* (15) |
-| `WaistedSlantedStacked` | 22* (14) | 24* (16) | 30* (20) | 32* (22) | 36* (23) | 40* (25) | 38* (26) | 34* (21) | 40* (28) |
+| `Geometric` | 7 | 8 | 10 | 11 | 12 | 13 | 13 | 9 | 12 |
+| `Notation` | 6 | 7 | 9 | 10 | 10 | 11 | 11 | 8 | 11 |
+| `RoundedRobotic` | 5 | 5 | 8 | 8 | 8 | 9 | 9 | 6 | 10 |
+| `RoundishUpright` | 8 | 9 | 12 | 14 | 14 | 15 | 16 | 11 | 16 |
+| `WaistedSlanted` | 7 | 8 | 11 | 12 | 12 | 13 | 13 | 10 | 12 |
 
-A build carries its own screen's ten fonts: 15 KB of PNGs at 260, 27 KB at 416, 33 KB at 448 × 486.
+**One line, between the hours and the minutes:**
+
+| Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| `Geometric` | 11 | 12 | 15 | 17 | 18 | 20 | 20 | 14 | 18 |
+| `Notation` | 9 | 11 | 14 | 15 | 15 | 17 | 17 | 12 | 17 |
+| `RoundedRobotic` | 8 | 8 | 12 | 12 | 12 | 14 | 14 | 9 | 15 |
+| `RoundishUpright` | 12 | 14 | 18 | 21 | 21 | 23 | 24 | 17 | 24 |
+| `WaistedSlanted` | 11 | 12 | 17 | 18 | 18 | 20 | 20 | 15 | 18 |
+
+**Stacked, between the tens and the ones:**
+
+| Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| `Geometric` | 10 | 12 | 16 | 16 | 18 | 20 | 20 | 14 | 18 |
+| `Notation` | 10 | 10 | 14 | 16 | 16 | 16 | 16 | 12 | 16 |
+| `RoundedRobotic` | 8 | 8 | 12 | 12 | 12 | 14 | 14 | 10 | 16 |
+| `RoundishUpright` | 12 | 14 | 18 | 22 | 22 | 22 | 24 | 16 | 24 |
+| `WaistedSlanted` | 10 | 12 | 16 | 18 | 18 | 20 | 20 | 16 | 18 |
+
+**Stacked, between the rows:**
+
+| Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| `Geometric` | 14 | 16 | 20 | 22 | 24 | 26 | 26 | 18 | 24 |
+| `Notation` | 12 | 14 | 18 | 20 | 20 | 22 | 22 | 16 | 22 |
+| `RoundedRobotic` | 10 | 10 | 16 | 16 | 16 | 18 | 18 | 12 | 20 |
+| `RoundishUpright` | 16 | 18 | 24 | 28 | 28 | 30 | 32 | 22 | 32 |
+| `WaistedSlanted` | 14 | 16 | 22 | 24 | 24 | 26 | 26 | 20 | 24 |
+
+A build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 11 KB at 416, 13 KB at 466 and
+448 × 486.
 
 ## Adding a resolution or a design
 
@@ -195,15 +232,15 @@ A build carries its own screen's ten fonts: 15 KB of PNGs at 260, 27 KB at 416, 
   missing fails to build, for want of its fonts. CI then builds and tests a product with the new screen
   by itself ([CI](development.md#ci)). To drop a screen, take its line out and run `make fonts`, which
   removes its fonts.
-- **A design:** its slug in `DESIGNS` in `tools/export-geometry.py`, `make fonts-geometry` and `make
-  fonts`, then its name in `Designs.NAMES` and its two fonts in `Fonts.id` (`source/`), in the same
-  order, and its value of the *Design* setting ([Settings in the code](development.md#settings-in-the-code)). `FontsTest` measures every font the face names against its metrics.
+- **A design:** its slug in `DESIGNS` in `tools/export-geometry.py`, its digit gap in `DESIGNS` in
+  `tools/make-fonts.py`, `make fonts-geometry` and `make fonts`, then its name in `Designs.NAMES` and its font
+  in `Fonts.id` (`source/`), in the same order, and its value of the *Design* setting ([Settings in the code](development.md#settings-in-the-code)). `FontsTest` measures every font the face names against its metrics.
 
 ## On the watch
 
-`Fonts` loads the chosen design's font for the layout and its row of `FontMetrics`, once. At each update
+`Fonts` loads the chosen design's font and its row of `FontMetrics`, once. At each update
 the face draws the four digits with one `drawText` each, in the theme's two colours from the one font,
 since `setColor` tints a glyph. An update allocates nothing for it: the digits'
-strings are a constant table, and `Layout.place` writes into an array the face keeps. The design, the
-layout and the colours are the wearer's [settings](settings.md); when the design or the layout changes, the
-old font is let go before the new one is loaded, so one font is held at a time.
+strings are a constant table, and `Layout.place` adds whole numbers and writes into an array the face keeps. The design, the
+layout and the colours are the wearer's [settings](settings.md); when the design changes, the old font is let
+go before the new one is loaded, so one font is held at a time. The layout changes no font.

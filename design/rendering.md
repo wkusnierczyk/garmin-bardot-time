@@ -23,8 +23,9 @@ how the digits get onto the watch.
 **Bitmap fonts, one per design and resolution, drawn by a tool of our own from the mock's geometry.**
 Not `ttf2bmp`: the designs are not typefaces.
 
-*Since this spike, the stacked layout has fonts of its own size, so Lite needs two fonts per design and
-resolution ([Devices](devices.md#what-each-resolution-costs)); the counts below are the spike's record, at one.*
+*Lite is built this way: one font per design and resolution, which both layouts draw with
+([The digits' fonts](../docs/fonts.md)). For a while the stacked layout had larger fonts of its own (#18, until
+#21).*
 
 The recommendation rests on what was measured: fidelity, build size and heap.
 
@@ -42,9 +43,8 @@ The recommendation rests on what was measured: fidelity, build size and heap.
 - **The cost of a font** is that it cannot change by a parameter: each lean, weight or always-on variant is
   another font, per screen.
 
-Lite keeps each design's saved lean, and a lean setting, if any, is Premium's (owner, 2026-12-22; #17). So Lite
-needs one font per design and screen (two since the stacked layout got fonts of its own size,
-[Devices](devices.md#what-each-resolution-costs)). **If lean becomes a setting at all**, reconsider for that edition: a few
+Lite keeps each design's saved lean, and a lean setting, if any, is Premium's (#17). So Lite needs one font
+per design and screen. **If lean becomes a setting at all**, reconsider for that edition: a few
 fixed leans multiply the fonts (6 designs × 3 leans × 2 for always-on is 36 fonts, about 45 to 160 KB a device
 build), against cached polygons at 17 to 45 KB of heap (see [A mix](#a-mix)).
 

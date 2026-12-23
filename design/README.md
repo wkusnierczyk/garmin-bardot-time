@@ -78,6 +78,15 @@ Two widths are supported:
 - **Monotype.** Every digit gets the same slot, with the bar, or the dots of 0 and 8, in the centre column. The time does not shift as minutes change.
 - **Variable width.** Each digit takes the width it needs, with a constant gap between digits.
 
+**On the watch** every design is spaced by the digits themselves, whatever width it was saved with (#21). In slots of equal width the empty sides of the narrow digits make the gaps look uneven, as around the 3 in 23:59. So every gap is measured ink to ink:
+
+- The gap between two digits is set per design, clearly wider than the space inside a digit: 1.5 or 2 times it, and a size of its own for Notation, whose dots touch the stem.
+- In one line, hours and minutes are 1.5 of those gaps apart, so that they read as two groups.
+- Stacked, the digits are the ones of one line. The tens end and the ones start at one vertical line, 1.5 gaps between them, and the rows are 2 gaps apart.
+- The time is centred each minute, so it moves when a digit changes to one of another width.
+
+The price is the clash in the table above: at these gaps 18 is told from 6 in one line by the width of a gap alone. The figures are in [The digits' fonts](../docs/fonts.md#spacing). The mock still spaces a design as it was saved, by `space` and `s`.
+
 ## Geometry
 
 All values are in design units. A digit is 92 units high, and a style scales as a whole.
@@ -222,7 +231,7 @@ Each file in [settings](settings) holds one design: its `name`, the `style` it s
 | `d` | dot size | 14 to 30 |
 | `w` | bar width | 4 to 28 |
 | `g` | gap between stem and dot | 0 to 14 |
-| `s` | gap between digits | 4 to 40 |
+| `s` | gap between digits, in the mock; the watch has [its own](../docs/fonts.md#spacing) | 4 to 40 |
 | `slant` | general slant, upright mode only | -15 to 15° |
 | `angle` | pen angle | -50 to 60° |
 | `bend` | stroke curve | 0 to 100 |
@@ -236,7 +245,7 @@ Each file in [settings](settings) holds one design: its `name`, the `style` it s
 | `turn` | flip all dots | `no`, `h` sideways, `v` upside down, `hv` both |
 | `mirror` | mirror the dots right of the stem | `no`, `yes` |
 | `seed` | variation of hand-drawn irregularities | integer |
-| `space` | digit width | `mono`, `var` |
+| `space` | digit width, in the mock alone | `mono`, `var` |
 | `stand` | lean mode | `up`, `even` equal lean, `bal` balanced |
 | `even` | angle for equal lean, positive is right | -20 to 20° |
 | `lean` | strength of the balanced lean | 0 to 100% |

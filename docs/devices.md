@@ -27,8 +27,8 @@ the same list, in [`manifest.xml`](../manifest.xml) and `manifest-premium.xml`. 
 | Rectangular 320 × 360 | AMOLED | 2 | Venu Sq 2 and Sq 2 Music |
 | Rectangular 448 × 486 | AMOLED | 1 | Venu X1 |
 
-Every screen has fonts of its own, for each design and layout ([the digits' fonts](fonts.md)). On a
-rectangular screen the width bounds the one-line time and the height the stacked one
+Every screen has fonts of its own, one for each design ([the digits' fonts](fonts.md)). On every screen, round or
+rectangular, the width bounds the one-line time, and the stacked one has the same digits
 ([size](fonts.md#the-size-of-a-digit)).
 
 ## What is left out
