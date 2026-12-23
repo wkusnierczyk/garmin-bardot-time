@@ -7,10 +7,11 @@
 # set's parsing, no tracked build output, the help); compiles both editions for one product per deviceFamily,
 # and checks that the Premium-only files leave the Lite build unchanged; exports the
 # store bundle of each edition, which builds every product the manifests name; and
-# runs each edition's unit tests in the simulator under a virtual display.
+# runs each edition's unit tests in the simulator under a virtual display, on one
+# product per deviceFamily.
 #
 # In parallel jobs: monkeyc has no option to build in parallel, so each edition's
-# per-family builds, each edition's export and each edition's tests on each product
+# per-family builds, each edition's export and each third of each edition's tests
 # are jobs of their own, and a run takes as long as its slowest job.
 #
 # A pull request whose changes all lie under design/ or docs/, or are *.md files at
@@ -111,6 +112,7 @@ jobs:
 
       # Every check the Makefile has that needs no SDK: the two manifests against
       # each other and their pinned ids, the fonts against what tools/make-fonts.py draws,
+      # the launcher icons against the manifest and what tools/launcher_icon.py draws,
       # sideload's device log step against stubbed
       # libmtp tools, the release check's refusals and tools/ci-devices.py on made-up
       # trees, no package or build output tracked (*.whl, *.pyc, *.prg, *.iq), and a "## " help line for
@@ -121,13 +123,20 @@ jobs:
       # GRAPHICS_PILLOW_VERSION): another may write a PNG differently. In a virtual
       # environment of its own, since the runner's system Python is externally managed
       # (PEP 668); make check is pointed at it with GRAPHICS_PYTHON.
-      - name: Install the font check's Pillow
+      #
+      # make check-icons runs garmin-graphics-generator, which is not on PyPI, so it is
+      # installed from GitHub: pinned to a commit, for the reason the actions are, the
+      # Makefile's GRAPHICS_TOOL_VERSION. --no-deps, since its icons command imports Pillow
+      # alone and the rest is hundreds of megabytes.
+      - name: Install Pillow and garmin-graphics-generator, for the fonts and the icons
         run: |
-          python3 -m venv "$RUNNER_TEMP/fonts"
-          "$RUNNER_TEMP/fonts/bin/pip" install --quiet --disable-pip-version-check -r tools/requirements.txt
+          python3 -m venv "$RUNNER_TEMP/graphics"
+          "$RUNNER_TEMP/graphics/bin/pip" install --quiet --disable-pip-version-check -r tools/requirements.txt
+          "$RUNNER_TEMP/graphics/bin/pip" install --quiet --disable-pip-version-check --no-deps \
+            'garmin-graphics-generator @ git+https://github.com/wkusnierczyk/garmin-graphics-generator@9d37f5487d3684452cc468a8944bc83132277040'  # v0.8.1
 
       - name: Consistency checks
-        run: make check GRAPHICS_PYTHON="$RUNNER_TEMP/fonts/bin/python"
+        run: make check GRAPHICS_PYTHON="$RUNNER_TEMP/graphics/bin/python"
 
       # make help must work with no SDK, and this runner has none.
       - name: Make help
@@ -405,7 +414,7 @@ jobs:
           ls -l "export/$bundle-$version.iq"
 
   test:
-    name: unit tests (${{ matrix.edition }}, ${{ matrix.device }})
+    name: unit tests (${{ matrix.edition }}, ${{ matrix.part }} of 3)
     runs-on: ubuntu-latest
     needs: changes
     # Skipped for a fork's pull request, which cannot pull the private image (top), and for
@@ -414,24 +423,20 @@ jobs:
       needs.changes.outputs.code == 'true' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     # Each edition has its own suite (source/tests, plus premium/source/tests where
-    # premium.jungle adds it), and the Makefile runs one at a time: one simulator, one
-    # port. A job per edition and product gives each its own container and simulator,
-    # and a red job names both. fail-fast off, so one failure does not cancel the
-    # others' results.
+    # premium.jungle adds it), run on one product per deviceFamily, the build job's
+    # (tools/ci-devices.py): the arithmetic is the same everywhere, but the tests that
+    # draw, or read the screen and its fonts, take the product's own, and every screen has
+    # fonts of its own. The families follow the manifest, so no product is named here.
     #
-    # The products are the provisional list's two (#5): the epix Pro (Gen 2) 47 mm
-    # (round 416, AMOLED), the reference, and the fenix 7X (round 280, MIP). Most of the
-    # suite is arithmetic and the same everywhere, but the tests that draw, or read the
-    # screen and its fonts, take the product's own. Named here rather than derived:
-    # a test job per family would grow with every resolution #5 adds. When #5 settles
-    # the list, pick the products whose paths no other one takes (a MIP screen, the
-    # smallest, a rectangle), and a product that leaves the manifest fails here until
-    # it leaves this list too.
+    # In thirds: a job tests every third family, one after the other. A job per family
+    # would be 18 jobs, each pulling the image to run half a minute of tests, and one job
+    # would take the time of all nine. fail-fast off, so one failure does not cancel the
+    # others' results. part is 1 to PARTS, below; the name says 3 too.
     strategy:
       fail-fast: false
       matrix:
         edition: [lite, premium]
-        device: [epix2pro47mm, fenix7x]
+        part: [1, 2, 3]
     # monkeydo pushes a .prg into a RUNNING simulator, and the simulator is a GUI
     # application. The image carries xvfb because its own entrypoint runs the
     # simulator under one, but a container job replaces that entrypoint with its own
@@ -442,8 +447,8 @@ jobs:
     #
     # timeout-minutes because a hung monkeydo is this job's characteristic failure: it
     # produces no output and never returns, and GitHub's default would let that burn
-    # six hours. The suite needs a small fraction of this.
-    timeout-minutes: 15
+    # six hours. The suites need a small fraction of this.
+    timeout-minutes: 20
     # As in the build job: the workflow's contents: read, plus the image pull.
     permissions:
       contents: read
@@ -456,17 +461,18 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      # make, git, git-lfs and openssl for the reasons the build job gives. Three more:
+      # make, git, git-lfs, python3 and openssl for the reasons the build job gives. Four more:
       #
       #   - nc (netcat): make sim probes port 1234 until the simulator accepts
       #     connections, and gives up after sixty seconds, a deterministic wait where
       #     the image's own entrypoint sleeps a flat five;
       #   - xvfb-run, the virtual display the simulator draws on;
-      #   - xauth, which xvfb only Recommends; xvfb-run exits non-zero without it.
-      - name: Check the image has make, git, git-lfs, openssl, nc, xvfb-run and xauth
+      #   - xauth, which xvfb only Recommends; xvfb-run exits non-zero without it;
+      #   - pkill, which ends one product's simulator before the next one's starts.
+      - name: Check the image has make, git, git-lfs, python3, openssl, nc, xvfb-run, xauth and pkill
         run: |
           status=0
-          for tool in make git git-lfs openssl nc xvfb-run xauth; do
+          for tool in make git git-lfs python3 openssl nc xvfb-run xauth pkill; do
             command -v "$tool" >/dev/null || { echo "::error::the image has no $tool"; status=1; }
           done
           exit $status
@@ -489,8 +495,11 @@ jobs:
       # not just monkeydo: the target starts the simulator itself (make sim), which has
       # to see the same DISPLAY.
       #
-      # DEVICE is the matrix's, named rather than left to the Makefile's default, which
-      # is a developer's convenience and free to change.
+      # The products are resolved into a variable first, and the empty list is an error, for
+      # the reasons the build job gives; so is the count of the suites run. Every product
+      # runs even after one fails. Each has a simulator of its own: make sim takes one that
+      # is already listening, which would be the last product's, left over from an X server
+      # that is gone.
       #
       # HOME for the device definitions, as in the build job.
       #
@@ -498,13 +507,39 @@ jobs:
       # test passed, not monkeydo's exit status, which is 1 whether every test passed
       # or one failed (wkusnierczyk/garmin-matrix-time#23). Do not "simplify" this into
       # trusting the status.
-      - name: Run the unit tests
+      - name: Run the unit tests on one product per device family
         shell: bash
-        timeout-minutes: 10
+        timeout-minutes: 15
         env:
           HOME: /root
+          EDITION: ${{ matrix.edition }}
+          PART: ${{ matrix.part }}
+          PARTS: 3
         run: |
-          xvfb-run -a make test EDITION=${{ matrix.edition }} \
-                                DEVICE=${{ matrix.device }} \
-                                SDK_BIN=/connectiq/bin \
-                                DEV_KEY=/tmp/ci_key
+          families=$(python3 tools/ci-devices.py)
+          devices=$(echo "$families" | awk -v part="$PART" -v parts="$PARTS" 'NR % parts == part % parts')
+          test -n "$devices" || { echo "::error::no device families in part $PART of $PARTS"; exit 1; }
+          echo "Testing $EDITION on $(echo "$devices" | wc -l) of $(echo "$families" | wc -l) families:"
+          echo "$devices"
+
+          status=0
+          tested=0
+          while read -r family device; do
+            echo "::group::$EDITION -- $family -- $device"
+            tested=$((tested + 1))
+            pkill -x simulator || true
+            for _ in $(seq 20); do nc -z 127.0.0.1 1234 || break; sleep 0.5; done
+            if ! timeout 300 xvfb-run -a make test EDITION="$EDITION" \
+                                                   DEVICE="$device" \
+                                                   SDK_BIN=/connectiq/bin \
+                                                   DEV_KEY=/tmp/ci_key </dev/null; then
+              echo "::error::unit tests failed for $EDITION on $device ($family)"
+              status=1
+            fi
+            echo "::endgroup::"
+          done <<< "$devices"
+          if [ "$tested" -ne "$(echo "$devices" | wc -l)" ]; then
+            echo "::error::$tested suites ran, not the $(echo "$devices" | wc -l) of this part"
+            status=1
+          fi
+          exit $status

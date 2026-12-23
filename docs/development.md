@@ -25,10 +25,13 @@ How to build, test and install BarDot Time. The [README](../README.md) has the s
   directory holding `Devices/`, for `make sideload`).
 - A developer key, which every local build signs with; pass `DEV_KEY=/path/to/developer_key` to use
   another.
-- `make` and Python 3. For `make check`'s font check, `make fonts` and `make check-fonts`, Pillow
-  11.3.0 (`pip install -r tools/requirements.txt`, in the Python `GRAPHICS_PYTHON` names: by default
-  the `garmin-graphics-generator` environment's, else `python3`; [The digits'
-  fonts](fonts.md)). For `make sideload`, `libmtp` (`brew install libmtp`) and `perl`.
+- `make` and Python 3. For the fonts and the launcher icons (`make fonts`, `make icons`, and their
+  checks in `make check`), Pillow 11.3.0 and
+  [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1, in the
+  Python `GRAPHICS_PYTHON` names: by default the one in
+  `~/.local/share/venvs/garmin-graphics-generator`, else `python3`. In a virtual environment:
+  `pip install -r tools/requirements.txt`, then `pip install --no-deps
+  git+https://github.com/wkusnierczyk/garmin-graphics-generator@v0.8.1`. For `make sideload`, `libmtp` (`brew install libmtp`) and `perl`.
 
 macOS and Linux are supported; Windows is not.
 
@@ -42,8 +45,9 @@ its value; it needs no SDK. The ones used most:
 | `make build` | builds the `.prg` for `DEVICE` (default `epix2pro47mm`) |
 | `make run` | builds it, starts the simulator, and loads it there |
 | `make test` | runs the unit tests in the simulator |
-| `make check` | the consistency checks, which need no SDK: the manifests, the fonts (with Pillow), the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
+| `make check` | the consistency checks, which need no SDK: the manifests, the fonts and the launcher icons (with Pillow and `garmin-graphics-generator`), the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
 | `make fonts` | draws the digits' fonts again from `design/geometry.json` ([The digits' fonts](fonts.md)) |
+| `make icons` | draws the launcher icons again, and maps each product to its size ([Launcher icons](devices.md#launcher-icons)) |
 | `make check-lite` | checks that the Premium-only files leave the Lite build unchanged (below) |
 | `make check-release VERSION=x.y.z` | checks that `vx.y.z` can be tagged ([Releases](#releases)) |
 | `make sideload` | builds for the watch connected over USB and installs it there |
@@ -69,7 +73,8 @@ into Premium alone, and one annotated `(:lite)` into Lite alone.
 
 - The two manifests differ only in the application id and the version. `make check-manifests` holds
   them together, and holds each to its own id, pinned in `tools/check-manifests.py`: the store keys
-  on that id, so never edit or swap one. Add a product to `manifest.xml` first, then copy it across.
+  on that id, so never edit or swap one. Add a product to `manifest.xml` first, then copy it across
+  ([Adding a product](devices.md#adding-a-product)).
 - `make check-lite` builds Lite as a release build from this tree and from a copy with every
   Premium-only file deleted (`premium/`, `premium.jungle`, `manifest-premium.xml`), and requires the
   two to be identical, byte for byte (`DEVICES` names the products).
@@ -80,8 +85,8 @@ into Premium alone, and one annotated `(:lite)` into Lite alone.
 
 `make test` builds the suite for `DEVICE` and `EDITION`, starts the simulator if it is not running,
 and runs it there; it fails unless the suite reports `PASSED`. Locally, test on the default device,
-and on another product with `make test DEVICE=fenix7x`. CI builds both editions for one product per
-screen family and runs both suites on the two products ([CI](#ci)).
+and on another product with `make test DEVICE=fenix7x`. CI builds both editions and runs both suites on
+one product per screen ([CI](#ci)).
 
 The arithmetic lives in pure modules under `source/utils/`, with its tests in `source/tests/`.
 `PropertyUtilsTest` tests that `resources/properties/properties.xml` declares at least one property:
@@ -110,22 +115,25 @@ Every push to `main` or a release branch (`dev-*`) and every pull request runs
 
 - on a bare runner, `make check` and `make help`. `make check` includes `make check-tracked`, which fails
   if a package or a build output is tracked (`*.whl`, `*.pyc`, `*.prg`, `*.iq`), staged or committed,
-  and `make check-fonts`, which redraws the fonts and compares them pixel by pixel: the job installs the
-  Pillow `tools/requirements.txt` pins into a virtual environment of its own and passes it to `make
-  check` as `GRAPHICS_PYTHON`;
+  and `make check-fonts` and `make check-icons`, which redraw the fonts and the launcher icons and compare
+  them pixel by pixel: the job installs the Pillow `tools/requirements.txt` pins, and
+  `garmin-graphics-generator`, into a virtual environment of its own and passes it to `make check` as
+  `GRAPHICS_PYTHON`;
 - in a container with the SDK and the device definitions, as parallel jobs:
   - `make build` of each edition for one product per screen family (`tools/ci-devices.py`, which reads
     the products from `manifest.xml`, parsed as XML, and their families from the device definitions, so
     the set grows with the manifest; `make test-ci-devices` tests it),
     and, on Lite's job, `make check-lite` on the same products;
   - `make export` of each edition, which builds every product in its manifest;
-  - `make test` of each edition on the epix Pro (Gen 2) 47 mm and the fenix 7X.
+  - `make test` of each edition on those same products, one per screen family, in three jobs per edition,
+    each taking every third family.
 
 A pull request whose changes all lie under `design/` or `docs/`, or are `*.md` files at the top, runs
 only the bare runner's checks: its code is the base's, which the push that moved the base built and
-tested. The container image is our private `ghcr.io/wkusnierczyk/connectiq-tester`, pinned by digest,
-so the repository needs read access to that package, and a pull request from a fork runs only the bare
-runner's checks. CI signs with a throwaway key, never the developer key.
+tested. The container image, `ghcr.io/wkusnierczyk/connectiq-tester`, is not public, since it holds
+Garmin's device definitions, and it is pinned by digest. This repository needs read access to that
+package, and a pull request from a fork, which has none, runs only the bare runner's checks. The image
+must define every product in the manifest. CI signs with a throwaway key, never the developer key.
 
 ## Releases
 
@@ -169,7 +177,7 @@ The push runs [`.github/workflows/release.yml`](../.github/workflows/release.yml
 
 | Job | What it does |
 | :-- | :-- |
-| `version check` | refuses to run on a private repository (below) and a tag that is not on `main`, then runs the check above, with no SDK, and writes the notes |
+| `version check` | refuses a tag that is not on `main` (and a private repository, below), then runs the check above, with no SDK, and writes the notes |
 | `signed bundle` | `make export` for each released edition in the CI image, signed with the developer key; the bundle's name is checked against its manifest's version |
 | `draft release` | checks that the bundles are exactly the released editions', one each at its manifest's version, then a **draft** release for the tag, with that `CHANGELOG.md` section as its notes and the bundles attached |
 
@@ -178,14 +186,11 @@ store publishes on upload, and its version field is free text, so type the manif
 and paste its *What's New*. The store texts in `store/` are plain text, since the store renders no
 Markdown.
 
-**The repository must be public first.** The `release` environment, its secret and its deployment
-rule, and a tag ruleset, are not available to a private repository on GitHub's free plan; they need
-the repository public, or GitHub Pro (on this private repository, `gh api
-repos/wkusnierczyk/garmin-bardot-time/rulesets` answers 403, "Upgrade to GitHub Pro or make this
-repository public"). So no release can be cut before the repository is public: the `version check`
-job fails at once on a private repository, with that message, rather than reach the signing job with
-no key. A repository secret instead of the environment's is not a way round it: it is what the
-environment exists to avoid.
+**The repository must stay public.** The `release` environment, its secret and its deployment rule, and
+a tag ruleset, are not available to a private repository on GitHub's free plan. It is public now; were it
+made private again, the `version check` job would fail at once, with that message, rather than reach the
+signing job with no key. A repository secret instead of the environment's is not a way round it: it is
+what the environment exists to avoid.
 
 The developer key is a secret of the `release` environment, `DEVELOPER_KEY`: the DER key
 (`developer_key`, not the PEM), base64-encoded. It is never a repository secret. The environment's
