@@ -2,6 +2,7 @@
     xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
     <!-- The fallback, at the largest size: monkey.jungle gives each product its own size from
          resources-icon-<size>/. All of them are drawn by tools/launcher_icon.py (make icons).
-         Not dithered: its colours are among a MIP screen's 64. -->
+         Not dithered: its base colours are among a MIP screen's 64; only its smoothed edges
+         are not. -->
     <bitmap id="LauncherIcon" filename="launcher_icon.png" dithering="none"/>
 </drawables>

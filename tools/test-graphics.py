@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Test what the checks of the generated graphics refuse: tools/make-fonts.py --check and
-tools/launcher_icon.py check (#18). And that the icon's parts stay apart at every size (#10).
+tools/launcher_icon.py check (#18). And test the icon's drawing: its colours, shapes and spacing (#10).
 
 make check runs both on the repository, where they pass, so nothing there shows that they would
 fail. This runs them on made-up trees: fonts left over from a screen that is no longer drawn,
@@ -15,6 +15,7 @@ import contextlib
 import glob
 import importlib.util
 import io
+import math
 import os
 import shutil
 import tempfile
@@ -23,6 +24,8 @@ import unittest
 from PIL import Image
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
+# The icon's colours, written out: the tool's own would agree with whatever it draws.
+BLACK, ORANGE, WHITE = (0x00, 0x00, 0x00), (0xFF, 0x55, 0x00), (0xFF, 0xFF, 0xFF)
 KEPT, DROPPED = ('round', 260, 260), ('rectangle', 320, 360)
 
 
@@ -192,21 +195,43 @@ class IconDrawing(unittest.TestCase):
                 self.assertIn(upper[0] - (size - stem[0] - stem[2]), (0, 1))
                 self.assertIn(stem[1] - (size - stem[1] - stem[3]), (0, 1))
 
-    def test_the_gaps_are_black_and_the_parts_their_colours(self):
+    def test_the_colours_are_the_design_s(self):
         for size in self.sizes:
             with self.subTest(size=size):
                 image = self.tool.render(size)
-                upper, middle, stem = self.tool.layout(size)
-                for box in ((upper[0] + upper[2], 0, stem[0], size),
-                            (0, upper[1] + upper[3], stem[0], middle[1])):
-                    gap = image.crop(box)
-                    self.assertEqual(gap.getcolors(), [(gap.width * gap.height, self.tool.BACKGROUND)])
-                for left, top, width, height, _, colour in (upper, middle, stem):
+                parts = self.tool.layout(size)
+                for (left, top, width, height, *_), colour in zip(parts, (ORANGE, ORANGE, WHITE)):
                     self.assertEqual(image.getpixel((left + width // 2, top + height // 2)), colour)
+                    image.paste(BLACK, (left, top, left + width, top + height))
+                # Black everywhere else: the background, and the gaps between the parts.
+                self.assertEqual(image.getcolors(), [(size * size, BLACK)])
 
-    def test_the_colours_are_a_mip_screen_s(self):
-        for colour in (self.tool.BACKGROUND, self.tool.DOTS, self.tool.STEM):
-            self.assertTrue(all(level in (0x00, 0x55, 0xAA, 0xFF) for level in colour))
+    def test_the_dots_are_round(self):
+        for size in self.sizes:
+            image = self.tool.render(size)
+            for left, top, width, height, *_ in self.tool.layout(size)[:2]:
+                with self.subTest(size=size, top=top):
+                    dot = image.crop((left, top, left + width, top + height))
+                    right, bottom = width - 1, height - 1
+                    for corner in ((0, 0), (right, 0), (0, bottom), (right, bottom)):
+                        self.assertEqual(dot.getpixel(corner), BLACK)
+                    # The orange's red is FF, so the red channel is how much of each pixel is covered.
+                    covered = sum(dot.getchannel('R').tobytes()) / 0xFF
+                    self.assertAlmostEqual(covered / (width * height), math.pi / 4, delta=0.01)
+
+    def test_the_stem_is_a_bar_with_its_corners_just_rounded(self):
+        for size in self.sizes:
+            with self.subTest(size=size):
+                left, top, width, height, *_ = self.tool.layout(size)[2]
+                stem = self.tool.render(size).crop((left, top, left + width, top + height))
+                corner = math.ceil(size / 40)       # the pixels a corner may take from a row's end
+                for row in (0, height - 1):
+                    self.assertEqual(stem.crop((corner, row, width - corner, row + 1)).getcolors(),
+                                     [(width - 2 * corner, WHITE)])
+                    for end in (0, width - 1):
+                        self.assertNotEqual(stem.getpixel((end, row)), WHITE)
+                self.assertEqual(stem.crop((0, corner, width, height - corner)).getcolors(),
+                                 [(width * (height - 2 * corner), WHITE)])
 
 
 if __name__ == '__main__':
