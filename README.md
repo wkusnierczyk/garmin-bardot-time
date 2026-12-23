@@ -8,16 +8,31 @@ A Garmin watch face with digits built from bars and dots.
 
 ![The ten digits](design/images/digits.svg)
 
-The project is in development towards [0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3), its first release. The face shows the time in BarDot digits: hours and minutes, the hours always with two digits, 12- or 24-hour as the watch is set, hours in white and minutes in orange. For now it draws one design, Geometric, in one line; Lite's five designs, the stacked layout and the colours become settings later. Always-on shows nothing yet.
+The project is in development towards [0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3), its first release. The face shows the time in BarDot digits: hours and minutes, the hours always with two digits, 12- or 24-hour as the watch is set, in the design, the layout and the colours you [choose](#settings). Always-on shows nothing yet.
 
 - [Design document](design/README.md). How the digits work, and how they are spaced, leaned and styled.
 - [Interactive mock](design/mock/index.html). Download it and open it in a browser to try styles and settings. Designs you save there stay in that browser.
 - [Saved designs](design/settings). One JSON file per design. The mock cannot import these files yet.
 - [The digits' fonts](docs/fonts.md). How the designs become bitmap fonts for each screen, placed on whole pixels.
 
+## Settings
+
+In the Connect IQ app on the phone, and on the watch from the face's *Customize* menu:
+
+| Setting | Values | Default |
+|:--|:--|:--|
+| Design | Geometric, Notation, Rounded Robotic, Roundish upright, Waisted slanted | Waisted slanted |
+| Layout | One line, Stacked | One line |
+| Theme | Orange, Ice, Meadow, Dusk, Paper | Orange |
+| Stacked colours | By row, By column | By row |
+
+Any theme goes with any design.
+
+[Settings](docs/settings.md) describes each one, the themes' colours, and the *About* page at the end of the watch's menu.
+
 ## Editions
 
-BarDot Time is laid out as two store apps built from one source tree: **BarDot Time**, Lite, the free edition, and **BarDot Time Premium**, the paid one. Lite comes first; until Premium is planned, the two differ in their names alone.
+BarDot Time is laid out as two store apps built from one source tree: **BarDot Time**, Lite, the free edition, and **BarDot Time Premium**, the paid one. Lite comes first; until Premium is planned, the two differ in their names alone, and have the same settings.
 
 ## Devices
 
@@ -40,7 +55,7 @@ make build EDITION=premium    # the same for Premium
 make help                     # every target and variable
 ```
 
-The details are in [`docs/development.md`](docs/development.md), and the fonts' in [`docs/fonts.md`](docs/fonts.md).
+The details are in [`docs/development.md`](docs/development.md), the fonts' in [`docs/fonts.md`](docs/fonts.md), and how a setting is added in [Settings in the code](docs/development.md#settings-in-the-code).
 
 ## Development
 

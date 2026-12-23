@@ -1,0 +1,38 @@
+<settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- The settings on the phone, in the Connect IQ app, in both editions. The watch's menu has the
+         same ones, made from source/utils/Options.mc; tools/check-settings.py holds this screen to
+         that list, in its order (make check). -->
+    <setting propertyKey="@Properties.design" title="@Strings.SettingDesign">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DesignGeometric</listEntry>
+            <listEntry value="1">@Strings.DesignNotation</listEntry>
+            <listEntry value="2">@Strings.DesignRoundedRobotic</listEntry>
+            <listEntry value="3">@Strings.DesignRoundishUpright</listEntry>
+            <listEntry value="4">@Strings.DesignWaistedSlanted</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.layout" title="@Strings.SettingLayout">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.LayoutLine</listEntry>
+            <listEntry value="1">@Strings.LayoutStacked</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.theme" title="@Strings.SettingTheme">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ThemeOrange</listEntry>
+            <listEntry value="1">@Strings.ThemeIce</listEntry>
+            <listEntry value="2">@Strings.ThemeMeadow</listEntry>
+            <listEntry value="3">@Strings.ThemeDusk</listEntry>
+            <listEntry value="4">@Strings.ThemePaper</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.stackedColours" title="@Strings.SettingStackedColours">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.StackedColoursByRow</listEntry>
+            <listEntry value="1">@Strings.StackedColoursByColumn</listEntry>
+        </settingConfig>
+    </setting>
+
+</settings>

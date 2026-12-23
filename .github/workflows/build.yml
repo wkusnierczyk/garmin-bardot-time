@@ -3,8 +3,8 @@
 # (wkusnierczyk/garmin-matrix-time#41, #102, #109, #135, #257) to this repository's two
 # editions, Lite and Premium (the Makefile's EDITION). Every push to main or a dev-*
 # release branch, and every pull request, runs the checks that need no SDK (the
-# manifests, sideload's device log step, the release check's refusals, the device
-# set's parsing, no tracked build output, the help); compiles both editions for one product per deviceFamily,
+# manifests, the fonts, the settings, sideload's device log step, the release check's refusals, the
+# device set's parsing, no tracked build output, the help); compiles both editions for one product per deviceFamily,
 # and checks that the Premium-only files leave the Lite build unchanged; exports the
 # store bundle of each edition, which builds every product the manifests name; and
 # runs each edition's unit tests in the simulator under a virtual display.
@@ -110,7 +110,8 @@ jobs:
           lfs: true
 
       # Every check the Makefile has that needs no SDK: the two manifests against
-      # each other and their pinned ids, the fonts against what tools/make-fonts.py draws,
+      # each other and their pinned ids, the fonts against what tools/make-fonts.py draws, the
+      # settings' phone screen, defaults and menu against each other,
       # sideload's device log step against stubbed
       # libmtp tools, the release check's refusals and tools/ci-devices.py on made-up
       # trees, no package or build output tracked (*.whl, *.pyc, *.prg, *.iq), and a "## " help line for
@@ -390,6 +391,11 @@ jobs:
       # with, so a manifest it reads (an <iq:application> tag wrapped across lines,
       # say) cannot fail here for want of a second parser. HOME for the device
       # definitions, as in the build job.
+      #
+      # The version and the commit the About page shows are the export's own stamp (STAMP in the
+      # Makefile), looked for after it: AboutTest proves that a stamp reaches a build, this that
+      # export writes one, for this commit and with no -dirty, since nothing before it may
+      # change the tree. release.yml exports the same way.
       - name: Export the store bundle
         shell: bash
         env:
@@ -403,6 +409,12 @@ jobs:
           esac
           version=$(make -s version EDITION="$EDITION")
           ls -l "export/$bundle-$version.iq"
+          stamp=$EDITION/resources-stamp/strings/stamp.xml
+          commit=$(git -c safe.directory="$PWD" rev-parse HEAD | cut -c1-7)
+          grep -qF "\"AppVersion\">$version<" "$stamp" && grep -qF "\"AppCommit\">$commit<" "$stamp" || {
+            echo "::error::make export did not stamp $EDITION with version $version and commit $commit"
+            cat "$stamp" || true
+            exit 1; }
 
   test:
     name: unit tests (${{ matrix.edition }}, ${{ matrix.device }})

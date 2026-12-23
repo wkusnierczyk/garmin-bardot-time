@@ -3,7 +3,7 @@
 #
 #   tools/check-lite-invariant.sh <product>...
 #
-# SDK_BIN and DEV_KEY come from the environment; "make check-lite" passes both, and
+# SDK_BIN, DEV_KEY and APP_COMMIT come from the environment; "make check-lite" passes them, and
 # DEVICES as the product list.
 #
 # For each product, Lite is built twice as a release build: once from this tree, and
@@ -37,6 +37,8 @@ if [ $# -eq 0 ]; then
 fi
 : "${SDK_BIN:?SDK_BIN is not set; run this through \"make check-lite\"}"
 : "${DEV_KEY:?DEV_KEY is not set; run this through \"make check-lite\"}"
+# The commit both builds are stamped with: the copy has no .git to read one from.
+: "${APP_COMMIT:?APP_COMMIT is not set; run this through \"make check-lite\"}"
 
 # Absolute, because the second build runs from the copy, where a relative key path
 # would point somewhere else.
@@ -67,7 +69,7 @@ done
 
 build() {  # <directory> <product> <output>
     make -C "$1" --no-print-directory build EDITION=lite RELEASE=1 DEVICE="$2" \
-         SDK_BIN="$SDK_BIN" DEV_KEY="$key" OUTPUT="$3" > "$3.log" 2>&1 || {
+         SDK_BIN="$SDK_BIN" DEV_KEY="$key" APP_COMMIT="$APP_COMMIT" OUTPUT="$3" > "$3.log" 2>&1 || {
         cat "$3.log"
         echo "FAIL  $2: the Lite build failed in $1" >&2
         exit 1

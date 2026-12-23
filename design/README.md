@@ -4,7 +4,7 @@ Design document for the digits of a watch face. Each digit is built from two ele
 
 ![The ten digits in the Geometric style](images/digits.svg)
 
-Status: design exploration. The digit structure is settled. Style, lean and spacing are explored in the [interactive mock](mock/index.html), and nothing runs on a watch yet.
+Status: design exploration. The digit structure is settled. Style, lean and spacing are explored in the [interactive mock](mock/index.html). The watch face draws five of the [saved designs](#saved-designs), which the wearer chooses among in its [settings](../docs/settings.md).
 
 How the digits are drawn on the watch is weighed in [Rendering](rendering.md): bitmap fonts, or shapes drawn in code.
 
@@ -251,7 +251,7 @@ Designs saved before a setting existed do not have its key. The defaults are `tu
 
 ## Open questions
 
-- **Default lean.** Equal lean at a small angle, or upright.
-- **Watch setting.** The wearer should be able to choose between several styles. Still open are which designs to include, and whether lean is a separate setting.
+- **Default lean.** Decided (#17): Lite has no lean setting, and its designs keep the lean they were saved with. In Premium, equal lean at a small angle, about 10° to the right.
+- **Watch setting.** Decided (#2, #17): Lite offers Geometric, Notation, Rounded Robotic, Roundish upright and Waisted slanted, the default; Premium all 20, with lean as a setting of its own. The colours are a setting apart from the design: a theme goes with any design, so the colours saved with a design are the mock's alone. The settings as built are in [Settings](../docs/settings.md).
 - **Small screens.** The first targets are the fenix 7X (280 x 280 pixels, 64 colours) and the epix 2 Pro 47 mm (416 x 416 pixels). In the simulator, Dry brush Smear's bristles survive at 280 px as broken streaks, and edges are coarse in the fenix's few colours ([Rendering](rendering.md#edges)); how they look on a real MIP screen is still open. The mock only approximates both screens. [Devices](devices.md#small-screens) scales the designs to every candidate screen and gives the device list's side: on the MIP screens (260 and 280 px) and the Venu Sq 2, Roundish upright in one line keeps under 2 px between the dots of 8 (1.5 to 1.9 px), and Rounded Robotic only 2.1 to 2.5 px, so MIP is supported only if Roundish upright is offered stacked only or widened, or the font tool places dots and stems on whole pixels (Rounded Robotic's gap widened gives that design more margin on top of either, nothing more); AMOLED only for 0.1.0 still needs one of those two for the Venu Sq 2, or leaves the Venu Sq 2 and Sq 2 Music out; which designs read well at those sizes stays #2's and #4's question.
 - **Rendering.** Bitmap fonts made from the designs, or drawing the shapes in code. Measured in [Rendering](rendering.md), which recommends fonts drawn from the mock's geometry, one per design and resolution, and weighs the alternatives if lean becomes a setting (Premium only, #17).
