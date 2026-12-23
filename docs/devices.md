@@ -72,7 +72,7 @@ with its heaviest settings, the largest font stacked in columns, in Paper by col
 The pool is the larger of two designs', Notation and Rounded Robotic, whose largest fonts are the biggest. The heap's
 peak is the moment the fonts' metrics are read, a table of up to 13 fonts in Premium; 17.3 KB stay in use after it.
 
-With the settings menu opened over the face, every setting stepped there and About opened, Premium took at most 3,400
+With the settings menu opened over the face, settings stepped there and About opened, Premium took at most 3,400
 instructions (2.8 % of the Forerunner 255's), 27.6 KB of heap (22 %) and the same pool as above.
 
 Lite takes less: at most 16.9 KB of heap, and 19.0 KB (15 %) with its menu. Its instructions and pool were measured
@@ -89,7 +89,9 @@ has to be measured again, on the same products.
   replaced, to draw all ten digits in turn, with an update asked for at once after the last. The pool's figures are
   approximate: they depend on the digits drawn and differ by 1 KB or so from run to run.
 - **The settings** were opened as the watch opens them, by the simulator's *Trigger App Settings*, and driven by
-  its buttons or its touch screen; then back to the face, which had to go on drawing.
+  its buttons, on the first two products, or its touch screen; then back to the face, which had to go on drawing.
+  With the buttons every setting was stepped, on the touch screens the design, the layout, the size and, on the
+  Venu 2S, the theme.
 - **The heap** is the peak the simulator's *View Memory* shows, for the build as it is but for its defaults, the
   heaviest settings, and a line printed when the menu opens. Its KB are 1,024 bytes; the pool's here are 1,000.
 - The face was run too on the same four products at their real limits, with the default settings, the heaviest, and
