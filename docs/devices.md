@@ -29,7 +29,8 @@ the same list, in [`manifest.xml`](../manifest.xml) and `manifest-premium.xml`. 
 
 Every screen has fonts of its own, one for each design ([the digits' fonts](fonts.md)). On every screen, round or
 rectangular, the width bounds the one-line time, and the stacked one has the same digits
-([size](fonts.md#the-size-of-a-digit)).
+([size](fonts.md#the-size-of-a-digit)). Premium's [largest stacked digits](fonts.md#premiums-largest-digits) have
+more fonts for every screen.
 
 ## What is left out
 
@@ -43,7 +44,7 @@ rectangular, the width bounds the one-line time, and the stacked one has the sam
 
 1. Check it against the policy above, and download its definition in the SDK manager.
 2. Add it to `manifest.xml`, and copy the line to `manifest-premium.xml` (`make check-manifests`).
-3. If its screen is new, add a line to `SCREENS` in `tools/make-fonts.py` and run `make fonts`
+3. If its screen is new, add a line to `SCREENS` in `tools/make-fonts.py` and one to `premium.jungle`, and run `make fonts`
    ([Adding a resolution](fonts.md#adding-a-resolution-or-a-design)).
 4. Run `make icons`: it maps the product to its icon, and adds the size if it is new.
 5. If its limits are lower than those of the products run below, run the face on it before listing it.
@@ -58,20 +59,24 @@ the product's own. The face must run within 75 % of them on the weakest products
 Forerunner 255, whose watchdog allows half the instructions of every other product; a MIP watch with a
 graphics pool of 1 MiB, the smallest; and watches on Connect IQ 5.0.0, the oldest.
 
-It does, far under each limit, alike with the default settings (Waisted slanted in one line) and with the largest
-font (Notation, here stacked in Paper by column). The pool is the larger of the two, Notation's, and approximate; the rest is the same:
+It does, far under each limit, in both editions. Premium is the heavier: it has more settings, and larger fonts. Here
+with its heaviest settings, the largest font stacked in columns, in Paper by column:
 
 | Product | Why | Instructions in a call, at most | Heap at its peak | Smallest graphics pool it runs in |
 |:--|:--|:--|:--|:--|
-| `fr255` | half the watchdog | 700 of 120,000 (0.6 %) | 17.2 of 123.8 KB (14 %) | about 3 KB of 1,049 (0.3 %) |
-| `fenix7x` | MIP, 1 MiB pool | 700 of 240,000 (0.3 %) | 17.3 of 123.8 KB (14 %) | about 10 KB of 1,049 (1 %) |
-| `venusq2` | 5.0.0, rectangular | 700 of 240,000 (0.3 %) | 17.3 of 123.8 KB (14 %) | about 4 KB of 2,097 (0.2 %) |
-| `venu2s` | 5.0.0, round | 700 of 240,000 (0.3 %) | 17.3 of 123.8 KB (14 %) | about 20 KB of 2,097 (1 %) |
+| `fr255` | half the watchdog | 600 of 120,000 (0.5 %) | 24.1 of 123.8 KB (19 %) | about 4 KB of 1,049 (0.4 %) |
+| `fenix7x` | MIP, 1 MiB pool | 600 of 240,000 (0.3 %) | 24.1 of 123.8 KB (19 %) | about 21 KB of 1,049 (2 %) |
+| `venusq2` | 5.0.0, rectangular | 600 of 240,000 (0.3 %) | 24.7 of 123.8 KB (20 %) | about 7 KB of 2,097 (0.3 %) |
+| `venu2s` | 5.0.0, round | 600 of 240,000 (0.3 %) | 22.9 of 123.8 KB (18 %) | about 30 KB of 2,097 (1.4 %) |
 
-With the settings menu opened over the face, settings stepped there and About opened, it took at most 2,000
-instructions, 19.8 KB of heap (16 %) and 41 KB of pool. That was measured with the larger fonts the stacked layout had
-before [#21](https://github.com/wkusnierczyk/garmin-bardot-time/issues/21), and not again since: the menu is the same,
-and the face needs less.
+The pool is the larger of two designs', Notation and Rounded Robotic, whose largest fonts are the biggest. The heap's
+peak is the moment the fonts' metrics are read, a table of up to 13 fonts in Premium; 17.3 KB stay in use after it.
+
+With the settings menu opened over the face, every setting stepped there and About opened, Premium took at most 3,400
+instructions (2.8 % of the Forerunner 255's), 27.6 KB of heap (22 %) and the same pool as above.
+
+Lite takes less: at most 16.9 KB of heap, and 19.0 KB (15 %) with its menu. Its instructions and pool were measured
+before Premium had settings of its own, and are at most 700 and 20 KB for the face; it draws as it did then.
 
 Always-on is not there yet ([#9](https://github.com/wkusnierczyk/garmin-bardot-time/issues/9)): what it adds
 has to be measured again, on the same products.
@@ -79,28 +84,29 @@ has to be measured again, on the same products.
 **How it was measured** (2026-12-23, in the simulator of SDK 9.3.1):
 
 - **Instructions and pool.** The product's limit was lowered in the simulator's device definition, step by step,
-  until the face stopped: to 100 instructions for the face, 500 with the settings, and 1,000 bytes for the pool.
+  until the face stopped: to 100 instructions, and 1,000 bytes for the pool.
   The figure is the lowest limit it ran in, its start and 30 updates included. The build measured had the time
   replaced, to draw all ten digits in turn, with an update asked for at once after the last. The pool's figures are
   approximate: they depend on the digits drawn and differ by 1 KB or so from run to run.
 - **The settings** were opened as the watch opens them, by the simulator's *Trigger App Settings*, and driven by
   its buttons or its touch screen; then back to the face, which had to go on drawing.
-- **The heap** is the peak the simulator's *View Memory* shows, for the build as it is. Its KB are 1,024 bytes;
-  the pool's here are 1,000. It is from before #21 too; the memory in use after 30 updates is the same, to the byte,
-  before and after it.
-- The face was run too on the same four products at their real limits, with both settings, and passed.
+- **The heap** is the peak the simulator's *View Memory* shows, for the build as it is but for its defaults, the
+  heaviest settings, and a line printed when the menu opens. Its KB are 1,024 bytes; the pool's here are 1,000.
+- The face was run too on the same four products at their real limits, with the default settings, the heaviest, and
+  the menu, and passed.
 
-**One font is held at a time.** When the design changes, the old font is gone once the new one is loaded (a weak
-reference to it is dead); the layout changes no font. The simulator's pool lets the old one go a little later: with
-the build changed to load another design at every update, one right after the other, the fēnix 7X needs about 20 KB of
-pool, two fonts' worth, the Venu 2S about 35 KB, and the heap grows by 40 bytes.
+**One font is held at a time.** When a setting asks for another, the old one is gone once the new one is loaded, which
+Premium's `StackedTest` checks at every change. The simulator's pool lets the old one go a little later: with
+the build changed to load another design's largest font at every update, one right after the other, the fēnix 7X needs
+about 38 KB of pool, two fonts' worth, the Venu 2S about 54 KB, the Venu Sq 2 8 KB, and a call takes 1,000 instructions.
 
 **What the simulator cannot show:**
 
 - **How a watch keeps a font in its graphics pool.** The simulator seems to load only the digits it draws, and
   to drop them when the pool is short, so the pool above is the least the face runs in, not what it takes.
-  Were a watch to keep the whole font at 4 bytes a pixel, the largest would take 12 % of the pool, on the
-  416 px products with 2 MiB (11 % on the fēnix 7X).
+  Were a watch to keep the whole font at 4 bytes a pixel, Lite's largest would take 12 % of the pool, on the
+  416 px products with 2 MiB (11 % on the fēnix 7X), and Premium's 23 %, there and on the Venu Sq 2 (21 % on the
+  fēnix 7X).
 - **Two products' pool**: the definitions of `fenix7pronowifi` and `fenix7xpronowifi` give none.
 - **How long an update takes**, and what it costs the battery: the simulator runs at the computer's speed.
 - **How the face looks** on a real 64-colour MIP screen.

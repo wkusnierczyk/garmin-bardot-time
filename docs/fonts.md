@@ -135,7 +135,7 @@ and the right dots, and the middle ones line up in both rows; the dots of 0 and 
 - a 0 or an 8 that would fall between two pixels goes to the nearest, a half to the left;
 - the rows are 2 digit gaps apart, as on the centre line.
 
-What holds the rules:
+### What holds the rules
 
 - `make check`: the fonts redrawn and compared; the figures of the two reference screens, 416 and 280 px, as
   they were decided on a mock-up; on every screen and at every time, the gaps in one line; the boxes they are measured
@@ -148,7 +148,6 @@ What holds the rules:
 - `LayoutTest`, on the product's own screen, for every design at each of the 1,440 times: the whole time on the
   screen in both layouts, measured on the ink; equal gaps in one line, and 1.5 of them between the hours and
   the minutes; both stacked rows on the common line, and their box centred; and no pair of digits touching.
-
 - `StackedTest`, in Premium, the same check of the 1,440 times in both alignments and both sizes, and of the
   columns' symmetry and gap, on the product's own screen.
 
