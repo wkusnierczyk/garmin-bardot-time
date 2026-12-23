@@ -167,11 +167,10 @@ ok(not missing, "every name and label must be a string, once", f"{missing}")
 
 others = []
 for path in (p for d in ('resources*', 'lite', 'premium') for p in glob.glob(f'{d}/**/*.xml', recursive=True)):
-    with open(path, encoding='utf-8') as f:
-        text = f.read()
-    named = path != 'resources/strings/strings.xml' and set(re.findall(r'<string\s[^>]*?\bid="(\w+)"', text)) & set(used)
-    if named or (re.search(r'<(property|setting)\s', text)
-                 and path not in ('resources/properties/properties.xml', 'resources/settings/settings.xml')):
+    if path in ('resources/properties/properties.xml', 'resources/settings/settings.xml', 'resources/strings/strings.xml'):
+        continue
+    if any(e.tag in ('property', 'setting') or (e.tag == 'string' and (e.get('id') or '').strip() in used)
+           for e in ET.parse(path).getroot().iter()):
         others.append(path)
 ok(not others, "the two editions must share the settings: no other file may declare any, or name one or its values", f"{others}")
 

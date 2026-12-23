@@ -192,12 +192,27 @@ class CheckSettings(unittest.TestCase):
         self.change(STRINGS, r'(<string id="ThemeDusk">)[^<]*', r'\1')
         self.refused('must be a string')
 
-    def test_a_name_of_one_edition(self):
+    def premium_strings(self, text):
         path = os.path.join(self.tree, 'premium/resources-base/strings')
         os.makedirs(path)
         with open(os.path.join(path, 'strings.xml'), 'w', encoding='utf-8') as handle:
-            handle.write('<resources><string id="ThemeIce">Frost</string></resources>')
+            handle.write(f'<resources>{text}</resources>')
+
+    def test_a_name_of_one_edition(self):
+        self.premium_strings('<string id="ThemeIce">Frost</string>')
         self.refused('no other file may declare any')
+
+    def test_a_name_of_one_edition_in_single_quotes(self):
+        self.premium_strings("<string id='ThemeIce'>Frost</string>")
+        self.refused('no other file may declare any')
+
+    def test_a_name_of_one_edition_with_spaces_around_the_sign(self):
+        self.premium_strings('<string id = "ThemeIce" >Frost</string>')
+        self.refused('no other file may declare any')
+
+    def test_an_edition_s_own_strings_pass(self):
+        self.premium_strings('<!-- <string id="ThemeIce">Frost</string> --><string id=\'AppName\'>BarDot Time Premium</string>')
+        self.assertEqual(self.run_check().returncode, 0)
 
     def test_a_missing_string(self):
         self.change(STRINGS, r'    <string id="ThemeDusk">.*?</string>\n', '')
