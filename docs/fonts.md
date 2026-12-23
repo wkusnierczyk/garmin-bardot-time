@@ -317,9 +317,10 @@ A build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 11 KB 
   - for an AMOLED screen, the lines that give it always-on's pictures: `resources-always-on` in `monkey.jungle`,
     `premium/resources-always-on` in `premium.jungle`, and for a rectangular one
     `premium/resources-always-on-rectangle` there too;
+  - in `dev.jungle`, the same lines as in `premium.jungle` (`make check-manifests` compares them);
   - for a MIP screen, the line in `monkey.jungle` that leaves out the code annotated `(:amoled)`.
 
-  `make check-always-on` checks these last two, and counts the pixels always-on lights on the new screen. A product whose
+  `make check-always-on` checks the pictures and what is left out, and counts the pixels always-on lights on the new screen. A product whose
   screen is missing fails to build, for want of its fonts. CI then builds and tests a product with the new screen
   by itself ([CI](development.md#ci)). To drop a screen, take its line out and run `make fonts`, which
   removes its fonts.

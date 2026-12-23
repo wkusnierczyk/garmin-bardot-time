@@ -45,7 +45,7 @@ Install [Git LFS](https://git-lfs.com/) before cloning (`brew install git-lfs`, 
 ```bash
 git clone https://github.com/wkusnierczyk/garmin-bardot-time.git
 cd garmin-bardot-time
-make build                    # BarDotTime.prg, Lite, for the epix Pro (Gen 2) 47 mm
+make build                    # BarDotTimeDev.prg, the development build, for the epix Pro (Gen 2) 47 mm
 make run                      # ... and into the simulator
 make test                     # the unit tests, in the simulator
 make check                    # the consistency checks, which need no SDK (but see below)
@@ -53,11 +53,13 @@ make fonts                    # the digits' fonts, drawn again from design/geome
 make always-on                # the pictures always-on lays over the digits
 make icons                    # the launcher icons, in every size the watches ask for
 make sideload                 # onto the watch connected over USB
-make build EDITION=premium    # the same for Premium
+make build EDITION=lite       # a store edition, by name: lite or premium
 make help                     # every target and variable
 ```
 
 `make check` also needs Python with Pillow 11.3.0 and [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1, for the fonts, always-on and the launcher icons ([how to install them](docs/development.md#what-you-need)).
+
+The [development build](docs/development.md#the-development-build), *BarDot Dev* on the watch, is for trying the face: both editions in one app, with a switch between them, and pages that show what the face costs. It is never released.
 
 The details are in [`docs/development.md`](docs/development.md), the fonts' in [`docs/fonts.md`](docs/fonts.md), and how a setting is added in [Settings in the code](docs/development.md#settings-in-the-code).
 
@@ -67,7 +69,7 @@ Work is tracked in [issues](https://github.com/wkusnierczyk/garmin-bardot-time/i
 
 - **Milestones.** `Lite X.Y.Z` holds what that release ships. `Lite` and `Premium` hold what is wanted but not yet scheduled.
 - **Labels.** Each issue has a type, `category:`, `urgency:`, `importance:`, `edition:` and `progress:`. `release:X.Y.Z` marks the work for a release.
-- **CI.** Every push to `main` or a `dev-*` branch, and every pull request, runs the consistency checks; each is also built and unit-tested on one watch per screen, and exported for every watch, for both editions, except a pull request from a fork or one that changes only documentation (under `design/` or `docs/`, or a `*.md` at the top), which runs the checks alone ([details](docs/development.md#ci)).
+- **CI.** Every push to `main` or a `dev-*` branch, and every pull request, runs the consistency checks; each is also built and unit-tested on one watch per screen, and exported for every watch, for both editions (the development build is built for each screen, and tested on two watches), except a pull request from a fork or one that changes only documentation (under `design/` or `docs/`, or a `*.md` at the top), which runs the checks alone ([details](docs/development.md#ci)).
 - **Releases.** A `vX.Y.Z` tag is a release of the repository, recorded in the [changelog](CHANGELOG.md), and its signed store bundle is attached to a draft GitHub release ([details](docs/development.md#releases)). The first is [0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3).
 
 ## Licence
