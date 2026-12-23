@@ -17,11 +17,14 @@ DESIGNS and its export.
 How a font is drawn:
 
 1. The scale, in pixels per design unit, is the mock's for the layout (its face() function):
-   in one line min(0.88 / (2 * pair + 2 * s + 8), 0.5 / 92) of the screen's side, stacked
-   min(0.68 / pair, 0.33 / 92), where pair is two digit slots and the gap s between them. So a
-   digit is as large as the mock and design/devices.md show it, unless step 4 makes it smaller.
+   in one line min(0.88 / (2 * pair + 2 * s + 8) of the width, 0.5 / 92 of the height), stacked
+   min(0.68 / pair of the width, 0.33 / 92 of the height), where pair is two digit slots and the
+   gap s between them. So a digit is as large as the mock and design/devices.md show it, unless
+   step 4 makes it smaller. The stacked 0.68 is there for the circle, which cuts the rows'
+   corners; a rectangle has none to cut, so there a row may be as wide as the one-line time, 0.88
+   (SHARES): the width bounds the one-line time, and the height the stacked one.
    That sizes by the widest digit; a variable-width design ('space' 'var') is sized instead by
-   its widest actual time over the 1,440, with step 3's gap, to the same share of the side (size).
+   its widest actual time over the 1,440, with step 3's gap, to the same share of the width (size).
 2. Whole pixels (design/devices.md, Small screens, (c)): every dot of a design gets one size in
    whole pixels, every stem one width, and each is moved and scaled a fraction of a pixel so that
    its box starts and ends on pixel edges; dots of a row share their row's pixels. Where the
@@ -33,8 +36,8 @@ How a font is drawn:
    outlines at the dot's centre row (a waisted stem's narrowing counts). Compared in whole pixels,
    the white rounded up and the separation down; every mode checks it unrounded too. The gap between advances
    is the design's s, widened a pixel at a time until that holds; the stacked rows stay s apart.
-4. Fit: if the widened time leaves the round screen at some time of day (as LayoutTest checks it),
-   the font is drawn a hundredth smaller, again, until every time fits.
+4. Fit: if the widened time leaves the screen at some time of day (the circle, or a rectangle's
+   edges, as LayoutTest checks it), the font is drawn a hundredth smaller, again, until every time fits.
 5. Coverage: each digit is sampled at SUPERSAMPLE times its size, a sample counting where its
    centre is inside the outline (even-odd within a part, parts united), and averaged down to
    greys. The coverage is the brightness, not the alpha: monkeyc ignores a PNG's alpha.
@@ -66,16 +69,26 @@ from PIL import Image
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 GEOMETRY = os.path.join(ROOT, 'design', 'geometry.json')
 # The screens fonts are drawn for, as Connect IQ's device families name them: shape, width,
-# height. Every manifest product's screen must be here, or its build fails for want of the fonts.
-#
-# Round screens only, for now: fits() and place() take a round screen whose side is min(W, H),
-# and LayoutTest checks the circle. A rectangular screen needs the rectangular layout (#5) first,
-# with a fit check of its own here and in LayoutTest.
+# height. Every manifest product's screen must be here, or its build fails for want of the fonts
+# (docs/devices.md lists the products of each).
 SCREENS = (
-    ('round', 280, 280),    # fenix7x
-    ('round', 416, 416),    # epix2pro47mm
+    ('round', 260, 260),
+    ('round', 280, 280),
+    ('round', 360, 360),
+    ('round', 390, 390),
+    ('round', 416, 416),
+    ('round', 454, 454),
+    ('round', 466, 466),
+    ('rectangle', 320, 360),
+    ('rectangle', 448, 486),
 )
 LAYOUTS = ('Line', 'Stacked')
+# How much of the screen the time may take, per shape and layout: (of the width, the four digits
+# in one line or the wider row stacked; of the height, one digit). The round ones are the mock's.
+SHARES = {
+    'round': {'Line': (0.88, 0.5), 'Stacked': (0.68, 0.33)},
+    'rectangle': {'Line': (0.88, 0.5), 'Stacked': (0.88, 0.33)},
+}
 SUPERSAMPLE = 16
 # The gap between digits is at least this many times the widest white inside a digit, so that
 # digits read apart (issue #4; design/README.md, Reading and ambiguity).
@@ -96,14 +109,16 @@ def font_id(slug, layout):
 
 # ------------------------------------------------------------------ geometry
 
-def scale(settings, layout, side):
-    """Pixels per design unit: the mock's sizing for the layout (design/mock/index.html, face())."""
+def scale(settings, layout, screen):
+    """Pixels per design unit: the mock's sizing for the layout (design/mock/index.html, face()),
+    with the screen's width and height taken apart, and SHARES' shares of them."""
+    shape, width, height = screen
+    across, tall = SHARES[shape][layout]
     hh = 92
     slot = settings['w'] + 2 * settings['g'] + 2 * settings['d']
     pair = 2 * slot + settings['s']
-    if layout == 'Stacked':
-        return min(0.68 / pair, 0.33 / hh) * side
-    return min(0.88 / (2 * pair + settings['s'] * 2 + 8), 0.5 / hh) * side
+    units = pair if layout == 'Stacked' else 2 * pair + settings['s'] * 2 + 8
+    return min(across / units * width, tall / hh * height)
 
 
 def box(polygons):
@@ -308,19 +323,20 @@ def measure(design, k):
     return hinted, digits, metrics, (inside, apart(gap, inks))
 
 
-def place(layout, side, m, digits):
+def place(layout, screen, m, digits):
     """source/utils/Layout.mc's place, repeated: the top left of each of the four digits.
     Monkey C's integer division truncates; every operand here is positive, so floor."""
+    _, across, down = screen
     height, gap, rows = m[0], m[1], m[2]
     w = [m[ADVANCES + d] for d in digits]
     if layout == 'Stacked':
-        top = (side - (2 * height + rows)) // 2
+        top = (down - (2 * height + rows)) // 2
         bottom = top + height + rows
-        hours = (side - (w[0] + gap + w[1])) // 2
-        minutes = (side - (w[2] + gap + w[3])) // 2
+        hours = (across - (w[0] + gap + w[1])) // 2
+        minutes = (across - (w[2] + gap + w[3])) // 2
         return [(hours, top), (hours + w[0] + gap, top), (minutes, bottom), (minutes + w[2] + gap, bottom)]
-    x = (side - (sum(w) + 3 * gap)) // 2
-    y = (side - height) // 2
+    x = (across - (sum(w) + 3 * gap)) // 2
+    y = (down - height) // 2
     out = []
     for width in w:
         out.append((x, y))
@@ -328,19 +344,21 @@ def place(layout, side, m, digits):
     return out
 
 
-def fits(layout, side, m):
-    """Whether every time of day is on a ROUND screen of `side` (no rectangle yet: SCREENS), as
-    LayoutTest checks it: each
-    digit's advance, its height and one pixel more, all four corners within the circle."""
-    for hour in range(24):
-        for minute in range(60):
-            digits = (hour // 10, hour % 10, minute // 10, minute % 10)
-            for (x, y), d in zip(place(layout, side, m, digits), digits):
-                for cx in (2 * x - side, 2 * (x + m[ADVANCES + d]) - side):
-                    for cy in (2 * y - side, 2 * (y + m[0] + 1) - side):
-                        if cx * cx + cy * cy > side * side:
-                            return False
-    return True
+def on_screen(screen, x0, y0, x1, y1):
+    """source/utils/Layout.mc's onScreen, repeated: whether the box, pixel edges, is on the
+    screen: a round one's circle holds all four corners, a rectangle's edges the box."""
+    shape, width, height = screen
+    if shape == 'rectangle':
+        return x0 >= 0 and y0 >= 0 and x1 <= width and y1 <= height
+    return all((2 * x - width) ** 2 + (2 * y - width) ** 2 <= width * width for x in (x0, x1) for y in (y0, y1))
+
+
+def fits(layout, screen, m):
+    """Whether every time of day is on the screen, as LayoutTest checks it: each digit's advance,
+    its height and one pixel more."""
+    return all(on_screen(screen, x, y, x + m[ADVANCES + d], y + m[0] + 1)
+               for digits in TIMES
+               for (x, y), d in zip(place(layout, screen, m, digits), digits))
 
 
 TIMES = [(h // 10, h % 10, m // 10, m % 10) for h in range(24) for m in range(60)]
@@ -355,36 +373,37 @@ def widest(layout, m):
     return max(sum(adv(d) for d in t) for t in TIMES) + 3 * m[1]
 
 
-def size(design, layout, side):
+def size(design, layout, screen):
     """The scale a font starts from. A monotype design's is the mock's (scale). A variable-width
     design's digits are narrower than the slot the mock sizes by, so it is sized by its widest
-    actual time instead, with the gap the spacing rule gives, to the mock's share of the screen:
-    0.88 of the side in one line, 0.68 stacked, and no taller than the mock's height limit.
+    actual time instead, with the gap the spacing rule gives, to the same share of the width, and
+    no taller than the same share of the height (SHARES).
     A few rounds, since the gap and the advances are whole pixels at each scale."""
-    k = scale(design['settings'], layout, side)
+    k = scale(design['settings'], layout, screen)
     if design['settings']['space'] != 'var':
         return k
-    share, tallest = (0.68, 0.33) if layout == 'Stacked' else (0.88, 0.5)
+    shape, width, height = screen
+    across, tall = SHARES[shape][layout]
     for _ in range(4):
         _, _, metrics, _ = measure(design, k)
-        k = min(k * share * side / widest(layout, metrics), tallest * side / 92)
+        k = min(k * across * width / widest(layout, metrics), tall * height / 92)
     return k
 
 
-def draw_font(design, layout, side):
+def draw_font(design, layout, screen):
     """One font: (glyphs [(coverage, xoffset, advance)], metrics, the white between dot rows, how
     much smaller than its starting size it is drawn, and the unrounded (inside, apart)).
 
-    At its starting size (size) unless a widened gap puts some time off the round screen; then a
+    At its starting size (size) unless a widened gap puts some time off the screen; then a
     hundredth smaller at a time until every time fits."""
-    k0 = size(design, layout, side)
+    k0 = size(design, layout, screen)
     for step in range(50):
         k = k0 * (1 - step / 100)
         hinted, digits, metrics, measured = measure(design, k)
-        if fits(layout, side, metrics):
+        if fits(layout, screen, metrics):
             break
     else:
-        sys.exit(f"{design['name']} {layout} at {side}: no scale down to half its size fits the screen")
+        sys.exit(f"{design['name']} {layout} on {directory(screen)}: no scale down to half its size fits the screen")
     glyphs = [(coverage(placed, advance, metrics[0]), 0, advance) for placed, advance in digits]
     return glyphs, metrics, hinted.row_gap, step, measured
 
@@ -409,7 +428,7 @@ def typeset(name, glyphs, height):
     return {f'{name}.fnt': text, f'{name}.png': sheet}
 
 
-def fonts(geometry, side):
+def fonts(geometry, screen):
     """Everything one screen's fonts/ directory holds: {file name: text or image}, and a report."""
     files = {}
     metrics = {}
@@ -417,10 +436,10 @@ def fonts(geometry, side):
     for slug, design in geometry['designs'].items():
         for layout in LAYOUTS:
             name = font_id(slug, layout)
-            glyphs, m, row_gap, smaller, (inside, ink) = draw_font(design, layout, side)
+            glyphs, m, row_gap, smaller, (inside, ink) = draw_font(design, layout, screen)
             # The spacing rule, on the unrounded measures: in every mode, --check included.
             if ink + 1e-9 < GAP_RATIO * inside:
-                sys.exit(f'{name} at {side}: digits {ink:.3f} px apart, under {GAP_RATIO} times the'
+                sys.exit(f'{name} on {directory(screen)}: digits {ink:.3f} px apart, under {GAP_RATIO} times the'
                          f' {inside:.3f} px inside one')
             files.update(typeset(name, glyphs, m[0]))
             metrics[name] = m
@@ -492,8 +511,7 @@ def main(arguments):
                  + ', '.join(changed) + '.\nRun make fonts-geometry, then make fonts.')
     wrong = 0
     for screen in SCREENS:
-        _, width, height = screen
-        files, report = fonts(geometry, min(width, height))
+        files, report = fonts(geometry, screen)
         if arguments == ['--report']:
             print(directory(screen))
             print('\n'.join('  ' + line for line in report))

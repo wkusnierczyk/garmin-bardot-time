@@ -27,6 +27,29 @@ class LayoutTest {
         return true;
     }
 
+    // A rectangle's width and height are taken apart: the same digits, on the Venu Sq 2's screen.
+    (:test)
+    static function onARectangleTheTimeIsCentredInWidthAndHeight(logger as Test.Logger) as Boolean {
+        var at = Layout.place(Layout.LINE, 320, 360, METRICS, [1, 2, 3, 0], new [8] as Array<Number>);
+        assertPlaces(at, [101, 160, 119, 160, 159, 160, 199, 160]);
+        at = Layout.place(Layout.STACKED, 320, 360, METRICS, [1, 2, 0, 0], new [8] as Array<Number>);
+        assertPlaces(at, [136, 137, 154, 137, 135, 183, 165, 183]);
+        return true;
+    }
+
+    // A corner of the rectangle is on it, and off a round screen of the same size.
+    (:test)
+    static function aBoxIsOnARectangleUpToItsEdges(logger as Test.Logger) as Boolean {
+        Test.assert(Layout.onScreen(false, 0, 0, 320, 360, 320, 360));
+        Test.assert(!Layout.onScreen(false, -1, 0, 320, 360, 320, 360));
+        Test.assert(!Layout.onScreen(false, 0, -1, 320, 360, 320, 360));
+        Test.assert(!Layout.onScreen(false, 0, 0, 321, 360, 320, 360));
+        Test.assert(!Layout.onScreen(false, 0, 0, 320, 361, 320, 360));
+        Test.assert(Layout.onScreen(false, 0, 0, 40, 40, 400, 400));
+        Test.assert(!Layout.onScreen(true, 0, 0, 40, 40, 400, 400));
+        return true;
+    }
+
     (:test)
     static function aBoxIsInsideTheCircleOnlyWithAllItsCorners(logger as Test.Logger) as Boolean {
         Test.assert(Layout.insideCircle(100, 100, 300, 300, 400));
@@ -40,9 +63,8 @@ class LayoutTest {
 
     // Every design and layout, on this product's screen: for each of the 1,440 times, every
     // digit's box -- its advance, which holds all its ink, and its height and the
-    // pixel the simulator draws a glyph lower -- is on the screen. Round
-    // screens are checked against the circle; a rectangle against its edges, though no
-    // rectangular screen has fonts yet (tools/make-fonts.py, SCREENS).
+    // pixel the simulator draws a glyph lower -- is on the screen: a round one's circle, or a
+    // rectangle's edges.
     (:test)
     static function theWholeTimeIsOnTheScreenAtEveryTime(logger as Test.Logger) as Boolean {
         var settings = System.getDeviceSettings();
@@ -63,10 +85,7 @@ class LayoutTest {
                             var y0 = at[2 * i + 1];
                             var x1 = at[2 * i] + Layout.advance(m, digits[i]);
                             var y1 = y0 + m[Layout.HEIGHT] + 1;
-                            var on = round
-                                ? Layout.insideCircle(x0, y0, x1, y1, width)
-                                : (x0 >= 0 && y0 >= 0 && x1 <= width && y1 <= height);
-                            if (!on) {
+                            if (!Layout.onScreen(round, x0, y0, x1, y1, width, height)) {
                                 Test.assertMessage(false, name + ": digit " + i + " of "
                                     + hour + ":" + minute + " is off the screen at " + at);
                             }
