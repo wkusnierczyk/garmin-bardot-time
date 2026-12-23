@@ -60,6 +60,8 @@ design has no digit gap in DESIGNS.
 
 Fonts under any other resources-<qualifier>/ are refused: a build picks them by the directory's
 name, so those of a screen no longer in SCREENS would still ship. Drawing removes this tool's own.
+So is a font, or a FontMetrics, anywhere else in a resource directory of either edition, resources/
+among them: a build takes every XML file there, whatever its directory, and Lite would carry it.
 
 design/geometry.json records the SHA-256 of the files it was exported from; every mode stops if
 one has changed since, since the fonts would then be drawn from a stale export.
@@ -80,6 +82,7 @@ import math
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 from PIL import Image
 
@@ -619,6 +622,34 @@ def obsolete():
             and set(os.listdir(h)) - {'.DS_Store'}]
 
 
+def misplaced():
+    """Every font file, and every XML file that declares a font or FontMetrics, in a resource directory
+    of either edition but outside the directories this tool writes (which main compares file by file)
+    and the obsolete ones: [(path, why)]."""
+    ours = [os.path.join(ROOT, edition, directory(screen), 'fonts') for edition in EDITIONS for screen in SCREENS]
+    ours += obsolete()
+    out = []
+    for edition in EDITIONS + ('lite',):
+        for root in sorted(glob.glob(os.path.join(ROOT, edition, 'resources*'))):
+            for home, directories, files in os.walk(root):
+                directories[:] = sorted(d for d in directories if os.path.join(home, d) not in ours)
+                for name in sorted(files):
+                    path = os.path.join(home, name)
+                    kind = os.path.splitext(name)[1].lower()
+                    if kind in ('.fnt', '.ttf', '.otf'):
+                        out.append((path, 'is a font'))
+                    elif kind == '.xml':
+                        try:
+                            elements = list(ET.parse(path).getroot().iter())
+                        except ET.ParseError:
+                            out.append((path, 'cannot be read as XML'))
+                            continue
+                        if any(e.tag == 'font' or e.tag == 'jsonData' and (e.get('id') or '').strip() == 'FontMetrics'
+                               for e in elements):
+                            out.append((path, 'declares a font or FontMetrics'))
+    return out
+
+
 def remove_obsolete(home):
     """Remove what this tool drew into an obsolete directory: the files its fonts.xml names, if that
     carries the tool's note, and nothing else. The number removed; the directory goes if that
@@ -725,6 +756,10 @@ def main(arguments):
             print(f"  FAIL  {name} is no screen's in SCREENS, but a build could pick its fonts"
                   + ('' if check else f'; not drawn by this tool, so remove by hand: {", ".join(left)}'))
             wrong += 1
+    for path, why in misplaced() if arguments != ['--report'] else []:
+        print(f"  FAIL  {os.path.relpath(path, ROOT)} {why}, and a build could take it: only the fonts directories"
+              " of the screens in SCREENS may have any; remove it by hand")
+        wrong += 1
     if wrong:
         sys.exit(f"\n{wrong} PROBLEM(S)" + (": run make fonts\n" if check else "\n"))
 

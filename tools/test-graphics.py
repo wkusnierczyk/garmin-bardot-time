@@ -126,6 +126,40 @@ class Fonts(Tree):
             self.assertIn(f'FAIL  {qualifier}/fonts', out)
             shutil.rmtree(os.path.dirname(home))
 
+    def test_fonts_anywhere_else_in_a_resource_directory_are_refused(self):
+        # A build takes every XML file of its resource directories, whatever its name and its directory.
+        for left in (self.left, self.premium_left):
+            shutil.rmtree(left)
+        font = '<resources><fonts><font id="GeometricLargest" filename="G.fnt"/></fonts></resources>'
+        metrics = '<resources><jsonData id="FontMetrics" filename="m.json"/></resources>'
+        for path, text in (('resources/fonts/fonts.xml', font), ('resources/fonts/G.fnt', ''),
+                           ('resources/drawables/more.xml', font), ('resources/more.xml', metrics),
+                           ('resources-round-260x260/more/fonts.xml', font), ('lite/resources-stamp/fonts.xml', font),
+                           ('premium/resources-base/more.xml', metrics), ('premium/resources/fonts/Mine.ttf', ''),
+                           ('resources/broken.xml', '<resources>')):
+            with self.subTest(path=path):
+                full = os.path.join(self.root, path)
+                os.makedirs(os.path.dirname(full), exist_ok=True)
+                with open(full, 'w', encoding='utf-8') as f:
+                    f.write(text)
+                self.assertEqual([p for p, _ in self.tool.misplaced()], [full])
+                if path == 'resources/fonts/fonts.xml':     # each run draws the fonts, so one path stands for all
+                    for run in (self.check, self.write):
+                        code, out = run()
+                        self.assertIn('1 PROBLEM', code)
+                        self.assertIn(f'FAIL  {path} ', out)
+                        self.assertTrue(os.path.exists(full), 'left for its owner to remove')
+                os.remove(full)
+        self.assertEqual(self.tool.misplaced(), [])
+
+    def test_other_resources_pass(self):
+        for left in (self.left, self.premium_left):
+            shutil.rmtree(left)
+        os.makedirs(os.path.join(self.root, 'resources', 'strings'))
+        with open(os.path.join(self.root, 'resources', 'strings', 'strings.xml'), 'w', encoding='utf-8') as f:
+            f.write('<resources><!-- <font id="G"/> --><string id="A">B</string><jsonData id="C" filename="c.json"/></resources>')
+        self.assertEqual(self.tool.misplaced(), [])
+
     def test_drawing_again_removes_them(self):
         code, out = self.write()
         self.assertIsNone(code)

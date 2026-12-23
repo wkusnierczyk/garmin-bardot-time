@@ -215,6 +215,26 @@ class CheckSettings(unittest.TestCase):
         self.premium_strings("<string id='ThemeIce'>Frost</string>")
         self.refused('must be a string, once')
 
+    def test_an_empty_string_over_a_shared_one(self):
+        for string in ('<string id="ThemeIce"/>', '<string id="ThemeIce"> </string>', '<string id=" ThemeIce "/>',
+                       '<strings><string id="ThemeIce"/></strings>'):
+            with self.subTest(string=string):
+                self.setUp()
+                self.premium_strings(string)
+                self.refused("['ThemeIce']", 'must be a string, once')
+
+    def test_an_empty_string_over_one_of_no_setting(self):
+        self.premium_strings('<string id="AboutTitle"/>')
+        self.refused("no other string may be empty either: ['AboutTitle']")
+
+    def test_a_name_of_one_edition_in_a_group(self):
+        self.premium_strings('<strings><string id="ThemeIce">Frost</string></strings>')
+        self.refused('must be a string, once')
+
+    def test_a_premium_string_in_another_file_of_lite_s(self):
+        self.write('resources-round-416x416/strings.xml', '<resources><string id="StackedSizeHuge">Huge</string></resources>')
+        self.refused("Lite must have none of Premium's settings")
+
     def test_a_name_of_one_edition_in_another_file(self):
         self.write(PREMIUM + 'strings/more.xml', '<resources><string id = "ThemeIce" >Frost</string></resources>')
         self.refused('no other file may declare any')

@@ -194,10 +194,15 @@ def check(edition):
         ok(got[1:] == expected[1:], f"{expected[0]}: the phone's name and values must be the watch's, in order",
            f"{got[1:]}, not {expected[1:]}")
 
-    strings = [s.get('id') for s in merged(edition, 'strings/strings.xml') if s.tag == 'string' and (s.text or '').strip()]
+    # Every declaration counts, an empty one and one inside a <strings> too: the last one read wins, so
+    # an empty one after a good one leaves the label blank.
+    strings = [((s.get('id') or '').strip(), (s.text or '').strip())
+               for e in merged(edition, 'strings/strings.xml') for s in e.iter('string')]
     used[edition] = [i for _, title, entries in want for i in (title or []) + (entries or [])]
-    missing = [i for i in used[edition] if strings.count(i) != 1]
-    ok(not missing, "every name and label must be a string, once", f"{missing}")
+    missing = [i for i in used[edition] if [bool(text) for name, text in strings if name == i] != [True]]
+    ok(not missing, "every name and label must be a string, once, and not empty", f"{missing}")
+    empty = [name for name, text in strings if not text]
+    ok(not empty, "no other string may be empty either", f"{empty}")
 
 
 for edition in RESOURCES:
@@ -215,12 +220,12 @@ stray = [key for key in lite if key in PREMIUM_SETTINGS]
 keys = {ids[key] for key in PREMIUM_SETTINGS if key in ids}
 strings_of = tuple(prefix for prefix, _, _ in PREMIUM_SETTINGS.values()) + tuple(
     f'Setting{prefix}' for prefix, _, _ in PREMIUM_SETTINGS.values())
-for path in ('properties/properties.xml', 'settings/settings.xml', 'strings/strings.xml'):
-    for e in ET.parse(f'resources/{path}').getroot().iter():
+for path in (p for d in ('resources*', 'lite') for p in sorted(glob.glob(f'{d}/**/*.xml', recursive=True))):
+    for e in ET.parse(path).getroot().iter():
         name = {'property': e.get('id'), 'setting': reference(e.get('propertyKey'), 'Properties'),
                 'string': e.get('id')}.get(e.tag) or ''
         if name.strip() in keys or e.tag == 'string' and name.strip().startswith(strings_of):
-            stray.append(f'{name.strip()} in resources/{path}')
+            stray.append(f'{name.strip()} in {path}')
 for path in sorted(glob.glob('source/**/*.mc', recursive=True)):
     if os.path.dirname(path) != 'source/tests':
         stray += [f'{i} in {path}' for i in rez(code(path)) if i.startswith(strings_of)]

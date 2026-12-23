@@ -36,7 +36,8 @@ screen resolution, drawn from the mock's geometry. Why fonts and not shapes draw
    committed ones, pixel by pixel, and fails on a file that differs, is missing, or is not drawn by the
    tool; a PNG that does not decode (a Git LFS pointer, in a clone without LFS) counts as different, and
    `make fonts` replaces it. Fonts in any other `resources-<qualifier>/`, at the top or in `premium/`, fail too: a build picks them by
-   the directory's name, so those of a dropped screen would still ship. `make fonts` removes the ones it
+   the directory's name, so those of a dropped screen would still ship. A font declared
+   anywhere else in a resource directory of either edition fails as well: from `resources/`, Lite would carry it. `make fonts` removes the ones it
    drew itself, and names any other file. It needs no Chrome and no SDK, only Pillow 11.3.0 (`tools/requirements.txt`): another Pillow may
    save a PNG differently. `make test-graphics`, part of `make check` too, holds the committed fonts and
    their metrics to the [spacing](#spacing) rules, at every time of day on every screen. The check gives the same result on macOS and on Linux (checked in
