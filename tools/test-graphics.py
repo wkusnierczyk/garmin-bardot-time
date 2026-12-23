@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Test what the checks of the generated graphics refuse: tools/make-fonts.py --check and
-tools/launcher_icon.py check (#18).
+tools/launcher_icon.py check (#18). And that the icon's parts stay apart at every size (#10).
 
 make check runs both on the repository, where they pass, so nothing there shows that they would
 fail. This runs them on made-up trees: fonts left over from a screen that is no longer drawn,
@@ -12,6 +12,7 @@ whose pixels are transparent.
 Needs Pillow, as the two tools do; no SDK.
 """
 import contextlib
+import glob
 import importlib.util
 import io
 import os
@@ -150,7 +151,7 @@ class Icons(Tree):
         self.refused()
 
     def test_a_transparent_colour_is_refused(self):
-        self.tool.render(40).save(self.icon, transparency=self.tool.INK)
+        self.tool.render(40).save(self.icon, transparency=self.tool.STEM)
         self.refused()
 
     def test_other_pixels_are_refused(self):
@@ -161,6 +162,51 @@ class Icons(Tree):
         with open(self.icon, 'w', encoding='utf-8') as f:
             f.write('version https://git-lfs.github.com/spec/v1\n')
         self.refused()
+
+
+class IconDrawing(unittest.TestCase):
+    """The icon at every size the repository has, and at two that none of the face's watches asks for."""
+
+    def setUp(self):
+        self.tool = load('launcher_icon', 'launcher_icon.py')
+        homes = glob.glob(os.path.join(os.path.dirname(TOOLS), 'resources-icon-*'))
+        self.sizes = sorted(int(home.rsplit('-', 1)[1]) for home in homes) + [38, 512]
+        self.assertIn(40, self.sizes)
+
+    def test_the_parts_are_the_chosen_drawing_s(self):
+        for size, chosen in ((40, (9, 6, 2, 33)), (60, (13, 9, 3, 49))):
+            upper, _, stem = self.tool.layout(size)
+            self.assertEqual((upper[2], stem[2], stem[0] - upper[0] - upper[2], stem[3]), chosen)
+
+    def test_the_parts_are_on_whole_pixels_centred_and_apart(self):
+        for size in self.sizes:
+            with self.subTest(size=size):
+                upper, middle, stem = self.tool.layout(size)
+                for part in (upper, middle, stem):
+                    self.assertTrue(all(isinstance(value, int) for value in part[:4]))
+                self.assertEqual(upper[1], stem[1])
+                self.assertEqual(2 * middle[1] + middle[3], 2 * stem[1] + stem[3])
+                self.assertGreaterEqual(stem[0] - upper[0] - upper[2], 2)
+                self.assertGreaterEqual(middle[1] - upper[1] - upper[3], 3)
+                # In the middle of the icon, to the pixel an odd remainder leaves over.
+                self.assertIn(upper[0] - (size - stem[0] - stem[2]), (0, 1))
+                self.assertIn(stem[1] - (size - stem[1] - stem[3]), (0, 1))
+
+    def test_the_gaps_are_black_and_the_parts_their_colours(self):
+        for size in self.sizes:
+            with self.subTest(size=size):
+                image = self.tool.render(size)
+                upper, middle, stem = self.tool.layout(size)
+                for box in ((upper[0] + upper[2], 0, stem[0], size),
+                            (0, upper[1] + upper[3], stem[0], middle[1])):
+                    gap = image.crop(box)
+                    self.assertEqual(gap.getcolors(), [(gap.width * gap.height, self.tool.BACKGROUND)])
+                for left, top, width, height, _, colour in (upper, middle, stem):
+                    self.assertEqual(image.getpixel((left + width // 2, top + height // 2)), colour)
+
+    def test_the_colours_are_a_mip_screen_s(self):
+        for colour in (self.tool.BACKGROUND, self.tool.DOTS, self.tool.STEM):
+            self.assertTrue(all(level in (0x00, 0x55, 0xAA, 0xFF) for level in colour))
 
 
 if __name__ == '__main__':

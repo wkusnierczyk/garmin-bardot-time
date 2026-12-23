@@ -533,10 +533,10 @@ fonts-geometry:
 # The launcher icons, one per size the products ask for. The size is per product, not per
 # screen, so monkey.jungle maps each product to its resources-icon-<size>/. All of it is written
 # by garmin-graphics-generator's icons command, from the sizes in the SDK's device definitions and
-# the drawing in tools/launcher_icon.py (a placeholder until #10): the icons, the fallback
-# resources/drawables/launcher_icon.png (the largest size), the block between the markers in
-# monkey.jungle, and the table in docs/devices.md after the sentence in ICONS_TABLE. Both
-# editions share them: monkey.jungle is in both builds.
+# the drawing in tools/launcher_icon.py: the icons, the fallback resources/drawables/launcher_icon.png
+# (the largest size), the block between the markers in monkey.jungle, and the table in
+# docs/devices.md after the sentence in ICONS_TABLE. Both editions share them: monkey.jungle is in
+# both builds.
 #
 # Its check needs no SDK: it compares the mapping with the device definitions where they are, and
 # skips that where they are not (CI). It looks at sizes, not pixels, so the renderer's own check
@@ -577,7 +577,8 @@ check-icons:
 
 # check-fonts and check-icons pass on the repository, so nothing there shows that they would
 # fail: this runs them on made-up trees with fonts left over from a dropped screen, and with
-# icons that are transparent. Needs Pillow; no SDK.
+# icons that are transparent. It also tests that the icon's parts stay apart at every size. Needs
+# Pillow; no SDK.
 ## Test what check-fonts and check-icons refuse, on made-up trees [GRAPHICS_PYTHON]
 test-graphics:
 	$(require_pillow)

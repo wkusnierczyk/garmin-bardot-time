@@ -104,11 +104,15 @@ the fēnix 7X, the pool it needs is 25 KB, what the design with the largest need
 
 ## Launcher icons
 
+The icon is the Geometric design's digit 9, upright: two orange dots (`#FF5500`) and a white stem, on
+black, the same in both editions. It is drawn for each size, not scaled: the dots, the stem and the gaps
+between them are whole pixels, so that at 40 px the parts stay apart and their straight edges sharp. The
+three colours are among the 64 of a MIP screen.
+
 The size is the product's own, not its screen's. `make icons` draws each size with
 `tools/launcher_icon.py` into `resources-icon-<size>/`, and writes the mapping in `monkey.jungle` and
 the table below from the device definitions; `make check-icons`, part of `make check`, checks all of
-it, and `make export` fails on an icon that is not the size its product asks for. The drawing is a
-placeholder until the icon is chosen ([#10](https://github.com/wkusnierczyk/garmin-bardot-time/issues/10)).
+it, and `make export` fails on an icon that is not the size its product asks for.
 
 Each product gets the launcher icon its device asks for:
 
