@@ -67,30 +67,15 @@ the pool's is approximate. Awake:
 
 | Product | Why | Instructions in a call, at most | Heap at its peak | Smallest graphics pool it runs in |
 |:--|:--|:--|:--|:--|
-| `fr255` | half the watchdog | 700 of 120,000 (0.6 %) | 17.0 of 123.8 KB (14 %) | about 3 KB of 1,049 (0.3 %) |
-| `fenix7x` | MIP, 1 MiB pool | 700 of 240,000 (0.3 %) | 17.0 of 123.8 KB (14 %) | about 10 KB of 1,049 (1 %) |
-| `venusq2` | 5.0.0, rectangular | 700 of 240,000 (0.3 %) | 17.8 of 123.8 KB (14 %) | about 4 KB of 2,097 (0.2 %) |
-| `venu2s` | 5.0.0, round | 700 of 240,000 (0.3 %) | 17.8 of 123.8 KB (14 %) | about 20 KB of 2,097 (1 %) |
+| `fr255` | half the watchdog | 700 of 120,000 (0.6 %) | 17.8 of 123.8 KB (14 %) | about 3 KB of 1,049 (0.3 %) |
+| `fenix7x` | MIP, 1 MiB pool | 700 of 240,000 (0.3 %) | 17.8 of 123.8 KB (14 %) | about 10 KB of 1,049 (1 %) |
+| `venusq2` | 5.0.0, rectangular | 700 of 240,000 (0.3 %) | 18.6 of 123.8 KB (15 %) | about 4 KB of 2,097 (0.2 %) |
+| `venu2s` | 5.0.0, round | 700 of 240,000 (0.3 %) | 18.7 of 123.8 KB (15 %) | about 20 KB of 2,097 (1 %) |
 
-With the settings menu opened over the face, settings stepped there and About opened, it took at most 2,000
-instructions, 19.8 KB of heap (16 %) and 41 KB of pool. That was measured with the larger fonts the stacked
-layout had before [#21](https://github.com/wkusnierczyk/garmin-bardot-time/issues/21), and not again since:
-the menu is the same. Always-on has added at most 1.3 KB of heap to the face since (below).
-
-**Premium** is the heavier: it has more settings, and larger fonts. Awake, with its heaviest settings, the largest font stacked in columns, in Paper by column:
-
-| Product | Why | Instructions in a call, at most | Heap at its peak | Smallest graphics pool it runs in |
-|:--|:--|:--|:--|:--|
-| `fr255` | half the watchdog | 600 of 120,000 (0.5 %) | 24.1 of 123.8 KB (19 %) | about 4 KB of 1,049 (0.4 %) |
-| `fenix7x` | MIP, 1 MiB pool | 600 of 240,000 (0.3 %) | 24.1 of 123.8 KB (19 %) | about 21 KB of 1,049 (2 %) |
-| `venusq2` | 5.0.0, rectangular | 600 of 240,000 (0.3 %) | 24.7 of 123.8 KB (20 %) | about 7 KB of 2,097 (0.3 %) |
-| `venu2s` | 5.0.0, round | 600 of 240,000 (0.3 %) | 22.9 of 123.8 KB (18 %) | about 30 KB of 2,097 (1.4 %) |
-
-The pool is the larger of two designs', Notation and Rounded Robotic, whose largest fonts are the biggest. The heap's
-peak is the moment the fonts' metrics are read, a table of up to 13 fonts in Premium; 17.3 KB stay in use after it.
-
-With the settings menu opened over the face, settings stepped there and About opened, Premium took at most 3,400
-instructions (2.8 % of the Forerunner 255's), 27.6 KB of heap (22 %) and the same pool as above.
+With the settings menu opened over the face, settings stepped there, Premium's locked rows selected and About
+opened, it took at most 2,600 instructions (2.2 % of the Forerunner 255's) and 21.8 KB of heap (18 %). The pool with
+the menu, 41 KB, was measured with the larger fonts the stacked layout had before
+[#21](https://github.com/wkusnierczyk/garmin-bardot-time/issues/21), and not again since.
 
 **In [always-on](settings.md#always-on)**, which only the AMOLED products have, the face lays a picture over the
 digits, and takes a little more. The heap's peak above is over both scenes; the rest:
@@ -105,6 +90,27 @@ Going back and forth between awake and always-on at every update takes no more t
 What it added to the heap in use, against the build before it: on the AMOLED products 0.9 KB awake, and 1.3 KB
 once always-on has been shown, since the face then keeps its picture; on the MIP ones, 0.1 KB.
 
+**Premium** is the heavier: it has more settings, and larger fonts. With its heaviest settings, the largest font
+stacked in columns, in Paper by column, and each figure the larger of Notation's and Rounded Robotic's, whose largest
+fonts are the biggest:
+
+| Product | Scene | Instructions in a call, at most | Heap at its peak | Smallest graphics pool it runs in |
+|:--|:--|:--|:--|:--|
+| `fr255` | awake | 600 of 120,000 (0.5 %) | 24.3 of 123.8 KB (20 %) | about 4 KB of 1,049 (0.4 %) |
+| `fenix7x` | awake | 600 of 240,000 (0.3 %) | 24.4 of 123.8 KB (20 %) | about 21 KB of 1,049 (2 %) |
+| `venusq2` | awake | 600 of 240,000 (0.3 %) | | about 7 KB of 2,097 (0.3 %) |
+| | always-on | 1,100 of 240,000 (0.5 %) | 26.0 of 123.8 KB (21 %), both scenes | about 7 KB of 2,097 (0.3 %) |
+| `venu2s` | awake | 600 of 240,000 (0.3 %) | | about 30 KB of 2,097 (1.4 %) |
+| | always-on | 1,100 of 240,000 (0.5 %) | 24.2 of 123.8 KB (20 %), both scenes | about 40 KB of 2,097 (1.9 %) |
+
+Going back and forth between the two scenes at every update takes no more than always-on alone. The heap's peak, which
+is Notation's, is the moment the fonts' metrics are read, a table of up to 13 fonts in Premium; at most 19.1 KB stay in
+use after it.
+
+With the settings menu opened over the face, settings stepped there and About opened, Premium took at most 3,500
+instructions (2.9 % of the Forerunner 255's) and 29.3 KB of heap (24 %), always-on shown before and after. Its pool with
+the menu, measured before always-on, was the awake face's.
+
 **How it was measured** (2026-12-23, in the simulator of SDK 9.3.1):
 
 - **Instructions and pool.** The product's limit was lowered in the simulator's device definition, step by step,
@@ -115,11 +121,11 @@ once always-on has been shown, since the face then keeps its picture; on the MIP
   build drew that scene, or the two in turn, at every update, with the minute moving on.
 - **The settings** were opened as the watch opens them, by the simulator's *Trigger App Settings*, and driven by
   its buttons, on the first two products, or its touch screen; then back to the face, which had to go on drawing.
-  With the buttons every setting was stepped, on the touch screens the design, the layout, the size and, on the
-  Venu 2S, the theme.
-- **The heap** is the peak the simulator's *View Memory* shows. For Lite, on all four products for one and the same
-  build, unchanged, with the default settings; for Premium, for the build as it is but for its defaults, the heaviest
-  settings, and a line printed when the menu opens. Its KB are 1,024 bytes; the pool's here are 1,000. The two
+  With the buttons every setting was stepped, and Lite's locked rows selected; on the touch screens the design, the
+  layout, the size and, on the Venu 2S, the theme.
+- **The heap** is the peak the simulator's *View Memory* shows, on all four products and in both editions, for the
+  build as it is but for its defaults, Notation stacked in Paper and Premium's heaviest settings, and a line printed
+  when the menu opens. Its KB are 1,024 bytes; the pool's here are 1,000. The two
   AMOLED products were sent to always-on, awake, off and to always-on again by the simulator's *Display Mode*
   first. The heap in use, for what always-on added, is `System.getSystemStats().usedMemory` at the 16th
   update, awake, and at the 40th, asleep since the 16th, in the builds before and after.
