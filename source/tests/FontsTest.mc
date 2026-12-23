@@ -18,7 +18,8 @@ class FontsTest {
             var name = Designs.NAMES[design] as String;
             var font = Fonts.load(design);
             var m = Fonts.metrics(design);
-            Test.assertEqualMessage(m.size(), Layout.FIELDS, name + ": the metrics' length");
+            // Premium's have the columns' numbers after them (Columns).
+            Test.assertMessage(m.size() >= Layout.FIELDS, name + ": the metrics' length");
             Test.assertEqualMessage(Graphics.getFontHeight(font), m[Layout.HEIGHT], name + ": the height");
             for (var digit = 0; digit < 10; digit++) {
                 Test.assertEqualMessage(dc.getTextWidthInPixels(digit.toString(), font),

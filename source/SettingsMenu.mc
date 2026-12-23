@@ -5,7 +5,7 @@ import Toybox.Lang;
 
 
 // The settings on the watch, what App.getSettingsView returns in both editions: the watch's own
-// menu, a row per setting in Options' order, its value under its name, and About last. Select steps
+// menu, a row per setting in Options' order, each edition's own, its value under its name, and About last. Select steps
 // a setting to its next value. The phone and the watch read and write the same properties. After
 // Matrix Time's and Zipper Time's.
 class SettingsMenu extends WatchUi.Menu2 {

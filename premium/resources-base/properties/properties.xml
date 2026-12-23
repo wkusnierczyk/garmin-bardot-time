@@ -1,0 +1,11 @@
+<properties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- Premium's own settings, each with its default, beside those both editions have in
+         resources/properties/properties.xml: the build merges the two. tools/check-settings.py holds
+         them to Premium's list in source/utils/Options.mc. -->
+    <property id="stackedColours" type="number">0</property>
+    <property id="stackedAlignment" type="number">0</property>
+    <property id="stackedSize" type="number">0</property>
+
+</properties>

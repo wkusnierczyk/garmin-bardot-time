@@ -3,21 +3,29 @@
 
     python3 tools/check-settings.py [ROOT]     (make check-settings, part of make check)
 
-source/utils/Options.mc is the list: the settings in order, their names, their values' labels and
-their defaults. The watch's menu is made from it. Held to it, since a setting or a value left out
-of any of them fails without a word:
+source/utils/Options.mc is the list, one for each edition: the settings in order, their names, their
+values' labels and their defaults; the names and labels of Premium's own are in
+premium/source/StackedOptions.mc (#22). The watch's menu is made from it. Held to each edition's list,
+since a setting or a value left out of any of them fails without a word:
 
-  - the properties (resources/properties/properties.xml): each setting declared once, a number,
-    with the list's default;
-  - the phone's screen (resources/settings/settings.xml): the same settings in the same order,
-    with the same names, each an editable list of the same values in the same order, numbered
-    from 0;
-  - the strings: every name and label there, once, and not empty;
+  - the properties (properties/properties.xml): each setting declared once, a number, with the list's
+    default;
+  - the phone's screen (settings/settings.xml): the same settings in the same order, with the same
+    names, each an editable list of the same values in the same order, numbered from 0;
+  - the strings (strings/strings.xml): every name and label there, once, and not empty;
   - the code's enums: a label for each value, in the enum's order, by its name (ThemeOrange for
     ORANGE), the values counting from 0, and Designs' fonts in the same order;
-  - both editions: no other resource file declares a property or a phone setting, or a string of
-    a setting's;
   - the menu: a row for each of Options.KEYS, then About.
+
+Lite's files are in resources/; Premium's build reads those and then its own, in
+premium/resources-base/, so there each file is the two, one after the other.
+
+And between the editions:
+
+  - Premium's list starts with Lite's, in the same order, with the same defaults;
+  - a setting of Premium's is in none of Lite's: not in its list, its properties, its phone screen or
+    its strings, nor is its name or a value of it in source/, which Lite's program is made from;
+  - no other resource file declares a property or a phone setting, or a string of a setting's.
 
 And the themes (source/utils/Themes.mc), so that each reads on every screen:
 
@@ -34,12 +42,21 @@ import sys
 import xml.etree.ElementTree as ET
 
 MARKER = 'settingsSchema'
-# Each setting's constant in Options.mc: its labels' prefix, and the file and the first name of its enum.
+SHARED, OWN = 'source/utils/Options.mc', 'premium/source/StackedOptions.mc'
+LITE, PREMIUM = 'Lite', 'Premium'
+# Each edition's resources, in the order its build reads them.
+RESOURCES = {LITE: ['resources'], PREMIUM: ['resources', 'premium/resources-base']}
+# Each setting, by its constant in the module that names it: its labels' prefix, and the file and the
+# first name of its enum. Lite's, and Premium's own.
 SETTINGS = {
     'DESIGN': ('Design', 'source/utils/Designs.mc', 'GEOMETRIC'),
     'LAYOUT': ('Layout', 'source/utils/Layout.mc', 'LINE'),
     'THEME': ('Theme', 'source/utils/Themes.mc', 'ORANGE'),
-    'STACKED_COLOURS': ('StackedColours', 'source/utils/Themes.mc', 'BY_ROW'),
+}
+PREMIUM_SETTINGS = {
+    'StackedOptions.COLOURS': ('StackedColours', OWN, 'BY_ROW'),
+    'StackedOptions.ALIGNMENT': ('StackedAlignment', OWN, 'CENTRE_LINE'),
+    'StackedOptions.SIZE': ('StackedSize', OWN, 'AS_IN_ONE_LINE'),
 }
 CONTRAST = 4.5
 APART = 2.0
@@ -96,40 +113,119 @@ def rez(text):
     return re.findall(r'Rez\.Strings\.(\w+)', text)
 
 
-options = code('source/utils/Options.mc')
+options, own = code(SHARED), code(OWN)
 ids = dict(re.findall(r'const (\w+) = "(\w+)";', options))
-order = re.findall(r'\w+', find(r'const KEYS = \[(.*?)\]', options, 'Options.KEYS'))
-defaults = [d.split('.')[-1] for d in re.findall(r'[\w.]+', find(r'const DEFAULTS = \[(.*?)\]', options, 'Options.DEFAULTS'))]
+ids.update((f'StackedOptions.{name}', key) for name, key in re.findall(r'const (\w+) = "(\w+)";', own))
 
 
-def branches(function, value):
-    """A function of Options as {constant: what it returns}, the last return the last setting's."""
-    body = find(rf'function {function}\(.*?\{{(.*?)\n    \}}', options, f'Options.{function}')
-    got = {k: rez(v) for k, v in re.findall(rf'case (\w+): return ({value});', body, re.S)}
-    got.setdefault(order[-1], rez(body[body.rindex('return'):]))
+def listed(constant, edition):
+    """An edition's own constant in Options, a list, as the names in it."""
+    what = f"{edition}'s Options.{constant}"
+    return re.findall(r'[\w.]+', find(rf'\(:{edition.lower()}\) const {constant} = \[(.*?)\]', options, what))
+
+
+def branches(source, function, last):
+    """A function of names or labels as {constant: what it returns}, its last return the setting's
+    that has no case, `last`."""
+    body = find(rf'function {function}\(.*?\{{(.*?)\n    \}}', source, function)
+    got = {k: rez(v) for k, v in re.findall(r'case (\w+): return ([^;]*?);', body, re.S)}
+    got.setdefault(last, rez(body[body.rindex('return'):]))
     return got
 
 
-print("\nSETTINGS")
-ok(sorted(order) == sorted(SETTINGS) and len(defaults) == len(order),
-   "Options.KEYS must be the settings this check knows, with a default each", f"{order}, {defaults}")
-if fail:
-    sys.exit(1)
-names = branches('name', r'[^;]*?')
-labels = branches('labels', r'[^;]*?')
-want = []       # the list, as the phone's screen must have it
-number = {}     # each setting's default, as the properties must have it
-for key, default in zip(order, defaults):
-    prefix, path, first = SETTINGS[key]
-    values = enum(path, first)
-    want.append((ids[key], names.get(key), labels.get(key)))
-    # What is stored is a value's place in its list, so the enum must count as the list does.
-    misplaced = [f'{name} = {given}' for i, (name, given) in enumerate(members(path, first)) if given not in (None, str(i))]
-    ok(not misplaced, f"{ids[key]}: the values in {path} must count from 0, one by one", f"{misplaced}")
-    ok(labels.get(key) == [prefix + camel(v) for v in values],
-       f"{ids[key]}: the labels must be {path}'s, in its order", f"{labels.get(key)} against {values}")
-    ok(default in values, f"{ids[key]}: the default must be one of its values", default)
-    number[ids[key]] = str(values.index(default)) if default in values else None
+# The names and the labels of every setting, by its constant.
+names, labels = (
+    {**branches(options, shared, 'THEME'),
+     **{f'StackedOptions.{key}': value for key, value in branches(own, function, 'SIZE').items()}}
+    for shared, function in (('sharedName', 'name'), ('sharedLabels', 'labels')))
+
+lists = {edition: (listed('KEYS', edition), listed('DEFAULTS', edition)) for edition in RESOURCES}
+used = {}       # each edition's names and labels
+
+
+def merged(edition, path):
+    """The elements at the top of the edition's files of that name, in the order its build has them."""
+    return [e for d in RESOURCES[edition] if os.path.exists(f'{d}/{path}') for e in ET.parse(f'{d}/{path}').getroot()]
+
+
+def check(edition):
+    """The edition's settings, wherever they are written down, against its list."""
+    print(f"\nSETTINGS: {edition}")
+    order, defaults = lists[edition]
+    defaults = [d.split('.')[-1] for d in defaults]
+    known = {**SETTINGS, **(PREMIUM_SETTINGS if edition == PREMIUM else {})}
+    right = sorted(order) == sorted(known) and len(defaults) == len(order)
+    ok(right, f"{edition}'s Options.KEYS must be the settings this check knows, with a default each", f"{order}, {defaults}")
+    if not right:
+        return      # the rest would compare with a list that is wrong
+    want = []       # the list, as the phone's screen must have it
+    number = {}     # each setting's default, as the properties must have it
+    for key, default in zip(order, defaults):
+        prefix, path, first = known[key]
+        values = enum(path, first)
+        want.append((ids[key], names.get(key), labels.get(key)))
+        # What is stored is a value's place in its list, so the enum must count as the list does.
+        misplaced = [f'{name} = {given}' for i, (name, given) in enumerate(members(path, first)) if given not in (None, str(i))]
+        ok(not misplaced, f"{ids[key]}: the values in {path} must count from 0, one by one", f"{misplaced}")
+        ok(labels.get(key) == [prefix + camel(v) for v in values],
+           f"{ids[key]}: the labels must be {path}'s, in its order", f"{labels.get(key)} against {values}")
+        ok(default in values, f"{ids[key]}: the default must be one of its values", default)
+        number[ids[key]] = str(values.index(default)) if default in values else None
+
+    properties = [(p.get('id'), p.get('type'), (p.text or '').strip()) for p in merged(edition, 'properties/properties.xml')]
+    declared = [p for p in properties if p[0] != MARKER]
+    expected = [(k, 'number', number[k]) for k, _, _ in want]
+    ok(declared == expected, "properties/properties.xml must declare them in order, each with Options.DEFAULTS' default",
+       f"{declared}, not {expected}")
+    ok(len(properties) == len(declared) + 1, f"and the marker, {MARKER}, once")
+
+    phone = []
+    # Whatever stands at the top, so that a setting put into a group, say, is not taken for one of the list.
+    for s in merged(edition, 'settings/settings.xml'):
+        key = reference(s.get('propertyKey'), 'Properties') if s.tag == 'setting' else f'<{s.tag}>'
+        config = s[0] if len(s) else s
+        ok([c.tag for c in s] == ['settingConfig'] and config.get('type') == 'list'
+           and config.get('readonly', 'false') in ('false', '0') and {e.tag for e in config} == {'listEntry'},
+           f"{key}: the phone must have one editable list for it, with its values directly in it")
+        phone.append((key, [reference(s.get('title'), 'Strings')], [reference(e.text, 'Strings') for e in config]))
+        ok([e.get('value') for e in config] == [str(i) for i in range(len(config))], f"{key}: the phone's values must count from 0")
+    ok([p[0] for p in phone] == [w[0] for w in want], "the phone's screen must list them in Options.KEYS' order", f"{[p[0] for p in phone]}")
+    for got, expected in zip(phone, want):
+        ok(got[1:] == expected[1:], f"{expected[0]}: the phone's name and values must be the watch's, in order",
+           f"{got[1:]}, not {expected[1:]}")
+
+    strings = [s.get('id') for s in merged(edition, 'strings/strings.xml') if s.tag == 'string' and (s.text or '').strip()]
+    used[edition] = [i for _, title, entries in want for i in (title or []) + (entries or [])]
+    missing = [i for i in used[edition] if strings.count(i) != 1]
+    ok(not missing, "every name and label must be a string, once", f"{missing}")
+
+
+for edition in RESOURCES:
+    check(edition)
+
+print("\nTHE TWO EDITIONS")
+(lite, lite_defaults), (premium, premium_defaults) = lists[LITE], lists[PREMIUM]
+ok(premium[:len(lite)] == lite and premium_defaults[:len(lite)] == lite_defaults,
+   "Premium's list must start with Lite's, in the same order, with the same defaults",
+   f"{premium}, {premium_defaults} against {lite}, {lite_defaults}")
+
+# What of Premium's settings Lite would carry: the settings by their constant, their property, or
+# their strings, which start with the property's name.
+stray = [key for key in lite if key in PREMIUM_SETTINGS]
+keys = {ids[key] for key in PREMIUM_SETTINGS if key in ids}
+strings_of = tuple(prefix for prefix, _, _ in PREMIUM_SETTINGS.values()) + tuple(
+    f'Setting{prefix}' for prefix, _, _ in PREMIUM_SETTINGS.values())
+for path in ('properties/properties.xml', 'settings/settings.xml', 'strings/strings.xml'):
+    for e in ET.parse(f'resources/{path}').getroot().iter():
+        name = {'property': e.get('id'), 'setting': reference(e.get('propertyKey'), 'Properties'),
+                'string': e.get('id')}.get(e.tag) or ''
+        if name.strip() in keys or e.tag == 'string' and name.strip().startswith(strings_of):
+            stray.append(f'{name.strip()} in resources/{path}')
+for path in sorted(glob.glob('source/**/*.mc', recursive=True)):
+    if os.path.dirname(path) != 'source/tests':
+        stray += [f'{i} in {path}' for i in rez(code(path)) if i.startswith(strings_of)]
+        stray += [f'"{i}" in {path}' for i in re.findall(r'"(\w+)"', code(path)) if i in keys]
+ok(not stray, "Lite must have none of Premium's settings", f"{stray}")
 
 designs = code('source/utils/Designs.mc')
 fonts = re.findall(r'"(\w+)"', find(r'const NAMES = \[(.*?)\]', designs, 'Designs.NAMES'))
@@ -137,42 +233,16 @@ count = int(find(r'const COUNT = (\d+);', designs, 'Designs.COUNT'))
 values = [camel(v) for v in enum(*SETTINGS['DESIGN'][1:])]
 ok(fonts == values and count == len(values), "design: Designs.NAMES and COUNT must be the enum's", f"{fonts}, {count}")
 
-properties = [(p.get('id'), p.get('type'), (p.text or '').strip())
-              for p in ET.parse('resources/properties/properties.xml').getroot().iter('property')]
-declared = [p for p in properties if p[0] != MARKER]
-expected = [(k, 'number', number[k]) for k, _, _ in want]
-ok(declared == expected, "resources/properties/properties.xml must declare them in order, each with Options.DEFAULTS' default",
-   f"{declared}, not {expected}")
-ok(len(properties) == len(declared) + 1, f"and the marker, {MARKER}, once")
-
-phone = []
-# Whatever stands at the top, so that a setting put into a group, say, is not taken for one of the list.
-for s in ET.parse('resources/settings/settings.xml').getroot():
-    key = reference(s.get('propertyKey'), 'Properties') if s.tag == 'setting' else f'<{s.tag}>'
-    config = s[0] if len(s) else s
-    ok([c.tag for c in s] == ['settingConfig'] and config.get('type') == 'list'
-       and config.get('readonly', 'false') in ('false', '0') and {e.tag for e in config} == {'listEntry'},
-       f"{key}: the phone must have one editable list for it, with its values directly in it")
-    phone.append((key, [reference(s.get('title'), 'Strings')], [reference(e.text, 'Strings') for e in config]))
-    ok([e.get('value') for e in config] == [str(i) for i in range(len(config))], f"{key}: the phone's values must count from 0")
-ok([p[0] for p in phone] == [w[0] for w in want], "the phone's screen must list them in Options.KEYS' order", f"{[p[0] for p in phone]}")
-for got, expected in zip(phone, want):
-    ok(got[1:] == expected[1:], f"{expected[0]}: the phone's name and values must be the watch's, in order",
-       f"{got[1:]}, not {expected[1:]}")
-
-strings = [s.get('id') for s in ET.parse('resources/strings/strings.xml').getroot().iter('string') if (s.text or '').strip()]
-used = [i for _, title, entries in want for i in (title or []) + (entries or [])]
-missing = [i for i in used if strings.count(i) != 1]
-ok(not missing, "every name and label must be a string, once", f"{missing}")
-
 others = []
+theirs = [f'{d}/{path}' for d in RESOURCES[PREMIUM]
+          for path in ('properties/properties.xml', 'settings/settings.xml', 'strings/strings.xml')]
 for path in (p for d in ('resources*', 'lite', 'premium') for p in glob.glob(f'{d}/**/*.xml', recursive=True)):
-    if path in ('resources/properties/properties.xml', 'resources/settings/settings.xml', 'resources/strings/strings.xml'):
+    if path in theirs:
         continue
-    if any(e.tag in ('property', 'setting') or (e.tag == 'string' and (e.get('id') or '').strip() in used)
+    if any(e.tag in ('property', 'setting') or (e.tag == 'string' and (e.get('id') or '').strip() in used.get(PREMIUM, []))
            for e in ET.parse(path).getroot().iter()):
         others.append(path)
-ok(not others, "the two editions must share the settings: no other file may declare any, or name one or its values", f"{others}")
+ok(not others, "no other file may declare any, or name one or its values", f"{others}")
 
 rows = code('source/SettingsMenu.mc').split('addItem(')
 ok(len(rows) == 3 and 'i < Options.KEYS.size()' in rows[0] and 'key = Options.KEYS[i];' in rows[0]

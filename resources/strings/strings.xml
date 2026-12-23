@@ -25,10 +25,6 @@
     <string id="ThemeDusk">Dusk</string>
     <string id="ThemePaper">Paper</string>
 
-    <string id="SettingStackedColours">Stacked colours</string>
-    <string id="StackedColoursByRow">By row</string>
-    <string id="StackedColoursByColumn">By column</string>
-
     <!-- The About page. The last two are fallbacks: make writes the real ones before every build
          (STAMP in the Makefile). -->
     <string id="AboutTitle">About</string>

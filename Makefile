@@ -596,9 +596,10 @@ check-manifests:
 
 # Each setting is written down four times: in source/utils/Options.mc, which the watch's menu is
 # made from, on the phone's screen, among the properties with its default, and in the strings.
-# One that is left out of any of them fails without a word, on that side alone. Pure Python,
+# One that is left out of any of them fails without a word, on that side alone. Each edition has its
+# own list: Premium's is Lite's and its own after it, and none of those may be in Lite. Pure Python,
 # no SDK.
-## Check that the phone's screen, the defaults, the watch's menu and the themes agree
+## Check that each edition's phone screen, defaults and watch's menu agree, that Lite has no setting of Premium's, and the themes
 check-settings:
 	@echo "Checking the settings..."
 	@python3 tools/check-settings.py

@@ -26,7 +26,13 @@ MENU = 'source/SettingsMenu.mc'
 PROPERTIES = 'resources/properties/properties.xml'
 PHONE = 'resources/settings/settings.xml'
 STRINGS = 'resources/strings/strings.xml'
-FILES = (OPTIONS, THEMES, DESIGNS, MENU, PROPERTIES, PHONE, STRINGS, 'source/utils/Layout.mc')
+# Premium's own (#22).
+STACKED = 'premium/source/StackedOptions.mc'
+PREMIUM = 'premium/resources-base/'
+PREMIUM_PROPERTIES, PREMIUM_PHONE = PREMIUM + 'properties/properties.xml', PREMIUM + 'settings/settings.xml'
+PREMIUM_STRINGS = PREMIUM + 'strings/strings.xml'
+FILES = (OPTIONS, THEMES, DESIGNS, MENU, PROPERTIES, PHONE, STRINGS, 'source/utils/Layout.mc',
+         STACKED, PREMIUM_PROPERTIES, PREMIUM_PHONE, PREMIUM_STRINGS)
 
 
 class CheckSettings(unittest.TestCase):
@@ -48,6 +54,12 @@ class CheckSettings(unittest.TestCase):
         with open(full, 'w', encoding='utf-8') as handle:
             handle.write(changed)
 
+    def write(self, path, text):
+        full = os.path.join(self.tree, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, 'w', encoding='utf-8') as handle:
+            handle.write(text)
+
     def run_check(self):
         return subprocess.run([sys.executable, SCRIPT, self.tree], capture_output=True, text=True, check=False)
 
@@ -64,10 +76,10 @@ class CheckSettings(unittest.TestCase):
 
     def test_a_default_changed_in_the_code_alone(self):
         self.change(OPTIONS, r'Designs\.WAISTED_SLANTED, Layout', 'Designs.NOTATION, Layout')
-        self.refused("Options.DEFAULTS' default")
+        self.refused("Options.DEFAULTS' default", "Premium's list must start with Lite's")
 
     def test_a_default_changed_in_the_properties_alone(self):
-        self.change(PROPERTIES, r'(id="stackedColours" type="number">)0', r'\g<1>1')
+        self.change(PROPERTIES, r'(id="theme" type="number">)0', r'\g<1>1')
         self.refused("Options.DEFAULTS' default")
 
     def test_a_property_of_another_type(self):
@@ -120,7 +132,7 @@ class CheckSettings(unittest.TestCase):
         self.refused('layout: the values')
 
     def test_an_enum_with_a_value_twice(self):
-        self.change(THEMES, r'\bBY_COLUMN\b(?=[^\n]*\n    \})', 'BY_COLUMN = 0')
+        self.change(STACKED, r'\bBY_COLUMN\b(?=[^\n]*\n    \})', 'BY_COLUMN = 0')
         self.refused('stackedColours: the values')
 
     def test_an_enum_with_a_gap(self):
@@ -193,37 +205,127 @@ class CheckSettings(unittest.TestCase):
         self.refused('must be a string')
 
     def premium_strings(self, text):
-        path = os.path.join(self.tree, 'premium/resources-base/strings')
-        os.makedirs(path)
-        with open(os.path.join(path, 'strings.xml'), 'w', encoding='utf-8') as handle:
-            handle.write(f'<resources>{text}</resources>')
+        self.change(PREMIUM_STRINGS, r'</resources>', text + '</resources>')
 
     def test_a_name_of_one_edition(self):
         self.premium_strings('<string id="ThemeIce">Frost</string>')
-        self.refused('no other file may declare any')
+        self.refused('must be a string, once')
 
     def test_a_name_of_one_edition_in_single_quotes(self):
         self.premium_strings("<string id='ThemeIce'>Frost</string>")
-        self.refused('no other file may declare any')
+        self.refused('must be a string, once')
 
-    def test_a_name_of_one_edition_with_spaces_around_the_sign(self):
-        self.premium_strings('<string id = "ThemeIce" >Frost</string>')
+    def test_a_name_of_one_edition_in_another_file(self):
+        self.write(PREMIUM + 'strings/more.xml', '<resources><string id = "ThemeIce" >Frost</string></resources>')
         self.refused('no other file may declare any')
 
     def test_an_edition_s_own_strings_pass(self):
-        self.premium_strings('<!-- <string id="ThemeIce">Frost</string> --><string id=\'AppName\'>BarDot Time Premium</string>')
+        self.premium_strings('<!-- <string id="ThemeIce">Frost</string> --><string id=\'Motto\'>Bars and dots</string>')
         self.assertEqual(self.run_check().returncode, 0)
 
     def test_a_missing_string(self):
         self.change(STRINGS, r'    <string id="ThemeDusk">.*?</string>\n', '')
         self.refused('must be a string')
 
-    def test_a_setting_of_one_edition(self):
-        path = os.path.join(self.tree, 'premium/resources-base/properties')
-        os.makedirs(path)
-        with open(os.path.join(path, 'properties.xml'), 'w', encoding='utf-8') as handle:
-            handle.write('<properties><property id="lean" type="number">0</property></properties>')
+    def test_a_property_without_a_setting(self):
+        for path in (PROPERTIES, PREMIUM_PROPERTIES):
+            with self.subTest(path=path):
+                self.setUp()
+                self.change(path, r'</properties>', '<property id="lean" type="number">0</property></properties>')
+                self.refused("Options.DEFAULTS' default")
+
+    def test_a_setting_in_a_file_of_its_own(self):
+        self.write('premium/resources-round-416x416/properties.xml',
+                   '<properties><property id="lean" type="number">0</property></properties>')
         self.refused('no other file may declare any')
+
+    # Premium's own settings: one place forgotten at a time.
+
+    def test_a_premium_default_changed_in_the_code_alone(self):
+        self.change(OPTIONS, r'StackedOptions\.CENTRE_LINE', 'StackedOptions.COLUMNS')
+        self.refused("Options.DEFAULTS' default")
+
+    def test_a_premium_default_changed_in_the_properties_alone(self):
+        self.change(PREMIUM_PROPERTIES, r'(id="stackedSize" type="number">)0', r'\g<1>1')
+        self.refused("Options.DEFAULTS' default")
+
+    def test_a_premium_setting_left_out_of_the_properties(self):
+        self.change(PREMIUM_PROPERTIES, r'    <property id="stackedAlignment".*?</property>\n', '')
+        self.refused("Options.DEFAULTS' default")
+
+    def test_a_premium_setting_left_out_of_the_phone(self):
+        self.change(PREMIUM_PHONE, r'    <setting propertyKey="@Properties\.stackedSize".*?</setting>\n', '')
+        self.refused("Options.KEYS' order")
+
+    def test_a_premium_setting_left_out_of_the_list(self):
+        self.change(OPTIONS, r', StackedOptions\.SIZE\]', ']')
+        self.refused("Premium's Options.KEYS")
+
+    def test_premium_s_own_settings_in_another_order(self):
+        self.change(OPTIONS, r'StackedOptions\.COLOURS, StackedOptions\.ALIGNMENT', 'StackedOptions.ALIGNMENT, StackedOptions.COLOURS')
+        self.refused("Options.KEYS' order")
+
+    def test_two_premium_values_swapped_on_the_phone(self):
+        self.change(PREMIUM_PHONE, r'(value="0">@Strings\.)StackedSizeAsInOneLine(.*?value="1">@Strings\.)StackedSizeLargest',
+                    r'\1StackedSizeLargest\2StackedSizeAsInOneLine')
+        self.refused("stackedSize: the phone's name and values")
+
+    def test_premium_labels_in_another_order_than_the_code_s(self):
+        self.change(STACKED, r'COLUMNS  ', 'EACH_ROW, COLUMNS  ')
+        self.refused('stackedAlignment: the labels')
+
+    def test_a_missing_premium_string(self):
+        self.change(PREMIUM_STRINGS, r'    <string id="StackedSizeLargest">.*?</string>\n', '')
+        self.refused('must be a string, once')
+
+    # The two lists against each other.
+
+    def test_premium_s_list_with_lite_s_in_another_order(self):
+        self.change(OPTIONS, r'(\(:premium\) const KEYS = \[)DESIGN, LAYOUT, THEME', r'\1LAYOUT, DESIGN, THEME')
+        self.change(OPTIONS, r'(\(:premium\) const DEFAULTS = \[)Designs\.WAISTED_SLANTED, Layout\.LINE',
+                    r'\1Layout.LINE, Designs.WAISTED_SLANTED')
+        self.refused("Premium's list must start with Lite's")
+
+    def test_premium_s_own_setting_before_lite_s(self):
+        self.change(OPTIONS, r'(\(:premium\) const KEYS = \[DESIGN, LAYOUT, )THEME,\s*StackedOptions\.COLOURS,',
+                    r'\1StackedOptions.COLOURS, THEME,')
+        self.refused("Premium's list must start with Lite's")
+
+    # A setting of Premium's in Lite, by each way it could get there.
+
+    def test_a_premium_setting_in_lite_s_list(self):
+        self.change(OPTIONS, r'(\(:lite\) const KEYS = \[DESIGN, LAYOUT, THEME)', r'\1, StackedOptions.COLOURS')
+        self.change(OPTIONS, r'(\(:lite\) const DEFAULTS = \[.*?Themes\.ORANGE)', r'\1, StackedOptions.BY_ROW')
+        self.refused("Lite's Options.KEYS", "Lite must have none of Premium's settings")
+
+    def move(self, start, end, premium, shared):
+        """Take what is between the two patterns out of Premium's file, and put it into the shared one."""
+        with open(os.path.join(self.tree, premium), encoding='utf-8') as handle:
+            part = re.search(f'{start}.*?{end}', handle.read(), re.S).group(0)
+        self.change(premium, re.escape(part), '')
+        self.change(shared, r'(\n</\w+>\s*)$', lambda close: '\n' + part + close.group(1))
+
+    def test_a_premium_property_in_lite(self):
+        self.move('<property id="stackedColours"', '</property>', PREMIUM_PROPERTIES, PROPERTIES)
+        self.refused("Lite must have none of Premium's settings")
+
+    def test_a_premium_setting_on_lite_s_phone(self):
+        self.move(r'<setting propertyKey="@Properties\.stackedColours"', '</setting>', PREMIUM_PHONE, PHONE)
+        self.refused("Lite must have none of Premium's settings")
+
+    def test_a_premium_string_in_lite(self):
+        for string in ('SettingStackedSize', 'StackedColoursByColumn'):
+            with self.subTest(string=string):
+                self.setUp()
+                self.move(f'<string id="{string}"', '</string>', PREMIUM_STRINGS, STRINGS)
+                self.refused("Lite must have none of Premium's settings")
+
+    def test_a_premium_setting_in_lite_s_code(self):
+        for code in ('Rez.Strings.StackedColoursByRow', '"stackedAlignment"'):
+            with self.subTest(code=code):
+                self.setUp()
+                self.change(THEMES, r'(module Themes \{\n)', rf'\1    const MORE = {code};\n')
+                self.refused("Lite must have none of Premium's settings")
 
     def test_a_row_after_about(self):
         self.change(MENU, r'(as String, About\.ID, null\)\);\n)', r'\1        addItem(new WatchUi.MenuItem("More", null, "more", null));\n')

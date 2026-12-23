@@ -20,8 +20,19 @@ base.excludeAnnotations = $(base.excludeAnnotations);lite
 # Premium's own resources: its application name, and anything else that differs from Lite
 # in every product. Later directories override earlier ones.
 #
-# Not premium/resources: that name is kept for garmin-font-scaler's configuration of any
-# Premium fonts, which must stay off every resource path.
-#
 # Then the build stamp, as in lite.jungle.
 base.resourcePath = $(base.resourcePath);premium/resources-base;premium/resources-stamp
+
+# Premium's fonts for each screen, the stacked time's largest digits, and their metrics, which
+# replace Lite's with a table of both editions' fonts (tools/make-fonts.py). After Lite's
+# resources-<screen>, since the later directory wins. There is no copy without a screen in its name,
+# so a product with another screen fails to build rather than draw with fonts made for this one.
+round-260x260.resourcePath = $(round-260x260.resourcePath);premium/resources-round-260x260
+round-280x280.resourcePath = $(round-280x280.resourcePath);premium/resources-round-280x280
+round-360x360.resourcePath = $(round-360x360.resourcePath);premium/resources-round-360x360
+round-390x390.resourcePath = $(round-390x390.resourcePath);premium/resources-round-390x390
+round-416x416.resourcePath = $(round-416x416.resourcePath);premium/resources-round-416x416
+round-454x454.resourcePath = $(round-454x454.resourcePath);premium/resources-round-454x454
+round-466x466.resourcePath = $(round-466x466.resourcePath);premium/resources-round-466x466
+rectangle-320x360.resourcePath = $(rectangle-320x360.resourcePath);premium/resources-rectangle-320x360
+rectangle-448x486.resourcePath = $(rectangle-448x486.resourcePath);premium/resources-rectangle-448x486

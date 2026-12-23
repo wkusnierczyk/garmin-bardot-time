@@ -35,7 +35,7 @@ class SettingsMenuTest {
     static function selectStepsASettingAndShowsIt(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
         var app = Application.getApp() as App;
-        StoredSettings.write([Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE, Themes.BY_ROW]);
+        StoredSettings.write([Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE]);
         var face = app.getInitialView()[0] as Face;
         var views = app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates];
         var menu = views[0] as SettingsMenu;
@@ -53,9 +53,11 @@ class SettingsMenuTest {
         for (var i = 0; i < Options.KEYS.size(); i++) {
             Test.assertEqualMessage(labels[i], nameOf(Options.KEYS[i], 1), Options.KEYS[i] + " shows its second value");
         }
-        Test.assertEqual(settings.design, Designs.NOTATION);
-        Test.assertEqual(settings.layout, Layout.STACKED);
-        SettingsTest.assertSame(drawn.colours as Array<Number>, Themes.digits(Themes.ICE, Layout.STACKED, Themes.BY_COLUMN));
+        // Lite's three settings are at their second values; Premium's own are in StackedTest.
+        Test.assertEqual(settings.font % Designs.COUNT, Designs.NOTATION);
+        Test.assertMessage(settings.layout != Layout.LINE, "stacked");
+        Test.assertEqual(drawn.colours[0] as Number, Themes.COLOURS[Themes.ICE][0]);
+        SettingsTest.assertSame(drawn.colours as Array<Number>, settings.colours);
         return true;
     }
 
@@ -65,7 +67,7 @@ class SettingsMenuTest {
     static function aChangeOnThePhoneShowsInTheOpenMenu(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
         var app = Application.getApp() as App;
-        StoredSettings.write([0, 0, 0, 0]);
+        StoredSettings.write([0, 0, 0]);
         var views = app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates];
         var item = (views[0] as SettingsMenu).getItem(0) as WatchUi.MenuItem;
         var before = item.getSubLabel() as String;
