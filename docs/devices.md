@@ -58,26 +58,39 @@ the product's own. The face must run within 75 % of them on the weakest products
 Forerunner 255, whose watchdog allows half the instructions of every other product; a MIP watch with a
 graphics pool of 1 MiB, the smallest; and watches on Connect IQ 5.0.0, the oldest.
 
-It does, far under the limit, in the lightest layout and the heaviest (Geometric in one line; Rounded
-Robotic stacked, the largest font of most screens):
+It does, far under each limit, with the default settings (Waisted slanted in one line) and with the heaviest
+(Rounded Robotic stacked, the largest font of most screens, in Paper by column). Both gave the same
+instructions and heap. The first figure is the face alone; the second, the settings menu opened over it, a
+setting or more stepped there, the design and the layout among them, so that the font changes, and About
+opened:
 
-| Product | Why | Instructions in a call, of the limit | Heap in use | Smallest graphics pool it runs in, of its own |
+| Product | Why | Instructions in a call, at most | Heap at its peak | Smallest graphics pool it runs in |
 |:--|:--|:--|:--|:--|
-| `fr255` | half the watchdog | under 600 of 120,000 (0.5 %) | 10.3 of 126.8 KB (8 %) | 3 and 4 KB of 1,049 (0.4 %) |
-| `fenix7x` | MIP, 1 MiB pool | under 600 of 240,000 (0.3 %) | 10.3 of 126.8 KB (8 %) | 11 and 23 KB of 1,049 (2.2 %) |
-| `venusq2` | 5.0.0, rectangular | under 600 of 240,000 (0.3 %) | 10.3 of 126.8 KB (8 %) | 4 and 6 KB of 2,097 (0.3 %) |
-| `venu2s` | 5.0.0, round | under 600 of 240,000 (0.3 %) | 10.4 of 126.8 KB (8 %) | 20 and 39 KB of 2,097 (1.9 %) |
+| `fr255` | half the watchdog | 800; 2,000 of 120,000 (1.7 %) | 17.2; 19.8 of 123.8 KB (16 %) | 4; 5 KB of 1,049 (0.5 %) |
+| `fenix7x` | MIP, 1 MiB pool | 800; 2,000 of 240,000 (0.8 %) | 17.3; 19.8 of 123.8 KB (16 %) | 23; 25 KB of 1,049 (2.4 %) |
+| `venusq2` | 5.0.0, rectangular | 800; 2,000 of 240,000 (0.8 %) | 17.3; 19.8 of 123.8 KB (16 %) | 6; 7 KB of 2,097 (0.3 %) |
+| `venu2s` | 5.0.0, round | 800; 2,000 of 240,000 (0.8 %) | 17.3; 19.8 of 123.8 KB (16 %) | 39; 41 KB of 2,097 (2.0 %) |
 
-**How it was measured** (2026-12-23, in the simulator of SDK 9.3.1): the face was started as a watch would
-start it, with the product's limit lowered in the simulator's device definition step by step until the face
-stopped, so its start and its first 30 updates are all under the limit. The build measured had the clock
-replaced, to draw all ten digits in turn, and an update asked for at once after the last. The heap is
-`System.getSystemStats().usedMemory` at the start of an update, not the peak inside one. The face as it is
-was run too, on the same four products at their real limits, and passed.
+Always-on is not there yet ([#9](https://github.com/wkusnierczyk/garmin-bardot-time/issues/9)): what it adds
+has to be measured again, on the same products.
 
-**Only the font in use is loaded**, the design's for the layout. With the build changed to load another
-design at every update, the heap stays at 10.4 KB, so the last font is let go, and the pool it needs on the
-fēnix 7X goes from 23 to 47 KB: the old font and the new one, as they change places.
+**How it was measured** (2026-12-23, in the simulator of SDK 9.3.1):
+
+- **Instructions and pool.** The product's limit was lowered in the simulator's device definition, step by step,
+  until the face stopped: to 100 instructions for the face, 500 with the settings, and 1,000 bytes for the pool.
+  The figure is the lowest limit it ran in, its start and 30 updates included. The build measured had the clock
+  replaced, to draw all ten digits in turn, with an update asked for at once after the last.
+- **The settings** were opened as the watch opens them, by the simulator's *Trigger App Settings*, and driven by
+  its buttons or its touch screen; then back to the face, which had to go on drawing.
+- **The heap** is the peak the simulator's *View Memory* shows, for the build as it is. Its KB are 1,024 bytes;
+  the pool's here are 1,000.
+- The face as it is, with the default settings, was run too, on the same four products at their real limits, and
+  passed.
+
+**One font is held at a time.** When the design or the layout changes, the old font is gone once the new one is
+loaded (a weak reference to it is dead). With the build changed to load another design at every update, stacked on
+the fēnix 7X, the pool it needs is 25 KB, what the design with the largest need takes alone, and the heap grows by
+0.1 KB.
 
 **What the simulator cannot show:**
 
@@ -89,15 +102,13 @@ fēnix 7X goes from 23 to 47 KB: the old font and the new one, as they change pl
 - **How long an update takes**, and what it costs the battery: the simulator runs at the computer's speed.
 - **How the face looks** on a real 64-colour MIP screen.
 
-Always-on and the settings are not there yet. What they add has to be measured again, on the same products.
-
 ## Launcher icons
 
 The size is the product's own, not its screen's. `make icons` draws each size with
 `tools/launcher_icon.py` into `resources-icon-<size>/`, and writes the mapping in `monkey.jungle` and
 the table below from the device definitions; `make check-icons`, part of `make check`, checks all of
-it. The drawing is a placeholder until the icon is chosen
-([#10](https://github.com/wkusnierczyk/garmin-bardot-time/issues/10)).
+it, and `make export` fails on an icon that is not the size its product asks for. The drawing is a
+placeholder until the icon is chosen ([#10](https://github.com/wkusnierczyk/garmin-bardot-time/issues/10)).
 
 Each product gets the launcher icon its device asks for:
 

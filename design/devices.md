@@ -368,8 +368,8 @@ A font frame counts 55 instructions *(measured, Rendering)*, far under any limit
 lists a product: the face must run on the weakest products in at most 75 % of their limits. CI's
 first-by-name product per family (`fenix7` for 260) is not the weak one.
 
-**The run** *(built, #18)*: the face passed on `fr255`, a 1 MiB-pool MIP product and 5.0.0 products, far
-under 75 % of each limit. The figures, how they were measured and what a simulator cannot show are in
+**The run** *(built, #18)*: the face, with its settings menu, passed on `fr255`, a 1 MiB-pool MIP product and
+5.0.0 products, far under 75 % of each limit. The figures, how they were measured and what a simulator cannot show are in
 [the device page](../docs/devices.md#the-weakest-watches).
 
 ## Sibling faces
