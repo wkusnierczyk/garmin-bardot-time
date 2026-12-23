@@ -51,6 +51,46 @@ rectangular screen the width bounds the one-line time and the height the stacked
 CI needs no edit: its builds and unit tests take one product per screen from the manifest
 ([CI](development.md#ci)). The container image must have the product's definition.
 
+## The weakest watches
+
+A watch stops a face that runs too many instructions in one call, or runs out of memory, and the limits are
+the product's own. The face must run within 75 % of them on the weakest products of the list: the
+Forerunner 255, whose watchdog allows half the instructions of every other product; a MIP watch with a
+graphics pool of 1 MiB, the smallest; and watches on Connect IQ 5.0.0, the oldest.
+
+It does, far under the limit, in the lightest layout and the heaviest (Geometric in one line; Rounded
+Robotic stacked, the largest font of most screens):
+
+| Product | Why | Instructions in a call, of the limit | Heap in use | Smallest graphics pool it runs in, of its own |
+|:--|:--|:--|:--|:--|
+| `fr255` | half the watchdog | under 600 of 120,000 (0.5 %) | 10.3 of 126.8 KB (8 %) | 3 and 4 KB of 1,049 (0.4 %) |
+| `fenix7x` | MIP, 1 MiB pool | under 600 of 240,000 (0.3 %) | 10.3 of 126.8 KB (8 %) | 11 and 23 KB of 1,049 (2.2 %) |
+| `venusq2` | 5.0.0, rectangular | under 600 of 240,000 (0.3 %) | 10.3 of 126.8 KB (8 %) | 4 and 6 KB of 2,097 (0.3 %) |
+| `venu2s` | 5.0.0, round | under 600 of 240,000 (0.3 %) | 10.4 of 126.8 KB (8 %) | 20 and 39 KB of 2,097 (1.9 %) |
+
+**How it was measured** (2026-12-23, in the simulator of SDK 9.3.1): the face was started as a watch would
+start it, with the product's limit lowered in the simulator's device definition step by step until the face
+stopped, so its start and its first 30 updates are all under the limit. The build measured had the clock
+replaced, to draw all ten digits in turn, and an update asked for at once after the last. The heap is
+`System.getSystemStats().usedMemory` at the start of an update, not the peak inside one. The face as it is
+was run too, on the same four products at their real limits, and passed.
+
+**Only the font in use is loaded**, the design's for the layout. With the build changed to load another
+design at every update, the heap stays at 10.4 KB, so the last font is let go, and the pool it needs on the
+fēnix 7X goes from 23 to 47 KB: the old font and the new one, as they change places.
+
+**What the simulator cannot show:**
+
+- **How a watch keeps a font in its graphics pool.** The simulator seems to load only the digits it draws, and
+  to drop them when the pool is short, so the pool above is the least the face runs in, not what it takes.
+  Were a watch to keep the whole font at 4 bytes a pixel, the largest would take 33 % of the pool, on the
+  416 px products with 2 MiB (30 % on the fēnix 7X).
+- **Two products' pool**: the definitions of `fenix7pronowifi` and `fenix7xpronowifi` give none.
+- **How long an update takes**, and what it costs the battery: the simulator runs at the computer's speed.
+- **How the face looks** on a real 64-colour MIP screen.
+
+Always-on and the settings are not there yet. What they add has to be measured again, on the same products.
+
 ## Launcher icons
 
 The size is the product's own, not its screen's. `make icons` draws each size with

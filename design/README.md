@@ -8,7 +8,7 @@ Status: design exploration. The digit structure is settled. Style, lean and spac
 
 How the digits are drawn on the watch is weighed in [Rendering](rendering.md): bitmap fonts, or shapes drawn in code.
 
-Which watches the face supports, AMOLED or MIP, round or rectangular, and down to which screen size, is weighed in [Devices](devices.md).
+Which watches the face supports, AMOLED or MIP, round or rectangular, and down to which screen size, was decided in [Devices](devices.md).
 
 The scope is the time display of the BarDot Time watch face. A general-purpose font based on the same idea may follow later, as a separate project.
 

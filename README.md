@@ -14,6 +14,7 @@ The project is in development towards [0.1.0](https://github.com/wkusnierczyk/ga
 - [Interactive mock](design/mock/index.html). Download it and open it in a browser to try styles and settings. Designs you save there stay in that browser.
 - [Saved designs](design/settings). One JSON file per design. The mock cannot import these files yet.
 - [The digits' fonts](docs/fonts.md). How the designs become bitmap fonts for each screen, placed on whole pixels.
+- [Devices](docs/devices.md). The watches the face runs on.
 
 ## Editions
 
@@ -21,7 +22,7 @@ BarDot Time is laid out as two store apps built from one source tree: **BarDot T
 
 ## Devices
 
-For now the epix Pro (Gen 2) 47 mm and the fenix 7X, with Connect IQ 5.2 or newer. The list is provisional until the device policy is settled ([#5](https://github.com/wkusnierczyk/garmin-bardot-time/issues/5)).
+Every colour watch with Connect IQ 5.0 or newer and a screen of at least 260 px, round or rectangular, AMOLED or MIP, except the Instinct Crossover AMOLED: 68 products in nine screen sizes, among them the fēnix 7, 8 and 9, the epix (Gen 2) and epix Pro, the Forerunner 165, 255, 265, 570, 955, 965 and 970, the Venu 2, 3, 4, Sq 2 and X1, the vívoactive 5 and 6, the Enduro 3 and the Instinct 3 AMOLED. The full list, and what is left out, is in [`docs/devices.md`](docs/devices.md).
 
 ## Build
 
@@ -33,8 +34,9 @@ cd garmin-bardot-time
 make build                    # BarDotTime.prg, Lite, for the epix Pro (Gen 2) 47 mm
 make run                      # ... and into the simulator
 make test                     # the unit tests, in the simulator
-make check                    # the consistency checks, which need no SDK (the fonts' needs Pillow)
+make check                    # the consistency checks, which need no SDK (the fonts' and the icons' need Pillow)
 make fonts                    # the digits' fonts, drawn again from design/geometry.json
+make icons                    # the launcher icons, in every size the watches ask for
 make sideload                 # onto the watch connected over USB
 make build EDITION=premium    # the same for Premium
 make help                     # every target and variable
@@ -48,7 +50,7 @@ Work is tracked in [issues](https://github.com/wkusnierczyk/garmin-bardot-time/i
 
 - **Milestones.** `Lite X.Y.Z` holds what that release ships. `Lite` and `Premium` hold what is wanted but not yet scheduled.
 - **Labels.** Each issue has a type, `category:`, `urgency:`, `importance:`, `edition:` and `progress:`. `release:X.Y.Z` marks the work for a release.
-- **CI.** Every push to `main` or a `dev-*` branch, and every pull request, runs the consistency checks; each is also built for each screen family, exported and unit-tested, for both editions, except a pull request from a fork or one that changes only documentation (under `design/` or `docs/`, or a `*.md` at the top), which runs the checks alone ([details](docs/development.md#ci)).
+- **CI.** Every push to `main` or a `dev-*` branch, and every pull request, runs the consistency checks; each is also built and unit-tested on one watch per screen, and exported for every watch, for both editions, except a pull request from a fork or one that changes only documentation (under `design/` or `docs/`, or a `*.md` at the top), which runs the checks alone ([details](docs/development.md#ci)).
 - **Releases.** A `vX.Y.Z` tag is a release of the repository, recorded in the [changelog](CHANGELOG.md), and its signed store bundle is attached to a draft GitHub release ([details](docs/development.md#releases)). The first is [0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3).
 
 ## Licence

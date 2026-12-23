@@ -5,9 +5,10 @@ round screens only, or rectangular ones too; and down to which screen size. The 
 and with it the resolutions (one font set each, [Rendering](rendering.md)), the launcher icon sizes, the
 lowest Connect IQ version (`minApiLevel`) and the devices CI builds for.
 
-Some of it is decided (owner, 2026-12-22), and three questions are still open:
-[What the owner decides](#what-the-owner-decides). The manifests and the Makefile do not change here; they
-change in a follow-up once the open questions are answered.
+**Decided on #5 and built by #18**: the recommended list, 68 products in nine resolutions
+([What was decided](#what-was-decided)). What the face ships on now is in
+[the device page](../docs/devices.md); this note keeps the investigation and the reasons, as they stood
+before the fonts and the layout were built, with what #18 changed marked *(built, #18)*.
 
 ## Contents
 
@@ -23,15 +24,16 @@ change in a follow-up once the open questions are answered.
 - [The weakest products, for the limits run](#the-weakest-products-for-the-limits-run)
 - [Sibling faces](#sibling-faces)
 - [Recommendation](#recommendation)
-- [What the owner decides](#what-the-owner-decides)
+- [What was decided](#what-was-decided)
 - [Not verified](#not-verified)
 
 ## The answer, in short
 
-**Decided** (owner, 2026-12-22): rectangular screens are in; 0.1.0 ships on every approved product;
-`minApiLevel` is 5.0.0; the stacked layout gets fonts of its own size.
+**Decided** (owner): the recommendation below, with the font tool's whole-pixel placement, (c), as MIP's
+condition; rectangular screens are in; 0.1.0 ships on every approved product; `minApiLevel` is 5.0.0; the
+stacked layout gets fonts of its own size.
 
-**Recommended: every colour watch on Connect IQ 5 or newer, round or rectangular, AMOLED and MIP (64 colours),
+**Recommended, and taken: every colour watch on Connect IQ 5 or newer, round or rectangular, AMOLED and MIP (64 colours),
 with a screen of at least 260 px, the Instinct Crossover AMOLED left out. The MIP part holds only on a
 condition** (below). That is 68 products in nine resolutions: 260 and 280 MIP; 320 × 360, 360, 390, 416,
 448 × 486, 454 and 466 AMOLED. Without MIP it is 53 products in seven resolutions,
@@ -49,8 +51,8 @@ still with (b) or (c) below for the Venu Sq 2, or 51 in six without it.
 - **Rectangular, yes** (decided). It needs a layout rule for a non-square screen: 3 products, 2 resolutions.
   Roundish upright in one line falls under 2 px on the Venu Sq 2 too, so the same (b) or (c) applies there.
 - **260 px and up.** At 240 and 218, Rounded Robotic falls under 2 px in its saved layout as well.
-- **The list is provisional** until a run of the face on the weakest products in the simulator, at their
-  real limits, which needs the digits drawn (#7).
+- **The list was provisional** until a run of the face on the weakest products in the simulator, at their
+  real limits. It passed ([The weakest products](#the-weakest-products-for-the-limits-run)) *(built, #18)*.
 
 ## How claims are marked
 
@@ -61,6 +63,8 @@ still with (b) or (c) below for the Venu Sq 2, or 51 in six without it.
   [Rendering](rendering.md) (#3), which is named.
 - *(assumed)*: reasoned, not measured.
 - *(owner)*: decided by the owner, 2026-12-22.
+- *(built, #18)*: what the fonts, the layout and the runs of #18 give, where it settles or replaces what this
+  note assumed.
 
 KB is 1,000 bytes; MiB is 1,048,576 bytes, the unit the definitions' memory sizes come in.
 
@@ -336,10 +340,17 @@ the rectangles need:
   mock's fractions, the Venu Sq 2's digits are 77 to 87 % of the epix's, since some stacked designs are bound by
   the height at 416 *(measured: the mock's rule with width and height apart)*; a rule of its own could give the stacked
   layout more of the height *(assumed)*.
-- **Two more resolutions of fonts**: 20 Lite fonts, and 20 always-on ones if #9 needs them.
+  *(built, #18)*: the mock's fractions of each side, but the stacked rows' 68 % of the width, there for the
+  circle, is 88 % on a rectangle, as in one line. So the height bounds the stacked time: its digits are 117 to
+  119 px on the Venu Sq 2 and 160 on the Venu X1, against 117 to 137 on the epix
+  ([The size of a digit](../docs/fonts.md#the-size-of-a-digit)). The fractions of the height are still the
+  mock's: two rows and their gap take about three quarters of it, so there is room for more, if it looks
+  small. The mock still draws round screens alone.
+- **Two more resolutions of fonts** *(built, #18)*: 20 Lite fonts, and 20 always-on ones if #9 needs them.
 - **Two more always-on simulations and visual checks**, on screens the owner does not wear.
 - **Legibility:** Roundish upright in one line is 1.9 px on the Venu Sq 2, so the condition of
-  [Small screens](#small-screens) applies there even without MIP.
+  [Small screens](#small-screens) applies there even without MIP. With whole pixels it keeps 2 there
+  *(built, #18)*.
 
 The icon sizes (40, 65) are already in the set.
 
@@ -353,9 +364,12 @@ that decide:
 - **The 5.0.0 products** (`venu2s`, `d2airx10`, `venusq2` and their groups), the oldest firmware in the set.
 
 A font frame counts 55 instructions *(measured, Rendering)*, far under any limit, but a run at the limits is what
-lists a product: the face must run on the weakest products in at most 75 % of their limits. **The list is
-final only after a run of the face on these in the simulator, at their real limits, which needs #7's
-digits.** CI's first-by-name product per family (`fenix7` for 260) is not the weak one.
+lists a product: the face must run on the weakest products in at most 75 % of their limits. CI's
+first-by-name product per family (`fenix7` for 260) is not the weak one.
+
+**The run** *(built, #18)*: the face passed on `fr255`, a 1 MiB-pool MIP product and 5.0.0 products, far
+under 75 % of each limit. The figures, how they were measured and what a simulator cannot show are in
+[the device page](../docs/devices.md#the-weakest-watches).
 
 ## Sibling faces
 
@@ -372,6 +386,9 @@ colours, nothing that needs a colour ramp, and a floor set by a feature's pixel 
 in, its recommended list is Climber Time's, less the Instinct Crossover AMOLED.
 
 ## Recommendation
+
+As it was put to the owner; all of it was taken, on every approved product
+([What was decided](#what-was-decided)).
 
 **The policy.** Colour watches, round and rectangular, Connect IQ 5.0 or newer, AMOLED and 64-colour MIP,
 screens of 260 px and up; the Instinct Crossover AMOLED out (its hands). Every resolution has its fonts, two
@@ -402,37 +419,29 @@ smallest screen, the Crossover):
   twigs) need a look at 260 and 280 px first.
 - **240 and 218 px** (+4 products) if (c) is built and the limits run passes on `fr255s`.
 
-## What the owner decides
+## What was decided
 
-**Decided** (owner, 2026-12-22):
+By the owner, on #5:
 
 - **Rectangular screens: in.** The Venu Sq 2, Sq 2 Music and Venu X1, with a layout rule for non-square screens.
-- **0.1.0 ships on every approved product**; the two first targets are a contingency only.
+- **MIP: in**, on condition (c): the font tool places dot rows and stems on whole pixels, as #7 built it.
+- **The smallest screen: 260 px.** 240 and 218 stay out.
+- **The Instinct Crossover AMOLED: out**, for its hands.
+- **0.1.0 ships on every approved product**: set H without the Crossover, 68 products in nine resolutions.
 - **`minApiLevel` 5.0.0.** The face is simple and needs no gating by SDK version.
 - **The stacked layout gets fonts of its own size**: two fonts per design and resolution.
 
-**Open:**
-
-1. **MIP in 0.1.0, and on what condition?** (a) widen Rounded Robotic's `g`; (b) Roundish upright stacked only,
-   or its dots spaced wider; (c) the font tool places dot rows and stems on whole pixels; or AMOLED only for
-   0.1.0. (a) is optional margin on top of (b) or (c), never enough alone; and AMOLED only still needs (b) or (c)
-   for the Venu Sq 2, or drops `venusq2` and `venusq2m` (51 products, six resolutions). Suggested: MIP in, with
-   (c); (b) if (c) proves hard.
-2. **The smallest screen?** Suggested: 260 px (fēnix 7 family, Forerunner 255 and 955), with the condition of 1;
-   240 and 218 only after (c) and the limits run.
-3. **The Instinct Crossover AMOLED?** Suggested: out, as on Cateye Time.
-
-Then a follow-up changes `manifest.xml`, `manifest-premium.xml`, `minApiLevel`, the
-`docs/` device page and the font tool's resolutions; #9 learns that always-on is AMOLED only, on seven
-resolutions.
+#18 put this into the manifests, the fonts, the layout, the icons and CI. #9 inherits one fact: always-on is
+AMOLED only, on seven resolutions.
 
 ## Not verified
 
-- Nothing ran on a watch, and nothing was built for the candidates: the limits run waits for #7.
+- Nothing ran on a watch.
 - How 64 colours, and the edge fixes above, look on a real MIP screen.
 - The published device list (developer.garmin.com) was not re-read; the SDK's catalogue and definitions agree,
   and so do three sibling faces' counts.
-- The graphics pool a font takes on the watch, and the store's size limit.
+- The graphics pool a font takes on the watch (the simulator's figure is in
+  [the device page](../docs/devices.md#the-weakest-watches)), and the store's size limit.
 - The 2 px threshold is reasoning, not a reading test; the stem-to-dot white is the mock's geometry before its
   equal-space solver.
 - The Instinct Crossover AMOLED's hands are not in its definition.
