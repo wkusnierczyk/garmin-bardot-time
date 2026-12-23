@@ -493,7 +493,7 @@ export: check-manifests
 ## Run the consistency checks, which need no SDK: the manifests, the fonts, the launcher icons, what those two checks refuse, the settings, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
 check: check-manifests check-fonts check-icons test-graphics check-settings test-check-settings test-sideload test-release test-ci-devices check-tracked check-help
 
-# The time's digits are bitmap fonts of our own, one per design, layout and resolution, in
+# The time's digits are bitmap fonts of our own, one per design and resolution, in
 # resources-<shape>-<W>x<H>/fonts/ (design/rendering.md). tools/make-fonts.py draws them from
 # design/geometry.json, which tools/export-geometry.py exports from the mock. Drawing needs
 # Pillow, and check-fonts the version the fonts were drawn with, since it compares pixels: the

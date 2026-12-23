@@ -1,50 +1,51 @@
 #!/usr/bin/env python3
-"""Draw the time's digits as bitmap fonts: one per design, layout and resolution.
+"""Draw the time's digits as bitmap fonts: one per design and resolution.
 
 The digits are the mock's shapes, not a typeface (design/rendering.md). tools/export-geometry.py
-exports them from the mock to design/geometry.json, in design units; this draws them from that
-file alone. For each screen in SCREENS, resources-<shape>-<W>x<H>/fonts/ gets
+exports them from the mock to design/geometry.json, in design units, a digit being 92 high; this
+draws them from that file alone. For each screen in SCREENS, resources-<shape>-<W>x<H>/fonts/ gets
 
-  <Design><Layout>.fnt, .png   the ten digits, '0' to '9', of a design (GeometricLine,
-                               RoundishUprightStacked, ...) at the size of a layout
-  metrics.json                 per font, in pixels: [height, gap, rows, inside, apart,
-                               advances of 0 to 9] (source/utils/Layout.mc says what each is)
-  fonts.xml                    the fonts, and the metrics as jsonData FontMetrics
+  <Design>.fnt, .png   the ten digits, '0' to '9', of a design (Geometric, RoundishUpright, ...).
+                       The one-line and the stacked time are drawn with the same digits
+  metrics.json         per font, the sizes and the spacing the face places the digits by
+                       (metrics_of; source/utils/Layout.mc says what each number is)
+  fonts.xml            the fonts, and the metrics as jsonData FontMetrics
 
 Adding a resolution is a line in SCREENS; adding a design, a line in tools/export-geometry.py's
-DESIGNS and its export.
+DESIGNS and its export, and its digit gap in DESIGNS here.
 
 How a font is drawn:
 
-1. The scale, in pixels per design unit, is the mock's for the layout (its face() function):
-   in one line min(0.88 / (2 * pair + 2 * s + 8) of the width, 0.5 / 92 of the height), stacked
-   min(0.68 / pair of the width, 0.33 / 92 of the height), where pair is two digit slots and the
-   gap s between them. So a digit is as large as the mock and design/devices.md show it, unless
-   step 4 makes it smaller. The stacked 0.68 is there for the circle, which cuts the rows'
-   corners; a rectangle has none to cut, so there a row may be as wide as the one-line time, 0.88
-   (SHARES): the width bounds the one-line time, and the height the stacked one.
-   That sizes by the widest digit; a variable-width design ('space' 'var') is sized instead by
-   its widest actual time over the 1,440, with step 3's gap, to the same share of the width (size).
-2. Whole pixels (design/devices.md, Small screens, (c)): every dot of a design gets one size in
+1. The spacing (issue #21). Every gap is ink to ink. The gap between two digits is the design's
+   own, in DESIGNS: so many times the space inside a digit, or so many design units. The space
+   inside a digit is the average white between a dot and its bar, along the row through the dot's
+   centre, over all the dots of the ten digits, as drawn (a waisted bar's narrowing counts). The
+   other gaps are that one times GROUPS, BESIDE and ROWS, each rounded to whole pixels, halves up.
+2. The size. In one line the widest time of the 1,440 takes WIDEST of the screen's width, gaps
+   and all, and a digit is at most TALLEST of its height: the largest scale that does, sought
+   downward by half a per cent (size). The gaps are whole pixels at each scale.
+3. Whole pixels (design/devices.md, Small screens, (c)): every dot of a design gets one size in
    whole pixels, every stem one width, and each is moved and scaled a fraction of a pixel so that
    its box starts and ends on pixel edges; dots of a row share their row's pixels. Where the
    design leaves white between two parts (the dots of an 8, a dot and its stem), at least one
    whole pixel of it stays white, the dots shrinking or moving a pixel if rounding closed it; where
    parts overlap (Notation's dots on their stems), at least one pixel still overlaps.
-3. Spacing (issue #4): two digits side by side must be at least GAP_RATIO times as far apart,
-   ink to ink, as the widest white between a dot and its stem inside a digit, measured on the
-   outlines at the dot's centre row (a waisted stem's narrowing counts). Compared in whole pixels,
-   the white rounded up and the separation down; every mode checks it unrounded too. The gap between advances
-   is the design's s, widened a pixel at a time until that holds; the stacked rows stay s apart.
-4. Fit: if the widened time leaves the screen at some time of day (the circle, or a rectangle's
-   edges, as LayoutTest checks it), the font is drawn a hundredth smaller, again, until every time fits.
+4. Fit: if some time of day leaves the screen in either layout (the circle, or a rectangle's
+   edges, as LayoutTest checks it, on the ink), the font is drawn a hundredth smaller, again,
+   until every time fits.
 5. Coverage: each digit is sampled at SUPERSAMPLE times its size, a sample counting where its
    centre is inside the outline (even-odd within a part, parts united), and averaged down to
    greys. The coverage is the brightness, not the alpha: monkeyc ignores a PNG's alpha.
 
-A digit's glyph is its slot (monotype designs: every digit as wide as the widest) or its own width
-(variable-width designs), as high as the digit; the advance is that width and holds no gap: the
-face places each digit itself, with the gap from metrics.json (source/utils/Layout.mc).
+A digit's glyph is its ink's box and nothing more, which step 3 puts on whole pixels: the advance
+is the ink's width and holds no gap, since the face places each digit itself, by metrics.json.
+
+A leaning design's digits (Waisted slanted) stand in leaning boxes: two of them side by side are as
+far apart as their boxes' slanted sides, not as their furthest ink, which may be the one's top and
+the other's foot. Those sides fall between pixels, so the metrics give them in SUBPIXELS of one.
+
+In every mode the tool stops if two digits side by side would touch, on the pixels as drawn, or a
+design has no digit gap in DESIGNS.
 
 Fonts under any other resources-<qualifier>/ are refused: a build picks them by the directory's
 name, so those of a screen no longer in SCREENS would still ship. Drawing removes this tool's own.
@@ -55,8 +56,8 @@ one has changed since, since the fonts would then be drawn from a stale export.
 Usage:
   tools/make-fonts.py            write the fonts
   tools/make-fonts.py --check    compare them with what would be written, pixel by pixel
-  tools/make-fonts.py --report   print each font's height, gap, white inside a digit, ink apart,
-                                 the white between the 8's dot rows, and advances; write nothing
+  tools/make-fonts.py --report   print each font's height, gaps, space inside a digit, widest time,
+                                 the white between the 8's dot rows, and widths; write nothing
 
 Needs Pillow, the version the Makefile names (GRAPHICS_PILLOW_VERSION), and nothing else: the
 sampling is this file's own, so the pixels do not depend on Pillow's polygon filling.
@@ -87,19 +88,32 @@ SCREENS = (
     ('rectangle', 320, 360),
     ('rectangle', 448, 486),
 )
-LAYOUTS = ('Line', 'Stacked')
-# How much of the screen the time may take, per shape and layout: (of the width, the four digits
-# in one line or the wider row stacked; of the height, one digit). The round ones are the mock's.
-SHARES = {
-    'round': {'Line': (0.88, 0.5), 'Stacked': (0.68, 0.33)},
-    'rectangle': {'Line': (0.88, 0.5), 'Stacked': (0.88, 0.33)},
+# The gap between two digits side by side, per design (issue #21): ('inside', n) is n times the space
+# inside a digit, ('units', n) is n design units, a digit being 92 high. It is wider than the space
+# inside, so that a digit holds together and two stand apart: 1.5 times it, and 2 times in Geometric
+# and Rounded Robotic, whose space inside is so small that 1.5 leaves only 4 to 9 px at 280 and 416.
+# Notation's dots touch their bars, so it has no space inside to multiply; at 8 units the 2 and the 3
+# of 23:59 stay apart on both screens, and below that they start to join.
+DESIGNS = {
+    'geometric': ('inside', 2),
+    'notation': ('units', 8),
+    'rounded-robotic': ('inside', 2),
+    'roundish-upright': ('inside', 1.5),
+    'waisted-slanted': ('inside', 1.5),
 }
+# The other gaps, in digit gaps, and the size, for every design (issue #21).
+GROUPS = 1.5     # in one line, between the hours and the minutes: wider, so that they read as two groups
+BESIDE = 0.75    # stacked, from the line both rows share to the tens on its left and the ones on its right
+ROWS = 2         # stacked, between the two rows
+WIDEST = 0.88    # of the screen's width: the widest time in one line
+TALLEST = 0.5    # of the screen's height: a digit at most; no design comes near it, the width bounds all
+HIGH = 92        # a digit's height in design units
 SUPERSAMPLE = 16
-# The gap between digits is at least this many times the widest white inside a digit, so that
-# digits read apart (issue #4; design/README.md, Reading and ambiguity).
-GAP_RATIO = 2
-# Where the advances start in a font's metrics (source/utils/Layout.mc's ADVANCES).
-ADVANCES = 5
+# A leaning box's sides are kept in this many parts of a pixel (source/utils/Layout.mc's SUBPIXELS).
+SUBPIXELS = 4096
+# Where a font's metrics keep each digit's ink width, its lead and its span: ten numbers each
+# (source/utils/Layout.mc's WIDTHS, LEADS and SPANS).
+HEIGHT, GAP, HOURS_TO_MINUTES, TO_LINE, BETWEEN_ROWS, WIDTHS, LEADS, SPANS = 0, 1, 2, 3, 4, 5, 15, 25
 NOTE = '<!-- Written by tools/make-fonts.py (make fonts): do not edit. -->'
 
 
@@ -108,23 +122,11 @@ def half_up(x):
     return math.floor(x + 0.5)
 
 
-def font_id(slug, layout):
-    return ''.join(part.capitalize() for part in slug.split('-')) + layout
+def font_id(slug):
+    return ''.join(part.capitalize() for part in slug.split('-'))
 
 
 # ------------------------------------------------------------------ geometry
-
-def scale(settings, layout, screen):
-    """Pixels per design unit: the mock's sizing for the layout (design/mock/index.html, face()),
-    with the screen's width and height taken apart, and SHARES' shares of them."""
-    shape, width, height = screen
-    across, tall = SHARES[shape][layout]
-    hh = 92
-    slot = settings['w'] + 2 * settings['g'] + 2 * settings['d']
-    pair = 2 * slot + settings['s']
-    units = pair if layout == 'Stacked' else 2 * pair + settings['s'] * 2 + 8
-    return min(across / units * width, tall / hh * height)
-
 
 def box(polygons):
     xs = [x for p in polygons for x, _ in p]
@@ -210,15 +212,16 @@ class Hinted:
         return placed
 
 
-def inside_white(placed):
-    """The widest white between a dot and its stem, in pixels, on the drawn outlines: along the
-    row through each dot's centre, from the stem's edge there to the dot's. A waisted stem's
-    narrowing counts, so the middle dots of Waisted slanted and Roundish upright have more white
-    than their top and bottom ones. 0 where dots touch or overlap their stem (Notation)."""
+def inside_whites(placed):
+    """The white between each dot and its bar, in pixels, on the drawn outlines: along the row
+    through the dot's centre, from the bar's edge there to the dot's. A waisted bar's narrowing
+    counts, so the middle dots of Waisted slanted and Roundish upright have more white than their
+    top and bottom ones. Negative where a dot overlaps its bar (Notation); none for 0 and 8, which
+    have no bar, and 1, which has no dot beside it."""
     bar = next((p for e, p in placed if e['role'] == 'bar'), None)
     if not bar:
-        return 0
-    widest = 0
+        return []
+    whites = []
     for e, polygons in placed:
         if e['role'] != 'dot' or not e['side']:
             continue
@@ -226,8 +229,8 @@ def inside_white(placed):
         y = (y0 + y1) / 2
         stem, dot = crossings(bar, y), crossings(polygons, y)
         if stem and dot:
-            widest = max(widest, min(dot) - max(stem) if e['side'] > 0 else min(stem) - max(dot))
-    return widest
+            whites.append(min(dot) - max(stem) if e['side'] > 0 else min(stem) - max(dot))
+    return whites
 
 
 def crossings(polygons, y):
@@ -240,11 +243,16 @@ def crossings(polygons, y):
     return out
 
 
-def apart(gap, inks):
-    """The least ink separation, in pixels, between two digits side by side with `gap` between
-    their advances: inks is each digit's (advance, leftmost ink, rightmost ink), and every digit
-    may follow every other."""
-    return gap + min(a - right for a, _, right in inks) + min(left for _, left, _ in inks)
+def lean(settings):
+    """How far a design's digits lean, as the tangent of the angle: right is positive."""
+    return math.tan(math.radians(settings['slant'] if settings['stand'] == 'up' else settings['even']))
+
+
+def sides(placed, tangent, height):
+    """The left and the right side of a digit's box, in pixels, at half its height: straight for an
+    upright design, and leaning with a leaning one."""
+    at = [x - tangent * (height / 2 - y) for _, polygons in placed for p in polygons for x, y in p]
+    return min(at), max(at)
 
 
 # ------------------------------------------------------------------ sampling
@@ -282,71 +290,73 @@ def coverage(placed, width, height):
 
 # ------------------------------------------------------------------ fonts
 
-def measure(design, k):
-    """The design's digits at scale k, without their coverage: (hinted, per digit (parts placed
-    in the cell, advance), metrics)."""
-    settings = design['settings']
-    height = half_up(92 * k)
+def digit_gap(rule, inside, k):
+    """The gap between two digits side by side, in whole pixels: DESIGNS' rule at k pixels a unit."""
+    kind, times = rule
+    return max(1, half_up(times * (inside if kind == 'inside' else k)))
+
+
+def measure(design, rule, k):
+    """The design's digits at scale k, without their coverage: (hinted, the parts of each digit
+    placed in its glyph, metrics, the space inside a digit)."""
+    height = half_up(HIGH * k)
     hinted = Hinted(design, k, height)
-    digits = []
-    whites = []
-    inks = []
-    cells = []
+    tangent = lean(design['settings'])
+    digits, whites, widths, leads, spans = [], [], [], [], []
     for digit in design['digits']:
         placed = hinted.place(digit)
-        advance = half_up(digit['width'] * k)
-        # A part moved out of the slot for its pixel of white (a leaning digit's outer dots) can
-        # reach past the slot. The watch draws a glyph only from its pen position to its advance,
-        # cutting ink outside it (measured in the simulator: a negative xoffset is cut too), so the
-        # cell is widened to the ink instead, and the digit moved into it.
-        left = min(0, math.floor(min(box(p)[0] for _, p in placed) + 1e-9))
-        right = max(advance, math.ceil(max(box(p)[2] for _, p in placed) - 1e-9))
-        cells.append((placed, left, right))
-        whites.append(inside_white(placed))
-    if settings['space'] == 'mono':
-        # One cell for every digit, as wide as the widest reach, so a monotype time stays still.
-        lo, hi = min(c[1] for c in cells), max(c[2] for c in cells)
-        cells = [(placed, lo, hi) for placed, _, _ in cells]
-    for placed, left, right in cells:
+        whites += inside_whites(placed)
+        # Every part's box is on whole pixels (Hinted.place), so the ink's is.
+        left = half_up(min(box(p)[0] for _, p in placed))
+        right = half_up(max(box(p)[2] for _, p in placed))
+        # The watch draws a glyph only from its pen position to its advance, cutting ink outside it
+        # (measured in the simulator: a negative xoffset is cut too), so the glyph is the ink's box.
         shifted = [(e, [[(x - left, y) for x, y in p] for p in polygons]) for e, polygons in placed]
-        digits.append((shifted, right - left))
-        inks.append((right - left, min(box(p)[0] for _, p in shifted), max(box(p)[2] for _, p in shifted)))
-    # The gap between digits side by side: the design's s, widened where needed so that the ink
-    # of two digits is at least GAP_RATIO times the widest white inside one (issue #4). The rows
-    # of the stacked layout stay the design's s apart: the rule is about digits in a row.
-    # Compared whole pixels to whole pixels, the white rounded up and the separation down, so the
-    # metrics' integers hold the rule as the unrounded measures do. A hair of slack either way, as
-    # the cells have, so that a sum that comes to 27.999999999999996 counts as the 28 it is.
-    inside = max(whites)
-    whole_inside = math.ceil(inside - 1e-9)
-    whole_apart = lambda g: math.floor(apart(g, inks) + 1e-9)
-    rows = half_up(settings['s'] * k)
-    gap = rows
-    while whole_apart(gap) < GAP_RATIO * whole_inside:
-        gap += 1
-    metrics = [height, gap, rows, whole_inside, whole_apart(gap)] + [d[1] for d in digits]
-    return hinted, digits, metrics, (inside, apart(gap, inks))
+        a, b = sides(shifted, tangent, height)
+        digits.append(shifted)
+        widths.append(right - left)
+        leads.append(half_up(a * SUBPIXELS))
+        spans.append(half_up((b - a) * SUBPIXELS))
+    # Where the dots overlap their bars on average (Notation) there is no space inside.
+    inside = max(0, sum(whites) / len(whites))
+    gap = digit_gap(rule, inside, k)
+    metrics = metrics_of(height, gap, widths, leads, spans)
+    return hinted, digits, metrics, inside
+
+
+def metrics_of(height, gap, widths, leads, spans):
+    """A font's row of FontMetrics, in pixels, and the last twenty numbers in SUBPIXELS of one:
+    [a digit's height; the digit gap; one line's gap between hours and minutes; stacked, from the
+    common line to a digit; stacked, between the rows; the ink widths of 0 to 9; their leads, from
+    the ink's left edge to the box's left side; their spans, from the box's left side to its right].
+    A box is the ink's own for an upright design (lead 0), and leans with a leaning one (sides)."""
+    return [height, gap, half_up(GROUPS * gap), half_up(BESIDE * gap), half_up(ROWS * gap)] + widths + leads + spans
 
 
 def place(layout, screen, m, digits):
-    """source/utils/Layout.mc's place, repeated: the top left of each of the four digits.
+    """source/utils/Layout.mc's place, repeated: the top left of each of the four digits' ink.
     Monkey C's integer division truncates; every operand here is positive, so floor."""
     _, across, down = screen
-    height, gap, rows = m[0], m[1], m[2]
-    w = [m[ADVANCES + d] for d in digits]
+    height = m[HEIGHT]
+    w = [m[WIDTHS + d] for d in digits]
     if layout == 'Stacked':
-        top = (down - (2 * height + rows)) // 2
-        bottom = top + height + rows
-        hours = (across - (w[0] + gap + w[1])) // 2
-        minutes = (across - (w[2] + gap + w[3])) // 2
-        return [(hours, top), (hours + w[0] + gap, top), (minutes, bottom), (minutes + w[2] + gap, bottom)]
-    x = (across - (sum(w) + 3 * gap)) // 2
+        top = (down - (2 * height + m[BETWEEN_ROWS])) // 2
+        bottom = top + height + m[BETWEEN_ROWS]
+        line = (across + max(w[0], w[2]) - max(w[1], w[3])) // 2
+        tens, ones = line - m[TO_LINE], line + m[TO_LINE]
+        return [(tens - w[0], top), (ones, top), (tens - w[2], bottom), (ones, bottom)]
     y = (down - height) // 2
+    side = (across * SUBPIXELS - width_in_line(m, digits)) // 2
     out = []
-    for width in w:
-        out.append((x, y))
-        x += width + gap
+    for d, gap in zip(digits, (m[GAP], m[HOURS_TO_MINUTES], m[GAP], 0)):
+        out.append(((side - m[LEADS + d] + SUBPIXELS // 2) // SUBPIXELS, y))
+        side += m[SPANS + d] + gap * SUBPIXELS
     return out
+
+
+def width_in_line(m, digits):
+    """How wide a time is in one line, in SUBPIXELS of a pixel: its digits' boxes and the three gaps."""
+    return sum(m[SPANS + d] for d in digits) + (2 * m[GAP] + m[HOURS_TO_MINUTES]) * SUBPIXELS
 
 
 def on_screen(screen, x0, y0, x1, y1):
@@ -358,71 +368,91 @@ def on_screen(screen, x0, y0, x1, y1):
     return all((2 * x - width) ** 2 + (2 * y - width) ** 2 <= width * width for x in (x0, x1) for y in (y0, y1))
 
 
-def fits(layout, screen, m):
-    """Whether every time of day is on the screen, as LayoutTest checks it: each digit's advance,
-    its height and one pixel more."""
-    return all(on_screen(screen, x, y, x + m[ADVANCES + d], y + m[0] + 1)
-               for digits in TIMES
+def fits(screen, m):
+    """Whether every time of day is on the screen in both layouts, as LayoutTest checks it: each
+    digit's ink, and one pixel more below, since the simulator draws a glyph a pixel lower."""
+    return all(on_screen(screen, x, y, x + m[WIDTHS + d], y + m[HEIGHT] + 1)
+               for layout in LAYOUTS for digits in TIMES
                for (x, y), d in zip(place(layout, screen, m, digits), digits))
 
 
+LAYOUTS = ('Line', 'Stacked')
 TIMES = [(h // 10, h % 10, m // 10, m % 10) for h in range(24) for m in range(60)]
 
 
-def widest(layout, m):
-    """The widest the time is, in pixels, over the 1,440 times: the line of four digits, or the
-    wider of a stacked layout's two rows."""
-    adv = lambda d: m[ADVANCES + d]
-    if layout == 'Stacked':
-        return max(max(adv(a) + adv(b) for a, b, _, _ in TIMES), max(adv(c) + adv(d) for _, _, c, d in TIMES)) + m[1]
-    return max(sum(adv(d) for d in t) for t in TIMES) + 3 * m[1]
+def widest(m):
+    """The widest the time is in one line, in pixels, over the 1,440 times."""
+    return max(width_in_line(m, t) for t in TIMES) / SUBPIXELS
 
 
-def size(design, layout, screen):
-    """The scale a font starts from. A monotype design's is the mock's (scale). A variable-width
-    design's digits are narrower than the slot the mock sizes by, so it is sized by its widest
-    actual time instead, with the gap the spacing rule gives, to the same share of the width, and
-    no taller than the same share of the height (SHARES).
-    A few rounds, since the gap and the advances are whole pixels at each scale."""
-    k = scale(design['settings'], layout, screen)
-    if design['settings']['space'] != 'var':
-        return k
-    shape, width, height = screen
-    across, tall = SHARES[shape][layout]
-    for _ in range(4):
-        _, _, metrics, _ = measure(design, k)
-        k = min(k * across * width / widest(layout, metrics), tall * height / 92)
+def size(design, rule, screen):
+    """The scale a font starts from, in pixels per design unit: the largest, to half a per cent, at
+    which the widest time in one line takes at most WIDEST of the width, and no digit is higher than
+    TALLEST of the height. Sought from 3 % above what the width at the largest digit asks for, since
+    the gaps and the digits' boxes are whole pixels at each scale."""
+    _, across, down = screen
+    wide = lambda k: widest(measure(design, rule, k)[2])
+    highest = TALLEST * down / HIGH
+    k = min(highest, 1.03 * highest * WIDEST * across / wide(highest))
+    while wide(k) > WIDEST * across + 1e-9:
+        k *= 0.995
     return k
 
 
-def draw_font(design, layout, screen):
-    """One font: (glyphs [(coverage, xoffset, advance)], metrics, the white between dot rows, how
-    much smaller than its starting size it is drawn, and the unrounded (inside, apart)).
+def touching(glyphs, m):
+    """The pairs of digits that touch, one after the other in one line, a digit gap apart: with no
+    clear pixel between their ink in some row, the rows above and below it counted, so that not even
+    corners meet. At the closest the pair can be placed: a leaning design's positions round either way."""
+    edges = []
+    for glyph in glyphs:
+        rows = [glyph.crop((0, y, glyph.width, y + 1)).getbbox() for y in range(glyph.height)]
+        edges.append([(r[0], r[2]) if r else None for r in rows])
+    out = []
+    for a in range(10):
+        for b in range(10):
+            step = (m[LEADS + a] + m[SPANS + a] + m[GAP] * SUBPIXELS - m[LEADS + b]) // SUBPIXELS
+            clear = min(step + right[0] - left[1]
+                        for y, left in enumerate(edges[a]) if left
+                        for right in edges[b][max(0, y - 1):y + 2] if right)
+            if clear < 1:
+                out.append(f'{a}{b}')
+    return out
 
-    At its starting size (size) unless a widened gap puts some time off the screen; then a
-    hundredth smaller at a time until every time fits."""
-    k0 = size(design, layout, screen)
+
+def draw_font(slug, design, screen):
+    """One font: (its glyphs' coverage, metrics, the white between dot rows, how much smaller than
+    its starting size it is drawn, and the space inside a digit).
+
+    At its starting size (size) unless that puts some time off the screen; then a hundredth smaller
+    at a time until every time fits."""
+    if slug not in DESIGNS:
+        sys.exit(f"tools/make-fonts.py: {slug} has no digit gap in DESIGNS")
+    name = f'{font_id(slug)} on {directory(screen)}'
+    k0 = size(design, DESIGNS[slug], screen)
     for step in range(50):
-        k = k0 * (1 - step / 100)
-        hinted, digits, metrics, measured = measure(design, k)
-        if fits(layout, screen, metrics):
+        hinted, digits, metrics, inside = measure(design, DESIGNS[slug], k0 * (1 - step / 100))
+        if fits(screen, metrics):
             break
     else:
-        sys.exit(f"{design['name']} {layout} on {directory(screen)}: no scale down to half its size fits the screen")
-    glyphs = [(coverage(placed, advance, metrics[0]), 0, advance) for placed, advance in digits]
-    return glyphs, metrics, hinted.row_gap, step, measured
+        sys.exit(f'{name}: no scale down to half its size fits the screen')
+    glyphs = [coverage(placed, metrics[WIDTHS + d], metrics[HEIGHT]) for d, placed in enumerate(digits)]
+    pairs = touching(glyphs, metrics)
+    if pairs:
+        sys.exit(f'{name}: digits touch side by side: {", ".join(pairs)}')
+    return glyphs, metrics, hinted.row_gap, step, inside
 
 
-def typeset(name, glyphs, height):
+def typeset(name, glyphs):
     """The .fnt and the sheet: the ten glyphs in one row, a pixel apart."""
     gap = 1
-    sheet = Image.new('L', (sum(g.width + gap for g, _, _ in glyphs), height + gap), 0)
+    height = glyphs[0].height
+    sheet = Image.new('L', (sum(g.width + gap for g in glyphs), height + gap), 0)
     lines = []
     x = 0
-    for i, (glyph, xoffset, advance) in enumerate(glyphs):
+    for i, glyph in enumerate(glyphs):
         sheet.paste(glyph, (x, 0))
         lines.append(f'char id={48 + i} x={x} y=0 width={glyph.width} height={height} '
-                     f'xoffset={xoffset} yoffset=0 xadvance={advance} page=0 chnl=15')
+                     f'xoffset=0 yoffset=0 xadvance={glyph.width} page=0 chnl=15')
         x += glyph.width + gap
     text = '\n'.join([
         f'info face="{name}" size={height} bold=0 italic=0 charset="" unicode=0 stretchH=100 '
@@ -439,26 +469,21 @@ def fonts(geometry, screen):
     metrics = {}
     report = []
     for slug, design in geometry['designs'].items():
-        for layout in LAYOUTS:
-            name = font_id(slug, layout)
-            glyphs, m, row_gap, smaller, (inside, ink) = draw_font(design, layout, screen)
-            # The spacing rule, on the unrounded measures: in every mode, --check included.
-            if ink + 1e-9 < GAP_RATIO * inside:
-                sys.exit(f'{name} on {directory(screen)}: digits {ink:.3f} px apart, under {GAP_RATIO} times the'
-                         f' {inside:.3f} px inside one')
-            files.update(typeset(name, glyphs, m[0]))
-            metrics[name] = m
-            widened = ' (widened)' if m[1] != m[2] else ''
-            shrunk = f', {smaller} % under its starting size to fit' if smaller else ''
-            if design['settings']['space'] == 'var':
-                shrunk += ', sized by its widest time'
-            report.append(f'{name}: {m[0]} px high{shrunk}, gap {m[1]}{widened}, rows {m[2]} apart, inside {m[3]},'
-                          f' digits\' ink {m[4]} apart ({ink:.2f} to {inside:.2f} inside),'
-                          f' dot rows {row_gap} apart, advances {m[5:]}')
+        name = font_id(slug)
+        glyphs, m, row_gap, smaller, inside = draw_font(slug, design, screen)
+        files.update(typeset(name, glyphs))
+        metrics[name] = m
+        shrunk = f', {smaller} % under its starting size to fit' if smaller else ''
+        report.append(f'{name}: {m[HEIGHT]} px high{shrunk}; {inside:.2f} inside a digit, digit gap {m[GAP]},'
+                      f' hours to minutes {m[HOURS_TO_MINUTES]}; stacked, tens to ones {2 * m[TO_LINE]},'
+                      f' rows {m[BETWEEN_ROWS]} apart; the widest time {widest(m):.1f},'
+                      f' {100 * widest(m) / screen[1]:.1f} % of the width; dot rows {row_gap} apart;'
+                      f' ink widths {m[WIDTHS:LEADS]}')
     files['metrics.json'] = '{\n' + ',\n'.join(
         f'  {json.dumps(n)}: {json.dumps(m)}' for n, m in metrics.items()) + '\n}\n'
     files['fonts.xml'] = ('<resources>\n    ' + NOTE + '\n'
-                          '    <!-- FontMetrics: per font [height, gap, rows, inside, apart, advances of 0 to 9], in pixels. -->\n'
+                          '    <!-- FontMetrics: per font the sizes and the spacing the face places its digits by\n'
+                          '         (source/utils/Layout.mc). -->\n'
                           '    <fonts>\n' + ''.join(
                               f'        <font id="{n}" filename="{n}.fnt" antialias="true"/>\n' for n in metrics) +
                           '    </fonts>\n'

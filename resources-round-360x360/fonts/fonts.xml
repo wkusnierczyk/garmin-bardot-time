@@ -1,17 +1,13 @@
 <resources>
     <!-- Written by tools/make-fonts.py (make fonts): do not edit. -->
-    <!-- FontMetrics: per font [height, gap, rows, inside, apart, advances of 0 to 9], in pixels. -->
+    <!-- FontMetrics: per font the sizes and the spacing the face places its digits by
+         (source/utils/Layout.mc). -->
     <fonts>
-        <font id="GeometricLine" filename="GeometricLine.fnt" antialias="true"/>
-        <font id="GeometricStacked" filename="GeometricStacked.fnt" antialias="true"/>
-        <font id="NotationLine" filename="NotationLine.fnt" antialias="true"/>
-        <font id="NotationStacked" filename="NotationStacked.fnt" antialias="true"/>
-        <font id="RoundedRoboticLine" filename="RoundedRoboticLine.fnt" antialias="true"/>
-        <font id="RoundedRoboticStacked" filename="RoundedRoboticStacked.fnt" antialias="true"/>
-        <font id="RoundishUprightLine" filename="RoundishUprightLine.fnt" antialias="true"/>
-        <font id="RoundishUprightStacked" filename="RoundishUprightStacked.fnt" antialias="true"/>
-        <font id="WaistedSlantedLine" filename="WaistedSlantedLine.fnt" antialias="true"/>
-        <font id="WaistedSlantedStacked" filename="WaistedSlantedStacked.fnt" antialias="true"/>
+        <font id="Geometric" filename="Geometric.fnt" antialias="true"/>
+        <font id="Notation" filename="Notation.fnt" antialias="true"/>
+        <font id="RoundedRobotic" filename="RoundedRobotic.fnt" antialias="true"/>
+        <font id="RoundishUpright" filename="RoundishUpright.fnt" antialias="true"/>
+        <font id="WaistedSlanted" filename="WaistedSlanted.fnt" antialias="true"/>
     </fonts>
     <jsonData id="FontMetrics" filename="metrics.json"/>
 </resources>

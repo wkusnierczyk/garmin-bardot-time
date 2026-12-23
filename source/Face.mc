@@ -31,20 +31,20 @@ class Face extends WatchUi.WatchFace {
     function initialize(settings as Settings) {
         WatchFace.initialize();
         _settings = settings;
-        _font = Fonts.load(settings.design, settings.layout);
-        _metrics = Fonts.metrics(settings.design, settings.layout);
+        _font = Fonts.load(settings.design);
+        _metrics = Fonts.metrics(settings.design);
     }
 
     // Draws by other settings from the next update on. The font is loaded again only when the
-    // design or the layout is another, and the old one is let go first, so that the two are never
-    // held at once.
+    // design is another, since both layouts draw the same digits, and the old one is let go first,
+    // so that the two are never held at once.
     function use(settings as Settings) as Void {
-        var same = settings.design == _settings.design && settings.layout == _settings.layout;
+        var same = settings.design == _settings.design;
         _settings = settings;
         if (!same) {
             _font = Graphics.FONT_XTINY;
-            _font = Fonts.load(settings.design, settings.layout);
-            _metrics = Fonts.metrics(settings.design, settings.layout);
+            _font = Fonts.load(settings.design);
+            _metrics = Fonts.metrics(settings.design);
         }
     }
 

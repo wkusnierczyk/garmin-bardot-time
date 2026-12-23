@@ -194,8 +194,8 @@ class SettingsTest {
                 var stackedColours = design % 2;
                 face.use(new Settings(design, layout, theme, stackedColours));
                 var drawn = draw(face, width, height, digits);
-                var name = Designs.fontName(design, layout);
-                var metrics = Fonts.metrics(design, layout);
+                var name = (Designs.NAMES[design] as String) + ", layout " + layout;
+                var metrics = Fonts.metrics(design);
                 Test.assertEqualMessage(drawn.background as Number, Themes.background(theme), name + ": the background");
                 assertSame(drawn.colours as Array<Number>, Themes.digits(theme, layout, stackedColours));
                 assertSame(drawn.places, Layout.place(layout, width, height, metrics, digits, new [8] as Array<Number>));
@@ -208,9 +208,10 @@ class SettingsTest {
         return true;
     }
 
-    // Another theme or way of colouring keeps the font that is loaded.
+    // Another theme, way of colouring or layout keeps the font that is loaded: both layouts draw the
+    // same digits. Another design loads its own.
     (:test)
-    static function aChangeOfColoursKeepsTheFont(logger as Test.Logger) as Boolean {
+    static function onlyAnotherDesignLoadsAFont(logger as Test.Logger) as Boolean {
         var face = new Face(new Settings(Designs.NOTATION, Layout.STACKED, Themes.ORANGE, Themes.BY_ROW));
         var digits = [1, 0, 2, 8] as Array<Number>;
         var before = draw(face, 280, 280, digits);
@@ -218,7 +219,9 @@ class SettingsTest {
         var after = draw(face, 280, 280, digits);
         Test.assertMessage(before.fonts[0] == after.fonts[0], "the same font");
         face.use(new Settings(Designs.NOTATION, Layout.LINE, Themes.PAPER, Themes.BY_COLUMN));
-        Test.assertMessage(before.fonts[0] != draw(face, 280, 280, digits).fonts[0], "another for another layout");
+        Test.assertMessage(before.fonts[0] == draw(face, 280, 280, digits).fonts[0], "the same for the other layout");
+        face.use(new Settings(Designs.GEOMETRIC, Layout.LINE, Themes.PAPER, Themes.BY_COLUMN));
+        Test.assertMessage(before.fonts[0] != draw(face, 280, 280, digits).fonts[0], "another for another design");
         return true;
     }
 
