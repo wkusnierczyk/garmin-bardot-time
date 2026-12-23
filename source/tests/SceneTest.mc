@@ -38,4 +38,15 @@ class SceneTest {
         return true;
     }
 
+    // Always-on needs both: a product that reports its display mode, which every AMOLED one does and
+    // no MIP one, and a build with the scene that is safe there (monkey.jungle). A build with one of
+    // the two would draw nothing in always-on, or carry what it never draws.
+    (:test)
+    static function alwaysOnIsBuiltForTheProductsThatHaveIt(logger as Test.Logger) as Boolean {
+        var settings = System.getDeviceSettings();
+        Test.assertEqualMessage(Face has :drawAlwaysOn, System has :getDisplayMode, "the scene and the display mode");
+        Test.assertEqualMessage(settings.requiresBurnInProtection, System has :getDisplayMode, "burn-in and the display mode");
+        return true;
+    }
+
 }

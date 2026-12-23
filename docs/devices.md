@@ -58,23 +58,34 @@ the product's own. The face must run within 75 % of them on the weakest products
 Forerunner 255, whose watchdog allows half the instructions of every other product; a MIP watch with a
 graphics pool of 1 MiB, the smallest; and watches on Connect IQ 5.0.0, the oldest.
 
-It does, far under each limit, alike with the default settings (Waisted slanted in one line) and with the largest
-font (Notation, here stacked in Paper by column). The pool is the larger of the two, Notation's, and approximate; the rest is the same:
+It does, far under each limit, awake and in always-on, with the default settings (Waisted slanted in one line)
+and with the largest font (Notation, here stacked in Paper by column). Each figure is the larger of the two;
+the pool's is approximate. Awake:
 
 | Product | Why | Instructions in a call, at most | Heap at its peak | Smallest graphics pool it runs in |
 |:--|:--|:--|:--|:--|
-| `fr255` | half the watchdog | 700 of 120,000 (0.6 %) | 17.2 of 123.8 KB (14 %) | about 3 KB of 1,049 (0.3 %) |
-| `fenix7x` | MIP, 1 MiB pool | 700 of 240,000 (0.3 %) | 17.3 of 123.8 KB (14 %) | about 10 KB of 1,049 (1 %) |
-| `venusq2` | 5.0.0, rectangular | 700 of 240,000 (0.3 %) | 17.3 of 123.8 KB (14 %) | about 4 KB of 2,097 (0.2 %) |
-| `venu2s` | 5.0.0, round | 700 of 240,000 (0.3 %) | 17.3 of 123.8 KB (14 %) | about 20 KB of 2,097 (1 %) |
+| `fr255` | half the watchdog | 700 of 120,000 (0.6 %) | 17.0 of 123.8 KB (14 %) | about 3 KB of 1,049 (0.3 %) |
+| `fenix7x` | MIP, 1 MiB pool | 700 of 240,000 (0.3 %) | 17.0 of 123.8 KB (14 %) | about 10 KB of 1,049 (1 %) |
+| `venusq2` | 5.0.0, rectangular | 700 of 240,000 (0.3 %) | 17.8 of 123.8 KB (14 %) | about 4 KB of 2,097 (0.2 %) |
+| `venu2s` | 5.0.0, round | 700 of 240,000 (0.3 %) | 17.8 of 123.8 KB (14 %) | about 20 KB of 2,097 (1 %) |
 
 With the settings menu opened over the face, settings stepped there and About opened, it took at most 2,000
-instructions, 19.8 KB of heap (16 %) and 41 KB of pool. That was measured with the larger fonts the stacked layout had
-before [#21](https://github.com/wkusnierczyk/garmin-bardot-time/issues/21), and not again since: the menu is the same,
-and the face needs less.
+instructions, 19.8 KB of heap (16 %) and 41 KB of pool. That was measured with the larger fonts the stacked
+layout had before [#21](https://github.com/wkusnierczyk/garmin-bardot-time/issues/21), and not again since:
+the menu is the same. Always-on has added at most 1.3 KB of heap to the face since (below).
 
-Always-on is not there yet ([#9](https://github.com/wkusnierczyk/garmin-bardot-time/issues/9)): what it adds
-has to be measured again, on the same products.
+**In [always-on](settings.md#always-on)**, which only the AMOLED products have, the face lays a picture over the
+digits, and takes a little more. The heap's peak above is over both scenes; the rest:
+
+| Product | Instructions in a call, at most | Smallest graphics pool it runs in |
+|:--|:--|:--|
+| `venusq2` | 1,000 of 240,000 (0.4 %) | about 4 KB of 2,097 (0.2 %) |
+| `venu2s` | 1,000 of 240,000 (0.4 %) | about 30 KB of 2,097 (1.4 %) |
+
+Going back and forth between awake and always-on at every update takes no more than always-on alone.
+
+What it added to the heap in use, against the build before it: on the AMOLED products 0.9 KB awake, and 1.3 KB
+once always-on has been shown, since the face then keeps its picture; on the MIP ones, 0.1 KB.
 
 **How it was measured** (2026-12-23, in the simulator of SDK 9.3.1):
 
@@ -82,12 +93,15 @@ has to be measured again, on the same products.
   until the face stopped: to 100 instructions for the face, 500 with the settings, and 1,000 bytes for the pool.
   The figure is the lowest limit it ran in, its start and 30 updates included. The build measured had the time
   replaced, to draw all ten digits in turn, with an update asked for at once after the last. The pool's figures are
-  approximate: they depend on the digits drawn and differ by 1 KB or so from run to run.
+  approximate: they depend on the digits drawn and differ by 1 KB or so from run to run. For always-on, the
+  build drew that scene, or the two in turn, at every update, with the minute moving on.
 - **The settings** were opened as the watch opens them, by the simulator's *Trigger App Settings*, and driven by
   its buttons or its touch screen; then back to the face, which had to go on drawing.
-- **The heap** is the peak the simulator's *View Memory* shows, for the build as it is. Its KB are 1,024 bytes;
-  the pool's here are 1,000. It is from before #21 too; the memory in use after 30 updates is the same, to the byte,
-  before and after it.
+- **The heap** is the peak the simulator's *View Memory* shows, on all four products for one and the same
+  build, unchanged, with the default settings. Its KB are 1,024 bytes; the pool's here are 1,000. The two
+  AMOLED products were sent to always-on, awake, off and to always-on again by the simulator's *Display Mode*
+  first. The heap in use, for what always-on added, is `System.getSystemStats().usedMemory` at the 16th
+  update, awake, and at the 40th, asleep since the 16th, in the builds before and after.
 - The face was run too on the same four products at their real limits, with both settings, and passed.
 
 **One font is held at a time.** When the design changes, the old font is gone once the new one is loaded (a weak

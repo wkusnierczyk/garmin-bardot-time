@@ -35,8 +35,8 @@ class StoredSettings {
 }
 
 
-// Stands in for the screen's Dc: the background it is cleared to, and each digit with its colour
-// and its font, in order.
+// Stands in for the screen's Dc: the background it is cleared to, each digit with its colour and its
+// font, in order, and each picture laid over them, with how many digits were there before it.
 (:test)
 class FaceRecorder {
 
@@ -45,6 +45,8 @@ class FaceRecorder {
     var colours as Array<Graphics.ColorType> = [];
     var fonts as Array<Graphics.FontType> = [];
     var places as Array<Number> = [];
+    var pictures as Array<Number> = [];
+    var before as Array<Number> = [];
     private var _colour as Graphics.ColorType = -1;
     private var _back as Graphics.ColorType = -1;
 
@@ -63,6 +65,20 @@ class FaceRecorder {
         fonts.add(font);
         places.add(x as Number);
         places.add(y as Number);
+    }
+
+    function drawBitmap(x as Numeric, y as Numeric, bitmap as Graphics.BitmapType) as Void {
+        pictures.add(x as Number);
+        pictures.add(y as Number);
+        before.add(texts.size());
+    }
+
+    function getWidth() as Number {
+        return System.getDeviceSettings().screenWidth;
+    }
+
+    function getHeight() as Number {
+        return System.getDeviceSettings().screenHeight;
     }
 
 }

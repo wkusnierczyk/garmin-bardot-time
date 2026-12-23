@@ -10,6 +10,7 @@ the same settings.
 - [Layout](#layout)
 - [Theme](#theme)
 - [Stacked colours](#stacked-colours)
+- [Always-on](#always-on)
 - [About](#about)
 
 ## Where to change them
@@ -79,6 +80,24 @@ Which digits take which of the theme's two colours in the stacked layout:
 
 It applies to the stacked layout alone. In one line the hours and the minutes always have a colour each,
 whatever is chosen here; the choice is kept, and shows again when you go back to stacked.
+
+## Always-on
+
+Not a setting of the face, but of the watch: whether an AMOLED screen stays on while your wrist is down. If it
+does, the face shows the time all along, in your design, layout and colours. When it is off, or in sleep mode if
+the watch turns the screen off there, the face shows nothing.
+
+- **The digits stay exactly where they are awake**, so nothing moves when you raise your wrist: they only get
+  brighter.
+- **Every second pixel is black**, in a pattern as fine as the screen itself, so the digits look dimmer rather than
+  dotted. The black and the lit pixels swap each minute, so that no pixel is lit two minutes in a row. This is
+  what protects the screen from burn-in.
+- **The background is always black.** The themes on black keep their colours. In **Paper**, whose own background is
+  white, the black digits turn white and the blue ones a lighter blue, `#55AAFF`.
+- **A setting changed meanwhile**, on the phone, shows there too.
+
+A memory-in-pixel (MIP) screen, such as the fēnix 7X's, is always on and cannot burn in: it shows the whole face,
+wrist up or down.
 
 ## About
 

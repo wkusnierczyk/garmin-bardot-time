@@ -47,4 +47,16 @@ module Themes {
         return COLOURS[theme][2];
     }
 
+    // A digit's colour in always-on, where the background is always black: its own, but for the
+    // colours of a theme with a light background, too dark there. make check holds every theme's to
+    // the same contrast on black as on its own background.
+    (:amoled)
+    function onBlack(colour as Number) as Number {
+        switch (colour) {
+            case 0x000000: return 0xFFFFFF;
+            case 0x0055FF: return 0x55AAFF;
+        }
+        return colour;
+    }
+
 }
