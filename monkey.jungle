@@ -23,6 +23,21 @@ project.typecheck = 3
 # file under .dev/ (scratch code, other worktrees). Name the directory explicitly.
 base.sourcePath = source
 
+# Always-on's mesh (source/Mesh.mc) is for AMOLED screens, which can burn in. A MIP product's build
+# leaves out what is annotated (:amoled), and only the AMOLED families get the picture. A new screen
+# in neither list fails to build, for want of the picture, rather than ship with no protection. Each
+# screen family of the products is all AMOLED or all MIP (docs/devices.md).
+round-260x260.excludeAnnotations = $(round-260x260.excludeAnnotations);amoled
+round-280x280.excludeAnnotations = $(round-280x280.excludeAnnotations);amoled
+
+round-360x360.resourcePath = $(round-360x360.resourcePath);resources-always-on
+round-390x390.resourcePath = $(round-390x390.resourcePath);resources-always-on
+round-416x416.resourcePath = $(round-416x416.resourcePath);resources-always-on
+round-454x454.resourcePath = $(round-454x454.resourcePath);resources-always-on
+round-466x466.resourcePath = $(round-466x466.resourcePath);resources-always-on
+rectangle-320x360.resourcePath = $(rectangle-320x360.resourcePath);resources-always-on
+rectangle-448x486.resourcePath = $(rectangle-448x486.resourcePath);resources-always-on
+
 # The launcher icons, one resource path per product: the size is the product's, not its screen's.
 # Written by make icons, for both editions; never edit the block by hand.
 

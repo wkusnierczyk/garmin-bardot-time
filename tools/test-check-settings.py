@@ -245,6 +245,18 @@ class CheckSettings(unittest.TestCase):
         self.change(THEMES, r'0x00AA00', '0x00FF00')
         self.refused('Meadow: the two digit colours')
 
+    def test_a_dark_colour_kept_in_always_on(self):
+        self.change(THEMES, r'\n *case 0x000000: return 0xFFFFFF;', '')
+        self.refused('Paper in always-on: the digits must stand out')
+
+    def test_two_colours_too_much_alike_in_always_on(self):
+        self.change(THEMES, r'return 0x55AAFF', 'return 0xAAFFFF')
+        self.refused('Paper in always-on: the two digit colours')
+
+    def test_a_colour_changed_in_always_on_without_need(self):
+        self.change(THEMES, r'case 0x0055FF: return', 'case 0x00AAFF: return')
+        self.refused('Ice: on black already')
+
 
 if __name__ == '__main__':
     unittest.main()

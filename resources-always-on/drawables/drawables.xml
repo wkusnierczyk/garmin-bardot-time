@@ -1,0 +1,5 @@
+<drawables>
+    <!-- Written by tools/always-on.py (make always-on): do not edit. -->
+    <!-- Always-on's mesh, laid over the digits (source/Mesh.mc). -->
+    <bitmap id="Mesh2" filename="mesh_2.png" dithering="none"/>
+</drawables>
