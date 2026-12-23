@@ -7,20 +7,20 @@ class Settings {
 
     var design as Number;
     var layout as Number;
-    // The four digits' colours, in TimeText.digits' order, whichever way the wearer has them applied.
+    // The four digits' colours, in TimeText.digits' order.
     var colours as Array<Number>;
     var background as Number;
 
-    function initialize(design as Number, layout as Number, theme as Number, colouring as Number) {
+    function initialize(design as Number, layout as Number, theme as Number, stackedColours as Number) {
         self.design = design;
         self.layout = layout;
-        colours = Themes.digits(theme, colouring);
+        colours = Themes.digits(theme, layout, stackedColours);
         background = Themes.background(theme);
     }
 
     static function read() as Settings {
         return new Settings(Options.value(Options.DESIGN), Options.value(Options.LAYOUT),
-            Options.value(Options.THEME), Options.value(Options.COLOURING));
+            Options.value(Options.THEME), Options.value(Options.STACKED_COLOURS));
     }
 
 }

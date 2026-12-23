@@ -28,10 +28,10 @@
             <listEntry value="4">@Strings.ThemePaper</listEntry>
         </settingConfig>
     </setting>
-    <setting propertyKey="@Properties.colouring" title="@Strings.SettingColouring">
+    <setting propertyKey="@Properties.stackedColours" title="@Strings.SettingStackedColours">
         <settingConfig type="list">
-            <listEntry value="0">@Strings.ColouringByGroup</listEntry>
-            <listEntry value="1">@Strings.ColouringByPosition</listEntry>
+            <listEntry value="0">@Strings.StackedColoursByRow</listEntry>
+            <listEntry value="1">@Strings.StackedColoursByColumn</listEntry>
         </settingConfig>
     </setting>
 

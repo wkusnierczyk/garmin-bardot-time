@@ -39,7 +39,7 @@ SETTINGS = {
     'DESIGN': ('Design', 'source/utils/Designs.mc', 'GEOMETRIC'),
     'LAYOUT': ('Layout', 'source/utils/Layout.mc', 'LINE'),
     'THEME': ('Theme', 'source/utils/Themes.mc', 'ORANGE'),
-    'COLOURING': ('Colouring', 'source/utils/Themes.mc', 'BY_GROUP'),
+    'STACKED_COLOURS': ('StackedColours', 'source/utils/Themes.mc', 'BY_ROW'),
 }
 CONTRAST = 4.5
 APART = 2.0

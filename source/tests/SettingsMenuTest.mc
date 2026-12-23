@@ -35,7 +35,7 @@ class SettingsMenuTest {
     static function selectStepsASettingAndShowsIt(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
         var app = Application.getApp() as App;
-        StoredSettings.write([Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE, Themes.BY_GROUP]);
+        StoredSettings.write([Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE, Themes.BY_ROW]);
         var face = app.getInitialView()[0] as Face;
         var views = app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates];
         var menu = views[0] as SettingsMenu;
@@ -50,13 +50,12 @@ class SettingsMenuTest {
         var drawn = SettingsTest.draw(face, 280, 280, [1, 2, 3, 4]);
         stored.restore();
         app.onSettingsChanged();
-        Test.assertEqual(labels[0], "Notation");
-        Test.assertEqual(labels[1], "Stacked");
-        Test.assertEqual(labels[2], "Ice");
-        Test.assertEqual(labels[3], "Digit position");
+        for (var i = 0; i < Options.KEYS.size(); i++) {
+            Test.assertEqualMessage(labels[i], nameOf(Options.KEYS[i], 1), Options.KEYS[i] + " shows its second value");
+        }
         Test.assertEqual(settings.design, Designs.NOTATION);
         Test.assertEqual(settings.layout, Layout.STACKED);
-        SettingsTest.assertSame(drawn.colours as Array<Number>, Themes.digits(Themes.ICE, Themes.BY_POSITION));
+        SettingsTest.assertSame(drawn.colours as Array<Number>, Themes.digits(Themes.ICE, Layout.STACKED, Themes.BY_COLUMN));
         return true;
     }
 
@@ -74,8 +73,8 @@ class SettingsMenuTest {
         app.onSettingsChanged();
         var after = item.getSubLabel() as String;
         stored.restore();
-        Test.assertEqual(before, "Geometric");
-        Test.assertEqual(after, "Waisted slanted");
+        Test.assertEqual(before, nameOf(Options.DESIGN, Designs.GEOMETRIC));
+        Test.assertEqual(after, nameOf(Options.DESIGN, Designs.WAISTED_SLANTED));
         return true;
     }
 
@@ -87,6 +86,11 @@ class SettingsMenuTest {
             Test.assertMessage(SettingsMenu.pageFor(Options.KEYS[i]) == null, Options.KEYS[i] + " opens none");
         }
         return true;
+    }
+
+    // A value's name, from the strings, so that a design can be renamed there alone.
+    static function nameOf(key as String, value as Number) as String {
+        return Application.loadResource(Options.labels(key)[value]) as String;
     }
 
 }

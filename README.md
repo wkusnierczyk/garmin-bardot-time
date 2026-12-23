@@ -19,12 +19,14 @@ The project is in development towards [0.1.0](https://github.com/wkusnierczyk/ga
 
 In the Connect IQ app on the phone, and on the watch from the face's *Customize* menu:
 
-| Setting | Values, the default first |
-|:--|:--|
-| Design | Geometric, Notation, Rounded Robotic, Roundish upright, Waisted slanted |
-| Layout | One line, Stacked |
-| Theme | Orange, Ice, Meadow, Dusk, Paper |
-| Colour by | Hours and minutes, Digit position |
+| Setting | Values | Default |
+|:--|:--|:--|
+| Design | Geometric, Notation, Rounded Robotic, Roundish upright, Waisted slanted | Waisted slanted |
+| Layout | One line, Stacked | One line |
+| Theme | Orange, Ice, Meadow, Dusk, Paper | Orange |
+| Stacked colours | By row, By column | By row |
+
+Any theme goes with any design.
 
 [Settings](docs/settings.md) describes each one, the themes' colours, and the *About* page at the end of the watch's menu.
 

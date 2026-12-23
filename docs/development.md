@@ -84,7 +84,8 @@ in order, their names, their values' names, and their defaults. The watch's menu
 (`source/SettingsMenu.mc`) is made from it, with *About* last. A setting is stored as a number, its value's
 place in its list, and anything else that is found there, or nothing, reads as the default. `Settings` is
 what a scene draws by: the design, the layout, the four digits' colours and the background, read when
-the face starts and when a setting changes. The face loads another font only when the design or the layout
+the face starts and when a setting changes. The colours come from the theme alone, never from the design;
+`Themes.digits` gives them to the digits, by column only when the layout is stacked and the wearer chose it. The face loads another font only when the design or the layout
 changes, and lets the old one go first.
 
 The phone's screen (`resources/settings/settings.xml`), the properties with their defaults
@@ -98,6 +99,8 @@ at least 2 to 1 apart. `make test-check-settings` makes one mistake at a time in
 refused.
 
 - **A default:** `Options.DEFAULTS`, and the same number in `properties.xml`.
+- **A design's name, as the wearer sees it:** its string in `resources/strings/strings.xml`, which the phone,
+  the watch's menu and the tests read, and the tables in the README and in `docs/settings.md`.
 - **A theme:** its name and its row of colours in `source/utils/Themes.mc`, its string, its label in
   `Options.labels` and its `listEntry` on the phone. A value's place is what is stored, so add new ones at the
   end once the face is released.

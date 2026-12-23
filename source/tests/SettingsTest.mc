@@ -71,7 +71,7 @@ class FaceRecorder {
 (:test)
 class SettingsTest {
 
-    // Every design, layout, theme and colouring as stored, read back as the face takes them.
+    // Every design, layout, theme and way of colouring as stored, read back as the face takes them.
     (:test)
     static function everyStoredValueIsRead(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
@@ -135,16 +135,47 @@ class SettingsTest {
         return true;
     }
 
-    // By group, the hours in one colour and the minutes in the other; by position, the first digit
-    // of each in one and the second digit of each in the other.
+    // Stacked, by row the hours in one colour and the minutes in the other; by column the tens in
+    // one and the ones in the other.
     (:test)
-    static function theColoursGoByGroupOrByPosition(logger as Test.Logger) as Boolean {
+    static function stackedTheColoursGoByRowOrByColumn(logger as Test.Logger) as Boolean {
         for (var theme = 0; theme < Themes.COLOURS.size(); theme++) {
             var a = Themes.COLOURS[theme][0];
             var b = Themes.COLOURS[theme][1];
-            assertSame(Themes.digits(theme, Themes.BY_GROUP), [a, a, b, b]);
-            assertSame(Themes.digits(theme, Themes.BY_POSITION), [a, b, a, b]);
+            assertSame(Themes.digits(theme, Layout.STACKED, Themes.BY_ROW), [a, a, b, b]);
+            assertSame(Themes.digits(theme, Layout.STACKED, Themes.BY_COLUMN), [a, b, a, b]);
         }
+        return true;
+    }
+
+    // In one line the hours and the minutes have a colour each, whatever is chosen for stacked.
+    (:test)
+    static function inOneLineTheStackedColoursAreIgnored(logger as Test.Logger) as Boolean {
+        for (var theme = 0; theme < Themes.COLOURS.size(); theme++) {
+            var a = Themes.COLOURS[theme][0];
+            var b = Themes.COLOURS[theme][1];
+            assertSame(Themes.digits(theme, Layout.LINE, Themes.BY_ROW), [a, a, b, b]);
+            assertSame(Themes.digits(theme, Layout.LINE, Themes.BY_COLUMN), [a, a, b, b]);
+        }
+        return true;
+    }
+
+    // The choice is kept while the layout is one line, and shows again once it is stacked.
+    (:test)
+    static function theStackedColoursAreKeptWhileInOneLine(logger as Test.Logger) as Boolean {
+        var stored = new StoredSettings();
+        StoredSettings.write([Designs.GEOMETRIC, Layout.STACKED, Themes.DUSK, Themes.BY_COLUMN]);
+        var before = Settings.read().colours;
+        Options.step(Options.LAYOUT);
+        var line = Settings.read().colours;
+        var kept = Options.value(Options.STACKED_COLOURS);
+        Options.step(Options.LAYOUT);
+        var after = Settings.read().colours;
+        stored.restore();
+        assertSame(before, [0xFFAA00, 0xFF0000, 0xFFAA00, 0xFF0000]);
+        assertSame(line, [0xFFAA00, 0xFFAA00, 0xFF0000, 0xFF0000]);
+        Test.assertEqual(kept, Themes.BY_COLUMN);
+        assertSame(after, before);
         return true;
     }
 
@@ -155,18 +186,18 @@ class SettingsTest {
         var screen = System.getDeviceSettings();
         var width = screen.screenWidth;
         var height = screen.screenHeight;
-        var face = new Face(new Settings(Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE, Themes.BY_GROUP));
+        var face = new Face(new Settings(Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE, Themes.BY_ROW));
         var digits = [2, 3, 4, 7] as Array<Number>;
         for (var design = 0; design < Designs.COUNT; design++) {
             for (var layout = Layout.LINE; layout <= Layout.STACKED; layout++) {
                 var theme = (2 * design + layout) % Themes.COLOURS.size();
-                var colouring = design % 2;
-                face.use(new Settings(design, layout, theme, colouring));
+                var stackedColours = design % 2;
+                face.use(new Settings(design, layout, theme, stackedColours));
                 var drawn = draw(face, width, height, digits);
                 var name = Designs.fontName(design, layout);
                 var metrics = Fonts.metrics(design, layout);
                 Test.assertEqualMessage(drawn.background as Number, Themes.background(theme), name + ": the background");
-                assertSame(drawn.colours as Array<Number>, Themes.digits(theme, colouring));
+                assertSame(drawn.colours as Array<Number>, Themes.digits(theme, layout, stackedColours));
                 assertSame(drawn.places, Layout.place(layout, width, height, metrics, digits, new [8] as Array<Number>));
                 for (var i = 0; i < 4; i++) {
                     Test.assertEqualMessage(drawn.texts[i], digits[i].toString(), name + ": digit " + i);
@@ -177,16 +208,16 @@ class SettingsTest {
         return true;
     }
 
-    // Another theme or colouring keeps the font that is loaded.
+    // Another theme or way of colouring keeps the font that is loaded.
     (:test)
     static function aChangeOfColoursKeepsTheFont(logger as Test.Logger) as Boolean {
-        var face = new Face(new Settings(Designs.NOTATION, Layout.STACKED, Themes.ORANGE, Themes.BY_GROUP));
+        var face = new Face(new Settings(Designs.NOTATION, Layout.STACKED, Themes.ORANGE, Themes.BY_ROW));
         var digits = [1, 0, 2, 8] as Array<Number>;
         var before = draw(face, 280, 280, digits);
-        face.use(new Settings(Designs.NOTATION, Layout.STACKED, Themes.PAPER, Themes.BY_POSITION));
+        face.use(new Settings(Designs.NOTATION, Layout.STACKED, Themes.PAPER, Themes.BY_COLUMN));
         var after = draw(face, 280, 280, digits);
         Test.assertMessage(before.fonts[0] == after.fonts[0], "the same font");
-        face.use(new Settings(Designs.NOTATION, Layout.LINE, Themes.PAPER, Themes.BY_POSITION));
+        face.use(new Settings(Designs.NOTATION, Layout.LINE, Themes.PAPER, Themes.BY_COLUMN));
         Test.assertMessage(before.fonts[0] != draw(face, 280, 280, digits).fonts[0], "another for another layout");
         return true;
     }
@@ -196,16 +227,16 @@ class SettingsTest {
     static function aChangeOnThePhoneReachesTheFace(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
         var app = Application.getApp() as App;
-        StoredSettings.write([Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE, Themes.BY_GROUP]);
+        StoredSettings.write([Designs.GEOMETRIC, Layout.STACKED, Themes.ORANGE, Themes.BY_ROW]);
         var face = app.getInitialView()[0] as Face;
         var before = draw(face, 280, 280, [1, 2, 3, 4]);
-        StoredSettings.write([Designs.GEOMETRIC, Layout.LINE, Themes.PAPER, Themes.BY_POSITION]);
+        StoredSettings.write([Designs.GEOMETRIC, Layout.STACKED, Themes.PAPER, Themes.BY_COLUMN]);
         app.onSettingsChanged();
         var after = draw(face, 280, 280, [1, 2, 3, 4]);
         stored.restore();
         app.onSettingsChanged();
-        assertSame(before.colours as Array<Number>, Themes.digits(Themes.ORANGE, Themes.BY_GROUP));
-        assertSame(after.colours as Array<Number>, Themes.digits(Themes.PAPER, Themes.BY_POSITION));
+        assertSame(before.colours as Array<Number>, Themes.digits(Themes.ORANGE, Layout.STACKED, Themes.BY_ROW));
+        assertSame(after.colours as Array<Number>, Themes.digits(Themes.PAPER, Layout.STACKED, Themes.BY_COLUMN));
         Test.assertEqual(after.background as Number, Themes.background(Themes.PAPER));
         return true;
     }

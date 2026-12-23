@@ -1,7 +1,8 @@
 import Toybox.Lang;
 
 
-// The colour themes, and which digit takes which of a theme's two colours.
+// The colour themes, and which digit takes which of a theme's two colours. A theme goes with any
+// design: a design has no colours of its own.
 //
 // To change, add or drop a theme: its name here, its row in COLOURS, and its string (ThemeOrange
 // for ORANGE), listed in Options.labels and on the phone's screen (resources/settings). make check
@@ -18,10 +19,10 @@ module Themes {
         PAPER
     }
 
-    // How a theme's two colours are given to the digits.
+    // How the stacked layout's digits take a theme's two colours.
     enum {
-        BY_GROUP,       // the hours in the first, the minutes in the second
-        BY_POSITION     // the first digit of each in the first, the second digit of each in the second
+        BY_ROW,     // the hours in the first, the minutes in the second
+        BY_COLUMN   // the tens in the first, the ones in the second
     }
 
     // A theme's row: the two digit colours, in the order above, and the background.
@@ -33,11 +34,13 @@ module Themes {
         [0x000000, 0x0055FF, 0xFFFFFF]
     ] as Array<Array<Number>>;
 
-    // The colours of the time's four digits, in TimeText.digits' order.
-    function digits(theme as Number, colouring as Number) as Array<Number> {
+    // The colours of the time's four digits, in TimeText.digits' order. In one line the hours and
+    // the minutes always have a colour each, which is what tells them apart there: stackedColours
+    // is for the stacked layout alone.
+    function digits(theme as Number, layout as Number, stackedColours as Number) as Array<Number> {
         var a = COLOURS[theme][0];
         var b = COLOURS[theme][1];
-        return colouring == BY_POSITION ? [a, b, a, b] : [a, a, b, b];
+        return layout == Layout.STACKED && stackedColours == BY_COLUMN ? [a, b, a, b] : [a, a, b, b];
     }
 
     function background(theme as Number) as Number {

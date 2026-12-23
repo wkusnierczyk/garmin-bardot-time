@@ -9,7 +9,7 @@ the same settings.
 - [Design](#design)
 - [Layout](#layout)
 - [Theme](#theme)
-- [Colour by](#colour-by)
+- [Stacked colours](#stacked-colours)
 - [About](#about)
 
 ## Where to change them
@@ -24,15 +24,16 @@ face installed over USB rather than from the store has its settings on the watch
 
 | Setting | Values | Default |
 |:--|:--|:--|
-| Design | Geometric, Notation, Rounded Robotic, Roundish upright, Waisted slanted | Geometric |
+| Design | Geometric, Notation, Rounded Robotic, Roundish upright, Waisted slanted | Waisted slanted |
 | Layout | One line, Stacked | One line |
 | Theme | Orange, Ice, Meadow, Dusk, Paper | Orange |
-| Colour by | Hours and minutes, Digit position | Hours and minutes |
+| Stacked colours | By row, By column | By row |
 
 ## Design
 
 How the bars and dots are drawn. The digits themselves are the same in every design
-([The ten digits](../design/README.md#the-ten-digits)).
+([The ten digits](../design/README.md#the-ten-digits)), and a design has no colours of its own: they
+come from the [theme](#theme).
 
 | Design | Looks |
 |:--|:--|
@@ -49,7 +50,8 @@ How the bars and dots are drawn. The digits themselves are the same in every des
 
 ## Theme
 
-Two digit colours and a background:
+Two digit colours and a background. Any theme goes with any design, and changing the one leaves the
+other as it is. In one line, the hours take the first colour and the minutes the second.
 
 | Theme | First colour | Second colour | Background | Notes |
 |:--|:--|:--|:--|:--|
@@ -63,13 +65,15 @@ The colours are the same on every watch: they are chosen from the 64 that a memo
 such as the fēnix 7X's, can show, so nothing shifts there. In each theme one colour is at least twice as
 bright as the other, so the two can be told apart by brightness alone.
 
-## Colour by
+## Stacked colours
 
-Which digits take which of the theme's two colours.
+Which digits take which of the theme's two colours in the stacked layout:
 
-- **Hours and minutes:** the hours in the first colour, the minutes in the second.
-- **Digit position:** the first digit of the hours and of the minutes in the first colour, the second digit
-  of each in the second. Stacked, the time then reads as two coloured columns.
+- **By row:** the hours in the first colour, the minutes in the second.
+- **By column:** the tens of both rows in the first colour, the ones in the second.
+
+It applies to the stacked layout alone. In one line the hours and the minutes always have a colour each,
+whatever is chosen here; the choice is kept, and shows again when you go back to stacked.
 
 ## About
 

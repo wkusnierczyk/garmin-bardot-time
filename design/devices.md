@@ -215,7 +215,7 @@ textures that suffer, Dry brush Smear's bristles (broken streaks at 280 px in th
 | minutes `#ff6600` | Notation, Roundish upright | `#FF5500` |
 | minutes `#fe902a` | Rounded Robotic | `#FFAA00`, a yellower orange |
 
-Hours and minutes stay distinct in every Lite design, so the colouring by group, and by position (#4), works if
+Hours and minutes stay distinct in every Lite design, so the stacked colours by row and by column (#4) work if
 each theme's two or three colours snap to different palette entries *(assumed)*.
 
 **The edges pick up off-hue pixels.** An anti-aliased edge blends the colour into black, and the blend snaps

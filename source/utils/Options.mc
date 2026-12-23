@@ -14,13 +14,13 @@ module Options {
     const DESIGN = "design";
     const LAYOUT = "layout";
     const THEME = "theme";
-    const COLOURING = "colouring";
+    const STACKED_COLOURS = "stackedColours";
 
     // The order everywhere, and each one's default, which is also what a value that is missing or
     // makes no sense reads as. A default is changed here and in properties.xml, which make check
-    // holds to this. The default design is chosen after the legibility check (#2, #4).
-    const KEYS = [DESIGN, LAYOUT, THEME, COLOURING] as Array<String>;
-    const DEFAULTS = [Designs.GEOMETRIC, Layout.LINE, Themes.ORANGE, Themes.BY_GROUP] as Array<Number>;
+    // holds to this. The default design is the owner's choice (#2).
+    const KEYS = [DESIGN, LAYOUT, THEME, STACKED_COLOURS] as Array<String>;
+    const DEFAULTS = [Designs.WAISTED_SLANTED, Layout.LINE, Themes.ORANGE, Themes.BY_ROW] as Array<Number>;
 
     function name(key as String) as ResourceId {
         switch (key) {
@@ -28,7 +28,7 @@ module Options {
             case LAYOUT: return Rez.Strings.SettingLayout;
             case THEME: return Rez.Strings.SettingTheme;
         }
-        return Rez.Strings.SettingColouring;
+        return Rez.Strings.SettingStackedColours;
     }
 
     // The names of the setting's values, in the order of the enum each is stored as.
@@ -41,7 +41,7 @@ module Options {
             case THEME: return [Rez.Strings.ThemeOrange, Rez.Strings.ThemeIce, Rez.Strings.ThemeMeadow,
                 Rez.Strings.ThemeDusk, Rez.Strings.ThemePaper] as Array<ResourceId>;
         }
-        return [Rez.Strings.ColouringByGroup, Rez.Strings.ColouringByPosition] as Array<ResourceId>;
+        return [Rez.Strings.StackedColoursByRow, Rez.Strings.StackedColoursByColumn] as Array<ResourceId>;
     }
 
     // The value the face draws by: the stored one, or the default for anything else.

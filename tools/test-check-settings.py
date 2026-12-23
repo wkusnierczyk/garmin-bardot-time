@@ -63,11 +63,11 @@ class CheckSettings(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_default_changed_in_the_code_alone(self):
-        self.change(OPTIONS, r'Designs\.GEOMETRIC, Layout', 'Designs.NOTATION, Layout')
+        self.change(OPTIONS, r'Designs\.WAISTED_SLANTED, Layout', 'Designs.NOTATION, Layout')
         self.refused("Options.DEFAULTS' default")
 
     def test_a_default_changed_in_the_properties_alone(self):
-        self.change(PROPERTIES, r'(id="colouring" type="number">)0', r'\g<1>1')
+        self.change(PROPERTIES, r'(id="stackedColours" type="number">)0', r'\g<1>1')
         self.refused("Options.DEFAULTS' default")
 
     def test_a_property_of_another_type(self):
@@ -87,8 +87,8 @@ class CheckSettings(unittest.TestCase):
         self.refused("Options.KEYS' order")
 
     def test_the_settings_in_another_order(self):
-        self.change(OPTIONS, r'\[DESIGN, LAYOUT,(.*?)\[Designs\.GEOMETRIC, Layout\.LINE,',
-                    r'[LAYOUT, DESIGN,\1[Layout.LINE, Designs.GEOMETRIC,')
+        self.change(OPTIONS, r'\[DESIGN, LAYOUT,(.*?)\[Designs\.WAISTED_SLANTED, Layout\.LINE,',
+                    r'[LAYOUT, DESIGN,\1[Layout.LINE, Designs.WAISTED_SLANTED,')
         self.refused("Options.KEYS' order", "Options.DEFAULTS' default")
 
     def test_a_value_left_out_of_the_phone(self):
@@ -120,8 +120,8 @@ class CheckSettings(unittest.TestCase):
         self.refused('layout: the values')
 
     def test_an_enum_with_a_value_twice(self):
-        self.change(THEMES, r'\bBY_POSITION\b(?=[^\n]*\n    \})', 'BY_POSITION = 0')
-        self.refused('colouring: the values')
+        self.change(THEMES, r'\bBY_COLUMN\b(?=[^\n]*\n    \})', 'BY_COLUMN = 0')
+        self.refused('stackedColours: the values')
 
     def test_an_enum_with_a_gap(self):
         self.change(THEMES, r'\bDUSK,', 'DUSK = 7,')

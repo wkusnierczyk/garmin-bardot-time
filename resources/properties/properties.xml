@@ -5,10 +5,10 @@
          setting's list of values. source/utils/Options.mc is the list these follow, and
          tools/check-settings.py holds them to it (make check): a default is changed there and
          here. -->
-    <property id="design" type="number">0</property>
+    <property id="design" type="number">4</property>
     <property id="layout" type="number">0</property>
     <property id="theme" type="number">0</property>
-    <property id="colouring" type="number">0</property>
+    <property id="stackedColours" type="number">0</property>
 
     <!-- A schema marker, and a hack, from before there were settings: with no declared property
          at all, Properties.getValue does not raise the documented InvalidKeyException; it
