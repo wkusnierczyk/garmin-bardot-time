@@ -20,8 +20,9 @@ digits by Layout.place (repeated in tools/make-fonts.py) and the picture by Mesh
     square around it. A pixel counts as lit unless it is black, so a digit's grey edges count whole.
     The simulator draws a glyph a pixel lower than asked; the count is the worse of the two;
   - the most minutes in a row any pixel is lit, from the last minutes of the day before to the end
-    of the day, on a 24-hour and on a 12-hour clock; and the same if the time stood still, at any
-    time of day, while the minutes went on.
+    of the day, on a 24-hour and on a 12-hour clock; and the same if the digits stayed as they are at
+    any time of day while the minutes went on. The pattern goes by the clock's minute, so a clock
+    change by an odd number of minutes, which is not counted, can make it 2 minutes, once.
 
 A share over LIMIT is refused, and so is a pixel lit two minutes in a row: the pattern moves by one
 each minute, so that must not happen at all. Newer watches limit the light instead, to 10 % of a
@@ -243,7 +244,7 @@ def lit_at(font, layout, time, lower, mesh, tallies):
 
 class Count:
     """One font in one layout over a day: the most pixels lit in a minute, as a share, and when;
-    the longest a pixel stays lit; and the longest with the time standing still."""
+    the longest a pixel stays lit; and the longest with the digits unchanged as the minutes go on."""
 
     def __init__(self, font, layout, mesh):
         m, width, period = font.m, font.screen[1], mesh.period
@@ -269,7 +270,7 @@ class Count:
 
         days = [placed, [placed[(t // 60 % 12 or 12) * 60 + t % 60] for t in range(DAY)]]
         self.run = max(longest_run(frame(t % 60, day[t % DAY]) for t in range(-LONGEST, DAY)) for day in days)
-        # Every pixel any time of day lights, lit all along: no time can stand still for longer.
+        # Every pixel any time of day lights, lit all along: no unchanged digits can be lit for longer.
         every = 0
         for bits in placed:
             every |= bits
@@ -337,7 +338,7 @@ def run(mode):
             print(family)
             for count, name, layout in counts:
                 print(f'  {name}, {layout}: at most {count.share:.2f} % lit, at {count.at};'
-                      f' a pixel at most {count.run} min in a row, {count.still} with the time standing still')
+                      f' a pixel at most {count.run} min in a row, {count.still} with the digits unchanged')
             continue
         worst, name, layout = max(counts, key=lambda c: c[0].share)
         longest, still = max(c[0].run for c in counts), max(c[0].still for c in counts)
@@ -345,7 +346,7 @@ def run(mode):
         problems += not good
         print(f'  {"OK  " if good else "FAIL"}  {family}: at most {worst.share:.2f} % of the pixels lit'
               f' ({name}, {layout}, {worst.at}; the limit is {LIMIT:.0f}), a pixel at most {longest} min in a row,'
-              f' {still} with the time standing still (the limit is {IN_A_ROW})')
+              f' {still} with the digits unchanged (the limit is {IN_A_ROW})')
     return problems
 
 

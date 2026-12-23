@@ -5,27 +5,6 @@ using Toybox.Test;
 import Toybox.Lang;
 
 
-// Stands in for the screen's Dc in always-on: what FaceRecorder keeps, and each picture laid over
-// the digits, with how many digits were there before it.
-(:test, :amoled)
-class MeshRecorder extends FaceRecorder {
-
-    var pictures as Array<Number> = [];
-    var before as Array<Number> = [];
-
-    function initialize() {
-        FaceRecorder.initialize();
-    }
-
-    function drawBitmap(x as Numeric, y as Numeric, bitmap as Graphics.BitmapType) as Void {
-        pictures.add(x as Number);
-        pictures.add(y as Number);
-        before.add(texts.size());
-    }
-
-}
-
-
 // Always-on's scene and its mesh, on AMOLED products alone: a MIP product's build leaves both out,
 // and this with them (monkey.jungle).
 (:test, :amoled)
@@ -117,7 +96,7 @@ class MeshTest {
 
     // Every pixel of every digit under a picture, the pictures side by side, all of them on the
     // minute's pattern and drawn after the digits.
-    static function assertCovered(drawn as MeshRecorder, digits as Array<Number>, metrics as Array<Number>,
+    static function assertCovered(drawn as FaceRecorder, digits as Array<Number>, metrics as Array<Number>,
                                   minute as Number, name as String) as Void {
         var at = drawn.pictures;
         Test.assertMessage(at.size() >= 2, name + ": no mesh");
@@ -183,8 +162,8 @@ class MeshTest {
     }
 
     static function draw(face as Face, width as Number, height as Number, digits as Array<Number>,
-                         minute as Number) as MeshRecorder {
-        var recorder = new MeshRecorder();
+                         minute as Number) as FaceRecorder {
+        var recorder = new FaceRecorder();
         face.drawAlwaysOn(recorder as Graphics.Dc, width, height, digits, minute);
         return recorder;
     }

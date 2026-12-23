@@ -156,9 +156,11 @@ the square around it. At most, in per cent of the pixels, the same in both layou
 | Waisted slanted | 4.0 | 4.1 | 4.0 | 4.1 | 4.1 | 2.9 | 3.0 |
 
 No pixel is lit two minutes in a row: not in the day, on a 24- or a 12-hour clock, nor over midnight, nor if
-the time stood still. `make check` fails if one is, or if a share passes 10 %, and `make test-always-on` makes
-the pattern wrong in one way at a time and expects each to be refused. `tools/always-on.py --report` prints
-every font's count.
+the digits stayed the same while the minutes went on. The pattern goes by the clock's minute, so after a clock
+change by an odd number of minutes two real minutes in a row can have the same one, and a pixel stays lit for
+2 minutes at most, under the limit of 3. `make check` fails if a pixel is lit two minutes in a row, or if a
+share passes 10 %, and `make test-always-on` makes the pattern wrong in one way at a time and expects each to
+be refused. `tools/always-on.py --report` prints every font's count.
 
 **Which watches.** Every AMOLED product, and no MIP one, has `System.getDisplayMode` and burn-in protection,
 those on Connect IQ 5.0.0 included. `monkey.jungle` gives the picture to the AMOLED screen families, and

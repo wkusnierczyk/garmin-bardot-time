@@ -66,13 +66,18 @@ class Face extends WatchUi.WatchFace {
             return;
         }
 
-        var clock = System.getClockTime();
+        var clock = clock();
         var digits = TimeText.digits(clock.hour, clock.min, System.getDeviceSettings().is24Hour);
         if (scene == Scene.WOKEN) {
             drawTime(dc, dc.getWidth(), dc.getHeight(), digits);
         } else if (self has :drawAlwaysOn) {
             drawAlwaysOn(dc, dc.getWidth(), dc.getHeight(), digits, clock.min);
         }
+    }
+
+    // The time onUpdate draws. Apart from it so that a test can set the clock.
+    function clock() as System.ClockTime {
+        return System.getClockTime();
     }
 
     // The woken scene, for TimeText's digits on a width x height screen. Apart from onUpdate, as

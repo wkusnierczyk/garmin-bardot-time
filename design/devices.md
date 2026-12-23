@@ -406,11 +406,11 @@ smallest screen, the Crossover):
 
 - **With MIP: set H without the Instinct Crossover AMOLED, 68 products** in nine resolutions (260, 280,
   320 × 360, 360, 390, 416, 448 × 486, 454, 466), `minApiLevel` 5.0.0, icons 40, 54, 56, 60, 61, 65 and 70 px,
-  nine CI families, 45 Lite fonts (+35 always-on if #9 needs them).
+  nine CI families, 45 Lite fonts, and none for always-on (#9).
 - **AMOLED only: set C without the Crossover, 53 products** in seven resolutions, the same icons, seven CI
-  families, 35 Lite fonts (+35), still with (b) or (c) for the Venu Sq 2; or without `venusq2` and `venusq2m`,
+  families, 35 Lite fonts, still with (b) or (c) for the Venu Sq 2; or without `venusq2` and `venusq2m`,
   51 products in six resolutions (the Venu X1 stays), six icon sizes (no 40 px), six CI families, 30 Lite
-  fonts (+30).
+  fonts.
 - The two first targets stay the references: `epix2pro47mm` (the default `DEVICE`) and `fenix7x`.
 - **Final only after** the limits run on `fr255`, a 1 MiB-pool MIP product and a 5.0.0 product, once #7 draws
   the digits, and the owner's look at one product per resolution. A product that fails it leaves the
