@@ -30,7 +30,7 @@ In the Connect IQ app on the phone, and on the watch from the face's *Customize*
 
 [Settings](docs/settings.md) describes each one, and the *About* page at the end of the watch's menu.
 
-**Always-on.** With the watch's always-on display set, an AMOLED watch keeps showing the time while your wrist is down: dimmer, in the same place, in the same design, layout and colours, but always on black ([Always-on](docs/settings.md#always-on)). A memory-in-pixel (MIP) screen shows the whole face at all times.
+**Always-on.** With the watch's always-on display set, an AMOLED watch keeps showing the time while your wrist is down: dimmer, in the same place, in the same design, layout and colours, but always on black, where Paper's black digits turn white and its blue ones lighter ([Always-on](docs/settings.md#always-on)). A memory-in-pixel (MIP) screen shows the whole face at all times.
 
 ## Editions
 

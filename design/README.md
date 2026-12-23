@@ -73,7 +73,7 @@ With variable-width digits, some numbers contain the same bars and dots in the s
 | 13 | 61 |
 | 38 | 86 |
 
-For a clock this is harmless as long as **hours always have two digits**. Checked over all hours and minutes, the only clash is 18 with an unpadded 6. For numbers of varying length, such as steps or heart rate, clashes are common, so the gap between digits must be clearly larger than the gap inside a digit.
+For a clock the rule is that **hours always have two digits**, as minutes do. Then no hour shares its sequence with another hour, nor a minute with another minute, and colour or the row tells hours from minutes. Without the rule there would be one clash, 18 with an unpadded 6. At a glance, though, an 18 can still look like a 6 ([Legibility](#legibility)). For numbers of varying length, such as steps or heart rate, clashes are common, so the gap between digits must be clearly larger than the gap inside a digit.
 
 Two widths are supported:
 
@@ -250,7 +250,7 @@ Older issues and pull requests use these. Hangul, Notation and Stickies kept the
 
 ## Legibility
 
-All five of the watch face's designs are readable on both reference screens, in one line and stacked (#4):
+All five of the watch face's designs are readable on both reference screens, in one line and stacked (#4, checked on 2026-12-23):
 
 | Design | epix Pro (Gen 2) 47 mm: 416 x 416, AMOLED | fēnix 7X: 280 x 280, MIP, 64 colours |
 |---|---|---|
@@ -264,7 +264,7 @@ All five of the watch face's designs are readable on both reference screens, in 
 
 **Colour by column** (the tens in one colour, the ones in the other) helps where the digits of the two rows line up, and confuses where they do not.
 
-**A known limit: 18 resembles a 6.** Both are a bar and three dots, so 18:16 can be read as 6 and 16. With gaps measured ink to ink, only the width of one gap tells them apart: in Bricks at 416 px, 8 px between the 1 and the 8, against 4 px between the bar and the dots of a 6; in Notation, whose dots touch the bar in a 6, 10 px against none.
+**A known limit: 18 resembles a 6.** Both are a bar and three dots, so at a glance 18:16 can be read as 6 and 16, though by rule it cannot be, since hours and minutes always have two digits ([Reading and ambiguity](#reading-and-ambiguity)). With gaps measured ink to ink, only the width of one gap tells them apart: in Bricks at 416 px, 8 px between the 1 and the 8, against 4 px between the bar and the dots of a 6; in Notation, whose dots touch the bar in a 6, 10 px against none.
 
 ## Settings format
 
