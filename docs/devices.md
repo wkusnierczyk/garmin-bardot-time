@@ -85,7 +85,7 @@ one's and the default settings' (Hourglass in one line):
 | `venu2s` | 5.0.0, round | 18.7 of 123.8 KB (15 %) | about 20 KB of 2,097 (1 %), and 30 KB (1.4 %) in always-on |
 
 Premium is the heavier: it has more settings, and larger fonts. With its heaviest settings, the largest font stacked in
-columns, in Paper by column; the pool is the larger of Notation's and Bricks's, whose largest fonts are the
+columns, in Paper by column; the pool is the larger of Notation's and Bricks', whose largest fonts are the
 biggest:
 
 | Product | Heap at its peak | Smallest graphics pool it runs in |
