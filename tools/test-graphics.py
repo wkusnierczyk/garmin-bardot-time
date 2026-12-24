@@ -783,7 +783,8 @@ class IconDrawing(unittest.TestCase):
         self.assertIn(40, self.sizes)
 
     def test_the_parts_are_the_chosen_drawing_s(self):
-        for size, chosen in ((40, (9, 6, 2, 34)), (60, (13, 10, 3, 50)), (65, (14, 11, 3, 53))):
+        for size, chosen in ((40, (9, 6, 2, 32)), (60, (13, 10, 3, 50)), (65, (14, 9, 3, 53)),
+                             (70, (16, 10, 4, 58))):
             upper, _, stem = self.tool.layout(size)
             self.assertEqual((upper[2], stem[2], stem[0] - upper[0] - upper[2], stem[3]), chosen)
 
@@ -810,10 +811,16 @@ class IconDrawing(unittest.TestCase):
                 scale = size * 0.82 / 92
                 self.assertEqual(upper[2:4], lower[2:4])
                 self.assertEqual(upper[2], upper[3])
-                # A half for the rounding, and for the stem one more, to be in the middle.
                 self.assertAlmostEqual(upper[2], 25 * scale, delta=0.5)
-                self.assertAlmostEqual(stem[2], 17 * scale, delta=1.5)
-                self.assertAlmostEqual(stem[3], 92 * scale, delta=1.5)
+                # The stem's take the size's parity, to be in the middle, so the nearest is up to a pixel away.
+                self.assertAlmostEqual(stem[2], 17 * scale, delta=1)
+                self.assertAlmostEqual(stem[3], 92 * scale, delta=1)
+
+    def test_a_length_takes_the_nearest_whole_number_of_the_size_s_parity(self):
+        for x, size, nearest in ((9.85, 65, 9), (10.61, 70, 10), (9.09, 60, 10), (32.8, 40, 32), (8, 65, 9), (9, 70, 10),
+                                 (0.2, 8, 2), (0.2, 9, 1)):
+            with self.subTest(x=x, size=size):
+                self.assertEqual(self.tool.alike(x, size), nearest)
 
     def test_the_colours_are_the_design_s(self):
         for size in self.sizes:

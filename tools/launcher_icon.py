@@ -16,8 +16,9 @@ As a script, it makes the check that command does not:
 
 The 2 has the Geometric style's proportions, but it is not one drawing scaled: layout() rounds its
 parts to whole pixels at each size, so that every straight edge is sharp and the gaps stay clear at
-40 px, also in the 64 colours of a MIP screen. The stem is exactly in the icon's middle, for which it
-is a pixel wider or taller at some sizes. render() draws any size, not only the watches'.
+40 px, also in the 64 colours of a MIP screen. The stem is exactly in the icon's middle, for which its
+width and height are odd in an odd icon and even in an even one. render() draws any size, not only the
+watches'.
 
 Each icon is drawn at its own size, supersampled and averaged down by whole blocks, so that
 drawing again gives the same pixels. Needs Pillow, the version tools/requirements.txt pins.
@@ -45,14 +46,19 @@ def whole(x):
     return math.floor(x + 0.5)
 
 
+def alike(x, size):
+    """The nearest whole number to x that is odd if `size` is and even if it is, at least 1 or 2; of two as near,
+    the larger."""
+    odd = size % 2
+    return max(2 - odd, 2 * whole((x - odd) / 2) + odd)
+
+
 def layout(size):
     """The shapes of an icon `size` pixels square: (left, top, width, height, corner radius, colour)
     for the upper left dot, the lower right dot and the stem, all but the radius in whole pixels."""
     scale = size * HEIGHT / DIGIT
-    dot, bar, gap = (max(1, whole(part * scale)) for part in (DOT, BAR, GAP))
-    height = whole(DIGIT * scale)
-    # Odd in an odd icon and even in an even one, so that the stem's middle is the icon's.
-    bar, height = bar + (size - bar) % 2, height + (size - height) % 2
+    dot, gap = (max(1, whole(part * scale)) for part in (DOT, GAP))
+    bar, height = (alike(part * scale, size) for part in (BAR, DIGIT))      # so that the stem's middle is the icon's
     left, top = (size - bar) // 2, (size - height) // 2
     return (
         (left - gap - dot, top, dot, dot, dot / 2, DOTS),
