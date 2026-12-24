@@ -692,10 +692,10 @@ class Icons(Tree):
             os.makedirs(os.path.dirname(path))
             self.tool.render(size).save(path)
 
-    def refused(self):
+    def refused(self, home='resources-icon-40'):
         code, out = self.run_tool(self.tool.check)
         self.assertIn('PROBLEM', code)
-        self.assertIn('FAIL  resources-icon-40', out)
+        self.assertIn(f'FAIL  {home}/drawables', out)
 
     def test_what_the_renderer_draws_passes(self):
         self.assertIsNone(self.run_tool(self.tool.check)[0])
@@ -721,6 +721,12 @@ class Icons(Tree):
         with open(self.icon, 'w', encoding='utf-8') as f:
             f.write('version https://git-lfs.github.com/spec/v1\n')
         self.refused()
+
+    def test_an_old_or_missing_fallback_is_refused(self):
+        Image.new('RGB', (70, 70)).save(self.fallback)
+        self.refused('resources')
+        os.remove(self.fallback)
+        self.refused('resources')
 
 
 class PremiumIcons(Tree):
