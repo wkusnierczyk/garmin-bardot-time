@@ -44,6 +44,7 @@ ROUND, RECTANGLE = ('round', 416, 416), ('rectangle', 448, 486)
 PRODUCTS = {ROUND: 'epix2pro47mm', RECTANGLE: 'venux1'}
 LAYOUTS = fonts.LAYOUTS
 PROOF = 'tools/graphics-proof.json'
+EDITION = 'lite'        # what the simulator runs, and the pictures show; make alone builds the development build
 
 
 def source(path):
@@ -187,7 +188,7 @@ def capture_files(design=INSTALLED['design'], layout=INSTALLED['layout'], theme=
             sys.exit(f'{path} must have one property {name}: update tools/watch_screen.py with it')
     stamp = ('<resources>\n    <string id="AppVersion">0.0.0</string>\n'
              '    <string id="AppCommit">0000000</string>\n</resources>\n')
-    return {'source/Face.mc': face, path: properties, 'lite/resources-stamp/strings/stamp.xml': stamp}
+    return {'source/Face.mc': face, path: properties, f'{EDITION}/resources-stamp/strings/stamp.xml': stamp}
 
 
 # The watch's code that decides what is drawn for given settings and a given time, which screen() repeats, and
@@ -289,7 +290,7 @@ def compare(image, platform, keep):
     shots.DeviceRender = Render
     wrong = 0
     for size, samples in SAMPLES.items():
-        builds = [shots.Build(str(i), 'monkey.jungle;lite.jungle', capture_files(**s)) for i, s in enumerate(samples, 1)]
+        builds = [shots.Build(str(i), f'monkey.jungle;{EDITION}.jungle', capture_files(**s)) for i, s in enumerate(samples, 1)]
         with tempfile.TemporaryDirectory() as work:
             taken = shots.take_builds(ROOT, PRODUCTS[size], keep or os.path.join(work, 'shots'), os.path.join(work, 'run'),
                                       builds, prefix=f'{PRODUCTS[size]}-', count=1, image=image, platform=platform)

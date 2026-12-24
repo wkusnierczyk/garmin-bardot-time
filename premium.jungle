@@ -3,8 +3,11 @@
 #   monkeyc -f "monkey.jungle;premium.jungle" ...
 #
 # Premium is Lite plus what lives under premium/. Nothing here may change what the Lite
-# build compiles: tools/check-lite-invariant.sh builds Lite with and without the Premium
+# build compiles: tools/check-edition-invariant.sh builds Lite with and without the Premium
 # files and requires the release PRGs to be identical (make check-lite).
+#
+# The development build has all of this too: dev.jungle repeats the lines for each screen
+# below, and make check-manifests refuses a difference.
 
 project.manifest = manifest-premium.xml
 

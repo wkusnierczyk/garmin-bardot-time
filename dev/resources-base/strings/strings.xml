@@ -1,0 +1,9 @@
+<resources xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- Overrides resources/strings/strings.xml and Premium's in the development build only. Its other
+         texts are in dev/source: it is not translated, and no store build has them. -->
+    <string id="AppName">BarDot Dev</string>
+    <string id="SettingsTitle">BarDot Dev</string>
+
+</resources>

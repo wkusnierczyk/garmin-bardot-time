@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Test what tools/check-store.py and tools/make-graphics.py --check refuse, one mistake at a time. Both
+"""Test what tools/check-description.py and tools/make-graphics.py --check refuse, one mistake at a time. Both
 pass on the repository, so nothing there shows that they would fail.
 
-The pictures it spoils are copies, in a directory for each test under gen/test-store/, which is build
+The pictures it spoils are copies, in a directory for each test under gen/test-listing/, which is build
 output. The page's own placing of the digits is run in Node.js, where there is one. Needs Pillow; no SDK.
 """
 import contextlib
@@ -27,7 +27,7 @@ def load(name, file):
     return module
 
 
-store, graphics = load('check_store', 'check-store.py'), load('make_graphics', 'make-graphics.py')
+store, graphics = load('check_description', 'check-description.py'), load('make_graphics', 'make-graphics.py')
 STRINGS = store.read('resources/strings/strings.xml')
 
 
@@ -73,7 +73,7 @@ class Pictures(unittest.TestCase):
     CAPTURE, SHOT = f'{graphics.STORE}/BarDotTimeCapture.png', f'{graphics.STORE}/BarDotTime1.png'
 
     def setUp(self):
-        self.root = os.path.join(ROOT, 'gen', 'test-store', self._testMethodName)
+        self.root = os.path.join(ROOT, 'gen', 'test-listing', self._testMethodName)
         few = {path: graphics.pictures()[path] for path in (self.CAPTURE, self.SHOT)}
         for home in (graphics.STORE, 'tools'):
             os.makedirs(os.path.join(self.root, home), exist_ok=True)
@@ -266,7 +266,7 @@ class Proof(unittest.TestCase):
 
     def prove(self, same, meanwhile=lambda: None):
         """Whether the record was written, after a comparison with that outcome."""
-        home = os.path.join('gen', 'test-store', self._testMethodName)
+        home = os.path.join('gen', 'test-listing', self._testMethodName)
         os.makedirs(os.path.join(ROOT, home), exist_ok=True)
         record = os.path.join(home, 'proof.json')
         with open(os.path.join(ROOT, record), 'w', encoding='utf-8') as f:

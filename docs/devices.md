@@ -2,7 +2,8 @@
 
 BarDot Time runs on every colour watch with Connect IQ 5.0 or newer and a screen of at least 260 px,
 round or rectangular, but for one: 68 products, 53 AMOLED and 15 MIP (64 colours). Both editions have
-the same list, in [`manifest.xml`](../manifest.xml) and `manifest-premium.xml`. The reasons are in
+the same list, in [`manifest.xml`](../manifest.xml) and `manifest-premium.xml`, and so has the [development
+build](development.md#the-development-build), in `manifest-dev.xml`. The reasons are in
 [the device policy](../design/devices.md).
 
 ## Contents
@@ -43,8 +44,8 @@ more fonts for every screen.
 ## Adding a product
 
 1. Check it against the policy above, and download its definition in the SDK manager.
-2. Add it to `manifest.xml`, and copy the line to `manifest-premium.xml` (`make check-manifests`).
-3. If its screen is new, add it to `SCREENS` in `tools/make-fonts.py` and to the two jungles, for the fonts and for
+2. Add it to `manifest.xml`, and copy the line to `manifest-premium.xml` and `manifest-dev.xml` (`make check-manifests`).
+3. If its screen is new, add it to `SCREENS` in `tools/make-fonts.py` and to the jungles, for the fonts and for
    always-on, and run `make fonts` ([Adding a resolution](fonts.md#adding-a-resolution-or-a-design)).
 4. Run `make icons`: it maps the product to its icon, and adds the size if it is new.
 5. If its limits are lower than those of the products run below, run the face on it before listing it.

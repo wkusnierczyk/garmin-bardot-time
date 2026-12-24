@@ -4,7 +4,7 @@
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Garmin build](https://img.shields.io/github/actions/workflow/status/wkusnierczyk/garmin-bardot-time/build.yml?branch=main&label=Garmin%20build&logo=github)](https://github.com/wkusnierczyk/garmin-bardot-time/actions/workflows/build.yml)
 
-A Garmin watch face with digits built from bars and dots.
+A watch face for Garmin watches, with digits built from bars and dots.
 
 ![BarDot Time on a watch at 12:34, white hours and orange minutes, and beside it the ten digits, 0 to 9, each with its numeral](store/lite/graphics/BarDotTimeHero-small.png)
 
@@ -55,16 +55,16 @@ You need [Git LFS](https://git-lfs.com/), installed before cloning, the [Connect
 git clone https://github.com/wkusnierczyk/garmin-bardot-time.git
 cd garmin-bardot-time
 # build Lite for the epix Pro (Gen 2) 47 mm, into the simulator
-make run DEV_KEY=/path/to/developer_key
+make run EDITION=lite DEV_KEY=/path/to/developer_key
 # build it for the watch connected over USB, and install it there
-make sideload DEV_KEY=/path/to/developer_key
+make sideload EDITION=lite DEV_KEY=/path/to/developer_key
 # every target and variable
 make help
 ```
 
 ## More
 
-- [Development](docs/development.md): building, testing, the editions in the build, CI, releases, and how the work is tracked.
+- [Development](docs/development.md): building, testing, the editions in the build, the [development build](docs/development.md#the-development-build) that `make` makes when no edition is named, CI, releases, and how the work is tracked.
 - [The design of the digits](design/README.md): how they are spaced, leaned and styled, what was decided for the first release, and the 20 [saved designs](design/README.md#saved-designs) the five come from.
 - [The interactive mock](design/mock/index.html): download it and open it in a browser to try styles and settings.
 - [The digits' fonts](docs/fonts.md): how the designs become bitmap fonts for each screen.
