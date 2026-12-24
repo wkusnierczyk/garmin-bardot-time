@@ -267,7 +267,7 @@ EXPORT_FLAGS := -e -r -w -y "$(KEY)" -f "$(JUNGLES)"
 .PHONY: all build sim run test sideload export check check-manifests check-lite check-premium \
         check-dev check-store test-check-dev test-sideload \
         check-release test-release check-tracked test-ci-devices version clean help check-help \
-        fonts check-fonts fonts-geometry always-on check-always-on test-always-on icons check-icons \
+        fonts check-fonts design-pictures check-design-pictures test-design-pictures fonts-geometry always-on check-always-on test-always-on icons check-icons \
         test-graphics check-settings test-check-settings graphics check-graphics prove-graphics check-description test-listing
 
 ## The default: build [DEVICE EDITION RELEASE]
@@ -503,8 +503,8 @@ export: check-manifests
 	@mkdir -p $(dir $(EXPORT)) && mv "$(EXPORT_STAGE)/$(APP).iq" $(EXPORT)
 	@echo "Export complete: $(EXPORT)"
 
-## Run the consistency checks, which need no SDK: the manifests, the fonts, always-on's picture and the pixels it lights, the launcher icons, what those checks refuse, the fonts' spacing, the icon's drawing, the pictures of the store and the page, the store's description, what those two checks refuse, the settings, the development build kept out of the store ones, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
-check: check-manifests check-fonts check-always-on check-icons test-graphics test-always-on check-graphics check-description test-listing check-settings test-check-settings check-dev test-check-dev test-sideload test-release test-ci-devices check-tracked check-help
+## Run the consistency checks, which need no SDK: the manifests, the fonts, the designs' pictures, always-on's picture and the pixels it lights, the launcher icons, what those checks refuse, the fonts' spacing, the icon's drawing, the pictures of the store and the page, the store's description, what those two checks refuse, the settings, the development build kept out of the store ones, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
+check: check-manifests check-fonts check-design-pictures test-design-pictures check-always-on check-icons test-graphics test-always-on check-graphics check-description test-listing check-settings test-check-settings check-dev test-check-dev test-sideload test-release test-ci-devices check-tracked check-help
 
 # The time's digits are bitmap fonts of our own, one per design and resolution, in
 # resources-<shape>-<W>x<H>/fonts/ (design/rendering.md). tools/make-fonts.py draws them from
@@ -535,6 +535,27 @@ check-fonts:
 	$(require_pillow)
 	@echo "Checking the fonts..."
 	@"$(GRAPHICS_PYTHON)" tools/make-fonts.py --check
+
+# The pictures in the list of the designs on the watch (source/DesignList.mc): a 9 in each, per screen, in
+# resources-<shape>-<W>x<H>/drawables/, from the same geometry as the fonts. The size is what the menu gives
+# an icon, which the check reads from the SDK's device definitions, and leaves out where they are not (CI).
+## Draw the designs' pictures for the list on the watch, for every resolution, from design/geometry.json [GRAPHICS_PYTHON]
+design-pictures:
+	$(require_pillow)
+	@echo "Drawing the designs' pictures..."
+	@"$(GRAPHICS_PYTHON)" tools/design-pictures.py
+
+## Check that the designs' pictures are what tools/design-pictures.py draws, and fit the watches' menus [GRAPHICS_PYTHON CIQ_HOME]
+check-design-pictures:
+	$(require_pillow)
+	@echo "Checking the designs' pictures..."
+	@"$(GRAPHICS_PYTHON)" tools/design-pictures.py --check --devices "$(CIQ_HOME)/Devices"
+
+## Test how the designs' pictures are drawn, and what check-design-pictures refuses, on made-up trees [GRAPHICS_PYTHON]
+test-design-pictures:
+	$(require_pillow)
+	@echo "Testing the designs' pictures..."
+	@"$(GRAPHICS_PYTHON)" tools/test-design-pictures.py
 
 # Always-on's mesh (source/Mesh.mc): the picture of black and clear pixels laid over the digits, and
 # the count of what is left lit, every minute of a day, against the limits that turn an AMOLED
