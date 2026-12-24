@@ -193,10 +193,8 @@ and expects each to be refused.
 
 It has every product of the store editions, but is meant for two: the epix Pro (Gen 2) 47 mm (`epix2pro47mm`, AMOLED)
 and the fēnix 7X (`fenix7x`, MIP), where its suite runs. Its heap's peak, in the
-simulator, is 40.4 of 123.8 KB (33 %) on the first and 39.9 KB (32 %) on the second: with Premium's heaviest settings, the
-settings stepped from the menu, *About* and the figures opened, and always-on. That was with Premium's first five
-designs, before [#31](https://github.com/wkusnierczyk/garmin-bardot-time/issues/31), which lowered the store build's
-([Memory](devices.md#the-weakest-watches)). On the rectangular Venu Sq 2 one test of the suite fails: a line of the
+simulator, is 53.2 of 123.8 KB (43 %) on the first and 52.0 KB (42 %) on the second: with Premium's heaviest settings and the
+list of the designs open over the menu ([Memory](devices.md#the-weakest-watches)). On the rectangular Venu Sq 2 one test of the suite fails: a line of the
 figures is wider than the screen.
 
 ## Settings in the code

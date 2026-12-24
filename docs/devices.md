@@ -71,15 +71,19 @@ The face's start reads the settings and loads the font, and is one call; an upda
 
 | Product | Lite: start | Lite: update awake | Lite: in always-on | Premium: start | Premium: update awake | Premium: in always-on |
 |:--|--:|--:|--:|--:|--:|--:|
-| `fr255` | 700 | 600 | | 1,600 | 700 | |
+| `fr255` | 800 | 600 | | 1,600 | 700 | |
 | `fenix7x` | 700 | 600 | | 1,600 | 700 | |
-| `venusq2` | 700 | 600 | 1,000 | 1,600 | 700 | 1,200 |
+| `venusq2` | 800 | 600 | 1,000 | 1,600 | 700 | 1,200 |
 | `venu2s` | 700 | 600 | 1,000 | | 700 | 1,100 |
 
 Premium's start is that of its 16 designs ([#31](https://github.com/wkusnierczyk/garmin-bardot-time/issues/31)), not
 measured on the `venu2s`; with the first five it took 1,300 to 1,400. Its updates were measured with those five, and
-draw the new ones by the same code. So the face alone takes at most 1.3 % of what the Forerunner 255 allows. Opening the settings menu, with a row for each
-setting, takes more: at most 2,600 in Lite and 3,500 in Premium, 2.2 and 2.9 % there.
+draw the new ones by the same code. Lite's start was measured again with the list of
+the designs ([#39](https://github.com/wkusnierczyk/garmin-bardot-time/issues/39)) on the `fr255` and the `venusq2`, where it was
+700 before. So the face alone takes at most 1.3 % of what the Forerunner 255 allows. Opening the settings menu, with a row for each
+setting, takes more: at most 2,600 in Lite and 3,500 in Premium, 2.2 and 2.9 % there. Most of all takes [the list of the
+designs](settings.md#the-list-on-the-watch), opened and a design selected: 10,000 in both editions, 8.3 % there, on the `fr255`,
+the `fenix7x`, the `epix2pro47mm` and the `venusq2` alike.
 
 **Memory.** Lite, with Notation, its largest font, stacked in Paper, but for the pool, which is the larger of that
 one's and the default settings' (Hourglass in one line):
@@ -116,6 +120,21 @@ With the settings menu opened over the face, settings stepped there and About op
 before always-on, was the awake face's. Lite's, 41 KB, was measured with the larger fonts the stacked layout had before
 [#21](https://github.com/wkusnierczyk/garmin-bardot-time/issues/21), and not again since.
 
+**The list of the designs** takes the most of the heap, some 13 KB while it is open, for its 16 rows. Closed, it leaves
+nothing. The peak with it open over the menu and the face, scrolled to its end, closed and opened again, and the smallest pool
+in which it opened and a design was selected:
+
+| Product | Lite: heap | Premium: heap | Lite: pool | Premium: pool |
+|:--|:--|:--|:--|:--|
+| `fr255` | 34.9 of 123.8 KB (28 %) | 39.4 KB (32 %) | about 5 KB of 1,049 (0.5 %) | about 5 KB (0.5 %) |
+| `fenix7x` | 34.9 of 123.8 KB (28 %) | 39.4 KB (32 %) | about 55 KB of 1,049 (5 %) | about 15 KB (1.4 %) |
+| `epix2pro47mm` | 35.9 of 123.8 KB (29 %) | 40.5 KB (33 %) | about 95 KB of 3,146 (3 %) | about 95 KB (3 %) |
+| `venusq2` | 35.8 of 123.8 KB (29 %) | 40.6 KB (33 %) | about 5 KB of 2,097 (0.2 %) | about 10 KB (0.5 %) |
+
+The pictures are in the pool, not in the heap, so a font for each design, or one sheet of all the digits, would save
+none of the heap. Were a watch to keep all 16 at 4 bytes a pixel, they would take 13 % of the pool on the fēnix 7X,
+and at most 15 % on any product.
+
 **[Always-on](settings.md#always-on)**, which only the AMOLED products have, lays a picture over the digits. Going back
 and forth between awake and always-on at every update takes no more than always-on alone. What it added to the heap in
 use, in Lite, against the build before it: on the AMOLED products 0.9 KB awake, and 1.3 KB once always-on has been
@@ -139,6 +158,9 @@ the one CI builds with, and the menu's, the heap and the pool with SDK 9.3.0):
   its buttons, on the first two products, or its touch screen; then back to the face, which had to go on drawing.
   With the buttons every setting was stepped, and Lite's locked rows selected; on the touch screens the design, the
   layout, the size and, on the Venu 2S, the theme.
+- **The list of the designs** (2026-12-24, SDK 9.3.0): with the heaviest settings of the two tables above, on the four products its
+  own names, by their buttons or the touch screen; the limits in steps of 200 instructions and 5,000 bytes. Lite's start with
+  it in the same way, with its heaviest settings.
 - **The heap** is the peak the simulator's *View Memory* shows, on all four products and in both editions, for the
   build as it is but for its defaults, Notation stacked in Paper and Premium's heaviest settings, and a line printed
   when the menu opens. Its KB are 1,024 bytes; the pool's here are 1,000. The two
