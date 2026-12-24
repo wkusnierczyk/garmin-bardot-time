@@ -75,6 +75,17 @@ class Description(unittest.TestCase):
                             without = re.sub(rf'\b{name}\b', '', text, flags=flags)
                             self.assertIn(f'does not name {name}', ' '.join(self.problems(edition, without)))
 
+    def test_the_line_of_each_of_premium_s_own_designs_left_out(self):
+        """That line alone: Quill's names Pennant too, and the sentence on the picture may name Twig."""
+        text = self.files['premium'][0]
+        own = store.designs('premium', DESIGNS)[len(store.designs('lite', DESIGNS)):]
+        self.assertEqual(len(own), 11)
+        for name in own:
+            with self.subTest(name):
+                without, n = re.subn(rf'^- {name}: .*\n', '', text, flags=re.M)
+                self.assertEqual(n, 1)
+                self.assertIn(f'it has no line "- {name}: ..."', self.problems('premium', without))
+
     def test_lite_need_not_name_premium_s_designs(self):
         """Even once Lite's strings have their names, as a list of them on the watch would need."""
         self.assertEqual(self.problems('lite', strings=self.files['premium'][1]), [])
@@ -250,7 +261,8 @@ class Premium(unittest.TestCase):
         for setting in graphics.watch.STACKED:
             self.assertTrue(any(s.get(setting) and s.get('layout') == 'Stacked' for s in gallery), setting)
 
-    def test_the_hero_has_each_of_premium_s_designs_once(self):
+    def test_the_mixed_hero_has_each_of_premium_s_designs_once(self):
+        """Whether or not it is the one in place."""
         shown = [design for design, _ in graphics.MIXED] + [graphics.PREMIUM_GALLERY[0]['design']]
         self.assertEqual(sorted(shown), sorted(graphics.watch.MORE_DESIGNS))
 
@@ -494,18 +506,37 @@ class Page(unittest.TestCase):
         figure = re.search(r'      <li><figure><img class="round" src="img/screen-design-sway.*\n', self.text).group(0)
         self.wrong(figure, '', "the designs shown as Premium's")
 
-    def test_an_edition_with_no_label_or_two(self):
-        """Until it is in the store "Coming soon", and then the link to it: neither none nor both."""
-        label, link = '<span class="soon">Coming soon to Connect IQ</span>\n      </article>', '<a href="https://apps.garmin.com/apps/1">'
-        self.assertEqual(self.text.count(label), 2)
-        for i, name in enumerate(('lite', 'premium')):
-            parts = self.text.split(label)
-            for instead, wrong in (('</article>', True), (link + label, True), (link + '</article>', False)):
-                changed = ''.join(part + (instead if j == i else label) * (j < 2) for j, part in enumerate(parts))
-                with self.subTest(name, instead=instead):
-                    said = [line for line in graphics.facts(changed) if 'Coming soon' in line]
-                    self.assertEqual(len(said), int(wrong), said)
-                    self.assertTrue(all(name in line for line in said))
+    LABEL = '<span class="soon">Coming soon to Connect IQ</span>'
+    LINK = '<a href="https://apps.garmin.com/apps/1">In the Connect IQ store</a>'
+
+    def editions(self, **states):
+        """The page with each edition's label, or link, or both, or neither, whichever it has by now."""
+        text = self.text
+        for name, state in states.items():
+            text, n = re.subn(rf'(<article class="edition" aria-labelledby="{name}-h">(?:(?!</article>).)*?)'
+                              r'(?:<span class="soon">[^<]*</span>|<a [^>]*href="https://apps\.garmin\.com/[^>]*>.*?</a>)',
+                              lambda m, state=state: m[1] + state, text, flags=re.S)
+            self.assertEqual(n, 1, name)
+        return text
+
+    def said_of_editions(self, **states):
+        return [line for line in graphics.facts(self.editions(**states)) if 'under Editions' in line]
+
+    def test_each_edition_has_its_label_or_its_link(self):
+        """Before the store has them, with either in it first, and with both."""
+        for lite in (self.LABEL, self.LINK):
+            for premium in (self.LABEL, self.LINK):
+                with self.subTest(lite=lite, premium=premium):
+                    self.assertEqual(graphics.facts(self.editions(lite=lite, premium=premium)), [])
+
+    def test_an_edition_with_neither_or_both(self):
+        for name, other in (('lite', 'premium'), ('premium', 'lite')):
+            for state in ('', self.LABEL + self.LINK):
+                for beside in (self.LABEL, self.LINK):
+                    with self.subTest(name, state=state, beside=beside):
+                        said = self.said_of_editions(**{name: state, other: beside})
+                        self.assertEqual(len(said), 1, said)
+                        self.assertIn(f'under Editions, {name} must', said[0])
 
     def test_a_wrong_caption(self):
         self.wrong('</b>Stacked, Ice<', '</b>Stacked, Dusk<', 'the caption of watch-2.webp must say Ice')

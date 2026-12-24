@@ -8,20 +8,24 @@ The digits are the same in all 16; the shapes of the bars and dots differ.
 
 Only in Premium:
 - Bristle: broad strokes of a brush running dry
-- Brush: strokes of a full brush, leaning to the left
+- Brush: strokes of a full brush
 - Hook: bars with a crown at the head and a tail at the foot, and tilted, oval dots
 - Nib: bars drawn with a flat pen, and tilted, oval dots
-- Pebble: straight bars and tilted, oval dots, leaning to the right
+- Pebble: straight bars and tilted, oval dots
 - Pennant: curved bars and diamond dots, drawn with a flat pen
 - Quill: as Pennant, with the pen held at another angle
 - Spanner: bars narrow in the middle, and rings in place of dots
-- Sway: bars narrow in the middle, and rounded square dots, leaning to the right
+- Sway: bars narrow in the middle, and rounded square dots
 - Tempo: thin bars, and brushed dots that touch them
 - Twig: thin bars, with leaves in place of dots
 
+These lean to the right, all but Brush, which leans to the left, and Spanner, which is upright.
+
 In both editions: Hourglass, Abacus, Notation, Bricks and Cushion.
 
-The picture at the top shows the eleven: ten of them write one digit each, 0 to 9, and Twig is on the watch. On your watch the whole time is in the one design you choose.
+The picture at the top shows the eleven: ten of them write one digit each, 0 to 9, and Twig is on the watch.
+
+On your watch the whole time is in one design and two colours, as you choose them. The hours have one colour and the minutes the other; stacked, the tens and the ones can have them instead.
 
 HOW TO READ IT
 
@@ -31,8 +35,8 @@ WHAT YOU CAN CHOOSE
 
 - Design: any of the 16.
 - Layout: one line, or stacked.
-- Theme: Orange, Ice, Meadow or Dusk, on black, or Paper, on white.
-- Stacked colours: by row, one for the hours and one for the minutes, or by column, one for the tens and one for the ones.
+- Theme: the two colours of the digits, and the background. Orange, Ice, Meadow and Dusk are on black, Paper on white.
+- Stacked colours: by row, one colour for the hours and one for the minutes, or by column, one for the tens and one for the ones.
 - Stacked alignment: on a centre line, or in columns, where the bars stand above each other and never move.
 - Stacked size: as in one line, or the largest that fits the screen at every time of day. That is 1.2 to 1.7 times as high on a round watch, and up to 2.2 times on a rectangular one, depending on the design.
 

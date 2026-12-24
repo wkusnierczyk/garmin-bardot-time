@@ -28,9 +28,8 @@ The pictures are in [`graphics/`](graphics), all drawn by `make graphics` and ch
 | Hero | `BarDotTimePremiumHero.png` | 1440 × 720, and no other size |
 | Screenshots, in this order | `BarDotTimePremium1.png` to `BarDotTimePremium5.png` | 200 × 275, as the screenshots of the other faces of the [collection](https://github.com/wkusnierczyk/garmin-apps) |
 
-The cover is the launcher icon, with the gold star that Lite's has not. The hero shows the ten digits, each in another
-of the designs that only Premium has, and the eleventh, Twig, on the watch. If another is put in its place, the
-description's sentence about the picture at the top changes with it.
+The cover is the launcher icon, with the gold star that Lite's has not. The description's paragraph that starts with *The
+picture at the top* says what the hero shows, and changes with it.
 
 The screenshots show, on an epix Pro (Gen 2) 47 mm, five of those eleven designs, and between them the three settings
 that only Premium has:

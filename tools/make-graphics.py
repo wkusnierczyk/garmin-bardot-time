@@ -431,8 +431,8 @@ def preview(watches, size):
 
 # The heroes and the covers to choose from (--proposals), and the ones in place. To change one: its name here,
 # make graphics, and for a hero what the texts say of it: for Lite's the README's text for it and the sentence in
-# store/lite/description.txt that says the picture shows all ten digits, for Premium's the one in
-# store/premium/description.txt.
+# store/lite/description.txt that says the picture shows all ten digits, for Premium's the paragraph in
+# store/premium/description.txt that starts with "The picture at the top", and nothing else.
 HEROES = {
     'The digits': hero_reading,
     'The digits, bars and dots apart': lambda w, size: hero_reading(w, size, ((WHITE, ORANGE),) * 2),

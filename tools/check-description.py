@@ -6,6 +6,7 @@ store and the face. Each must:
   - have none of the symbols that the store refuses as emoji;
   - name every design, layout setting and theme that its edition has, by the names in the strings, and Premium's its own
     settings of the stacked time and their values too;
+  - have, in Premium's, a line for each of the designs that only it has, "- Twig: ...": another line may name one too;
   - say as many designs of Premium's own as there are, and Premium's how many it has in all;
   - say that the face asks for no permissions only while its manifest asks for none.
 
@@ -68,6 +69,9 @@ def problems(edition, text, strings, source, manifest):
         for wanted, case in ((named, 0), (set_by, re.I)):
             out += [f'it does not name {name}' for name in wanted if name not in UNNAMED[edition]
                     and not re.search(rf'\b{re.escape(name)}\b', text, case)]
+        if edition == 'premium':
+            out += [f'it has no line "- {name}: ..."' for name in named[lite:]
+                    if not re.search(rf'^- {re.escape(name)}: \S', text, re.M)]
         counts = [f'{WORDS[all_ - lite]} more designs'] + [f'{all_} designs'] * (edition == 'premium')
         out += [f'it must say "{count}"' for count in counts if count not in text]
     if 'asks for no permissions' in text and re.search(r'<iq:uses-permission\b', manifest):

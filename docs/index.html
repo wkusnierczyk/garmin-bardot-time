@@ -150,6 +150,7 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 .gallery .round + figcaption { margin-top: 12px; }
 @media (min-width: 900px) { .gallery.many { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .gallery.three { max-width: 780px; }
+.section-lede.after { margin: 32px 0 0; }
 @media (min-width: 640px) { .gallery.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-color-scheme: dark) { .gallery .round { outline: 1px solid var(--line); } }
 section h3 { font-size: 25px; line-height: 1.15; margin: 56px 0 10px; }
@@ -264,7 +265,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     <div>
       <h2 id="always-on-h">With your wrist down</h2>
       <p class="section-lede">On an AMOLED watch with its always-on display set, the time stays: the same digits in the same place, dimmer, and always on black. So nothing moves when you raise your wrist.</p>
-      <p class="section-lede">Every second pixel is dark, and each minute the lit ones and the dark ones change places, which protects the screen. A memory-in-pixel (MIP) screen shows the whole face all the time.</p>
+      <p class="section-lede">Only some of the digits’ pixels are lit, and others each minute, which protects the screen. A memory-in-pixel (MIP) screen shows the whole face all the time.</p>
     </div>
     <div class="pair">
       <figure><img class="round" src="img/screen-design-hourglass.png" width="416" height="416" loading="lazy" alt="12:34 in white and orange on a round black screen"><figcaption>Awake</figcaption></figure>
@@ -290,17 +291,17 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
 <section id="premium" aria-labelledby="more-h">
   <div class="wrap">
     <h2 id="more-h">Eleven more designs, in Premium</h2>
-    <p class="section-lede">BarDot Time Premium has the five designs above and these. The digits are the same in all of them, and any theme goes with any design.</p>
+    <p class="section-lede">BarDot Time Premium has the five designs above and these. The digits are the same in all of them, and any theme goes with any design. These eleven lean to the right, all but Brush, which leans to the left, and Spanner, which is upright.</p>
     <ul class="gallery many">
       <li><figure><img class="round" src="img/screen-design-bristle.png" width="416" height="416" loading="lazy" alt="12:34 in Bristle"><figcaption><b>Bristle</b>broad strokes of a brush running dry</figcaption></figure></li>
-      <li><figure><img class="round" src="img/screen-design-brush.png" width="416" height="416" loading="lazy" alt="12:34 in Brush"><figcaption><b>Brush</b>strokes of a full brush, leaning to the left</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-brush.png" width="416" height="416" loading="lazy" alt="12:34 in Brush"><figcaption><b>Brush</b>strokes of a full brush</figcaption></figure></li>
       <li><figure><img class="round" src="img/screen-design-hook.png" width="416" height="416" loading="lazy" alt="12:34 in Hook"><figcaption><b>Hook</b>bars with a crown and a tail, and oval dots</figcaption></figure></li>
       <li><figure><img class="round" src="img/screen-design-nib.png" width="416" height="416" loading="lazy" alt="12:34 in Nib"><figcaption><b>Nib</b>flat-pen bars and oval dots</figcaption></figure></li>
-      <li><figure><img class="round" src="img/screen-design-pebble.png" width="416" height="416" loading="lazy" alt="12:34 in Pebble"><figcaption><b>Pebble</b>leaning straight bars and oval dots</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-pebble.png" width="416" height="416" loading="lazy" alt="12:34 in Pebble"><figcaption><b>Pebble</b>straight bars and oval dots</figcaption></figure></li>
       <li><figure><img class="round" src="img/screen-design-pennant.png" width="416" height="416" loading="lazy" alt="12:34 in Pennant"><figcaption><b>Pennant</b>curved flat-pen bars and diamond dots</figcaption></figure></li>
       <li><figure><img class="round" src="img/screen-design-quill.png" width="416" height="416" loading="lazy" alt="12:34 in Quill"><figcaption><b>Quill</b>as Pennant, the pen held at another angle</figcaption></figure></li>
       <li><figure><img class="round" src="img/screen-design-spanner.png" width="416" height="416" loading="lazy" alt="12:34 in Spanner"><figcaption><b>Spanner</b>waisted bars, and rings in place of dots</figcaption></figure></li>
-      <li><figure><img class="round" src="img/screen-design-sway.png" width="416" height="416" loading="lazy" alt="12:34 in Sway"><figcaption><b>Sway</b>leaning waisted bars and rounded squares</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-sway.png" width="416" height="416" loading="lazy" alt="12:34 in Sway"><figcaption><b>Sway</b>waisted bars and rounded squares</figcaption></figure></li>
       <li><figure><img class="round" src="img/screen-design-tempo.png" width="416" height="416" loading="lazy" alt="12:34 in Tempo"><figcaption><b>Tempo</b>thin bars and brushed dots</figcaption></figure></li>
       <li><figure><img class="round" src="img/screen-design-twig.png" width="416" height="416" loading="lazy" alt="12:34 in Twig"><figcaption><b>Twig</b>thin bars, with leaves in place of dots</figcaption></figure></li>
     </ul>
@@ -311,6 +312,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
       <li><figure><img class="round" src="img/screen-stacked-columns.png" width="416" height="416" loading="lazy" alt="12 above 34, the bars of the 1 and the 3 in one line, and those of the 2 and the 4 in another"><figcaption><b>Digits in columns</b>the bars above each other, and never moving</figcaption></figure></li>
       <li><figure><img class="round" src="img/screen-stacked-largest.png" width="416" height="416" loading="lazy" alt="12 above 34 in digits that fill the screen"><figcaption><b>The largest size</b>as large as every time of day fits the screen</figcaption></figure></li>
     </ul>
+    <p class="section-lede after">With your wrist down, on an AMOLED watch, the largest digits are dimmer than the others: of those every second pixel is lit, of the largest every third, and in Bricks on a rectangular watch every fourth. They take turns each minute.</p>
   </div>
 </section>
 
