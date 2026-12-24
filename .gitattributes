@@ -3,3 +3,5 @@
 # without a word.
 *.png filter=lfs diff=lfs merge=lfs -text
 *.ttf filter=lfs diff=lfs merge=lfs -text
+# The product page's pictures are not: GitHub Pages serves an LFS file's pointer, not the file.
+docs/img/*.png -filter -diff -merge -text

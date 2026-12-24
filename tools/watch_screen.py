@@ -1,0 +1,175 @@
+"""The watch's screen as the face draws it, from the committed fonts: what tools/make-graphics.py makes
+its pictures of.
+
+screen() puts the committed glyphs (resources-<shape>-<W>x<H>/fonts/) where source/utils/Layout.mc puts
+them, by the committed metrics, in the colours of source/utils/Themes.mc; in always-on on black, through
+the committed picture of source/Mesh.mc. So a picture changes with the face, and with nothing else.
+
+Two things that the simulator does are done here too, since it is what the pictures must show. It draws a
+glyph one pixel lower than the face asks for it (DROP), and with four shades from clear to solid, whatever
+the font's picture has (SHADES). prove() is how these and all else here are known to be right: it runs the
+face in the simulator, at the same times and settings, and compares the two pixel by pixel (make
+prove-graphics). Needs Pillow; prove() Docker and garmin-graphics-generator too.
+"""
+import importlib.util
+import os
+import re
+import sys
+import tempfile
+
+from PIL import Image, ImageChops
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TOOLS)
+DROP = 1
+SHADES = [85 * ((v + 42) // 85) for v in range(256)]
+# The simulator's own screen has 16-bit colours: 5 bits of red and blue, 6 of green. So a colour of ours is
+# off by this much there at most.
+SIXTEEN_BIT = 5
+
+spec = importlib.util.spec_from_file_location('always_on', os.path.join(TOOLS, 'always-on.py'))
+always_on = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(always_on)
+fonts = always_on.fonts
+
+# The two screens the pictures are of: the epix Pro (Gen 2) 47 mm's, round, and the Venu X1's.
+ROUND, RECTANGLE = ('round', 416, 416), ('rectangle', 448, 486)
+PRODUCTS = {ROUND: 'epix2pro47mm', RECTANGLE: 'venux1'}
+DESIGNS = ('Abacus', 'Notation', 'Bricks', 'Cushion', 'Hourglass')
+LAYOUTS = fonts.LAYOUTS
+
+
+def source(path):
+    with open(os.path.join(ROOT, path), encoding='utf-8') as f:
+        return f.read()
+
+
+def rgb(colour):
+    return colour >> 16, colour >> 8 & 0xFF, colour & 0xFF
+
+
+def themes():
+    """source/utils/Themes.mc's: {name: (the hours' colour, the minutes', the background)}."""
+    text = source('source/utils/Themes.mc')
+    names = re.findall(r'\b([A-Z]+)\b', re.sub(r'//.*', '', re.search(r'enum \{(.*?)\}', text, re.S).group(1)))
+    rows = re.findall(r'\[(0x\w{6}), (0x\w{6}), (0x\w{6})\]', text)
+    if not names or len(names) != len(rows):
+        sys.exit(f'source/utils/Themes.mc: {len(names)} themes, but {len(rows)} rows of colours')
+    return {name.capitalize(): tuple(int(c, 16) for c in row) for name, row in zip(names, rows)}
+
+
+def on_black():
+    """source/utils/Themes.mc's onBlack: {a colour: what it is in always-on}, for those that change."""
+    return {int(a, 16): int(b, 16)
+            for a, b in re.findall(r'case (0x\w{6}): return (0x\w{6});', source('source/utils/Themes.mc'))}
+
+
+THEMES = themes()
+ON_BLACK = on_black()
+
+
+def digits(time):
+    """'12:34' as four numbers."""
+    return [int(c) for c in time.replace(':', '')]
+
+
+def screen(size=ROUND, design='Hourglass', layout='Line', theme='Orange', time='12:34', asleep=False):
+    """The screen at a time of day on a 24-hour watch, as an RGB image of the screen's own pixels."""
+    font = next(f for f in always_on.committed(size) if f.name == design)
+    hours, minutes, background = THEMES[theme]
+    colours = [hours, hours, minutes, minutes]
+    if asleep:
+        colours, background = [ON_BLACK.get(c, c) for c in colours], 0
+    image = Image.new('RGB', size[1:], rgb(background))
+    with Image.open(font.path) as sheet:
+        sheet = sheet.convert('L').point(SHADES)
+    shown, height = digits(time), font.m[fonts.HEIGHT]
+    at = fonts.place(layout, size, font.m, shown)
+    for digit, colour, (x, y) in zip(shown, colours, at):
+        width = font.m[fonts.WIDTHS + digit]
+        left = sum(font.m[fonts.WIDTHS:fonts.WIDTHS + digit]) + digit
+        image.paste(rgb(colour), (x, y + DROP), sheet.crop((left, 0, left + width, height)))
+    if asleep:
+        period, side, margin = (always_on.constant(name) for name in ('PERIOD', 'SIDE', 'MARGIN'))
+        mesh = always_on.picture_of(period)
+        x0, y0, x1, y1 = always_on.covered(at, font.m, shown, shown[2] * 10 + shown[3], period, side, margin)
+        for y in range(y0, y1, side):
+            for x in range(x0, x1, side):
+                image.paste(mesh, (x, y), mesh)
+    return image
+
+
+def glass(size):
+    """The part of the screen's rectangle that is on the watch, white on black: a round one's circle."""
+    shape, width, height = size
+    if shape != 'round':
+        return Image.new('L', (width, height), 255)
+    r = width / 2
+    return Image.frombytes('L', (width, height), bytes(
+        255 if (x + 0.5 - r) ** 2 + (y + 0.5 - r) ** 2 <= (r - 1) ** 2 else 0
+        for y in range(height) for x in range(width)))
+
+
+# ------------------------------------------------------------------ the proof, against the simulator
+
+# What is run in the simulator: every design, both layouts, every theme and always-on on the round screen,
+# and some of them on the rectangular one. Not at one time alone, so that every digit is compared.
+SAMPLES = {
+    ROUND: ({}, {'design': 'Abacus', 'time': '10:56'}, {'design': 'Notation', 'time': '07:38', 'theme': 'Ice'},
+            {'design': 'Bricks', 'layout': 'Stacked', 'theme': 'Meadow', 'time': '09:27'},
+            {'design': 'Cushion', 'theme': 'Paper', 'time': '08:45'},
+            {'layout': 'Stacked', 'theme': 'Dusk', 'time': '12:34'},
+            {'asleep': True}, {'design': 'Cushion', 'layout': 'Stacked', 'theme': 'Paper', 'time': '10:59', 'asleep': True}),
+    RECTANGLE: ({}, {'design': 'Notation', 'layout': 'Stacked', 'theme': 'Ice', 'time': '10:26'},
+                {'design': 'Bricks', 'time': '07:49', 'asleep': True}),
+}
+
+
+def replaced(text, old, new, path):
+    if text.count(old) != 1:
+        sys.exit(f'{path} must have "{old}" once: update tools/watch_screen.py with it')
+    return text.replace(old, new)
+
+
+def capture_files(design='Hourglass', layout='Line', theme='Orange', time='12:34', asleep=False):
+    """The files that differ from the repository's in the build that shows one sample: the settings'
+    defaults, a clock that stands still and, for always-on, the scene. The drawing is the face's own."""
+    face = replaced(source('source/Face.mc'), 'return System.getClockTime();',
+                    'var clock = System.getClockTime();\n        clock.hour = {};\n        clock.min = {};\n'
+                    '        return clock;'.format(*(int(part) for part in time.split(':'))), 'source/Face.mc')
+    scene = 'LOW_POWER' if asleep else 'WOKEN'
+    face = replaced(face, 'Scene.choose(mode, _asleep)', f'Scene.{scene}', 'source/Face.mc')
+    path = 'resources/properties/properties.xml'
+    properties = source(path)
+    for name, value in (('design', DESIGNS.index(design)), ('layout', LAYOUTS.index(layout)),
+                        ('theme', list(THEMES).index(theme))):
+        properties, n = re.subn(rf'(<property id="{name}" type="number">)\d+(<)', rf'\g<1>{value}\g<2>', properties)
+        if n != 1:
+            sys.exit(f'{path} must have one property {name}: update tools/watch_screen.py with it')
+    stamp = ('<resources>\n    <string id="AppVersion">0.0.0</string>\n'
+             '    <string id="AppCommit">0000000</string>\n</resources>\n')
+    return {'source/Face.mc': face, path: properties, 'lite/resources-stamp/strings/stamp.xml': stamp}
+
+
+def prove(image, platform=None, keep=None):
+    """Whether screen() and the simulator, in the container image given, draw the same pixels."""
+    from garmin_graphics_generator import shots
+
+    wrong = 0
+    for size, samples in SAMPLES.items():
+        builds = [shots.Build(str(i), 'monkey.jungle;lite.jungle', capture_files(**s)) for i, s in enumerate(samples, 1)]
+        with tempfile.TemporaryDirectory() as work:
+            taken = shots.take_builds(ROOT, PRODUCTS[size], keep or os.path.join(work, 'shots'), os.path.join(work, 'run'),
+                                      builds, prefix=f'{PRODUCTS[size]}-', count=1, image=image, platform=platform)
+            for sample, (shot,) in zip(samples, taken):
+                with Image.open(shot.screen_path) as captured:
+                    captured = captured.convert('RGB')
+                drawn, mask = screen(size, **sample), glass(size)
+                difference = ImageChops.difference(captured, drawn)
+                differing = sum(1 for p, on in zip(difference.getdata(), mask.getdata()) if on and max(p) > SIXTEEN_BIT)
+                name = ', '.join(str(v) for v in sample.values()) or 'as installed'
+                print(f"  {'FAIL' if differing else 'OK  '}  {PRODUCTS[size]}: {name}: "
+                      + (f'{differing} pixels differ' if differing else 'the same pixels'))
+                wrong += bool(differing)
+    return not wrong
+
