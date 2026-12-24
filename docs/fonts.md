@@ -184,7 +184,7 @@ Abacus and Notation, the narrow designs, and the width the other three.
 
 **One font serves both alignments, unless that costs the columns more than 2 % of a digit's height.**
 The centre line needs a little more room than the columns, since the whole time moves to stay centred, so
-its digits are smaller, by up to 4 pixels on a round screen and up to 9 on a rectangular one. Where sharing one
+its digits are smaller, by up to 5 pixels on a round screen and up to 7 on a rectangular one. Where sharing one
 font would cost the columns more than 2 %, they have a font of their own, `<Design>LargestColumns`: 16 of the 45
 pairs of design and screen. Which ones differs from screen to screen, so `Largest` (`premium/source/Largest.mc`)
 asks the build whether it has one; no font is there twice.
