@@ -126,10 +126,10 @@ in which it opened and a design was selected:
 
 | Product | Lite: heap | Premium: heap | Lite: pool | Premium: pool |
 |:--|:--|:--|:--|:--|
-| `fr255` | 34.9 of 123.8 KB (28 %) | 39.4 KB (32 %) | about 5 KB of 1,049 (0.5 %) | about 5 KB (0.5 %) |
-| `fenix7x` | 34.9 of 123.8 KB (28 %) | 39.4 KB (32 %) | about 55 KB of 1,049 (5 %) | about 15 KB (1.4 %) |
-| `epix2pro47mm` | 35.9 of 123.8 KB (29 %) | 40.5 KB (33 %) | about 95 KB of 3,146 (3 %) | about 95 KB (3 %) |
-| `venusq2` | 35.8 of 123.8 KB (29 %) | 40.6 KB (33 %) | about 5 KB of 2,097 (0.2 %) | about 10 KB (0.5 %) |
+| `fr255` | 35.1 of 123.8 KB (28 %) | 39.6 KB (32 %) | about 5 KB of 1,049 (0.5 %) | about 5 KB (0.5 %) |
+| `fenix7x` | 35.1 of 123.8 KB (28 %) | 39.6 KB (32 %) | about 55 KB of 1,049 (5 %) | about 15 KB (1.4 %) |
+| `epix2pro47mm` | 36.0 of 123.8 KB (29 %) | 40.6 KB (33 %) | about 95 KB of 3,146 (3 %) | about 95 KB (3 %) |
+| `venusq2` | 36.0 of 123.8 KB (29 %) | 40.8 KB (33 %) | about 5 KB of 2,097 (0.2 %) | about 10 KB (0.5 %) |
 
 The pictures are in the pool, not in the heap, so a font for each design, or one sheet of all the digits, would save
 none of the heap. Were a watch to keep all 16 at 4 bytes a pixel, they would take 13 % of the pool on the fēnix 7X,
@@ -196,23 +196,23 @@ designs](#the-pictures-of-the-designs), and for Premium with its first five desi
 | Product | Screen | Lite | Lite, with the pictures | Premium, 5 designs | Premium, 16 designs | Premium, with the pictures |
 |:--|:--|--:|--:|--:|--:|--:|
 | `fr255` | 260 | 27 | 33 | 56 | 146 | 152 |
-| `fenix7x` | 280 | 19 | 28 | 31 | 89 | 97 |
-| `venu2s` | 360 | 31 | 53 | 52 | 129 | 151 |
-| `epix2pro42mm` | 390 | 32 | 54 | 58 | 142 | 163 |
-| `epix2pro47mm` | 416 | 32 | 55 | 50 | 138 | 160 |
-| `fr965` | 454 | 35 | 59 | 58 | 159 | 182 |
-| `fenix9pro51mm` | 466 | 35 | 62 | 57 | 166 | 192 |
-| `venusq2` | 320 × 360 | 35 | 53 | 95 | 243 | 261 |
-| `venux1` | 448 × 486 | 35 | 64 | 65 | 197 | 226 |
+| `fenix7x` | 280 | 19 | 26 | 31 | 89 | 95 |
+| `venu2s` | 360 | 31 | 44 | 52 | 129 | 141 |
+| `epix2pro42mm` | 390 | 32 | 45 | 58 | 142 | 154 |
+| `epix2pro47mm` | 416 | 32 | 45 | 50 | 138 | 151 |
+| `fr965` | 454 | 35 | 49 | 58 | 159 | 173 |
+| `fenix9pro51mm` | 466 | 35 | 51 | 57 | 166 | 181 |
+| `venusq2` | 320 × 360 | 35 | 47 | 95 | 243 | 255 |
+| `venux1` | 448 × 486 | 35 | 51 | 65 | 197 | 213 |
 
-The store's bundle, with the programs of all 68 products, went from 1.8 to 3.2 MB for Lite with the pictures, and for
-Premium from 3.1 to 10.0 MB with the designs, and to 11.4 MB with the pictures. The size takes room in the watch's
+The store's bundle, with the programs of all 68 products, went from 1.8 to 2.7 MB for Lite with the pictures, and for
+Premium from 3.1 to 10.0 MB with the designs, and to 10.9 MB with the pictures. The size takes room in the watch's
 storage alone: a font, like a table or a picture, is read only when it is used.
 
 ## The pictures of the designs
 
-[The list of the designs](settings.md#the-list-on-the-watch) on the watch has a picture of a 9 in each, a white stem and
-orange dots (`#FF5500`) on black, the colours of the launcher icon. `make design-pictures` draws them with
+[The list of the designs](settings.md#the-list-on-the-watch) on the watch has a picture of a 9 in each, white
+on black. `make design-pictures` draws them with
 `tools/design-pictures.py` from the geometry the fonts are drawn from, at the size of the screen, not scaled;
 `make check-design-pictures`, part of `make check`, compares them pixel by pixel. Both editions have all 16.
 
@@ -237,8 +237,13 @@ products. The boxes are those of the SDK's device definitions, and `make check-d
 every product's where the definitions are.
 
 - **Black is drawn, not left clear.** The menu of some watches is white in the simulator, the Venu 2S's for one, and
-  a white stem would not show there. Where a row has a colour of its own, the picture is a black tile on it.
-- **On a MIP screen** every colour of a picture is one of its 64, its edges' too, so nothing is dithered.
+  a white 9 would not show there. Where a row has a colour of its own, the picture is a black tile on it.
+- **The edges are smoothed in 16 greys**, black and white among them, and on a MIP screen in the 4 that its 64 colours have, so
+  nothing is dithered. The bitmaps' palette names just these, which changes no pixel and takes up to 2 KB off a program
+  against the 256 that `monkeyc` would take. The files are RGB all the same: a PNG with one channel of grey comes out brighter.
+- **The dots and the stem stay apart** at every size, but in Notation, Hook, Tempo and Twig, whose dots touch the stem by
+  design. On the Instinct 3 AMOLED, where a 9 is 28 px high, the corner of Pennant's lower dot meets the stem, and the streaks in
+  Bristle's stem run into a grey. `make test-design-pictures` holds the parts.
 - **The menu's icon is a `WatchUi.Bitmap`.** With the loaded bitmap itself, which the interface also allows, the
   simulator (SDK 9.3.0) ends the app as the list opens.
 

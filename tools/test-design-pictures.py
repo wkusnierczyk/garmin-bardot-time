@@ -17,13 +17,17 @@ import shutil
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 from PIL import Image
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
-# The colours, written out: the tool's own would agree with whatever it draws.
-BLACK, ORANGE, WHITE = (0x00, 0x00, 0x00), (0xFF, 0x55, 0x00), (0xFF, 0xFF, 0xFF)
+# The designs whose dots touch the stem, so that their 9 is one piece; the others' is three.
+TOUCHING = ('notation', 'hook', 'tempo', 'twig')
+# And where two pieces of a 9 that has three meet all the same, being so small: a corner of Pennant's lower dot
+# and the stem.
+MET = {('resources-design-pictures-small', 'pennant'): 2}
 MIP = ('resources-round-260x260', 'resources-round-280x280')
 
 spec = importlib.util.spec_from_file_location('design_pictures', os.path.join(TOOLS, 'design-pictures.py'))
@@ -55,13 +59,42 @@ class Drawing(unittest.TestCase):
             self.assertLessEqual(abs(top - (image.height - bottom)), 1, name)
             self.assertGreaterEqual(min(left, top), 1, name)
 
-    def test_the_stem_is_white_and_the_dots_orange_on_black(self):
+    def test_it_is_white_on_black(self):
         for _, name, image in self.pictures():
-            colours = {colour: count for count, colour in image.getcolors(image.width * image.height)}
-            shown = sum(n for colour, n in colours.items() if colour != BLACK)
-            self.assertEqual(image.getpixel((0, 0)), BLACK)
-            for colour in (WHITE, ORANGE):
-                self.assertGreater(colours.get(colour, 0), 0.05 * shown, name)
+            self.assertEqual(image.mode, 'RGB', name)       # monkeyc brightens the greys of a grey one
+            self.assertTrue(all(r == g == b for _, (r, g, b) in image.getcolors()), name)
+            image = image.convert('L')
+            greys = {grey: count for count, grey in image.getcolors()}
+            self.assertEqual(image.getpixel((0, 0)), 0x00, name)
+            shown = sum(n for grey, n in greys.items() if grey)
+            self.assertGreater(greys.get(0xFF, 0), 0.3 * shown, name)
+
+    def test_the_parts_are_apart(self):
+        """The pieces that at least half-white pixels make, their corners counted as joined."""
+        for home, name, image in self.pictures():
+            slug = os.path.basename(name)[len('nine_'):-len('.png')]
+            left = {(x, y) for x in range(image.width) for y in range(image.height) if image.getpixel((x, y))[0] >= 0x80}
+            sizes = []
+            while left:
+                reached, more = 0, [left.pop()]
+                while more:
+                    x, y = more.pop()
+                    reached += 1
+                    near = {(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)} & left
+                    left -= near
+                    more += near
+                sizes.append(reached)
+            pieces = sum(size > 3 for size in sizes)        # a brush's stray pixel is none
+            self.assertEqual(pieces, MET.get((home, slug), 1 if slug in TOUCHING else 3), name)
+
+    def test_the_palette_has_every_grey(self):
+        """So that monkeyc changes no pixel."""
+        for home, files in DRAWN.items():
+            for bitmap in ET.fromstring(files['drawables.xml']).iter('bitmap'):
+                colours = [colour.text for colour in bitmap.iter('color')]
+                self.assertEqual(len(colours), 4 if os.path.dirname(home) in MIP else 16, home)
+                greys = {'{:02X}{:02X}{:02X}'.format(*colour) for _, colour in files[bitmap.get('filename')].getcolors()}
+                self.assertEqual(greys - set(colours), set(), f"{home}/{bitmap.get('filename')}")
 
     def test_no_two_designs_look_the_same(self):
         for home, files in DRAWN.items():
@@ -78,7 +111,7 @@ class Drawing(unittest.TestCase):
 
     def test_a_digit_too_large_for_its_picture_is_refused(self):
         with self.assertRaises(SystemExit):
-            tool.picture('bristle', DESIGNS['bristle'], (30, 50, 48), False)
+            tool.picture('bristle', DESIGNS['bristle'], (30, 50, 48), 16)
 
 
 class Check(unittest.TestCase):
@@ -123,7 +156,7 @@ class Check(unittest.TestCase):
         path = self.path('resources-round-416x416', 'drawables', 'nine_hook.png')
         with Image.open(path) as image:
             changed = image.copy()
-        changed.putpixel((0, 0), WHITE)
+        changed.putpixel((0, 0), (0xFF, 0xFF, 0xFF))
         changed.save(path)
         self.refused('resources-round-416x416/drawables/nine_hook.png')
         os.remove(path)

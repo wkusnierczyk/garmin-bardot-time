@@ -1,19 +1,51 @@
 <drawables>
     <!-- Written by tools/design-pictures.py (make design-pictures): do not edit. -->
-    <bitmap id="NineAbacus" filename="nine_abacus.png" dithering="none" compress="true"/>
-    <bitmap id="NineNotation" filename="nine_notation.png" dithering="none" compress="true"/>
-    <bitmap id="NineBricks" filename="nine_bricks.png" dithering="none" compress="true"/>
-    <bitmap id="NineCushion" filename="nine_cushion.png" dithering="none" compress="true"/>
-    <bitmap id="NineHourglass" filename="nine_hourglass.png" dithering="none" compress="true"/>
-    <bitmap id="NineBristle" filename="nine_bristle.png" dithering="none" compress="true"/>
-    <bitmap id="NineBrush" filename="nine_brush.png" dithering="none" compress="true"/>
-    <bitmap id="NineHook" filename="nine_hook.png" dithering="none" compress="true"/>
-    <bitmap id="NineNib" filename="nine_nib.png" dithering="none" compress="true"/>
-    <bitmap id="NinePebble" filename="nine_pebble.png" dithering="none" compress="true"/>
-    <bitmap id="NinePennant" filename="nine_pennant.png" dithering="none" compress="true"/>
-    <bitmap id="NineQuill" filename="nine_quill.png" dithering="none" compress="true"/>
-    <bitmap id="NineSpanner" filename="nine_spanner.png" dithering="none" compress="true"/>
-    <bitmap id="NineSway" filename="nine_sway.png" dithering="none" compress="true"/>
-    <bitmap id="NineTempo" filename="nine_tempo.png" dithering="none" compress="true"/>
-    <bitmap id="NineTwig" filename="nine_twig.png" dithering="none" compress="true"/>
+    <bitmap id="NineAbacus" filename="nine_abacus.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineNotation" filename="nine_notation.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineBricks" filename="nine_bricks.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineCushion" filename="nine_cushion.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineHourglass" filename="nine_hourglass.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineBristle" filename="nine_bristle.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineBrush" filename="nine_brush.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineHook" filename="nine_hook.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineNib" filename="nine_nib.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NinePebble" filename="nine_pebble.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NinePennant" filename="nine_pennant.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineQuill" filename="nine_quill.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineSpanner" filename="nine_spanner.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineSway" filename="nine_sway.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineTempo" filename="nine_tempo.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
+    <bitmap id="NineTwig" filename="nine_twig.png" dithering="none" compress="true">
+        <palette disableTransparency="true"><color>000000</color><color>555555</color><color>AAAAAA</color><color>FFFFFF</color></palette>
+    </bitmap>
 </drawables>

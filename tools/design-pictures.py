@@ -4,7 +4,7 @@
 Both editions list all the designs, so all of them are in both builds. For each screen in PICTURES,
 resources-<shape>-<W>x<H>/drawables/ gets
 
-  nine_<design>.png    the 9: its dots orange and its stem white on black, the launcher icon's colours
+  nine_<design>.png    the 9, white on black
   drawables.xml        the pictures, as bitmaps Nine<Design>
 
 and SMALL's directory the same, for the products whose menu has a lower box than the rest of their screen;
@@ -17,10 +17,14 @@ with a digit of one height in the middle.
   - The size is what the menu gives an icon: at most the smallest box of the screen's products
     (simulator.json's icons in the SDK's device definitions), since a menu cuts what is outside. --check
     compares them where --devices has the definitions, and says so where it has not (CI).
-  - Black is drawn, not left clear: some watches' menus are white, and a white stem would not show there.
+  - Black is drawn, not left clear: some watches' menus are white, and a white 9 would not show there.
   - The build takes the last bitmap of an id that it reads, without a word. So no other resource file, of
     either edition or of the development build, may declare one of these ids.
-  - On a MIP screen, one that monkey.jungle leaves (:amoled) out for, every colour is one of its 64.
+  - The smoothed edges are in 16 greys, black and white among them, and on a MIP screen, one that monkey.jungle
+    leaves (:amoled) out for, in the 4 that its 64 colours have. drawables.xml names them as the bitmaps' palette,
+    which makes the program smaller and changes no pixel: monkeyc would take 256.
+  - The files are RGB, though they are grey: monkeyc takes a PNG with one channel of grey for linear light, and
+    brightens its greys, 55 to AA (seen in the simulator, SDK 9.3.0).
 
 Usage:
   tools/design-pictures.py                            draw them
@@ -61,26 +65,27 @@ PICTURES = {
 }
 # The Instinct 3 AMOLED's box is 30 px high. The directory, and the size as above.
 SMALL = ('resources-design-pictures-small', (30, 30, 28))
-STEM, DOT, BACKGROUND = (0xFF, 0xFF, 0xFF), (0xFF, 0x55, 0x00), (0x00, 0x00, 0x00)
 NINE = 9
+GREYS, MIP_GREYS = 16, 4
 NOTE = '<!-- Written by tools/design-pictures.py (make design-pictures): do not edit. -->'
 
 
-def picture(slug, design, size, mip):
+def palette(greys):
+    """That many greys, evenly from black to white."""
+    return [i * 0xFF // (greys - 1) for i in range(greys)]
+
+
+def picture(slug, design, size, greys):
     """The design's 9."""
     width, height, high = size
     _, digits, metrics, _, _ = fonts.measure(design, fonts.DESIGNS[slug], high / fonts.HIGH)
     wide = metrics[fonts.WIDTHS + NINE]
     if wide > width or high > height:
         sys.exit(f'{slug}: a 9 of {wide} x {high} px does not fit a picture of {width} x {height}')
-    image = Image.new('RGB', (width, height), BACKGROUND)
-    at = ((width - wide) // 2, (height - high) // 2)
-    # The stem first: where a design's dots touch it, they lie over it.
-    for part in sorted(digits[NINE], key=lambda p: p[0]['role'] == 'dot'):
-        image.paste(DOT if part[0]['role'] == 'dot' else STEM, at, fonts.coverage([part], wide, high))
-    if mip:     # each channel to the nearest of 00, 55, AA and FF
-        image = image.point([0x55 * ((v + 0x2A) // 0x55) for v in range(256)] * 3)
-    return image
+    image = Image.new('L', (width, height), 0)
+    image.paste(fonts.coverage(digits[NINE], wide, high), ((width - wide) // 2, (height - high) // 2))
+    levels = palette(greys)
+    return image.point([min(levels, key=lambda level: abs(level - v)) for v in range(256)]).convert('RGB')
 
 
 def jungle():
@@ -103,12 +108,14 @@ def drawn(designs):
     """What each directory holds: {directory: {file name: text or image}}."""
     mip = mip_screens()
     out = {}
-    homes = [(fonts.directory(s), size, '{}-{}x{}'.format(*s) in mip) for s, size in PICTURES.items()]
-    for home, size, is_mip in homes + [(*SMALL, False)]:
-        files = {f'nine_{slug}.png': picture(slug, design, size, is_mip) for slug, design in designs.items()}
+    homes = [(fonts.directory(s), size, MIP_GREYS if '{}-{}x{}'.format(*s) in mip else GREYS) for s, size in PICTURES.items()]
+    for home, size, greys in homes + [(*SMALL, GREYS)]:
+        files = {f'nine_{slug}.png': picture(slug, design, size, greys) for slug, design in designs.items()}
         # Compressed, which loses nothing: as they are they would double the size of Lite's program.
+        colours = ''.join(f'<color>{level:02X}{level:02X}{level:02X}</color>' for level in palette(greys))
         files['drawables.xml'] = '<drawables>\n    ' + NOTE + '\n' + ''.join(
-            f'    <bitmap id="Nine{fonts.font_id(slug)}" filename="nine_{slug}.png" dithering="none" compress="true"/>\n'
+            f'    <bitmap id="Nine{fonts.font_id(slug)}" filename="nine_{slug}.png" dithering="none" compress="true">\n'
+            f'        <palette disableTransparency="true">{colours}</palette>\n    </bitmap>\n'
             for slug in designs) + '</drawables>\n'
         out[os.path.join(home, 'drawables')] = files
     return out
