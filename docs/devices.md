@@ -96,8 +96,12 @@ biggest:
 | `venusq2` | 26.0 of 123.8 KB (21 %) | about 7 KB of 2,097 (0.3 %), in always-on too |
 | `venu2s` | 24.2 of 123.8 KB (20 %) | about 30 KB of 2,097 (1.4 %), and 40 KB (1.9 %) in always-on |
 
-The heap's peak is over both scenes on the two AMOLED products. It is the moment the fonts' metrics are read, a table of
-up to 13 fonts in Premium; at most 19.1 KB stay in use after it.
+The heap's peak is over both scenes on the two AMOLED products. It is the moment the fonts' metrics are read, so it
+grows with their number; at most 19.1 KB stay in use after it. In Premium these were tables of 10 to 13 fonts, 12 on
+the `fr255` and the `fenix7x`, 13 on the `venusq2` and 10 on the `venu2s`. Since
+[#36](https://github.com/wkusnierczyk/garmin-bardot-time/issues/36) the `fenix7x` has 11 and the `venu2s` 12, and a
+390 × 390 screen has the most, 14. That was not measured again: by the figures above a font adds about 0.6 KB, so the peak
+would be about 27 KB (22 %) there.
 
 With the settings menu opened over the face, settings stepped there and About opened, the heap's peak is 21.8 KB
 (18 %) in Lite, its locked rows selected too, and 29.3 KB (24 %) in Premium. Premium's pool with the menu, measured

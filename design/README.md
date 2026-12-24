@@ -82,7 +82,7 @@ Two widths are supported:
 
 **On the watch** every design is spaced by the digits themselves, whatever width it was saved with (#21). In slots of equal width the empty sides of the narrow digits make the gaps look uneven, as around the 3 in 23:59. So every gap is measured ink to ink:
 
-- The gap between two digits is set per design, clearly wider than the space inside a digit: 1.5 or 2 times it, and a size of its own for Notation, whose dots touch the stem.
+- The gap between two digits is set per design, clearly wider than the space inside a digit: 2 times it (#36), and a size of its own for Notation, whose dots touch the stem.
 - In one line, hours and minutes are 1.5 of those gaps apart, so that they read as two groups.
 - Stacked, the digits are the ones of one line. The tens end and the ones start at one vertical line, 1.5 gaps between them, and the rows are 2 gaps apart.
 - The time is centred each minute, so it moves when a digit changes to one of another width.
@@ -256,11 +256,11 @@ All five of the watch face's designs are readable on both reference screens, in 
 |---|---|---|
 | Abacus | readable; digits 94 px high, 8 px between the dots of 8 | readable; 63 px, 6 px |
 | Bricks | readable; 87 px, 3 px | readable; 60 px, 2 px |
-| Cushion | readable; 78 px, 2 px | readable; 52 px, 2 px |
-| Hourglass | readable; 86 px, 8 px | readable; 59 px, 5 px |
+| Cushion | readable; 75 px, 2 px | readable; 50 px, 2 px |
+| Hourglass | readable; 84 px, 7 px | readable; 56 px, 5 px |
 | Notation | readable; 116 px, 7 px | readable; 80 px, 5 px |
 
-**How it was looked at.** On a mock-up, by eye: each dial drawn at its screen's own resolution and shown at the watch's real size, the fēnix's in its 64 colours. The digits to look hardest at were 7, 9 and 3, which have one, two and three dots on the left, and 8, whose dots must stay apart or it reads as 1. The mock-up still had the mock's sizes and spacing. The pixels in the table are those of the [fonts](../docs/fonts.md#the-fonts-as-drawn) the watch draws now, whose gaps were picked afterwards on a second mock-up, drawn pixel by pixel as the watch does (#21). How they look on a real watch is still open ([Open questions](#open-questions)).
+**How it was looked at.** On a mock-up, by eye: each dial drawn at its screen's own resolution and shown at the watch's real size, the fēnix's in its 64 colours. The digits to look hardest at were 7, 9 and 3, which have one, two and three dots on the left, and 8, whose dots must stay apart or it reads as 1. The mock-up still had the mock's sizes and spacing. The pixels in the table are those of the [fonts](../docs/fonts.md#the-fonts-as-drawn) the watch draws now, whose gaps were picked afterwards on a second mock-up, drawn pixel by pixel as the watch does (#21), and then widened in Cushion and Hourglass (#36), whose digits became 2 or 3 px lower; the check was not repeated at that size. How they look on a real watch is still open ([Open questions](#open-questions)).
 
 **Colour by column** (the tens in one colour, the ones in the other) helps where the digits of the two rows line up, and confuses where they do not.
 

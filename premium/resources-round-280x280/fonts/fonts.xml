@@ -9,7 +9,6 @@
         <font id="CushionLargest" filename="CushionLargest.fnt" antialias="true"/>
         <font id="CushionLargestColumns" filename="CushionLargestColumns.fnt" antialias="true"/>
         <font id="HourglassLargest" filename="HourglassLargest.fnt" antialias="true"/>
-        <font id="HourglassLargestColumns" filename="HourglassLargestColumns.fnt" antialias="true"/>
     </fonts>
     <jsonData id="FontMetrics" filename="metrics.json"/>
 </resources>

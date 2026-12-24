@@ -352,7 +352,7 @@ the rectangles need:
   119 px on the Venu Sq 2 and 160 on the Venu X1, against 117 to 137 on the epix
   at the time.
   *(built, #21)*: the width bounds the one line on a rectangle as on a circle, 88 % of it for the widest time, and
-  the stacked time has the same digits: a compact block, 42 to 45 % of the width and 39 to 56 % of the height
+  the stacked time has the same digits: a compact block, 42 to 45 % of the width and 40 to 56 % of the height
   ([The size of a digit](../docs/fonts.md#the-size-of-a-digit)). The mock still draws round screens alone.
 - **Two more resolutions of fonts** *(built, #18)*: 10 Lite fonts since #21, and none for always-on (#9).
 - **Two more always-on simulations** *(built, #9: part of `make check`)* **and visual checks**, on screens for which no watch is at hand.

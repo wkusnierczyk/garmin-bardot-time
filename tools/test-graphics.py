@@ -190,14 +190,15 @@ class Fonts(Tree):
 class Spacing(unittest.TestCase):
     """The committed fonts and their metrics, for every screen, by the spacing rules (#21)."""
 
-    # As decided on the mock-up (#21): per design, on each reference screen, the digit gap, hours to
+    # As decided on a mock-up (#21), and with Cushion's and Hourglass's gap of 2 times the space inside (#36):
+    # per design, on each reference screen, the digit gap, hours to
     # minutes, a digit's height; stacked, tens to ones, and the rows.
     DECIDED = {
-        'Hourglass': {416: (12, 18, 86, 18, 24), 280: (8, 12, 59, 12, 16)},
+        'Hourglass': {416: (15, 23, 84, 22, 30), 280: (10, 15, 56, 16, 20)},
         'Abacus': {416: (12, 18, 94, 18, 24), 280: (8, 12, 63, 12, 16)},
         'Notation': {416: (10, 15, 116, 16, 20), 280: (7, 11, 80, 10, 14)},
         'Bricks': {416: (8, 12, 87, 12, 16), 280: (5, 8, 60, 8, 10)},
-        'Cushion': {416: (14, 21, 78, 22, 28), 280: (9, 14, 52, 14, 18)},
+        'Cushion': {416: (17, 26, 75, 26, 34), 280: (12, 18, 50, 18, 24)},
     }
     LEANING = {'Hourglass': 3}     # degrees to the right, as the design was saved; the others are upright
 
@@ -286,12 +287,13 @@ class Spacing(unittest.TestCase):
                             self.assertEqual(xs[i + 1] - xs[i] - m[t.WIDTHS + a], gap, time)
 
     def test_the_widest_time_takes_88_percent_of_the_width(self):
-        # At most, and less by no more than the whole pixels of the gaps and the digits cost.
+        # At most, and less by no more than the whole pixels of the gaps and the digits cost: Hourglass
+        # at 280 takes 85.6 %, and digits a pixel higher would take 88.5 %.
         for screen, name, m, glyphs in self.fonts:
             with self.subTest(font=name, screen=screen):
                 _, width, _ = screen
                 self.assertLessEqual(self.tool.widest(m), 0.88 * width)
-                self.assertGreater(self.tool.widest(m), 0.86 * width)
+                self.assertGreater(self.tool.widest(m), 0.855 * width)
 
     def test_no_pair_of_digits_touches_as_drawn(self):
         for screen, name, m, glyphs in self.fonts:
@@ -318,8 +320,9 @@ class Largest(unittest.TestCase):
 
     LEANING = Spacing.LEANING
     # How many of the fonts are a design's columns' own (#22).
-    OWN = 13
-    # As the mock-up has the columns, on the reference screens (#22): per font, a digit's height and the
+    OWN = 16
+    # As the mock-up has the columns, on the reference screens (#22), and as the wider digit gap has Cushion's
+    # and Hourglass's (#36): per font, a digit's height and the
     # columns' distance; where the digits of 23:59 start, from the left; and the two rows, from the top.
     MOCKED = {
         (416, 'Abacus'): (94, 93, 121, 214, 121, 214, 102, 220),
@@ -329,19 +332,19 @@ class Largest(unittest.TestCase):
         (416, 'Bricks'): (87, 92, 120, 212, 120, 212, 113, 216),
         (416, 'BricksLargestColumns'): (139, 146, 68, 214, 68, 214, 56, 221),
         (280, 'Bricks'): (60, 62, 80, 142, 80, 142, 75, 145),
-        (416, 'Cushion'): (78, 93, 122, 215, 122, 215, 116, 222),
-        (280, 'Cushion'): (52, 63, 82, 145, 82, 145, 79, 149),
-        (280, 'CushionLargestColumns'): (85, 103, 45, 148, 45, 148, 39, 156),
-        (416, 'Hourglass'): (86, 94, 123, 214, 120, 215, 110, 220),
-        (280, 'Hourglass'): (59, 65, 81, 144, 79, 145, 73, 148),
-        (280, 'HourglassLargestColumns'): (90, 99, 51, 147, 48, 148, 37, 153),
+        (416, 'Cushion'): (75, 93, 124, 217, 124, 217, 116, 225),
+        (280, 'Cushion'): (50, 62, 84, 146, 84, 146, 78, 152),
+        (280, 'CushionLargestColumns'): (82, 104, 47, 151, 47, 151, 38, 160),
+        (416, 'Hourglass'): (84, 97, 123, 216, 119, 218, 109, 223),
+        (280, 'Hourglass'): (56, 63, 84, 145, 82, 146, 74, 150),
+        (280, 'HourglassLargest'): (86, 98, 53, 148, 50, 149, 38, 156),
         (416, 'AbacusLargest'): (140, 138, 79, 217, 79, 217, 50, 226),
         (280, 'AbacusLargest'): (94, 93, 53, 146, 53, 146, 34, 152),
         (416, 'NotationLargest'): (155, 124, 91, 215, 91, 215, 40, 221),
         (280, 'NotationLargest'): (104, 83, 62, 145, 62, 145, 27, 149),
         (280, 'BricksLargest'): (92, 97, 48, 145, 48, 145, 39, 149),
-        (416, 'CushionLargest'): (126, 149, 71, 220, 71, 220, 59, 231),
-        (416, 'HourglassLargest'): (132, 145, 77, 217, 72, 220, 58, 226),
+        (416, 'CushionLargest'): (120, 152, 72, 224, 72, 224, 58, 238),
+        (416, 'HourglassLargest'): (127, 146, 79, 220, 74, 222, 57, 232),
     }
 
     @classmethod

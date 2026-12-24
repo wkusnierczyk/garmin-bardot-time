@@ -119,7 +119,7 @@ Premium only. How large the stacked digits are:
 
 - **As in one line:** the digits of the one-line time.
 - **Largest:** as large as every time of day fits the screen, 1.3 to 1.6 times as high as in one
-  line on a round screen, and up to 2.1 times on a rectangular one, depending on the design. On a rectangular
+  line on a round screen, and up to 2.2 times on a rectangular one, depending on the design. On a rectangular
   screen the time keeps the margins of the one-line time, 6 % on each side, and the same above and below. In some
   designs the digits in columns are a little larger than those on the centre line.
 
