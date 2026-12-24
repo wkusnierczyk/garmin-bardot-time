@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Test what the checks of the generated graphics refuse: tools/make-fonts.py --check and
-tools/launcher_icon.py check (#18). And test the icon's drawing: its colours, shapes and spacing (#10).
+the two launcher_icon.py check, Lite's in tools/ and Premium's in premium/tools/ (#18, #25). And test the
+icons' drawing: their colours, shapes and spacing (#10, #25).
 
 make check runs both on the repository, where they pass, so nothing there shows that they would
 fail. This runs them on made-up trees: fonts left over from a screen that is no longer drawn,
@@ -13,7 +14,7 @@ largest fonts, and its columns (#22).
 
     tools/test-graphics.py        (make test-graphics, part of make check)
 
-Needs Pillow, as the two tools do; no SDK.
+Needs Pillow, as the tools do; no SDK.
 """
 import contextlib
 import glob
@@ -29,8 +30,9 @@ import unittest
 from PIL import Image, ImageChops
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
-# The icon's colours, written out: the tool's own would agree with whatever it draws.
-BLACK, ORANGE, WHITE = (0x00, 0x00, 0x00), (0xFF, 0x55, 0x00), (0xFF, 0xFF, 0xFF)
+# The icons' colours, written out: the tools' own would agree with whatever they draw.
+BLACK, ORANGE, WHITE, GOLD = (0x00, 0x00, 0x00), (0xFF, 0x55, 0x00), (0xFF, 0xFF, 0xFF), (0xFF, 0xAA, 0x00)
+PREMIUM_ICON = os.path.join('..', 'premium', 'tools', 'launcher_icon.py')
 KEPT, DROPPED = ('round', 260, 260), ('rectangle', 320, 360)
 
 
@@ -690,10 +692,10 @@ class Icons(Tree):
             os.makedirs(os.path.dirname(path))
             self.tool.render(size).save(path)
 
-    def refused(self):
+    def refused(self, home='resources-icon-40'):
         code, out = self.run_tool(self.tool.check)
         self.assertIn('PROBLEM', code)
-        self.assertIn('FAIL  resources-icon-40', out)
+        self.assertIn(f'FAIL  {home}/drawables', out)
 
     def test_what_the_renderer_draws_passes(self):
         self.assertIsNone(self.run_tool(self.tool.check)[0])
@@ -720,6 +722,62 @@ class Icons(Tree):
             f.write('version https://git-lfs.github.com/spec/v1\n')
         self.refused()
 
+    def test_an_old_or_missing_fallback_is_refused(self):
+        Image.new('RGB', (70, 70)).save(self.fallback)
+        self.refused('resources')
+        os.remove(self.fallback)
+        self.refused('resources')
+
+
+class PremiumIcons(Tree):
+    """Premium's check, on a tree with Lite's icon and Premium's at 40 px."""
+
+    def setUp(self):
+        super().setUp()
+        self.tool = load('premium_launcher_icon', PREMIUM_ICON)
+        self.tool.LITE.ROOT = self.root
+        self.lites, self.icon = (os.path.join(self.root, *home, 'resources-icon-40', 'drawables', 'launcher_icon.png')
+                                 for home in ((), ('premium',)))
+        for path, draw in ((self.lites, self.tool.LITE.render), (self.icon, self.tool.render)):
+            os.makedirs(os.path.dirname(path))
+            draw(40).save(path)
+
+    def refused(self, *lines):
+        code, out = self.run_tool(self.tool.check)
+        self.assertIn('PROBLEM', code or '')
+        self.assertEqual([line.split('  ', 2)[2] for line in out.splitlines() if 'FAIL' in line], list(lines))
+
+    DRAWN = 'premium/resources-icon-40/drawables/launcher_icon.png must be what premium/tools/launcher_icon.py draws'
+    LITES = "premium/resources-icon-40/drawables/launcher_icon.png is Lite's but for the star: "
+
+    def test_what_the_renderers_draw_passes(self):
+        self.assertIsNone(self.run_tool(self.tool.check)[0])
+
+    def test_no_icons_at_all_are_refused(self):
+        os.remove(self.icon)
+        self.refused('no premium/resources-icon-*/drawables/launcher_icon.png')
+
+    def test_lite_s_icon_in_premium_is_refused(self):
+        shutil.copy(self.lites, self.icon)
+        self.refused(self.DRAWN)            # it has no star, and is Lite's everywhere else
+
+    def test_another_digit_in_one_edition_is_refused(self):
+        image = self.tool.LITE.render(40)
+        image.putpixel((0, 39), WHITE)
+        image.save(self.lites)
+        self.refused(self.LITES + '1 pixels differ')
+        self.tool.LITE.render(40).save(self.lites)
+        image = self.tool.render(40)
+        image.putpixel((0, 39), WHITE)
+        image.save(self.icon)
+        self.refused(self.DRAWN, self.LITES + '1 pixels differ')
+
+    def test_without_lite_s_icon_to_compare_with_it_is_refused(self):
+        self.tool.LITE.render(38).save(self.lites)
+        self.refused(self.LITES + 'one of the two is missing or of another size')
+        os.remove(self.lites)
+        self.refused(self.LITES + 'one of the two is missing or of another size')
+
 
 class IconDrawing(unittest.TestCase):
     """The icon at every size the repository has, and at two that none of the face's watches asks for."""
@@ -731,23 +789,44 @@ class IconDrawing(unittest.TestCase):
         self.assertIn(40, self.sizes)
 
     def test_the_parts_are_the_chosen_drawing_s(self):
-        for size, chosen in ((40, (9, 6, 2, 33)), (60, (13, 9, 3, 49))):
+        for size, chosen in ((40, (9, 6, 2, 32)), (60, (13, 10, 3, 50)), (65, (14, 9, 3, 53)),
+                             (70, (16, 10, 4, 58))):
             upper, _, stem = self.tool.layout(size)
             self.assertEqual((upper[2], stem[2], stem[0] - upper[0] - upper[2], stem[3]), chosen)
 
     def test_the_parts_are_on_whole_pixels_centred_and_apart(self):
         for size in self.sizes:
             with self.subTest(size=size):
-                upper, middle, stem = self.tool.layout(size)
-                for part in (upper, middle, stem):
+                upper, lower, stem = self.tool.layout(size)
+                for part in (upper, lower, stem):
                     self.assertTrue(all(isinstance(value, int) for value in part[:4]))
-                self.assertEqual(upper[1], stem[1])
-                self.assertEqual(2 * middle[1] + middle[3], 2 * stem[1] + stem[3])
-                self.assertGreaterEqual(stem[0] - upper[0] - upper[2], 2)
-                self.assertGreaterEqual(middle[1] - upper[1] - upper[3], 3)
-                # In the middle of the icon, to the pixel an odd remainder leaves over.
-                self.assertIn(upper[0] - (size - stem[0] - stem[2]), (0, 1))
-                self.assertIn(stem[1] - (size - stem[1] - stem[3]), (0, 1))
+                # A 2: a dot at the stem's upper left, the other at its lower right, each level with its end.
+                self.assertEqual((upper[1], lower[1] + lower[3]), (stem[1], stem[1] + stem[3]))
+                gap = stem[0] - upper[0] - upper[2]
+                self.assertGreaterEqual(gap, 2)
+                self.assertEqual(lower[0] - stem[0] - stem[2], gap)
+                # The stem exactly in the icon's middle, and the digit's margins alike on both sides.
+                self.assertEqual((2 * stem[0] + stem[2], 2 * stem[1] + stem[3]), (size, size))
+                self.assertEqual(upper[0], size - lower[0] - lower[2])
+                self.assertGreaterEqual(upper[0], size / 8)
+
+    def test_the_proportions_are_the_style_s_to_the_pixel(self):
+        for size in self.sizes:
+            with self.subTest(size=size):
+                upper, lower, stem = self.tool.layout(size)
+                scale = size * 0.82 / 92
+                self.assertEqual(upper[2:4], lower[2:4])
+                self.assertEqual(upper[2], upper[3])
+                self.assertAlmostEqual(upper[2], 25 * scale, delta=0.5)
+                # The stem's take the size's parity, to be in the middle, so the nearest is up to a pixel away.
+                self.assertAlmostEqual(stem[2], 17 * scale, delta=1)
+                self.assertAlmostEqual(stem[3], 92 * scale, delta=1)
+
+    def test_a_length_takes_the_nearest_whole_number_of_the_size_s_parity(self):
+        for x, size, nearest in ((9.85, 65, 9), (10.61, 70, 10), (9.09, 60, 10), (32.8, 40, 32), (8, 65, 9), (9, 70, 10),
+                                 (0.2, 8, 2), (0.2, 9, 1)):
+            with self.subTest(x=x, size=size):
+                self.assertEqual(self.tool.alike(x, size), nearest)
 
     def test_the_colours_are_the_design_s(self):
         for size in self.sizes:
@@ -786,6 +865,83 @@ class IconDrawing(unittest.TestCase):
                         self.assertNotEqual(stem.getpixel((end, row)), WHITE)
                 self.assertEqual(stem.crop((0, corner, width, height - corner)).getcolors(),
                                  [(width * (height - 2 * corner), WHITE)])
+
+
+class StarDrawing(unittest.TestCase):
+    """Premium's icon, at the sizes of IconDrawing: Lite's digit, and the star, read from the pixels."""
+
+    def setUp(self):
+        self.tool = load('premium_launcher_icon', PREMIUM_ICON)
+        homes = glob.glob(os.path.join(os.path.dirname(TOOLS), 'premium', 'resources-icon-*'))
+        self.sizes = sorted(int(home.rsplit('-', 1)[1]) for home in homes) + [38, 512]
+        self.assertIn(40, self.sizes)
+
+    def drawn(self):
+        """At each size: (the size, Premium's icon, where it differs from Lite's, as a box)."""
+        icons = [(size, self.tool.render(size), self.tool.LITE.render(size)) for size in self.sizes]
+        return [(size, ours, ImageChops.difference(ours, lites).getbbox()) for size, ours, lites in icons]
+
+    def test_it_is_drawn_at_lite_s_sizes(self):
+        homes = glob.glob(os.path.join(os.path.dirname(TOOLS), 'resources-icon-*'))
+        self.assertEqual(self.sizes[:-2], sorted(int(home.rsplit('-', 1)[1]) for home in homes))
+
+    def test_it_is_clear_of_the_digit_and_inside_the_icon(self):
+        for size, image, (left, top, right, bottom) in self.drawn():
+            with self.subTest(size=size):
+                _, lower, stem = self.tool.LITE.layout(size)
+                self.assertGreaterEqual(left - stem[0] - stem[2], 1)
+                self.assertGreaterEqual(lower[1] - bottom, size / 4)
+                # A star cut by the edge would have ink in the last column, as would one that ends just there.
+                self.assertGreaterEqual(min(top, size - right), 1)
+                beside = image.crop((stem[0] + stem[2], 0, stem[0] + stem[2] + 1, size))
+                self.assertEqual(beside.getcolors(), [(size, BLACK)])
+
+    def test_its_size_and_height_are_as_decided(self):
+        for size, _, (left, top, right, bottom) in self.drawn():
+            with self.subTest(size=size):
+                # Five tips on a circle of 0.19 of the edge: 2 sin 72 across, 1 + cos 36 down. The pixels' box is
+                # wider than that by less than one at each side.
+                for length, exact in ((right - left, 2 * math.sin(math.radians(72))),
+                                      (bottom - top, 1 + math.cos(math.radians(36)))):
+                    self.assertGreaterEqual(length, 0.19 * size * exact - 1)
+                    self.assertLess(length, 0.19 * size * exact + 2)
+                self.assertAlmostEqual(top, 0.04 * size, delta=1.5)
+
+    def test_it_is_no_further_from_the_corner_s_place_than_the_stem_asks(self):
+        for size, _, (left, _, right, _) in self.drawn():
+            with self.subTest(size=size):
+                _, _, stem = self.tool.LITE.layout(size)
+                across = 0.19 * size * math.sin(math.radians(72))
+                wanted = (1 - 0.04 - 0.19) * size                   # where Matrix Time has its middle
+                middle = sum(x for x, _ in self.tool.corners(size)[::2]) / 5
+                if wanted - across >= stem[0] + stem[2] + 1:
+                    self.assertAlmostEqual(middle, wanted)
+                else:
+                    self.assertGreater(middle, wanted)
+                    self.assertEqual(left, stem[0] + stem[2] + 1)
+                    self.assertAlmostEqual(middle - across, left)
+
+    def test_it_is_a_star_of_its_gold_alone(self):
+        for size, image, box in self.drawn():
+            with self.subTest(size=size):
+                star = image.crop(box)
+                colours = {colour for _, colour in star.getcolors(size * size)}
+                self.assertIn(GOLD, colours)
+                # The gold, on black: every colour is a share of it.
+                for red, green, blue in colours:
+                    self.assertAlmostEqual(green, red * GOLD[1] / GOLD[0], delta=1)
+                    self.assertEqual(blue, 0)
+                # Its area: ten triangles, of a tip's and an inner corner's radius and 36 degrees between.
+                covered = sum(star.getchannel('R').tobytes()) / 0xFF
+                self.assertAlmostEqual(covered / (0.19 * size) ** 2, 5 * 0.45 * math.sin(math.radians(36)), delta=0.03)
+                # A tip at the top, a notch at the bottom, and the same on both sides of the middle.
+                middle = sum(x for x, _ in self.tool.corners(size)[::2]) / 5 - box[0]
+                self.assertNotEqual(star.getpixel((int(middle), 0)), BLACK)
+                self.assertEqual(star.getpixel((int(middle), star.height - 1)), BLACK)
+                weight = [sum(star.crop((x, 0, x + 1, star.height)).getchannel('R').tobytes())
+                          for x in range(star.width)]
+                centre = sum((x + 0.5) * w for x, w in enumerate(weight)) / sum(weight)
+                self.assertAlmostEqual(centre, middle, delta=0.05)
 
 
 if __name__ == '__main__':

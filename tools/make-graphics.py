@@ -6,7 +6,7 @@ together as the face does it, and the same pixels as the simulator shows (make p
 a change of the face, running this again is all there is to do, and the check says when it is due.
 
   store/lite/graphics/
-    BarDotTimeCover.png         500 x 500, the launcher icon's drawing: the phone app's list of faces
+    BarDotTimeCover.png         500 x 500, Lite's launcher icon's drawing: the phone app's list of faces
     BarDotTimeHero.png          1440 x 720, the top of the listing: the face, and how to read the digits
     BarDotTimeHero-small.png    the same at 900 x 450: the README's picture
     BarDotTime1.png to 5.png    200 x 275, the listing's screenshots, in the order of GALLERY
@@ -16,7 +16,7 @@ a change of the face, running this again is all there is to do, and the check sa
                                 always-on, and a rectangular watch
     watch-1.webp to 5.webp      the listing's screenshots at twice their size, on a clear ground
     og-preview.jpg              1200 x 630, the page's link preview
-    favicon-32.png, -180.png    the launcher icon's drawing
+    favicon-32.png, -180.png    Lite's launcher icon's drawing
   docs/digits.js                the digits' outlines as the 416 px fonts are drawn from them, with those fonts'
                                 metrics, and the themes: the page's clock is drawn from it
   docs/index.html               its drawings of the ten digits, and nothing else of it

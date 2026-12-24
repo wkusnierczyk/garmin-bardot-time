@@ -184,15 +184,22 @@ The store's bundle, with the programs of all 68 products, is 1.8 MB for Lite, an
 
 ## Launcher icons
 
-The icon is the Geometric style's digit 9, upright: two orange dots (`#FF5500`) and a white stem, on
-black, the same in both editions. It is drawn for each size, not scaled: the dots, the stem and the gaps
-between them are whole pixels, so that at 40 px the parts stay apart and their straight edges sharp. The
-three colours are among the 64 of a MIP screen.
+The icon is the Geometric style's digit 2, upright: a white stem between two orange dots (`#FF5500`), the
+upper left and the lower right one, on black. It is drawn for each size, not scaled: the dots, the stem and
+the gaps between them are whole pixels, so that at 40 px the parts stay apart and their straight edges
+sharp. The stem is exactly in the icon's middle.
 
-The size is the product's own, not its screen's. `make icons` draws each size with
-`tools/launcher_icon.py` into `resources-icon-<size>/`, and writes the mapping in `monkey.jungle` and
-the table below from the device definitions; `make check-icons`, part of `make check`, checks all of
-it, and `make export` fails on an icon that is not the size its product asks for.
+Premium's icon has the same digit, pixel for pixel, and a gold star (`#FFAA00`) in the upper right corner,
+which the digit leaves free. The star's tips are on a circle 38 % of the icon's edge wide, and at least one
+pixel stays clear between it and the stem. All four colours are among the 64 of a MIP screen. The
+[development build](development.md#the-development-build) has Lite's icon.
+
+The size is the product's own, not its screen's, and the same in both editions. `make icons` draws each
+size, Lite's with `tools/launcher_icon.py` into `resources-icon-<size>/` and Premium's with
+`premium/tools/launcher_icon.py`, which adds the star to Lite's, into `premium/resources-icon-<size>/`. It
+writes the mappings in `monkey.jungle` and `premium.jungle`, and the table below, from the device
+definitions. `make check-icons`, part of `make check`, checks all of it, and that Premium's icons are Lite's
+but for the star; `make export` fails on an icon that is not the size its product asks for.
 
 Each product gets the launcher icon its device asks for:
 
