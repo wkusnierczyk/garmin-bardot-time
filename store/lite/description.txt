@@ -1,0 +1,29 @@
+BarDot Time shows the hours and the minutes in digits made of bars and dots, and nothing else.
+
+HOW TO READ IT
+
+The bar is the spine of a digit. A dot stands wherever a stroke of the ordinary digit sticks out from it: at the top, in the middle or at the bottom, on the left or on the right. So a bar with one dot at the top left is 7, and a bar with three dots on the right is 6. A bar alone is 1. Two digits have no bar: 0 is one dot, and 8 is three.
+
+The picture at the top shows all ten. The hours and the minutes have different colours, and each always has two digits: 07:05, not 7:05.
+
+WHAT YOU CAN CHOOSE
+
+- Design: Hourglass, Abacus, Notation, Bricks or Cushion. The digits are the same in all five; the shapes of the bars and dots differ.
+- Layout: one line, or the hours above the minutes.
+- Theme: Orange, Ice, Meadow or Dusk, on black, or Paper, on white.
+
+Change them on the watch, in the face's Customize menu, or in the Connect IQ app on your phone. The time is 12- or 24-hour, as your watch is set.
+
+ALWAYS-ON
+
+If your watch has an AMOLED screen and its always-on display is set, the time stays while your wrist is down: the same digits in the same place, dimmer, and always on black. To protect the screen, the lit pixels and the dark ones between them change places every minute. A memory-in-pixel (MIP) screen, such as the fēnix 7X's, shows the whole face all the time.
+
+FREE AND OPEN SOURCE
+
+BarDot Time is free. It asks for no permissions, and collects nothing.
+
+The menu on the watch also lists three settings marked Premium. They belong to a paid edition that will follow later, and cannot be changed in this one.
+
+How to read the digits, with a clock to try: https://wkusnierczyk.github.io/garmin-bardot-time/
+The source code, under the MIT licence: https://github.com/wkusnierczyk/garmin-bardot-time
+Something wrong, or missing? Please report it: https://github.com/wkusnierczyk/garmin-bardot-time/issues

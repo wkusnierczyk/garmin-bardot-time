@@ -10,6 +10,7 @@ How to build, test and install BarDot Time, and how the work on it is tracked.
 - [The development build](#the-development-build)
 - [Settings in the code](#settings-in-the-code)
 - [Always-on in the code](#always-on-in-the-code)
+- [The pictures and the product page](#the-pictures-and-the-product-page)
 - [Unit tests](#unit-tests)
 - [Sideloading to the watch](#sideloading-to-the-watch)
 - [CI](#ci)
@@ -20,13 +21,14 @@ How to build, test and install BarDot Time, and how the work on it is tracked.
 ## What you need
 
 - [Git LFS](https://git-lfs.com/), installed before cloning (`brew install git-lfs`, then
-  `git lfs install`): every `*.png` and `*.ttf` is an LFS object (`.gitattributes`). Without it a clone
+  `git lfs install`): every `*.png` and `*.ttf` is an LFS object, except the product page's
+  pictures in `docs/img/` (`.gitattributes`). Without it a clone
   has small text files in their place, which `monkeyc` compiles without a word.
 - The [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/), and from its SDK manager the
   definitions of the devices in `manifest.xml`. The `Makefile` reads the SDK the manager has selected
   from `~/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg`, so it follows an SDK update
   with no edit. On Linux, or for another SDK, pass `SDK_BIN=/path/to/sdk/bin` (and `CIQ_HOME`, the
-  directory holding `Devices/`, for `make sideload`, `make icons` and `make check-icons`).
+  directory holding `Devices/`, for `make sideload`, `make graphics`, `make icons` and `make check-icons`).
 - A developer key, which every local build signs with: name yours in each `make` command that builds, with
   `DEV_KEY=/path/to/developer_key`. Without one the build stops.
 - `make` and Python 3. For the fonts, always-on's picture and the launcher icons (`make fonts`, `make always-on`, `make icons`, and their
@@ -50,10 +52,11 @@ its value; it needs no SDK. The ones used most:
 | `make build` | builds the `.prg` of the [development build](#the-development-build) for `DEVICE` (default `epix2pro47mm`); a store edition is named: `make build EDITION=lite` |
 | `make run` | builds it, starts the simulator, and loads it there |
 | `make test` | runs the unit tests in the simulator, the development build's unless `EDITION` names another's |
-| `make check` | the consistency checks, which need no SDK: the manifests, the fonts, [always-on](#always-on-in-the-code) and the launcher icons (with Pillow and `garmin-graphics-generator`), what those checks refuse, the fonts' [spacing](fonts.md#spacing), the icon's drawing, the [settings](#settings-in-the-code), nothing of the development build in what a store build compiles, the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
+| `make check` | the consistency checks, which need no SDK: the manifests, the fonts, [always-on](#always-on-in-the-code) and the launcher icons (with Pillow and `garmin-graphics-generator`), what those checks refuse, the fonts' [spacing](fonts.md#spacing), the icon's drawing, the [pictures](#the-pictures-and-the-product-page) and the store's description, the [settings](#settings-in-the-code), nothing of the development build in what a store build compiles, the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
 | `make fonts` | draws the digits' fonts again from `design/geometry.json` ([The digits' fonts](fonts.md)) |
 | `make always-on` | draws again the pictures always-on lays over the digits ([Always-on in the code](#always-on-in-the-code)) |
 | `make icons` | draws the launcher icons again, and maps each product to its size ([Launcher icons](devices.md#launcher-icons)) |
+| `make graphics` | draws again the pictures of the store, the README and the product page ([below](#the-pictures-and-the-product-page)) |
 | `make check-lite`, `make check-premium` | check that the files of the other builds leave that edition's unchanged (below) |
 | `make check-store` | builds all three and checks that the store builds hold no text of the development build's (below) |
 | `make check-release VERSION=x.y.z` | checks that `vx.y.z` can be tagged ([Releases](#releases)) |
@@ -332,6 +335,60 @@ each screen has. It fails if a period or a picture is wrong, if a screen has the
 those it should, or if a picture of the mesh is declared anywhere else. A longer period for other digits is a line in
 `PICTURES` in `tools/always-on.py`, a branch in `LargestMesh`, and a line in the jungle.
 
+## The pictures and the product page
+
+`make graphics` draws every picture of the store's listing (`store/lite/graphics/`), of the README and of the
+product page (`docs/img/`), with `tools/make-graphics.py`. The watch's screen in them is not a mock-up and not a
+capture: `tools/watch_screen.py` puts the committed fonts' glyphs where the face puts them, in the themes' colours, and
+in always-on through its picture. After a change of the fonts, the spacing or the colours, run it again, and look at
+the pictures. `make check-graphics`, part of `make check`, fails until then.
+
+- **What it needs:** Pillow, and the SDK's device definitions of `epix2pro47mm`, for the watch around the screens, and
+  `venux1`.
+- **The check** needs neither the SDK nor the definitions. It holds each picture to two digests recorded when it was drawn,
+  in `tools/graphics-pictures.json`: of the pixels in the file, and of what it was made from, which it puts together
+  again. Without the definitions, a picture with a watch in it is not drawn again as well. It also holds the store's pictures to
+  the store's sizes and weight, and what the page says by hand to the face: the settings it offers and their
+  defaults, the number of watches, the captions, and that every picture shown is one of these.
+- **The proof.** `make prove-graphics` runs the face, always Lite, in the simulator, in CI's container image, with its clock stopped
+  and its settings set, and compares 11 screens with the drawn ones: every design, layout and theme, always-on, on
+  a round and on a rectangular screen. Every pixel that the watch's case leaves clear must be the same, within the 16-bit colours of the simulator's screen
+  (5 levels of 255). It then records digests of the code that draws, the watch's and the tool's, in
+  `tools/graphics-proof.json`. `make check-graphics` fails once that code is not what was recorded, and names
+  what changed: comments and white space do not count, nor do the glyphs, the metrics, the colours and the
+  defaults, which the tool reads itself. `MIRRORED` in `tools/watch_screen.py` lists the watch's files. If the watch
+  draws otherwise now, change `tools/watch_screen.py` with it, and the page's `place()`, then run `make prove-graphics` and
+  `make graphics`. The comparison needs Docker and access to that image, which is private.
+- **Another hero or cover.** `make graphics` draws the ones named in `HERO_IN_PLACE` and `COVER_IN_PLACE` in
+  `tools/make-graphics.py`; `tools/make-graphics.py --proposals FILE` draws them all on one sheet.
+
+The store's description is [`store/lite/description.txt`](../store/lite/description.txt), which `make check-description`
+holds to the store's length and to the settings' names; the listing's other fields are in
+[`store/lite/listing.md`](../store/lite/listing.md).
+
+**The product page** is [`index.html`](index.html), with `digits.js` and `img/`, for GitHub Pages, served from
+`main`'s `/docs`. `_config.yml` keeps the Markdown pages here out of the site: they are read on GitHub. It asks for
+nothing from anywhere else. Its clock is drawn from `digits.js`, which `make graphics` writes: the outlines the
+416 px fonts are drawn from, their metrics and the themes; the placing is `Layout.mc`'s, repeated in the page, which
+`make test-listing` compares with the tool's at every time of day, where there is Node.js. `make graphics` also writes
+the drawings of the ten digits into the page itself, so that they are there without JavaScript. To look at it:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs    # then open http://127.0.0.1:8000/
+```
+
+Pages is enabled once, by hand, after the page has reached `main` and **before the store reviews the listing**, whose
+description links to the page:
+
+```sh
+gh api -X POST repos/wkusnierczyk/garmin-bardot-time/pages -f 'source[branch]=main' -f 'source[path]=/docs'
+```
+
+Then open the page as a reader would, and check that its link preview shows.
+
+Until the store has the face, the page says *Coming soon* in two places, the header and *Editions*. Both become
+links to the listing then.
+
 ## Unit tests
 
 `make test` builds the suite for `DEVICE` and `EDITION`, starts the simulator if it is not running,
@@ -371,8 +428,8 @@ Every push to `main` or a release branch (`dev-*`) and every pull request runs
 
 - on a bare runner, `make check` and `make help`. `make check` includes `make check-tracked`, which fails
   if a package or a build output is tracked (`*.whl`, `*.pyc`, `*.prg`, `*.iq`), staged or committed,
-  and `make check-fonts`, `make check-always-on` and `make check-icons`, which redraw the fonts, always-on's picture
-  and the launcher icons and compare them pixel by pixel: the job installs the Pillow `tools/requirements.txt` pins, and
+  and `make check-fonts`, `make check-always-on`, `make check-icons` and `make check-graphics`, which redraw the
+  fonts, always-on's picture, the launcher icons and the store's and the page's pictures and compare them pixel by pixel: the job installs the Pillow `tools/requirements.txt` pins, and
   `garmin-graphics-generator`, into a virtual environment of its own and passes it to `make check` as
   `GRAPHICS_PYTHON`;
 - in a container with the SDK and the device definitions, as parallel jobs:
@@ -441,8 +498,9 @@ The push runs [`.github/workflows/release.yml`](../.github/workflows/release.yml
 | `signed bundle` | `make export` for each released edition in the CI image, signed with the developer key; the bundle's name is checked against its manifest's version |
 | `draft release` | checks that the bundles are exactly the released editions', one each at its manifest's version, then a **draft** release for the tag, with that `CHANGELOG.md` section as its notes and the bundles attached |
 
-Nothing is uploaded to the store: publishing the draft and uploading the bundle are done by hand. The
-store publishes on upload, and its version field is free text, so type the manifest's version exactly
+Nothing is uploaded to the store: publishing the draft and uploading the bundle are done by hand. Before the first
+upload is reviewed, the [product page](#the-pictures-and-the-product-page) has to be live, since the
+listing links to it. The store publishes on upload, and its version field is free text, so type the manifest's version exactly
 and paste its *What's New*. The store texts in `store/` are plain text, since the store renders no
 Markdown.
 
@@ -508,3 +566,5 @@ issue.
 | `tools/` | the scripts behind the `Makefile` and CI; `tools/requirements.txt`, the Pillow the font tool needs |
 | `.github/workflows/` | CI (`build.yml`) and the release (`release.yml`) |
 | `design/` | the design of the digits, and its mock |
+| `docs/` | the detail pages, read on GitHub, and the [product page](#the-pictures-and-the-product-page) |
+| `store/` | what the store's listing holds: its texts and pictures |

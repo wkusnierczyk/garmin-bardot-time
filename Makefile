@@ -1,6 +1,5 @@
 # Adapted from Matrix Time's (wkusnierczyk/garmin-matrix-time): build, sim, run, test,
-# sideload, export, the checks, clean and help, for the two editions and the development build. Its graphics,
-# hero and preview targets come with the work that needs them (#13). Its release
+# sideload, export, the checks, clean and help, for the two editions and the development build. Its release
 # tooling, check-release and test-release, came with CI (#11), from Heartrate Time's.
 
 # ================= CONFIGURATION =================
@@ -269,7 +268,7 @@ EXPORT_FLAGS := -e -r -w -y "$(KEY)" -f "$(JUNGLES)"
         check-dev check-store test-check-dev test-sideload \
         check-release test-release check-tracked test-ci-devices version clean help check-help \
         fonts check-fonts fonts-geometry always-on check-always-on test-always-on icons check-icons \
-        test-graphics check-settings test-check-settings
+        test-graphics check-settings test-check-settings graphics check-graphics prove-graphics check-description test-listing
 
 ## The default: build [DEVICE EDITION RELEASE]
 all: build
@@ -504,8 +503,8 @@ export: check-manifests
 	@mkdir -p $(dir $(EXPORT)) && mv "$(EXPORT_STAGE)/$(APP).iq" $(EXPORT)
 	@echo "Export complete: $(EXPORT)"
 
-## Run the consistency checks, which need no SDK: the manifests, the fonts, always-on's picture and the pixels it lights, the launcher icons, what those checks refuse, the fonts' spacing, the icon's drawing, the settings, the development build kept out of the store ones, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
-check: check-manifests check-fonts check-always-on check-icons test-graphics test-always-on check-settings test-check-settings check-dev test-check-dev test-sideload test-release test-ci-devices check-tracked check-help
+## Run the consistency checks, which need no SDK: the manifests, the fonts, always-on's picture and the pixels it lights, the launcher icons, what those checks refuse, the fonts' spacing, the icon's drawing, the pictures of the store and the page, the store's description, what those two checks refuse, the settings, the development build kept out of the store ones, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
+check: check-manifests check-fonts check-always-on check-icons test-graphics test-always-on check-graphics check-description test-listing check-settings test-check-settings check-dev test-check-dev test-sideload test-release test-ci-devices check-tracked check-help
 
 # The time's digits are bitmap fonts of our own, one per design and resolution, in
 # resources-<shape>-<W>x<H>/fonts/ (design/rendering.md). tools/make-fonts.py draws them from
@@ -619,6 +618,45 @@ test-graphics:
 	$(require_pillow)
 	@echo "Testing the checks of the fonts and the icons, the fonts' spacing and the icon's drawing..."
 	@"$(GRAPHICS_PYTHON)" tools/test-graphics.py
+
+# The pictures of the store's listing, the README and the product page (#13), and docs/digits.js, which
+# the page's clock is drawn from. tools/make-graphics.py draws the watch's screen from the committed fonts,
+# as source/Face.mc and Layout.mc do (tools/watch_screen.py), so run graphics after a change of the face, and
+# look at them; check-graphics says when it is due. Drawing needs the SDK's pictures of the watches, from
+# its device definitions; the check does without where there are none (CI).
+## Draw the pictures of the store, the README and the product page, from the committed fonts [GRAPHICS_PYTHON CIQ_HOME]
+graphics:
+	$(require_pillow)
+	@echo "Drawing the pictures..."
+	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py --devices "$(CIQ_HOME)/Devices"
+
+## Check that the pictures are of the face as it is now, and within the store's limits [GRAPHICS_PYTHON CIQ_HOME]
+check-graphics:
+	$(require_pillow)
+	@echo "Checking the pictures of the store and the page..."
+	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py --check --devices "$(CIQ_HOME)/Devices"
+
+# Not part of check: it needs Docker, and the image CI builds and tests in, which is private and for amd64
+# alone, so an arm64 machine runs it emulated, in some minutes. When all is the same it records the code it
+# was so for, in tools/graphics-proof.json, and check-graphics asks for it again once that code changes. A new
+# font needs graphics alone. It builds Lite, whatever EDITION says: tools/watch_screen.py names the edition.
+## Compare samples of the drawn screens with the simulator's, in CI's image, and record it for check-graphics [GRAPHICS_PYTHON]
+prove-graphics:
+	$(require_pillow)
+	$(require_icons_tool)
+	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py --prove \
+	  "$$(sed -n 's/^ *image: *\([^ ]*\).*/\1/p' .github/workflows/build.yml | sort -u | head -1)" linux/amd64
+
+## Check the store's description: its length and symbols, and that it names every design, layout and theme
+check-description:
+	@echo "Checking the store's description..."
+	@python3 tools/check-description.py
+
+## Test what check-graphics and check-description refuse [GRAPHICS_PYTHON]
+test-listing:
+	$(require_pillow)
+	@echo "Testing the checks of the pictures and of the store's description..."
+	@"$(GRAPHICS_PYTHON)" tools/test-listing.py
 
 # manifest-premium.xml and manifest-dev.xml duplicate manifest.xml's product list, and
 # everything else in it but the application id and version, and the development build's

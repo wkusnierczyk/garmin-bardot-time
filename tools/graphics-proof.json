@@ -1,0 +1,22 @@
+{
+  "source/Face.mc": "b981616590e7666e25e63b0bf98437bf1eb257aeaa77dd9b0d057bed51036c28",
+  "source/Fonts.mc": "bba27a5d18cb7850570abaf528d0dadaeecfb1ce78dee7357fd8bb56273318fd",
+  "source/Mesh.mc": "cdb8c25cc4ca1ccc3dc1a5f4d16e1b9f099dfe85e1c18b5a9bf44737fc40649e",
+  "source/utils/Designs.mc": "c49827e92f7d11486dd775186159da06e74f2d6597c6a81a7e763f068713de52",
+  "source/utils/Layout.mc": "15591e145791e66d7c5a39a8b0a107f2bd5ba3f5df52e095332fb251f0462ae3",
+  "source/utils/Settings.mc": "144366b9a984d30c2b1605889713cd969c96d76660b1b5e2bac4a5d06f963172",
+  "source/utils/Themes.mc": "6b98b03f8696a69f11293eccae333a043bbfdfb5099005a54777930a36c51676",
+  "source/utils/TimeText.mc": "4557b194b98def5513b0130f8a4c6ee3f449d4c561aab737ba9016d06fb00fa8",
+  "resources-always-on/drawables/drawables.xml": "a58570eb3a0a466abc1484f641177ebd7b2461ec11f694e0e8669f7178ebaa9e",
+  "resources-round-416x416/fonts/fonts.xml": "9900aba9c5bb8d0ac5e6c6e07fc5f1ca61ff91fb774275a716d87bcd83d5121a",
+  "resources-rectangle-448x486/fonts/fonts.xml": "9900aba9c5bb8d0ac5e6c6e07fc5f1ca61ff91fb774275a716d87bcd83d5121a",
+  "digits() in tools/": "6cd91f01fa1543c60c6236ce8fe00597d9fb6f7c175890d7931e1c0f18532e0b",
+  "glyphs() in tools/": "6b31a70275c048759596d56affcaf06ae3b59e841623fb1ed9dd256a48073151",
+  "screen() in tools/": "6f8f417b150fb75e4c1491165426f88f55920f701a79d30d18838cca7f151c0a",
+  "place() in tools/": "76dead9c1cb7ebb20e533af11e3c56930a838c24f1ec29ea32250e7d1361f358",
+  "width_in_line() in tools/": "641f11ab89cfe65d22a247dc05c53601f14af0a03ffdba5ad40e8fab2dacfc24",
+  "left() in tools/": "8c4ca888a55c2823465e72b877ebc0ceb6bc0af25ea9609219d53c89e87104ad",
+  "covered() in tools/": "ac3cc27f2506e74366a520bda5d638633bb4554e6635e762461bfe52bf9da0ba",
+  "the fonts' .fnt files, beside their glyphs' places and sizes": "6a1b8afac9c5722cda994858e0ee96e2cdedccdec3dc235c49cd41bca660d480",
+  "DROP and SHADES in tools/watch_screen.py": "1ba61c260502f1d2b4fa0f8f0161296c5ffd9741358a7a32aa2b99d84bc2326e"
+}
