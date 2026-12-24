@@ -1,8 +1,8 @@
 """The watch's screen as the face draws it, from the committed fonts: what tools/make-graphics.py makes
 its pictures of.
 
-screen() puts the committed glyphs (resources-<shape>-<W>x<H>/fonts/) where source/utils/Layout.mc puts
-them, by the committed metrics, in the colours of source/utils/Themes.mc; in always-on on black, through
+screen() puts the committed glyphs (resources-<shape>-<W>x<H>/fonts/), cut out and offset as their .fnt
+files say, where source/utils/Layout.mc puts them, by the committed metrics, in the colours of source/utils/Themes.mc; in always-on on black, through
 the committed picture of source/Mesh.mc. So a picture changes with the face, and with nothing else.
 
 Two things that the simulator does are done here too, since it is what the pictures must show. It draws a
@@ -91,6 +91,20 @@ INSTALLED = {'design': installed('design', DESIGNS), 'layout': installed('layout
              'theme': installed('theme', THEMES)}
 
 
+def descriptor(path):
+    """A .fnt file's lines: [(its first word, {field: value})]."""
+    lines = []
+    for line in source(path).splitlines():
+        kind, _, rest = line.partition(' ')
+        lines.append((kind, {k: v.strip('"') for k, v in re.findall(r'(\w+)=("[^"]*"|\S*)', rest)}))
+    return lines
+
+
+def glyphs(path):
+    """Where a font's glyphs are in its sheet and how they are offset: {digit: {field: number}}."""
+    return {int(f['id']) - ord('0'): {k: int(v) for k, v in f.items()} for kind, f in descriptor(path) if kind == 'char'}
+
+
 def digits(time):
     """'12:34' as four numbers."""
     return [int(c) for c in time.replace(':', '')]
@@ -107,12 +121,12 @@ def screen(size=ROUND, design=INSTALLED['design'], layout=INSTALLED['layout'], t
     image = Image.new('RGB', size[1:], rgb(background))
     with Image.open(font.path) as sheet:
         sheet = sheet.convert('L').point(SHADES)
-    shown, height = digits(time), font.m[fonts.HEIGHT]
+    placed, shown = glyphs(os.path.relpath(font.path, ROOT)[:-len('.png')] + '.fnt'), digits(time)
     at = fonts.place(layout, size, font.m, shown)
     for digit, colour, (x, y) in zip(shown, colours, at):
-        width = font.m[fonts.WIDTHS + digit]
-        left = sum(font.m[fonts.WIDTHS:fonts.WIDTHS + digit]) + digit
-        image.paste(rgb(colour), (x, y + DROP), sheet.crop((left, 0, left + width, height)))
+        g = placed[digit]
+        image.paste(rgb(colour), (x + g['xoffset'], y + g['yoffset'] + DROP),
+                    sheet.crop((g['x'], g['y'], g['x'] + g['width'], g['y'] + g['height'])))
     if asleep:
         period, side, margin = (always_on.constant(name) for name in ('PERIOD', 'SIDE', 'MARGIN'))
         mesh = always_on.picture_of(period)
@@ -185,7 +199,7 @@ MIRRORED = ('source/Face.mc', 'source/Fonts.mc', 'source/Mesh.mc', 'source/utils
             'source/utils/TimeText.mc', 'resources-always-on/drawables/drawables.xml',
             *(f'{fonts.directory(size)}/fonts/fonts.xml' for size in PRODUCTS))
 # What repeats it here.
-MIRROR = {f.__name__: f for f in (digits, screen, fonts.place, fonts.width_in_line, always_on.left, always_on.covered)}
+MIRROR = {f.__name__: f for f in (digits, glyphs, screen, fonts.place, fonts.width_in_line, always_on.left, always_on.covered)}
 
 
 def bare(path, text):
@@ -204,10 +218,30 @@ def bare_python(function):
                      if w.type not in skipped and not w.string.startswith('"""'))
 
 
+def typesetting():
+    """What the .fnt files of the compared screens say about drawing a glyph, apart from which pixels are its own
+    and how large it is: the ways it occurs in any of them. A font drawn anew by the same rules says the same."""
+    ways = set()
+    for size in PRODUCTS:
+        for font in always_on.committed(size):
+            lines = descriptor(os.path.relpath(font.path, ROOT)[:-len('.png')] + '.fnt')
+            high = int(dict(lines)['common']['lineHeight'])
+            for kind, fields in lines:
+                said = {k: v for k, v in fields.items() if k not in ('face', 'size', 'x', 'y', 'scaleW', 'scaleH')}
+                said.update({k: int(said[k]) - high for k in ('lineHeight', 'base', 'height') if k in said})
+                if kind == 'char':
+                    said.update(xadvance=int(said['xadvance']) - int(said.pop('width')))
+                if kind == 'page':
+                    said['file'] = said['file'] == f'{font.name}.png'
+                ways.add(f'{kind} {sorted(said.items())}')
+    return '\n'.join(sorted(ways))
+
+
 def digests():
     """What the proof is of: {a source, or a function here: the digest of its code}."""
     words = {path: bare(path, source(path)) for path in MIRRORED}
     words.update({f'{name}() in tools/': bare_python(function) for name, function in MIRROR.items()})
+    words["the fonts' .fnt files, beside their glyphs' places and sizes"] = typesetting()
     words['DROP and SHADES in tools/watch_screen.py'] = f'{DROP} {SHADES}'
     return {name: hashlib.sha256(text.encode()).hexdigest() for name, text in words.items()}
 
