@@ -16,7 +16,8 @@ What it holds:
     its two directories;
   - the names: dev/source declares exactly what NAMES lists, and Edition, which stands in for
     the store builds'; no file a store build compiles names one of them, the switch's property, or
-    the development build's name, or declares anything (:dev). The lists are here, not read from
+    the development build's name, declares anything (:dev), or writes to the
+    log. The lists are here, not read from
     dev/, so that code moved from there into the shared sources is still known for what it is;
   - what the development build leaves out of the shared code, marked (:store): Edition alone, and tests;
   - the builds, with --builds: a store build has none of the texts of dev/, its own name among them, but
@@ -109,7 +110,7 @@ for jungle, want in EXCLUDED.items():
 got = {(q == 'base', *v) for q, p, v in assignments('monkey.jungle') if p == 'excludeAnnotations'}
 ok(got <= {(False, 'amoled')}, "monkey.jungle must leave out nothing but (:amoled), by screen", f"{got}")
 for jungle in STORE_JUNGLES:
-    named = [v for _, _, values in assignments(jungle) for v in values if v.split('/')[0] in ('dev', '.', '..')]
+    named = [v for _, _, values in assignments(jungle) for v in values if os.path.normpath(v).split('/')[0] in ('dev', '.', '..')]
     ok(not named, f"{jungle} must name no path of the development build's", f"{named}")
 paths = {p: v for q, p, v in assignments('dev.jungle') if q == 'base'}
 ok('dev/source' in paths.get('sourcePath', []) and 'dev/resources-base' in paths.get('resourcePath', []),
@@ -136,6 +137,8 @@ for path in compiled:
     found += [f'{n} in {path}' for n in sorted(names) if re.search(rf'\b{n}\b', text)]
     if not is_test(path):       # a test build is nobody's app
         whole = code(path) if path.endswith('.mc') else text
+        if re.search(r'\bSystem\s*\.\s*(print|println|error)\b', text):
+            found.append(f'a line for the log in {path}')
         found += [f'"{t}" in {path}' for t in sorted(NAME | PROPERTIES) if t in whole]
     annotations = set(re.findall(r':(\w+)', ' '.join(re.findall(r'^\s*\((:[^)]*)\)', text, re.M)))) if path.endswith('.mc') else set()
     if 'dev' in annotations:

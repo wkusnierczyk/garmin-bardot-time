@@ -83,7 +83,8 @@ class CheckDev(Checks):
         for jungle, line in (('monkey.jungle', 'base.sourcePath = source;dev/source'),
                              ('lite.jungle', 'base.resourcePath = $(base.resourcePath);dev/resources-base'),
                              ('premium.jungle', 'fenix7x.sourcePath = $(fenix7x.sourcePath);dev/source'),
-                             ('premium.jungle', 'base.sourcePath = .')):
+                             ('premium.jungle', 'base.sourcePath = .'),
+                             ('premium.jungle', 'base.resourcePath = $(base.resourcePath);premium/../dev/resources-base')):
             with self.subTest(line):
                 self.write(jungle, f'\n{line}\n', 'a')
                 self.refused(self.check(), f'{jungle} must name no path')
@@ -121,6 +122,10 @@ class CheckDev(Checks):
     def test_a_declaration_for_the_development_build_in_shared_code(self):
         self.write('source/Extra.mc', 'module Extra {\n    (:dev) function f() as Void {\n    }\n}\n')
         self.refused(self.check(), '(:dev) in source/Extra.mc')
+
+    def test_a_line_for_the_log_in_shared_code(self):
+        self.write('source/Extra.mc', 'module Extra { function f() as Void { System.println("here"); } }\n')
+        self.refused(self.check(), 'a line for the log in source/Extra.mc')
 
     def test_more_left_out_of_the_development_build(self):
         self.write('source/Extra.mc', '(:store)\nmodule Extra {}\n')
