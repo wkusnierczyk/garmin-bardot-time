@@ -38,8 +38,8 @@ class App extends Application.AppBase {
         return [ menu, new SettingsMenuDelegate() ];
     }
 
-    // A setting changed: the system calls this for a change on the phone, SettingsMenuDelegate for
-    // one on the watch.
+    // A setting changed: the system calls this for a change on the phone, SettingsMenuDelegate and
+    // DesignListDelegate for one on the watch.
     function onSettingsChanged() as Void {
         var face = _face;
         if (face != null) {
@@ -49,6 +49,7 @@ class App extends Application.AppBase {
         if (menu != null && menu.stillAlive()) {
             (menu.get() as SettingsMenu).refresh();
         }
+        DesignList.refreshOpen();
         WatchUi.requestUpdate();
     }
 

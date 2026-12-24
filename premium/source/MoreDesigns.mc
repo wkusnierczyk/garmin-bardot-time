@@ -3,8 +3,8 @@ import Toybox.Lang;
 
 // Premium's own designs (#31), beside the five both editions have (Designs): their numbers, which go on
 // from Lite's, so that a number is the same design in both; their fonts, from this screen's
-// premium/resources-<shape>-<W>x<H>/fonts/; and the labels of all of them. Their names are the last ones
-// of Premium's Designs.NAMES.
+// premium/resources-<shape>-<W>x<H>/fonts/. Their names are the last ones of Premium's Designs.NAMES, and
+// what the wearer reads is in Designs.labels, since Lite's list of the designs has them too.
 module MoreDesigns {
 
     // In the order of the setting's values, which are stored as numbers.
@@ -38,15 +38,6 @@ module MoreDesigns {
             Rez.Fonts.Twig
         ];
         return ids[design - BRISTLE] as ResourceId;
-    }
-
-    // The names of all the setting's values in Premium, Lite's first.
-    function labels() as Array<ResourceId> {
-        return [Rez.Strings.DesignAbacus, Rez.Strings.DesignNotation, Rez.Strings.DesignBricks,
-            Rez.Strings.DesignCushion, Rez.Strings.DesignHourglass, Rez.Strings.DesignBristle, Rez.Strings.DesignBrush,
-            Rez.Strings.DesignHook, Rez.Strings.DesignNib, Rez.Strings.DesignPebble, Rez.Strings.DesignPennant,
-            Rez.Strings.DesignQuill, Rez.Strings.DesignSpanner, Rez.Strings.DesignSway, Rez.Strings.DesignTempo,
-            Rez.Strings.DesignTwig] as Array<ResourceId>;
     }
 
 }

@@ -52,8 +52,7 @@ module Options {
     // The names of the setting's values, in the order of the enum each is stored as.
     (:lite) function labels(key as String) as Array<ResourceId> {
         switch (key) {
-            case DESIGN: return [Rez.Strings.DesignAbacus, Rez.Strings.DesignNotation, Rez.Strings.DesignBricks,
-                Rez.Strings.DesignCushion, Rez.Strings.DesignHourglass] as Array<ResourceId>;
+            case DESIGN: return designs();
             case LAYOUT: return [Rez.Strings.LayoutLine, Rez.Strings.LayoutStacked] as Array<ResourceId>;
             case THEME: return [Rez.Strings.ThemeOrange, Rez.Strings.ThemeIce, Rez.Strings.ThemeMeadow,
                 Rez.Strings.ThemeDusk, Rez.Strings.ThemePaper] as Array<ResourceId>;
@@ -61,8 +60,7 @@ module Options {
         return stackedLabels(key);
     }
 
-    // Premium has more designs, and all the values of its own settings. The layouts and the themes are
-    // Lite's, written out again so that Lite's build is what it is without Premium's.
+    // Premium has all the values of its own settings. The others' are Lite's.
     (:premium) function labels(key as String) as Array<ResourceId> {
         switch (key) {
             case DESIGN: return designs();
@@ -73,11 +71,11 @@ module Options {
         return StackedOptions.labels(key);
     }
 
-    // The development build's switch can turn Premium into Lite, which has the first designs alone: the number
-    // of another then reads as the default, and is kept (value).
-    (:premium) function designs() as Array<ResourceId> {
-        var labels = MoreDesigns.labels();
-        return Edition.isPremium() ? labels : labels.slice(0, MoreDesigns.BRISTLE);
+    // The designs the edition has: in Lite the first ones alone, so the number of another reads as the
+    // default there (value). The development build's switch can turn Premium into Lite; the number is kept.
+    function designs() as Array<ResourceId> {
+        var labels = Designs.labels();
+        return Edition.isPremium() ? labels : labels.slice(0, Designs.LITE);
     }
 
     // Premium's own settings' values: in Lite the one each is fixed at.
@@ -96,14 +94,24 @@ module Options {
         return locked(key) ? fixed : PropertyUtils.getChoice(key, fixed, labels(key).size());
     }
 
+    // Whether the edition has the value for the setting: of one it fixes, none can be chosen.
+    function offers(key as String, value as Number) as Boolean {
+        return !locked(key) && value >= 0 && value < labels(key).size();
+    }
+
+    // Stores the value, and says whether it did: one the edition does not have is not written.
+    function choose(key as String, value as Number) as Boolean {
+        if (!offers(key, value)) {
+            return false;
+        }
+        Properties.setValue(key, value);
+        return true;
+    }
+
     // Steps the setting to its next value, after the last back to the first, and says whether it
     // did: a setting the edition fixes stays as it is, and nothing is written.
     function step(key as String) as Boolean {
-        if (locked(key)) {
-            return false;
-        }
-        Properties.setValue(key, (value(key) + 1) % labels(key).size());
-        return true;
+        return choose(key, (value(key) + 1) % labels(key).size());
     }
 
 }

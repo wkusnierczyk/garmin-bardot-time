@@ -5,11 +5,11 @@ import Toybox.Lang;
 
 
 // The settings on the watch, what App.getSettingsView returns in both editions: the watch's own
-// menu, a row per setting in Options' order, its value under its name, and About last. Select steps
-// a setting to its next value. In Lite, Premium's settings are listed in the same places: the value
-// Lite uses, marked as Premium's, and select on them does nothing. The phone and the watch read and
-// write the same properties. After Matrix Time's and Zipper Time's, the marked rows after Heartrate
-// Time's.
+// menu, a row per setting in Options' order, its value under its name, and About last. Select on the
+// design opens the list of them (DesignList), and steps any other setting to its next value. In Lite,
+// Premium's settings are listed in the same places: the value Lite uses, marked as Premium's, and select
+// on them does nothing. The phone and the watch read and write the same properties. After Matrix Time's
+// and Zipper Time's, the marked rows after Heartrate Time's.
 class SettingsMenu extends WatchUi.Menu2 {
 
     function initialize() {
@@ -41,9 +41,12 @@ class SettingsMenu extends WatchUi.Menu2 {
         }
     }
 
-    // The page a row opens, or null for a setting. Apart from the delegate's onSelect so that a
-    // test can check it: a watch face's tests may not push a view.
+    // The page a row opens, or null for a setting that select steps. Apart from the delegate's onSelect so
+    // that a test can check it: a watch face's tests may not push a view.
     static function pageFor(id as String) as [WatchUi.Views, WatchUi.InputDelegates] or Null {
+        if (id.equals(Options.DESIGN)) {
+            return [new DesignList(), new DesignListDelegate()];
+        }
         return id.equals(About.ID) ? [new AboutView(), new AboutDelegate()] : null;
     }
 

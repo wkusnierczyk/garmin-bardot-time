@@ -6,8 +6,8 @@ using Toybox.WatchUi;
 import Toybox.Lang;
 
 
-// The watch's menu. A watch face's tests may not push a view, so About's page is checked through
-// SettingsMenu.pageFor (and in AboutTest).
+// The watch's menu. A watch face's tests may not push a view, so the pages are checked through
+// SettingsMenu.pageFor (and in AboutTest and DesignListTest).
 (:test)
 class SettingsMenuTest {
 
@@ -29,8 +29,8 @@ class SettingsMenuTest {
         return true;
     }
 
-    // Select on every row, through the menu and the delegate the app gives the system: the next
-    // value is stored, shown on the row, and drawn by the face.
+    // Select on every row but the design's, which opens a list (DesignListTest), through the menu and the
+    // delegate the app gives the system: the next value is stored, shown on the row, and drawn by the face.
     (:test)
     static function selectStepsASettingAndShowsIt(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
@@ -43,7 +43,9 @@ class SettingsMenuTest {
         var labels = [] as Array<String>;
         for (var i = 0; i < Options.KEYS.size(); i++) {
             var item = rowOf(menu, Options.KEYS[i]);
-            delegate.onSelect(item);
+            if (!Options.KEYS[i].equals(Options.DESIGN)) {
+                delegate.onSelect(item);
+            }
             labels.add(item.getSubLabel() as String);
         }
         var settings = Settings.read();
@@ -51,11 +53,12 @@ class SettingsMenuTest {
         stored.restore();
         app.onSettingsChanged();
         for (var i = 0; i < StoredSettings.count(); i++) {
-            Test.assertEqualMessage(labels[i], nameOf(Options.KEYS[i], 1), Options.KEYS[i] + " shows its second value");
+            Test.assertEqualMessage(labels[i], nameOf(Options.KEYS[i], i == 0 ? 0 : 1),
+                Options.KEYS[i] + " shows its second value, the design its first");
         }
-        // Lite's three settings are at their second values; Premium's own are in StackedTest, and in
+        // Lite's layout and theme are at their second values; Premium's own are in StackedTest, and in
         // Lite below.
-        Test.assertEqual(settings.font % Designs.COUNT, Designs.NOTATION);
+        Test.assertEqual(settings.font % Designs.COUNT, Designs.ABACUS);
         Test.assertMessage(settings.layout != Layout.LINE, "stacked");
         Test.assertEqual(drawn.colours[0] as Number, Themes.COLOURS[Themes.ICE][0]);
         SettingsTest.assertSame(drawn.colours as Array<Number>, settings.colours);
@@ -136,10 +139,12 @@ class SettingsMenuTest {
     }
 
     (:test)
-    static function aboutOpensItsPageAndASettingNone(logger as Test.Logger) as Boolean {
+    static function theDesignAndAboutOpenAPageAndTheOthersNone(logger as Test.Logger) as Boolean {
         var page = SettingsMenu.pageFor(About.ID);
         Test.assertMessage(page != null && page[0] instanceof AboutView && page[1] instanceof AboutDelegate, "About's page");
-        for (var i = 0; i < Options.KEYS.size(); i++) {
+        page = SettingsMenu.pageFor(Options.DESIGN);
+        Test.assertMessage(page != null && page[0] instanceof DesignList && page[1] instanceof DesignListDelegate, "the design's list");
+        for (var i = 1; i < Options.KEYS.size(); i++) {
             Test.assertMessage(SettingsMenu.pageFor(Options.KEYS[i]) == null, Options.KEYS[i] + " opens none");
         }
         return true;

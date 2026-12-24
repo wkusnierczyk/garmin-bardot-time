@@ -31,7 +31,7 @@ class DevEditionTest {
     }
 
     // Those of the shared tests that go by the edition, as each: what is stored and read, the defaults,
-    // the menu's rows and what select does on them, and the face, awake and in always-on.
+    // the menu's rows and what select does on them, the list of the designs, and the face, awake and in always-on.
     (:test)
     static function asLiteItPassesLitesTests(logger as Test.Logger) as Boolean {
         var before = turn(false);
@@ -64,6 +64,12 @@ class DevEditionTest {
             && SettingsMenuTest.selectStepsASettingAndShowsIt(logger)
             && SettingsMenuTest.premiumsRowsAreLockedInLiteAlone(logger)
             && SettingsMenuTest.aChangeOnThePhoneShowsInTheOpenMenu(logger)
+            && DesignListTest.everyDesignHasARowWithItsPicture(logger)
+            && DesignListTest.selectUsesADesignAndGoesBack(logger)
+            && DesignListTest.selectOnALockedDesignDoesNothing(logger)
+            && DesignListTest.anUnknownDesignOpensOnTheDefault(logger)
+            && DesignListTest.aChangeOnThePhoneMovesTheMark(logger)
+            && DesignListTest.backChangesNothingAndTheListIsFreed(logger)
             && FaceTest.sleepAndWakingChangeTheScene(logger);
     }
 

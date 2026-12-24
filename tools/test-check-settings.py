@@ -22,7 +22,7 @@ SCRIPT = os.path.join(ROOT, 'tools', 'check-settings.py')
 OPTIONS = 'source/utils/Options.mc'
 THEMES = 'source/utils/Themes.mc'
 DESIGNS = 'source/utils/Designs.mc'
-MENU = 'source/SettingsMenu.mc'
+MENU, DESIGN_LIST = 'source/SettingsMenu.mc', 'source/DesignList.mc'
 EDITION = 'source/Edition.mc'
 PROPERTIES = 'resources/properties/properties.xml'
 PHONE = 'resources/settings/settings.xml'
@@ -33,7 +33,7 @@ MORE_DESIGNS = 'premium/source/MoreDesigns.mc'     # and its designs (#31)
 PREMIUM = 'premium/resources-base/'
 PREMIUM_PROPERTIES, PREMIUM_PHONE = PREMIUM + 'properties/properties.xml', PREMIUM + 'settings/settings.xml'
 PREMIUM_STRINGS = PREMIUM + 'strings/strings.xml'
-FILES = (OPTIONS, THEMES, DESIGNS, MENU, EDITION, PROPERTIES, PHONE, STRINGS, 'source/utils/Layout.mc',
+FILES = (OPTIONS, THEMES, DESIGNS, MENU, DESIGN_LIST, EDITION, PROPERTIES, PHONE, STRINGS, 'source/utils/Layout.mc',
          STACKED, MORE_DESIGNS, PREMIUM_PROPERTIES, PREMIUM_PHONE, PREMIUM_STRINGS)
 
 
@@ -321,7 +321,7 @@ class CheckSettings(unittest.TestCase):
                     r'\1DesignNotation\2DesignAbacus')
         self.refused("design: the phone's name and values")
         self.setUp()
-        self.change(MORE_DESIGNS, r'Rez\.Strings\.DesignAbacus, Rez\.Strings\.DesignNotation',
+        self.change(DESIGNS, r'Rez\.Strings\.DesignAbacus, Rez\.Strings\.DesignNotation',
                     'Rez.Strings.DesignNotation, Rez.Strings.DesignAbacus')
         self.refused('design: the labels')
 
@@ -333,18 +333,55 @@ class CheckSettings(unittest.TestCase):
                 self.refused('design: the values')
 
     def test_a_premium_design_without_its_label_or_its_name(self):
-        self.change(MORE_DESIGNS, r',\s*Rez\.Strings\.DesignTwig\]', ']')
+        self.change(DESIGNS, r',\s*Rez\.Strings\.DesignTwig\]', ']')
         self.refused('design: the labels')
         self.setUp()
         self.change(DESIGNS, r', "Twig"\]', ']')
         self.refused("design: Premium's Designs.NAMES")
 
-    def test_a_premium_design_s_name_in_lite(self):
-        self.move('<string id="DesignTwig"', '</string>', PREMIUM_STRINGS, STRINGS)
-        self.refused("none of its designs' names")
-        self.setUp()
-        self.change(OPTIONS, r'(Rez\.Strings\.DesignHourglass)\]', r'\1, Rez.Strings.DesignTwig]')
-        self.refused("none of its designs' names", 'design: the labels')
+    # Lite's list of the designs names Premium's too (#39), and that is all it has of them.
+
+    def test_a_premium_design_s_name_missing_in_lite(self):
+        self.change(STRINGS, r'    <string id="DesignTwig">.*?</string>\n', '')
+        self.refused('must be a string, once')
+
+    def test_a_premium_design_s_name_elsewhere_in_lite(self):
+        self.change(THEMES, r'(module Themes \{\n)', r'\1    const MORE = Rez.Strings.DesignTwig;\n')
+        self.refused("of its designs' names than its list's")
+
+    def test_a_premium_design_on_lite_s_phone(self):
+        self.change(PHONE, r'(>@Strings\.DesignHourglass</listEntry>)', r'\1<listEntry value="5">@Strings.DesignBristle</listEntry>')
+        self.refused("design: the phone's name and values")
+
+    def test_a_premium_design_that_lite_offers(self):
+        self.change(DESIGNS, r'const LITE = 5;', 'const LITE = 6;')
+        self.refused('design: the labels', "design: the phone's name and values")
+        for pattern, instead in ((r'return Edition\.isPremium\(\) \? labels', 'return !Edition.isPremium() ? labels'),
+                                 (r'(:lite\) function labels.*?)return designs\(\);', r'\1return Designs.labels();')):
+            with self.subTest(instead=instead):
+                self.setUp()
+                self.change(OPTIONS, pattern, instead)
+                self.refused('Lite must have the first Designs.LITE designs')
+
+    def test_a_list_of_designs_that_does_not_ask_what_lite_has(self):
+        for pattern, instead in ((r'design < own \? null : locked', 'null'),
+                                 (r'Options\.designs\(\)', 'Designs.labels()'),
+                                 (r'if \(Options\.choose', 'Properties.setValue("design", 1); if (Options.choose')):
+            with self.subTest(instead=instead):
+                self.setUp()
+                self.change(DESIGN_LIST, pattern, instead)
+                self.refused('the list of the designs must mark')
+
+    def test_two_pictures_swapped_in_the_list_of_designs(self):
+        self.change(DESIGN_LIST, r'(Rez\.Drawables\.)NineAbacus(.*?)NineNotation', r'\1NineNotation\2NineAbacus')
+        self.refused("the list of the designs must have each one's picture")
+
+    def test_a_second_line_that_says_something_else(self):
+        for name in ('RowInUse', 'RowLocked'):
+            with self.subTest(name=name):
+                self.setUp()
+                self.change(STRINGS, rf'(<string id="{name}">)[^<]*', r'\1Plus')
+                self.refused('the list of the designs must say')
 
     def test_a_layout_or_a_theme_of_premium_s_alone(self):
         # Premium's list of labels says them again (Options.labels).
@@ -397,9 +434,13 @@ class CheckSettings(unittest.TestCase):
                 self.change(path, pattern, instead)
                 self.refused("Lite must lock every setting after its own")
 
-    def test_a_step_that_does_not_ask_the_lock(self):
-        self.change(OPTIONS, r'        if \(locked\(key\)\) \{\n            return false;\n        \}\n', '')
-        self.refused('a locked setting must not be changed')
+    def test_a_choice_that_does_not_ask_the_lock(self):
+        for pattern, instead in ((r'        if \(!offers\(key, value\)\) \{\n            return false;\n        \}\n', ''),
+                                 (r'return !locked\(key\) && value', 'return value')):
+            with self.subTest(pattern=pattern):
+                self.setUp()
+                self.change(OPTIONS, pattern, instead)
+                self.refused('a locked setting must not be changed')
 
     def test_a_menu_that_writes_a_setting_itself(self):
         self.change(MENU, r'if \(Options\.step\(id\)\) \{', 'Properties.setValue(id, 1); if (Options.step(id)) {')
