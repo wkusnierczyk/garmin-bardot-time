@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BarDot Time</title>
+<meta name="description" content="BarDot Time, a free Garmin watch face: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://wkusnierczyk.github.io/garmin-bardot-time/">
+<!-- The favicon and the link preview (chat apps, social sites): drawn by make graphics, as all of img/. -->
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/favicon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BarDot Time">
+<meta property="og:title" content="BarDot Time">
+<meta property="og:description" content="BarDot Time, a free Garmin watch face: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes.">
+<meta property="og:url" content="https://wkusnierczyk.github.io/garmin-bardot-time/">
+<meta property="og:image" content="https://wkusnierczyk.github.io/garmin-bardot-time/img/og-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The time 12:34 in bars and dots, white hours and orange minutes on black, with the numerals 1, 2, 3 and 4 under them, and the name BarDot Time">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="The time 12:34 in bars and dots, white hours and orange minutes on black, with the numerals 1, 2, 3 and 4 under them, and the name BarDot Time">
+<style>
+/* The face's own colours: black, white and its orange, #FF5500, which is a shade darker where it is small
+   text on a light ground, to stay readable. */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --surface: #f4f4f4; --line: #d6d6d6; --control: #767676;
+  --ink: #111111; --ink-muted: #474747; --ink-faint: #636363;
+  --accent: #b83d00; --dot: #ff5500; --focus: #0055ff;
+  --wrap: 1080px; --gutter: 16px; --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000; --surface: #131313; --line: #333333; --control: #8a8a8a;
+    --ink: #ffffff; --ink-muted: #c2c2c2; --ink-faint: #9a9a9a;
+    --accent: #ff7a33; --focus: #55aaff;
+  }
+}
+@media (min-width: 720px) { :root { --gutter: 32px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+[hidden] { display: none !important; }
+img, svg { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: var(--gutter); top: 8px; z-index: 10; background: var(--bg); padding: 6px 10px; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -.015em; }
+
+/* ---- The header: the time now, in the face's digits, on the face's black ---- */
+.hero { background: #000; color: #fff; border-bottom: 1px solid var(--line); }
+.hero-inner { padding-block: 40px 56px; text-align: center; }
+#now { width: 100%; max-width: 860px; margin: 0 auto 28px; aspect-ratio: 376 / 140; }
+.hero h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.05; margin: 0 0 12px; }
+.hero p { margin: 0 auto; max-width: 36em; font-size: 19px; color: #d6d6d6; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: center; margin-top: 22px; }
+.soon { display: inline-block; border: 1px solid #ff5500; border-radius: 999px; padding: 9px 18px; font-weight: 600; color: #fff; }
+.edition .soon { color: var(--ink); align-self: flex-start; }
+.hero a { color: #ff7a33; }
+.hero :focus-visible { outline-color: #55aaff; }
+
+/* ---- Navigation ---- */
+nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav.toc ul { list-style: none; margin: 0 auto; padding: 0 var(--gutter); max-width: var(--wrap); display: flex; gap: 0 20px; flex-wrap: wrap; font-size: 15px; line-height: 1; }
+nav.toc a { display: inline-block; padding: 13px 0; color: var(--ink-muted); text-decoration: none; }
+nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+
+/* ---- Sections ---- */
+section { padding: 64px 0; scroll-margin-top: 84px; }
+@media (min-width: 640px) { section { scroll-margin-top: 42px; } }
+section + section { border-top: 1px solid var(--line); }
+h2 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.15; margin: 0 0 10px; }
+.section-lede { color: var(--ink-muted); max-width: 42em; margin: 0 0 32px; }
+
+/* The ten digits: the drawing, its numeral, and what it is made of */
+.digits { list-style: none; margin: 0 0 40px; padding: 0; display: grid; gap: 26px 8px; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; }
+.digits svg { width: 100%; max-width: 104px; margin: 0 auto 8px; aspect-ratio: 96 / 88; overflow: visible; }
+.digits b { display: block; font-size: 22px; line-height: 1.2; }
+.digits span { display: block; font-size: 14px; line-height: 1.35; color: var(--ink-muted); max-width: 11em; margin: 4px auto 0; }
+@media (max-width: 639px) { .digits span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.bar { fill: var(--ink); } .dot { fill: var(--dot); }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px 40px; }
+@media (min-width: 720px) { .points { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.points b { display: block; }
+.points span { color: var(--ink-muted); }
+
+/* The watch to try the settings on */
+.try { display: grid; gap: 32px 56px; grid-template-columns: minmax(0, 1fr); align-items: center; }
+@media (min-width: 820px) { .try { grid-template-columns: minmax(0, 416px) minmax(0, 1fr); } }
+.screen { margin: 0; text-align: center; }
+#watch, .round { width: 100%; border-radius: 50%; background: #000; }
+#watch { max-width: 416px; margin: 0 auto; aspect-ratio: 1; box-shadow: 0 0 0 10px #2b2b2b, 0 0 0 11px #6a6a6a; border: 0; }
+.try .screen { padding: 11px; }
+figcaption { margin-top: 26px; font-size: 15px; color: var(--ink-muted); }
+fieldset { border: 0; margin: 0 0 20px; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices label, .press { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 15px; border: 1px solid var(--control); border-radius: 999px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.2; cursor: pointer; }
+.choices label:hover, .press:hover { border-color: var(--ink); }
+.choices label:has(:checked) { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.choices label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.choices input { position: absolute; opacity: 0; pointer-events: none; }
+.choices label { position: relative; }
+.sw { display: inline-flex; border: 1px solid #808080; border-radius: 50%; overflow: hidden; width: 20px; height: 20px; padding: 3px 4px; gap: 2px; }
+.sw i { flex: 1; border-radius: 2px; }
+.small { font-size: 15px; color: var(--ink-faint); margin: 0; }
+
+/* Awake and always-on, round and rectangular: two screens side by side */
+.pair { display: grid; gap: 28px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; }
+.pair figure { margin: 0; text-align: center; }
+.pair figcaption { margin-top: 12px; }
+.split { display: grid; gap: 32px 56px; align-items: center; }
+@media (min-width: 820px) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.split .section-lede { margin-bottom: 14px; }
+.pair .square { width: 100%; border-radius: 17%; }
+@media (prefers-color-scheme: dark) { .pair img { outline: 1px solid var(--line); outline-offset: 5px; } }
+
+.gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gallery figure { margin: 0; text-align: center; }
+.gallery img { width: 100%; max-width: 200px; margin: 0 auto; }
+.gallery figcaption { margin-top: 8px; line-height: 1.35; }
+.gallery b { display: block; color: var(--ink); }
+
+.editions { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 820px) { .editions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.edition { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px 26px; display: flex; flex-direction: column; gap: 14px; }
+.edition h3 { font-size: 25px; line-height: 1.15; margin: 0; }
+.edition p, .edition ul { margin: 0; color: var(--ink-muted); }
+.edition ul { padding-left: 1.2em; }
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 15px; color: var(--ink-faint); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <svg id="now" viewBox="20 160 376 140" role="img" aria-label="The time now, in bars and dots"></svg>
+    <h1>BarDot Time</h1>
+    <p>A Garmin watch face that shows the hours and the minutes in digits made of bars and dots, and nothing else.</p>
+    <!-- Until the store has the face: then the link to it, here and under Editions. -->
+    <div class="cta"><span class="soon">Coming soon to Connect IQ</span> <a href="#digits">How to read it</a></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="On this page">
+  <ul>
+    <li><a href="#digits">The digits</a></li>
+    <li><a href="#try">Try it</a></li>
+    <li><a href="#always-on">Always-on</a></li>
+    <li><a href="#wrist">On the wrist</a></li>
+    <li><a href="#editions">Editions</a></li>
+    <li><a href="#watches">Watches</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+
+<section id="digits" aria-labelledby="digits-h">
+  <div class="wrap">
+    <h2 id="digits-h">How to read the digits</h2>
+    <p class="section-lede">The bar is the spine of a digit. A dot stands wherever a stroke of the ordinary digit sticks out from it.</p>
+    <ol class="digits" start="0">
+      <li><b>0</b><span>one dot, no bar</span></li>
+      <li><b>1</b><span>a bar alone</span></li>
+      <li><b>2</b><span>dots top left and bottom right</span></li>
+      <li><b>3</b><span>three dots on the left</span></li>
+      <li><b>4</b><span>dots top and middle left, and middle right</span></li>
+      <li><b>5</b><span>dots top right and bottom left</span></li>
+      <li><b>6</b><span>three dots on the right</span></li>
+      <li><b>7</b><span>one dot, top left</span></li>
+      <li><b>8</b><span>three dots, no bar</span></li>
+      <li><b>9</b><span>dots top and middle left</span></li>
+    </ol>
+    <ul class="points">
+      <li><b>Work it out</b> <span>A 7 has one stroke, at the top left, so it has one dot there. A 6 has three strokes to the right of its spine, so it has three dots there.</span></li>
+      <li><b>Mirror images</b> <span>2 and 5 are each other’s mirror image, and so are 3 and 6.</span></li>
+      <li><b>Always two digits</b> <span>Seven o’clock is 07, on a 12-hour watch too: otherwise 18 and 6 would be the same bar and dots.</span></li>
+      <li><b>Two colours</b> <span>The hours have one colour and the minutes another, so there is no colon.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="try" aria-labelledby="try-h">
+  <div class="wrap">
+    <h2 id="try-h">Try it</h2>
+    <p class="section-lede">Every setting of the face, on a clock that keeps your time. On the watch they are in the face’s <i>Customize</i> menu, and on the phone in the Connect IQ app.</p>
+    <div class="try">
+      <figure class="screen">
+        <svg id="watch" viewBox="0 0 416 416" role="img" aria-labelledby="caption"><image href="img/screen-design-hourglass.png" width="416" height="416"/></svg>
+        <figcaption id="caption" aria-live="polite">12:34, in Hourglass</figcaption>
+      </figure>
+      <form id="settings">
+        <fieldset><legend>Design</legend><div class="choices">
+          <label><input type="radio" name="design" value="Hourglass" checked>Hourglass</label>
+          <label><input type="radio" name="design" value="Abacus">Abacus</label>
+          <label><input type="radio" name="design" value="Notation">Notation</label>
+          <label><input type="radio" name="design" value="Bricks">Bricks</label>
+          <label><input type="radio" name="design" value="Cushion">Cushion</label>
+        </div></fieldset>
+        <fieldset><legend>Layout</legend><div class="choices">
+          <label><input type="radio" name="layout" value="Line" checked>One line</label>
+          <label><input type="radio" name="layout" value="Stacked">Stacked</label>
+        </div></fieldset>
+        <fieldset><legend>Theme</legend><div class="choices">
+          <label><input type="radio" name="theme" value="Orange" checked>Orange</label>
+          <label><input type="radio" name="theme" value="Ice">Ice</label>
+          <label><input type="radio" name="theme" value="Meadow">Meadow</label>
+          <label><input type="radio" name="theme" value="Dusk">Dusk</label>
+          <label><input type="radio" name="theme" value="Paper">Paper</label>
+        </div></fieldset>
+        <fieldset><legend>Practise</legend><div class="choices">
+          <label><input type="checkbox" name="numerals">Show the numerals</label>
+          <label><input type="checkbox" name="asleep">Wrist down, always-on</label>
+          <button class="press" type="button" id="another">Another time</button>
+          <button class="press" type="button" id="back" hidden>Back to now</button>
+        </div></fieldset>
+        <noscript><p class="small">The clock and the choices need JavaScript.</p></noscript>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="always-on" aria-labelledby="always-on-h">
+  <div class="wrap split">
+    <div>
+      <h2 id="always-on-h">With your wrist down</h2>
+      <p class="section-lede">On an AMOLED watch with its always-on display set, the time stays: the same digits in the same place, dimmer, and always on black. So nothing moves when you raise your wrist.</p>
+      <p class="section-lede">Every second pixel is dark, and each minute the lit ones and the dark ones change places, which protects the screen. A memory-in-pixel (MIP) screen shows the whole face all the time.</p>
+    </div>
+    <div class="pair">
+      <figure><img class="round" src="img/screen-design-hourglass.png" width="416" height="416" loading="lazy" alt="12:34 in white and orange on a round black screen"><figcaption>Awake</figcaption></figure>
+      <figure><img class="round" src="img/screen-always-on.png" width="416" height="416" loading="lazy" alt="The same time in the same place, dimmer"><figcaption>Always-on</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="wrist" aria-labelledby="wrist-h">
+  <div class="wrap">
+    <h2 id="wrist-h">On the wrist</h2>
+    <p class="section-lede">Any theme goes with any design, in either layout.</p>
+    <ul class="gallery">
+      <li><figure><img src="img/watch-1.webp" width="401" height="550" loading="lazy" alt="A round watch showing 12:34: white hours and orange minutes in waisted bars and round dots"><figcaption><b>Hourglass</b>One line, Orange: as installed</figcaption></figure></li>
+      <li><figure><img src="img/watch-2.webp" width="401" height="550" loading="lazy" alt="10 above 56, white and sky blue, in straight bars and round dots"><figcaption><b>Abacus</b>Stacked, Ice</figcaption></figure></li>
+      <li><figure><img src="img/watch-3.webp" width="401" height="550" loading="lazy" alt="09:27, yellow and green, in thin bars and tilted oval dots, like notes on their stems"><figcaption><b>Notation</b>One line, Meadow</figcaption></figure></li>
+      <li><figure><img src="img/watch-4.webp" width="401" height="550" loading="lazy" alt="07 above 48, black and blue on white, in waisted bars and rounded square dots"><figcaption><b>Cushion</b>Stacked, Paper</figcaption></figure></li>
+      <li><figure><img src="img/watch-5.webp" width="401" height="550" loading="lazy" alt="12:34 in white and orange, dimmed"><figcaption><b>Always-on</b>Hourglass, Orange</figcaption></figure></li>
+    </ul>
+  </div>
+</section>
+
+<section id="editions" aria-labelledby="editions-h">
+  <div class="wrap">
+    <h2 id="editions-h">Editions</h2>
+    <p class="section-lede">The free one comes first.</p>
+    <div class="editions">
+      <article class="edition" aria-labelledby="lite-h">
+        <h3 id="lite-h">BarDot Time, free</h3>
+        <p>Everything on this page. It is open source, asks for no permissions and collects nothing.</p>
+        <span class="soon">Coming soon to Connect IQ</span>
+      </article>
+      <article class="edition" aria-labelledby="premium-h">
+        <h3 id="premium-h">BarDot Time Premium, later</h3>
+        <p>A paid app of its own, which will follow. It will have all of the free one, and three settings for the stacked time:</p>
+        <ul>
+          <li>colours by row or by column</li>
+          <li>digits on a centre line, or in columns</li>
+          <li>digits as large as the screen allows</li>
+        </ul>
+        <p>The free edition’s menu on the watch lists the three too, marked <i>Premium</i>; they cannot be changed there.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="watches" aria-labelledby="watches-h">
+  <div class="wrap split">
+    <div>
+      <h2 id="watches-h">68 watches, round and rectangular</h2>
+      <p class="section-lede">Every colour watch with Connect IQ 5.0 or newer and a screen of at least 260 pixels, AMOLED or MIP, except the Instinct Crossover AMOLED. Among them are the fēnix 7, 8 and 9, the epix (Gen 2) and epix Pro, the Forerunner 165, 255, 265, 570, 955, 965 and 970, the Venu 2, 3, 4, Sq 2 and X1, the vívoactive 5 and 6, the Enduro 3 and the Instinct 3 AMOLED.</p>
+      <p class="section-lede">The fēnix 7S and 7S Pro and the Forerunner 255S and 255S Music are too small. <a href="https://github.com/wkusnierczyk/garmin-bardot-time/blob/main/docs/devices.md">The full list</a></p>
+    </div>
+    <div class="pair">
+      <figure><img class="square" src="img/screen-rectangle.png" width="448" height="486" loading="lazy" alt="12:34 in one line on a rectangular screen, white and orange in Hourglass"><figcaption>Venu X1, one line</figcaption></figure>
+      <figure><img class="square" src="img/screen-rectangle-stacked.png" width="448" height="486" loading="lazy" alt="12 above 34 on a rectangular screen, white and sky blue in Bricks"><figcaption>Venu X1, stacked</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- Performance: a short note goes here once it is measured on a watch (#12), and its link in the navigation. -->
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="https://github.com/wkusnierczyk/garmin-bardot-time">Source code</a> under the <a href="https://github.com/wkusnierczyk/garmin-bardot-time/blob/main/LICENSE">MIT licence</a> · <a href="https://github.com/wkusnierczyk/garmin-bardot-time/issues">Report a problem</a></span>
+    <span>One of a <a href="https://github.com/wkusnierczyk/garmin-apps">collection of Garmin watch faces</a></span>
+  </div>
+</footer>
+
+<script src="digits.js"></script>
+<script>
+// The face, drawn as the watch draws it: the outlines of its fonts (digits.js), placed by the rules of
+// source/utils/Layout.mc on a 416 px screen. Nothing on the page moves but the time.
+(() => {
+  const SVG = "http://www.w3.org/2000/svg", SIZE = 416, SUBPIXELS = 4096;
+  const HEIGHT = 0, GAP = 1, HOURS_TO_MINUTES = 2, TO_LINE = 3, BETWEEN_ROWS = 4, WIDTHS = 5, LEADS = 15, SPANS = 25;
+  const make = (name, attributes, parent) => {
+    const e = document.createElementNS(SVG, name);
+    for (const [k, v] of Object.entries(attributes)) e.setAttribute(k, v);
+    return parent ? parent.appendChild(e) : e;
+  };
+
+  // Where each digit's top left goes: Layout.place.
+  function place(layout, m, digits) {
+    const w = digits.map(d => m[WIDTHS + d]), high = m[HEIGHT], half = v => Math.trunc(v / 2);
+    if (layout === "Stacked") {
+      const line = half(SIZE + Math.max(w[0], w[2]) - Math.max(w[1], w[3]));
+      const top = half(SIZE - 2 * high - m[BETWEEN_ROWS]), bottom = top + high + m[BETWEEN_ROWS];
+      const tens = line - m[TO_LINE], ones = line + m[TO_LINE];
+      return [[tens - w[0], top], [ones, top], [tens - w[2], bottom], [ones, bottom]];
+    }
+    const gaps = [m[GAP], m[HOURS_TO_MINUTES], m[GAP], 0].map(g => g * SUBPIXELS);
+    let side = half(digits.reduce((left, d, i) => left - m[SPANS + d] - gaps[i], SIZE * SUBPIXELS));
+    return digits.map((d, i) => {
+      const x = Math.trunc((side - m[LEADS + d] + SUBPIXELS / 2) / SUBPIXELS);
+      side += m[SPANS + d] + gaps[i];
+      return [x, half(SIZE - high)];
+    });
+  }
+
+  function digit(parent, design, d, x, y, colour) {
+    const g = make("g", { transform: `translate(${x} ${y})`, ...(colour && { fill: colour }) }, parent);
+    for (const [shape, left, top, dot] of design.digits[d]) {
+      make("path", { d: design.shapes[shape], transform: `translate(${left} ${top})`, ...(!colour && { class: dot ? "dot" : "bar" }) }, g);
+    }
+  }
+
+  // Half its light: in always-on every second pixel of a digit is dark.
+  const dimmed = colour => "#" + colour.match(/\w\w/g).map(c => {
+    const v = parseInt(c, 16) / 255, light = (v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92) / 2;
+    return Math.round(255 * (light > 0.0031308 ? 1.055 * light ** (1 / 2.4) - 0.055 : 12.92 * light)).toString(16).padStart(2, "0");
+  }).join("");
+
+  function draw(svg, digits, { design = "Hourglass", layout = "Line", theme = "Orange", asleep = false, numerals = false } = {}) {
+    const face = BARDOT.designs[design], m = face.metrics;
+    let [hours, minutes, ground] = BARDOT.themes[theme];
+    if (asleep) {
+      [hours, minutes] = [hours, minutes].map(c => dimmed(BARDOT.onBlack[c] || c));
+      ground = "#000000";
+    }
+    svg.replaceChildren();
+    make("rect", { width: SIZE, height: SIZE, fill: ground }, svg);
+    place(layout, m, digits).forEach(([x, y], i) => {
+      digit(svg, face, digits[i], x, y + BARDOT.drop, i < 2 ? hours : minutes);
+      if (!numerals) return;
+      // Under one line; stacked, beside the rows.
+      const stacked = layout === "Stacked", light = ground !== "#000000";
+      const at = stacked ? { x: i % 2 ? SIZE - 84 : 84, y: y + m[HEIGHT] / 2 + 10 } : { x: x + m[WIDTHS + digits[i]] / 2, y: y + m[HEIGHT] + 36 };
+      make("text", { ...at, "text-anchor": "middle", "font-size": 28, fill: light ? "#595959" : "#a6a6a6" }, svg).textContent = digits[i];
+    });
+  }
+
+  // The time as the watch gives it: 12 or 24 hours by the visitor's habit, the hours always with two digits.
+  const twelve = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
+  function digitsOf(hour, minute) {
+    const h = twelve ? hour % 12 || 12 : hour;
+    return [Math.trunc(h / 10), h % 10, Math.trunc(minute / 10), minute % 10];
+  }
+  const words = d => `${d[0]}${d[1]}:${d[2]}${d[3]}`;
+
+  document.querySelectorAll(".digits li").forEach((li, d) => {
+    const face = BARDOT.designs.Hourglass, w = face.metrics[WIDTHS + d];
+    const svg = make("svg", { viewBox: `${w / 2 - 48} -1 96 88`, "aria-hidden": "true" });
+    digit(svg, face, d, 0, 0);
+    li.prepend(svg);
+  });
+
+  const now = document.getElementById("now"), watch = document.getElementById("watch");
+  const form = document.getElementById("settings"), caption = document.getElementById("caption"), back = document.getElementById("back");
+  let other = null, shown = "";       // another time to practise on; what is drawn
+
+  for (const input of form.elements.theme) {      // each theme's two colours on its ground
+    const swatch = document.createElement("span"), [a, b, ground] = BARDOT.themes[input.value];
+    swatch.className = "sw";
+    swatch.style.background = ground;
+    for (const c of [a, b]) swatch.appendChild(document.createElement("i")).style.background = c;
+    input.after(swatch);
+  }
+
+  function update() {
+    const clock = new Date(), time = digitsOf(clock.getHours(), clock.getMinutes()), digits = other || time;
+    const settings = { design: form.design.value, layout: form.layout.value, theme: form.theme.value, asleep: form.asleep.checked, numerals: form.numerals.checked };
+    const key = JSON.stringify([time, digits, settings]);
+    if (key === shown) return;
+    shown = key;
+    draw(now, time, { numerals: true });
+    now.setAttribute("aria-label", `The time now, ${words(time)}, in bars and dots`);
+    draw(watch, digits, settings);
+    // A change of the minute leaves the caption as it is, so that it is not read out each time.
+    const text = other ? (settings.numerals ? `It is ${words(digits)}` : "What time is it? Show the numerals to check")
+      : settings.asleep ? "The time now, as it looks with your wrist down" : "The time now";
+    if (caption.textContent !== text) caption.textContent = text;
+    back.hidden = !other;
+  }
+
+  form.addEventListener("change", update);
+  form.addEventListener("submit", e => e.preventDefault());
+  document.getElementById("another").addEventListener("click", () => {
+    const before = other && words(other);
+    do other = digitsOf(Math.trunc(24 * Math.random()), Math.trunc(60 * Math.random())); while (words(other) === before);
+    form.numerals.checked = false;
+    update();
+  });
+  back.addEventListener("click", () => { other = null; update(); document.getElementById("another").focus(); });
+  document.addEventListener("visibilitychange", update);
+  setInterval(update, 1000);
+  update();
+})();
+</script>
+</body>
+</html>

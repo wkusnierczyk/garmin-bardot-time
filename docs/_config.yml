@@ -1,0 +1,6 @@
+# GitHub Pages builds docs/ with Jekyll. The site is the product page alone: index.html, digits.js and img/.
+# The Markdown pages beside it are read on GitHub, so they are left out, and with no theme Jekyll adds no
+# stylesheet of its own.
+theme: null
+exclude:
+  - "*.md"
