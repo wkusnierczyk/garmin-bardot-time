@@ -155,19 +155,35 @@ def prove(image, platform=None, keep=None):
     """Whether screen() and the simulator, in the container image given, draw the same pixels."""
     from garmin_graphics_generator import shots
 
+    class Render(shots.DeviceRender):
+        """The generator finds the watch in the simulator's window by its picture. The Venu X1's is clear
+        around the watch, where the window is black and the picture's hidden colour is white."""
+
+        def __init__(self, *arguments):
+            super().__init__(*arguments)
+            black = Image.new('RGBA', self.render.size, (0, 0, 0, 255))
+            self._render_rgb = Image.alpha_composite(black, self.render).convert('RGB')
+
+    shots.DeviceRender = Render
     wrong = 0
     for size, samples in SAMPLES.items():
         builds = [shots.Build(str(i), 'monkey.jungle;lite.jungle', capture_files(**s)) for i, s in enumerate(samples, 1)]
         with tempfile.TemporaryDirectory() as work:
             taken = shots.take_builds(ROOT, PRODUCTS[size], keep or os.path.join(work, 'shots'), os.path.join(work, 'run'),
                                       builds, prefix=f'{PRODUCTS[size]}-', count=1, image=image, platform=platform)
+            # What the case leaves clear of the screen: its edge covers the corners, in part see-through.
+            case = Render(PRODUCTS[size], os.path.join(work, 'run', shots.DEVICE_SUBDIRECTORY))
+            clear = case.render.getchannel('A').crop(case.screen_box).point(lambda a: 0 if a else 255)
+            mask = ImageChops.darker(clear, glass(size))
+            if mask.histogram()[255] < 0.7 * size[1] * size[2]:
+                sys.exit(f'{PRODUCTS[size]}: too little of the screen is clear of the case to compare')
             for sample, (shot,) in zip(samples, taken):
                 with Image.open(shot.screen_path) as captured:
                     captured = captured.convert('RGB')
-                drawn, mask = screen(size, **sample), glass(size)
+                drawn = screen(size, **sample)
                 difference = ImageChops.difference(captured, drawn)
                 differing = sum(1 for p, on in zip(difference.getdata(), mask.getdata()) if on and max(p) > SIXTEEN_BIT)
-                name = ', '.join(str(v) for v in sample.values()) or 'as installed'
+                name = ', '.join('always-on' if v is True else str(v) for v in sample.values()) or 'as installed'
                 print(f"  {'FAIL' if differing else 'OK  '}  {PRODUCTS[size]}: {name}: "
                       + (f'{differing} pixels differ' if differing else 'the same pixels'))
                 wrong += bool(differing)

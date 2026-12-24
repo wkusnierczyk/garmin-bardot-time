@@ -245,7 +245,7 @@ the pictures. `make check-graphics`, part of `make check`, fails until then.
   carries, of what it was made from. It also holds the store's pictures to the store's sizes and weight.
 - **The proof.** `make prove-graphics` runs the face in the simulator, in CI's container image, with its clock stopped
   and its settings set, and compares 11 screens with the drawn ones: every design, layout and theme, always-on, on
-  a round and on a rectangular screen. Every pixel must be the same, within the 16-bit colours of the simulator's screen
+  a round and on a rectangular screen. Every pixel that the watch's case leaves clear must be the same, within the 16-bit colours of the simulator's screen
   (5 levels of 255). Run it after a change of how the face draws. It needs Docker and access to that
   image, which is private.
 
