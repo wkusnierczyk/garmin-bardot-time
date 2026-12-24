@@ -97,7 +97,7 @@ biggest:
 | `venu2s` | 24.2 of 123.8 KB (20 %) | about 30 KB of 2,097 (1.4 %), and 40 KB (1.9 %) in always-on |
 
 The heap's peak is over both scenes on the two AMOLED products. It is the moment the fonts' metrics are read, a table of
-up to 13 fonts in Premium; at most 19.1 KB stay in use after it.
+up to 14 fonts in Premium; at most 19.1 KB stay in use after it.
 
 With the settings menu opened over the face, settings stepped there and About opened, the heap's peak is 21.8 KB
 (18 %) in Lite, its locked rows selected too, and 29.3 KB (24 %) in Premium. Premium's pool with the menu, measured

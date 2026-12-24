@@ -104,16 +104,15 @@ SCREENS = (
 )
 # The gap between two digits side by side, per design (issue #21): ('inside', n) is n times the space
 # inside a digit, ('units', n) is n design units, a digit being 92 high. It is wider than the space
-# inside, so that a digit holds together and two stand apart: 1.5 times it, and 2 times in Abacus and
-# Bricks, whose space inside is so small that 1.5 leaves only 4 to 9 px at 280 and 416.
+# inside, so that a digit holds together and two stand apart: 2 times it (issue #36).
 # Notation's dots touch their bars, so it has no space inside to multiply; at 8 units the 2 and the 3
 # of 23:59 stay apart on both screens, and below that they start to join.
 DESIGNS = {
     'abacus': ('inside', 2),
     'notation': ('units', 8),
     'bricks': ('inside', 2),
-    'cushion': ('inside', 1.5),
-    'hourglass': ('inside', 1.5),
+    'cushion': ('inside', 2),
+    'hourglass': ('inside', 2),
 }
 # The other gaps, in digit gaps, and the size, for every design (issue #21).
 GROUPS = 1.5     # in one line, between the hours and the minutes: wider, so that they read as two groups

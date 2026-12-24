@@ -1,0 +1,14 @@
+info face="HourglassLargestColumns" size=122 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=122 base=122 scaleW=751 scaleH=123 pages=1 packed=0
+page id=0 file="HourglassLargestColumns.png"
+chars count=10
+char id=48 x=0 y=0 width=33 height=122 xoffset=0 yoffset=0 xadvance=33 page=0 chnl=15
+char id=49 x=34 y=0 width=36 height=122 xoffset=0 yoffset=0 xadvance=36 page=0 chnl=15
+char id=50 x=71 y=0 width=108 height=122 xoffset=0 yoffset=0 xadvance=108 page=0 chnl=15
+char id=51 x=180 y=0 width=76 height=122 xoffset=0 yoffset=0 xadvance=76 page=0 chnl=15
+char id=52 x=257 y=0 width=111 height=122 xoffset=0 yoffset=0 xadvance=111 page=0 chnl=15
+char id=53 x=369 y=0 width=117 height=122 xoffset=0 yoffset=0 xadvance=117 page=0 chnl=15
+char id=54 x=487 y=0 width=77 height=122 xoffset=0 yoffset=0 xadvance=77 page=0 chnl=15
+char id=55 x=565 y=0 width=72 height=122 xoffset=0 yoffset=0 xadvance=72 page=0 chnl=15
+char id=56 x=638 y=0 width=37 height=122 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=57 x=676 y=0 width=74 height=122 xoffset=0 yoffset=0 xadvance=74 page=0 chnl=15

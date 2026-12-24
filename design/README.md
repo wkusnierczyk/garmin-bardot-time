@@ -82,7 +82,7 @@ Two widths are supported:
 
 **On the watch** every design is spaced by the digits themselves, whatever width it was saved with (#21). In slots of equal width the empty sides of the narrow digits make the gaps look uneven, as around the 3 in 23:59. So every gap is measured ink to ink:
 
-- The gap between two digits is set per design, clearly wider than the space inside a digit: 1.5 or 2 times it, and a size of its own for Notation, whose dots touch the stem.
+- The gap between two digits is set per design, clearly wider than the space inside a digit: 2 times it (#36), and a size of its own for Notation, whose dots touch the stem.
 - In one line, hours and minutes are 1.5 of those gaps apart, so that they read as two groups.
 - Stacked, the digits are the ones of one line. The tens end and the ones start at one vertical line, 1.5 gaps between them, and the rows are 2 gaps apart.
 - The time is centred each minute, so it moves when a digit changes to one of another width.

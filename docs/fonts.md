@@ -99,10 +99,7 @@ it. It is wider than the space inside a digit, so that a digit holds together an
 
 | Design | Digit gap | Why |
 |:--|:--|:--|
-| Hourglass | 1.5 × the space inside a digit | its waisted bars leave enough inside: 8 px of gap at 280 |
-| Cushion | 1.5 × | the same: 9 px at 280 |
-| Abacus | 2 × | its space inside is small: 1.5 × leaves only 6 px at 280 |
-| Bricks | 2 × | the smallest space inside: 1.5 × leaves only 4 px at 280 |
+| Abacus, Bricks, Cushion, Hourglass | 2 × the space inside a digit | on the wrist, 1.5 × left the two digits of 18 a little too close (issue #36); in Abacus and Bricks, whose space inside is small, it left only 6 and 4 px at 280 |
 | Notation | 8 units, a digit being 92 high | its dots touch their bars, so there is no space inside to multiply; below 8, the 2 and the 3 of 23:59 start to join |
 
 **The space inside a digit** is the average white between a dot and its bar, level with the dot's centre,
@@ -160,15 +157,15 @@ and the right dots, and the middle ones line up in both rows; the dots of 0 and 
 The digits are as large as one line allows: **the widest of the 1,440 times takes 88 % of the screen's
 width**, its gaps included. A digit is also at most half the height of the screen, which none comes near. The
 size is the first that fits, coming down in steps of half a per cent, and the gaps and the digits' boxes are
-whole pixels, so the widest time comes to between 86 and 88 % (`tools/make-fonts.py --report` prints it for each font).
+whole pixels, so the widest time comes to between 85 and 88 % (`tools/make-fonts.py --report` prints it for each font).
 
 Were some time to leave the screen at that size, in either layout, the tool would draw the font a hundredth
 smaller, again, until every time fits (`fits`, which repeats `LayoutTest`'s check). None does, on any of the nine
 screens.
 
-The stacked time uses the same digits, so it takes 43 or 44 % of a round reference screen's width. **A
+The stacked time uses the same digits, so it takes 42 to 44 % of a round reference screen's width. **A
 rectangular screen follows the same rules**: its width bounds the one line. Stacked, the time is a compact
-block in the middle: 42 to 45 % of the width and, depending on the design, 39 to 54 % of the height
+block in the middle: 42 to 44 % of the width and, depending on the design, 40 to 54 % of the height
 on the Venu Sq 2 (320 × 360); 43 to 45 % and 41 to 56 % on the Venu X1 (448 × 486). Notation, whose digits
 are the narrowest for their height, is the tallest.
 
@@ -188,7 +185,7 @@ Abacus and Notation, the narrow designs, and the width the other three.
 **One font serves both alignments, unless that costs the columns more than 2 % of a digit's height.**
 The centre line needs a little more room than the columns, since the whole time moves to stay centred, so
 its digits are smaller, by up to 4 pixels on a round screen and up to 9 on a rectangular one. Where sharing one
-font would cost the columns more than 2 %, they have a font of their own, `<Design>LargestColumns`: 13 of the 45
+font would cost the columns more than 2 %, they have a font of their own, `<Design>LargestColumns`: 16 of the 45
 pairs of design and screen. Which ones differs from screen to screen, so `Largest` (`premium/source/Largest.mc`)
 asks the build whether it has one; no font is there twice.
 
@@ -202,10 +199,10 @@ asks the build whether it has one; no font is there twice.
 | `NotationLargestColumns` |  |  |  | 147 |  |  |  |  |  |
 | `BricksLargest` | 85 | 92 | 118 | 129 | 136 | 151 | 155 | 136 | 191 |
 | `BricksLargestColumns` | 87 |  |  |  | 139 |  |  | 139 |  |
-| `CushionLargest` | 78 | 83 | 108 | 117 | 126 | 136 | 140 | 122 | 170 |
-| `CushionLargestColumns` | 80 | 85 |  |  |  | 139 | 143 | 128 | 179 |
-| `HourglassLargest` | 83 | 88 | 115 | 124 | 132 | 144 | 148 | 130 | 185 |
-| `HourglassLargestColumns` |  | 90 |  |  |  |  |  | 136 |  |
+| `CushionLargest` | 75 | 80 | 102 | 111 | 120 | 131 | 133 | 118 | 164 |
+| `CushionLargestColumns` |  | 82 | 105 | 115 |  |  | 138 | 123 | 170 |
+| `HourglassLargest` | 79 | 86 | 110 | 119 | 127 | 139 | 143 | 126 | 178 |
+| `HourglassLargestColumns` | 81 |  | 113 | 122 |  | 142 |  | 133 |  |
 
 **The digit gap:**
 
@@ -217,12 +214,12 @@ asks the build whether it has one; no font is there twice.
 | `NotationLargestColumns` |  |  |  | 13 |  |  |  |  |  |
 | `BricksLargest` | 8 | 9 | 11 | 12 | 14 | 14 | 15 | 13 | 19 |
 | `BricksLargestColumns` | 8 |  |  |  | 13 |  |  | 13 |  |
-| `CushionLargest` | 15 | 16 | 20 | 22 | 23 | 25 | 26 | 23 | 32 |
-| `CushionLargestColumns` | 14 | 16 |  |  |  | 26 | 26 | 24 | 33 |
-| `HourglassLargest` | 11 | 12 | 16 | 17 | 18 | 20 | 21 | 18 | 26 |
-| `HourglassLargestColumns` |  | 13 |  |  |  |  |  | 19 |  |
+| `CushionLargest` | 17 | 20 | 25 | 28 | 30 | 32 | 33 | 29 | 41 |
+| `CushionLargestColumns` |  | 20 | 25 | 29 |  |  | 34 | 31 | 43 |
+| `HourglassLargest` | 15 | 16 | 20 | 23 | 24 | 26 | 27 | 24 | 33 |
+| `HourglassLargestColumns` | 15 |  | 21 | 23 |  | 26 |  | 25 |  |
 
-Premium's build carries its screen's fonts beside Lite's five: 12 to 25 KB of PNGs more on a round screen, 26 KB
+Premium's build carries its screen's fonts beside Lite's five: 13 to 32 KB of PNGs more on a round screen, 26 KB
 at 320 × 360 and 30 KB at 448 × 486. One font at a time is loaded, as in Lite.
 
 ## Whole pixels
@@ -239,7 +236,7 @@ dot on whole pixels, as a font's hinting would.
 - A leaning stem (Hourglass, 3°) cannot have whole-pixel edges; its box is still snapped.
 
 So the white between the dots of an 8, the narrowest feature, is whole pixels too: the second table below.
-It is 1 px only in Cushion at 260, and 2 px or more everywhere else.
+It is 2 px or more everywhere.
 
 ## The fonts as drawn
 
@@ -253,8 +250,8 @@ nine screens are the products' ([Devices](devices.md)).
 | `Abacus` | 59 | 63 | 81 | 87 | 94 | 103 | 106 | 72 | 102 |
 | `Notation` | 74 | 80 | 101 | 110 | 116 | 128 | 130 | 89 | 126 |
 | `Bricks` | 55 | 60 | 75 | 81 | 87 | 96 | 99 | 67 | 94 |
-| `Cushion` | 49 | 52 | 68 | 73 | 78 | 85 | 87 | 60 | 84 |
-| `Hourglass` | 54 | 59 | 75 | 82 | 86 | 95 | 98 | 67 | 94 |
+| `Cushion` | 47 | 50 | 65 | 70 | 75 | 81 | 84 | 57 | 80 |
+| `Hourglass` | 53 | 56 | 72 | 79 | 84 | 92 | 94 | 63 | 91 |
 
 **The white between the 8's dot rows**, the narrowest feature:
 
@@ -263,8 +260,8 @@ nine screens are the products' ([Devices](devices.md)).
 | `Abacus` | 5 | 6 | 7 | 7 | 8 | 9 | 9 | 6 | 9 |
 | `Notation` | 4 | 5 | 6 | 6 | 7 | 7 | 8 | 5 | 7 |
 | `Bricks` | 2 | 2 | 3 | 3 | 3 | 4 | 4 | 2 | 4 |
-| `Cushion` | 1 | 2 | 3 | 2 | 2 | 2 | 3 | 2 | 3 |
-| `Hourglass` | 4 | 5 | 7 | 8 | 8 | 8 | 8 | 6 | 8 |
+| `Cushion` | 2 | 2 | 3 | 2 | 2 | 3 | 3 | 2 | 3 |
+| `Hourglass` | 5 | 5 | 7 | 8 | 7 | 8 | 8 | 6 | 8 |
 
 **The digit gap:**
 
@@ -273,8 +270,8 @@ nine screens are the products' ([Devices](devices.md)).
 | `Abacus` | 7 | 8 | 10 | 11 | 12 | 13 | 13 | 9 | 12 |
 | `Notation` | 6 | 7 | 9 | 10 | 10 | 11 | 11 | 8 | 11 |
 | `Bricks` | 5 | 5 | 8 | 8 | 8 | 9 | 9 | 6 | 10 |
-| `Cushion` | 8 | 9 | 12 | 14 | 14 | 15 | 16 | 11 | 16 |
-| `Hourglass` | 7 | 8 | 11 | 12 | 12 | 13 | 13 | 10 | 12 |
+| `Cushion` | 11 | 12 | 16 | 18 | 17 | 20 | 21 | 15 | 20 |
+| `Hourglass` | 10 | 10 | 14 | 15 | 15 | 17 | 17 | 12 | 16 |
 
 **One line, between the hours and the minutes:**
 
@@ -283,8 +280,8 @@ nine screens are the products' ([Devices](devices.md)).
 | `Abacus` | 11 | 12 | 15 | 17 | 18 | 20 | 20 | 14 | 18 |
 | `Notation` | 9 | 11 | 14 | 15 | 15 | 17 | 17 | 12 | 17 |
 | `Bricks` | 8 | 8 | 12 | 12 | 12 | 14 | 14 | 9 | 15 |
-| `Cushion` | 12 | 14 | 18 | 21 | 21 | 23 | 24 | 17 | 24 |
-| `Hourglass` | 11 | 12 | 17 | 18 | 18 | 20 | 20 | 15 | 18 |
+| `Cushion` | 17 | 18 | 24 | 27 | 26 | 30 | 32 | 23 | 30 |
+| `Hourglass` | 15 | 15 | 21 | 23 | 23 | 26 | 26 | 18 | 24 |
 
 **Stacked, between the tens and the ones:**
 
@@ -293,8 +290,8 @@ nine screens are the products' ([Devices](devices.md)).
 | `Abacus` | 10 | 12 | 16 | 16 | 18 | 20 | 20 | 14 | 18 |
 | `Notation` | 10 | 10 | 14 | 16 | 16 | 16 | 16 | 12 | 16 |
 | `Bricks` | 8 | 8 | 12 | 12 | 12 | 14 | 14 | 10 | 16 |
-| `Cushion` | 12 | 14 | 18 | 22 | 22 | 22 | 24 | 16 | 24 |
-| `Hourglass` | 10 | 12 | 16 | 18 | 18 | 20 | 20 | 16 | 18 |
+| `Cushion` | 16 | 18 | 24 | 28 | 26 | 30 | 32 | 22 | 30 |
+| `Hourglass` | 16 | 16 | 22 | 22 | 22 | 26 | 26 | 18 | 24 |
 
 **Stacked, between the rows:**
 
@@ -303,8 +300,8 @@ nine screens are the products' ([Devices](devices.md)).
 | `Abacus` | 14 | 16 | 20 | 22 | 24 | 26 | 26 | 18 | 24 |
 | `Notation` | 12 | 14 | 18 | 20 | 20 | 22 | 22 | 16 | 22 |
 | `Bricks` | 10 | 10 | 16 | 16 | 16 | 18 | 18 | 12 | 20 |
-| `Cushion` | 16 | 18 | 24 | 28 | 28 | 30 | 32 | 22 | 32 |
-| `Hourglass` | 14 | 16 | 22 | 24 | 24 | 26 | 26 | 20 | 24 |
+| `Cushion` | 22 | 24 | 32 | 36 | 34 | 40 | 42 | 30 | 40 |
+| `Hourglass` | 20 | 20 | 28 | 30 | 30 | 34 | 34 | 24 | 32 |
 
 A build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 11 KB at 416, 13 KB at 466 and
 448 × 486.
