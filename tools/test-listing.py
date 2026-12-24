@@ -28,7 +28,7 @@ def load(name, file):
 
 
 store, graphics = load('check_description', 'check-description.py'), load('make_graphics', 'make-graphics.py')
-STRINGS = store.read('resources/strings/strings.xml')
+NAMES = store.offered(store.read('resources/strings/strings.xml'), store.read('resources/settings/settings.xml'))
 
 
 class Description(unittest.TestCase):
@@ -38,10 +38,10 @@ class Description(unittest.TestCase):
         self.manifest = store.read('manifest.xml')
 
     def refused(self, text, reason, manifest=None):
-        self.assertIn(reason, ' '.join(store.problems(text, STRINGS, manifest or self.manifest)))
+        self.assertIn(reason, ' '.join(store.problems(text, NAMES, manifest or self.manifest)))
 
     def test_as_it_is(self):
-        self.assertEqual(store.problems(self.text, STRINGS, self.manifest), [])
+        self.assertEqual(store.problems(self.text, NAMES, self.manifest), [])
 
     def test_empty(self):
         self.refused(' \n', 'empty')
@@ -54,9 +54,9 @@ class Description(unittest.TestCase):
 
     def test_each_name_left_out(self):
         """Ice among them, which "licence" ends with but for a letter."""
-        names = re.findall(r'<string id="(?:Design|Theme|Layout)\w+">([^<]+)<', STRINGS)
-        self.assertEqual(len(names), 12)
-        for name in names:
+        self.assertEqual(len(NAMES), 15)     # three settings; five designs, two layouts and five themes
+        self.assertNotIn('Bristle', NAMES)
+        for name in NAMES:
             if name != store.UNNAMED:
                 with self.subTest(name):
                     self.refused(re.sub(rf'\b{name}\b', '', self.text, flags=re.I), f'does not name {name}')
