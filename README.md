@@ -14,11 +14,11 @@ Each digit is a bar, with a dot wherever the strokes of the familiar digit stick
 
 The face shows the hours and the minutes, and nothing else: the hours always with two digits, 12- or 24-hour as the watch is set.
 
-**It is not in the Connect IQ store yet.** The first release will be [0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3). Until then, it can be [built](#build) and copied to a watch over USB.
+**It is not in the Connect IQ store yet.** The first release will be 0.1.0, of both [editions](#editions), the free [Lite](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3) and the paid [Premium](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/4). Until then, it can be [built](#build) and copied to a watch over USB.
 
 ## What you can choose
 
-You change the settings on the watch, from the face's *Customize* menu, or in the Connect IQ app on the phone. A face copied over USB has its settings on the watch alone.
+These are the settings of both editions. You change them on the watch, from the face's *Customize* menu, or in the Connect IQ app on the phone. A face copied over USB has its settings on the watch alone.
 
 | Setting | Values | Default |
 |:--|:--|:--|
@@ -38,10 +38,12 @@ You change the settings on the watch, from the face's *Customize* menu, or in th
 
 ## Editions
 
-- **BarDot Time**, Lite, is free, and has everything above. It is the one that 0.1.0 releases.
-- **BarDot Time Premium** will be a paid app of its own, and follows later. It has all of Lite, eleven more [designs](docs/settings.md#design), and three [settings](docs/settings.md#stacked-colours) for the stacked time: colours by row or by column, digits on a centre line or in columns, and digits as large as the screen allows. A choice of lean and free colours are planned for it.
+- **BarDot Time**, Lite, is free, and has everything above.
+- **BarDot Time Premium** is a paid app of its own, installed beside Lite. It has all of Lite, eleven more [designs](docs/settings.md#design), 16 in all, and three [settings](docs/settings.md#stacked-colours) for the stacked time: colours by row or by column, digits on a centre line or in columns, and digits as large as the screen allows.
 
-Lite's menu on the watch lists Premium's three settings too, marked *Premium*; they cannot be changed there.
+![12:34 in the eleven designs that only Premium has: Bristle, Brush, Hook, Nib, Pebble, Pennant, Quill, Spanner, Sway, Tempo and Twig](docs/img/designs-premium.png)
+
+What Lite's menu on the watch marks *Premium* belongs to that edition, and cannot be chosen there.
 
 ## Watches
 

@@ -28,43 +28,87 @@ def load(name, file):
 
 
 store, graphics = load('check_description', 'check-description.py'), load('make_graphics', 'make-graphics.py')
-STRINGS = store.read('resources/strings/strings.xml')
+DESIGNS = store.read(store.DESIGNS)
 
 
 class Description(unittest.TestCase):
+    """Each mistake in either edition's."""
 
     def setUp(self):
-        self.text = store.read(store.DESCRIPTION)
-        self.manifest = store.read('manifest.xml')
+        self.files = {edition: (store.read(path), '\n'.join(map(store.read, strings)), store.read(manifest))
+                      for edition, (path, manifest, strings) in store.EDITIONS.items()}
 
-    def refused(self, text, reason, manifest=None):
-        self.assertIn(reason, ' '.join(store.problems(text, STRINGS, manifest or self.manifest)))
+    def problems(self, edition, text=None, strings=None, designs=DESIGNS, manifest=None):
+        held = self.files[edition]
+        return store.problems(edition, held[0] if text is None else text, strings or held[1], designs, manifest or held[2])
 
-    def test_as_it_is(self):
-        self.assertEqual(store.problems(self.text, STRINGS, self.manifest), [])
+    def refused(self, reason, change):
+        for edition in self.files:
+            with self.subTest(edition):
+                self.assertIn(reason, ' '.join(self.problems(edition, change(self.files[edition][0]))))
+
+    def test_as_they_are(self):
+        self.assertEqual({edition: self.problems(edition) for edition in self.files}, {'lite': [], 'premium': []})
 
     def test_empty(self):
-        self.refused(' \n', 'empty')
+        self.refused('empty', lambda text: ' \n')
 
     def test_too_long(self):
-        self.refused(self.text + 'a' * store.LIMIT, 'over 4000')
+        self.refused('over 4000', lambda text: text + 'a' * store.LIMIT)
 
     def test_a_symbol_the_store_refuses(self):
-        self.refused(self.text + '♥', '♥')
+        self.refused('♥', lambda text: text + '♥')
 
     def test_each_name_left_out(self):
-        """Ice among them, which "licence" ends with but for a letter."""
-        names = re.findall(r'<string id="(?:Design|Theme|Layout)\w+">([^<]+)<', STRINGS)
-        self.assertEqual(len(names), 12)
-        for name in names:
-            if name != store.UNNAMED:
-                with self.subTest(name):
-                    self.refused(re.sub(rf'\b{name}\b', '', self.text, flags=re.I), f'does not name {name}')
+        """Ice among them, which "licence" ends with but for a letter; and Brush, which has "a brush running dry" beside it."""
+        for edition, designs, others in (('lite', 5, 10), ('premium', 16, 19)):
+            text, strings, _ = self.files[edition]
+            named, settings = store.names(edition, strings, DESIGNS)
+            self.assertEqual((len(named), len(settings)), (designs, others), (named, settings))
+            for names, flags in ((named, 0), (settings, re.I)):
+                for name in names:
+                    if name not in store.UNNAMED[edition]:
+                        with self.subTest(edition, name=name):
+                            without = re.sub(rf'\b{name}\b', '', text, flags=flags)
+                            self.assertIn(f'does not name {name}', ' '.join(self.problems(edition, without)))
+
+    def test_lite_need_not_name_premium_s_designs(self):
+        """Even once Lite's strings have their names, as a list of them on the watch would need."""
+        self.assertEqual(self.problems('lite', strings=self.files['premium'][1]), [])
+
+    def test_another_number_of_designs(self):
+        self.refused('must say "eleven more designs"', lambda text: text.replace('eleven', 'ten'))
+        text = self.files['premium'][0].replace('16 designs', '15 designs')
+        self.assertIn('must say "16 designs"', ' '.join(self.problems('premium', text)))
+        fewer = DESIGNS.replace(', "Twig"', '')
+        self.assertNotEqual(fewer, DESIGNS)
+        for edition in self.files:
+            self.assertIn('must say "ten more designs"', ' '.join(self.problems(edition, designs=fewer)))
+
+    def test_designs_that_cannot_be_read(self):
+        self.assertIn('no designs of both editions', ' '.join(self.problems('premium', designs='')))
 
     def test_a_permission_that_the_text_denies(self):
-        asked = self.manifest.replace('<iq:permissions/>', '<iq:uses-permission id="Sensor"/>')
-        self.assertNotEqual(asked, self.manifest)
-        self.refused(self.text, 'manifest.xml asks for some', asked)
+        for edition, (_, manifest, _) in store.EDITIONS.items():
+            asked = self.files[edition][2].replace('<iq:permissions/>', '<iq:uses-permission id="Sensor"/>')
+            self.assertNotEqual(asked, self.files[edition][2])
+            self.assertIn(f'{manifest} asks for some', ' '.join(self.problems(edition, manifest=asked)))
+
+    def test_the_check_looks_at_both(self):
+        """With either one missing or empty, it fails, and says which."""
+        real = store.read
+        for edition, (path, _, _) in store.EDITIONS.items():
+            def read(name, path=path):
+                if name == path:
+                    raise FileNotFoundError(name)
+                return real(name)
+            for spoilt, said in ((read, f'{path} is missing'),
+                                 (lambda name, path=path: '' if name == path else real(name), f'{path}: it is empty')):
+                out = io.StringIO()
+                with self.subTest(edition, said=said), mock.patch.object(store, 'read', spoilt), \
+                        contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+                    store.main()
+                self.assertIn(said, out.getvalue())
 
 
 class Pictures(unittest.TestCase):
@@ -75,7 +119,7 @@ class Pictures(unittest.TestCase):
     def setUp(self):
         self.root = os.path.join(ROOT, 'gen', 'test-listing', self._testMethodName)
         few = {path: graphics.pictures()[path] for path in (self.CAPTURE, self.SHOT)}
-        for home in (graphics.STORE, 'tools'):
+        for home in (graphics.STORE, graphics.PREMIUM_STORE, 'tools'):
             os.makedirs(os.path.join(self.root, home), exist_ok=True)
         self.copy(self.CAPTURE)
         self.copy(graphics.PICTURES)
@@ -172,11 +216,66 @@ class Pictures(unittest.TestCase):
         self.copy(self.SHOT, f'{graphics.STORE}/Old.png')
         self.refused('Old.png: nothing draws it')
 
+    def test_one_of_premium_s_that_nothing_draws(self):
+        self.copy(self.SHOT)
+        self.copy(self.SHOT, f'{graphics.PREMIUM_STORE}/Old.png')
+        self.refused(f'{graphics.PREMIUM_STORE}/Old.png: nothing draws it')
+
     def test_too_heavy(self):
-        path = f'{graphics.STORE}/BarDotTimeCover.png'
-        with open(os.path.join(self.root, path), 'wb') as f:
-            f.write(bytes(graphics.COVER_BYTES + 1))
-        self.assertIn('over 300000', graphics.limits(path))
+        for path in (f'{graphics.STORE}/BarDotTimeCover.png', f'{graphics.PREMIUM_STORE}/BarDotTimePremiumCover.png'):
+            with open(os.path.join(self.root, path), 'wb') as f:
+                f.write(bytes(graphics.COVER_BYTES + 1))
+            self.assertIn('over 300000', graphics.limits(path))
+
+
+class Premium(unittest.TestCase):
+    """Premium's pictures, and what they must not be."""
+
+    SHOTS = [f'{graphics.PREMIUM_STORE}/BarDotTimePremium{i}.png' for i in range(1, 6)]
+
+    def test_both_editions_have_the_same_pictures_in_the_store(self):
+        files = graphics.pictures()
+        lite, premium = ({path[len(listing.name):]: files[path][1] for path in files if re.fullmatch(
+            re.escape(listing.name) + r'(Cover|Hero|Hero-small|\d)\.png', path)} for listing in graphics.LISTINGS)
+        self.assertEqual(lite, premium)
+        self.assertEqual(premium, {'Cover.png': (500, 500), 'Hero.png': (1440, 720), 'Hero-small.png': (900, 450),
+                                   **{f'{i}.png': (200, 275) for i in range(1, 6)}})
+
+    def test_the_screenshots_show_what_premium_adds(self):
+        gallery = graphics.PREMIUM_GALLERY
+        self.assertEqual(len({s['design'] for s in gallery} & set(graphics.watch.MORE_DESIGNS)), 5)
+        for setting in graphics.watch.STACKED:
+            self.assertTrue(any(s.get(setting) and s.get('layout') == 'Stacked' for s in gallery), setting)
+
+    def test_the_hero_has_each_of_premium_s_designs_once(self):
+        shown = [design for design, _ in graphics.MIXED] + [graphics.PREMIUM_GALLERY[0]['design']]
+        self.assertEqual(sorted(shown), sorted(graphics.watch.MORE_DESIGNS))
+
+    def test_the_cover_has_the_star(self):
+        lite, premium = (listing.cover(graphics.COVER) for listing in graphics.LISTINGS)
+        gold = [i for i, pixel in enumerate(premium.getdata()) if pixel == (0xFF, 0xAA, 0x00)]
+        self.assertGreater(len(gold), 5000)
+        self.assertNotIn((0xFF, 0xAA, 0x00), set(lite.getdata()))
+
+    def spoilt(self, path, old, new):
+        """Whether the pictures of the store are refused, per picture, with a change in one of the face's files."""
+        real = graphics.watch.source
+        text = real(path)
+        self.assertEqual(text.count(old), 1, old)
+        made = lambda: {p: graphics.digest(graphics.pictures()[p][0](graphics.Bodies())) for p in self.SHOTS}
+        before = made()
+        self.assertEqual(before, {p: graphics.recorded()[p]['made of'] for p in self.SHOTS})
+        with mock.patch.object(graphics.watch, 'source', lambda name: text.replace(old, new) if name == path else real(name)):
+            after = made()
+        return [before[p] != after[p] for p in self.SHOTS]
+
+    def test_a_glyph_of_premium_s_moved(self):
+        """Only the picture in that font is refused: its largest digits are another."""
+        fonts = f'premium/{graphics.fonts.directory(graphics.watch.ROUND)}/fonts'
+        for name, which in (('Quill', 1), ('TwigLargest', 0)):
+            line = re.search(r'char id=49 .*', graphics.watch.source(f'{fonts}/{name}.fnt')).group(0)
+            moved = self.spoilt(f'{fonts}/{name}.fnt', line, re.sub(r'yoffset=0', 'yoffset=3', line))
+            self.assertEqual(moved, [i == which for i in range(5)], name)
 
 
 class Proof(unittest.TestCase):
@@ -209,6 +308,45 @@ class Proof(unittest.TestCase):
     def test_another_rounding(self):
         self.change('source/utils/Layout.mc', 'var half = SUBPIXELS / 2;', 'var half = 0;')
         self.assertEqual(self.watch.unproved(), ['source/utils/Layout.mc'])
+
+    def test_premium_s_code(self):
+        """Its places, its fonts and its colours by column, each on its own."""
+        for path, old, new, said in (
+                ('premium/source/Columns.mc', 'var ones = tens + metrics[APART];', 'var ones = tens + metrics[APART] + 1;',
+                 'premium/source/Columns.mc'),
+                ('premium/source/Largest.mc', 'columns && ofColumns(design) != null ? 2 : 1', 'columns ? 1 : 1',
+                 'premium/source/Largest.mc'),
+                ('premium/source/LargestMesh.mc', 'const PERIOD = 3;', 'const PERIOD = 2;', 'premium/source/LargestMesh.mc'),
+                ('premium/source/MoreDesigns.mc', 'ids[design - BRISTLE]', 'ids[design - BRUSH]',
+                 'id in premium/source/MoreDesigns.mc'),
+                ('premium/source/StackedOptions.mc', '[a, b, a, b]', '[b, a, b, a]',
+                 'settings in premium/source/StackedOptions.mc')):
+            with self.subTest(path):
+                self.change(path, old, new)
+                self.assertEqual(self.watch.unproved(), [said])
+                del self.files[path]
+
+    def test_what_only_the_menu_reads(self):
+        """The names of the settings' values, beside the two functions that draw by them."""
+        self.change('premium/source/StackedOptions.mc', 'Rez.Strings.StackedSizeLargest', 'Rez.Strings.Largest')
+        self.assertEqual(self.watch.unproved(), [])
+
+    def test_the_samples_are_run_in_the_edition_that_has_them(self):
+        editions = [self.watch.edition_of(**sample) for samples in self.watch.SAMPLES.values() for sample in samples]
+        self.assertEqual((editions.count('Lite'), editions.count('Premium')), (11, 14))
+        shown = {sample.get('design', self.watch.INSTALLED['design']) for samples in self.watch.SAMPLES.values() for sample in samples}
+        self.assertEqual(shown, set(self.watch.ALL_DESIGNS))
+        files = self.watch.capture_files(design='Twig', layout='Stacked', largest=True)
+        self.assertIn('id="design" type="number">15<', files['resources/properties/properties.xml'])
+        stacked = files['premium/resources-base/properties/properties.xml']
+        self.assertEqual(re.findall(r'id="(\w+)" type="number">(\d)<', stacked),
+                         [('stackedColours', '0'), ('stackedAlignment', '0'), ('stackedSize', '1')])
+        self.assertIn('premium/resources-stamp/strings/stamp.xml', files)
+
+    def test_the_samples_are_the_same_on_a_12_hour_watch(self):
+        """The simulator's shows 17:59 as 05:59, and every such sample would differ."""
+        times = [sample.get('time', '12:34') for samples in self.watch.SAMPLES.values() for sample in samples]
+        self.assertEqual([time for time in times if not 1 <= int(time[:2]) <= 12], [])
 
     def test_another_filter(self):
         self.change('resources-always-on/drawables/drawables.xml', 'dithering="none"', 'dithering="floyd_steinberg"')
@@ -337,6 +475,28 @@ class Page(unittest.TestCase):
 
     def test_another_number_of_designs(self):
         self.wrong('Five designs, two layouts', 'Four designs, two layouts', 'must say "Five designs', 2)
+        self.wrong('and eleven more designs in Premium', 'and ten more designs in Premium', 'must say "Five designs', 2)
+        self.wrong('Eleven more designs, in', 'Twelve more designs, in', 'must say "<h2 id="more-h">Eleven more designs"')
+        self.wrong('</a>, 16 in all', '</a>, 15 in all', 'more designs</a>, 16 in all"')
+
+    def test_premium_s_designs(self):
+        self.wrong('<b>Twig</b>', '<b>Twigs</b>', "the designs shown as Premium's")
+        self.wrong('src="img/screen-design-nib.png"', 'src="img/screen-design-hook.png"', "the designs shown as Premium's")
+        figure = re.search(r'      <li><figure><img class="round" src="img/screen-design-sway.*\n', self.text).group(0)
+        self.wrong(figure, '', "the designs shown as Premium's")
+
+    def test_an_edition_with_no_label_or_two(self):
+        """Until it is in the store "Coming soon", and then the link to it: neither none nor both."""
+        label, link = '<span class="soon">Coming soon to Connect IQ</span>\n      </article>', '<a href="https://apps.garmin.com/apps/1">'
+        self.assertEqual(self.text.count(label), 2)
+        for i, name in enumerate(('lite', 'premium')):
+            parts = self.text.split(label)
+            for instead, wrong in (('</article>', True), (link + label, True), (link + '</article>', False)):
+                changed = ''.join(part + (instead if j == i else label) * (j < 2) for j, part in enumerate(parts))
+                with self.subTest(name, instead=instead):
+                    said = [line for line in graphics.facts(changed) if 'Coming soon' in line]
+                    self.assertEqual(len(said), int(wrong), said)
+                    self.assertTrue(all(name in line for line in said))
 
     def test_a_wrong_caption(self):
         self.wrong('</b>Stacked, Ice<', '</b>Stacked, Dusk<', 'the caption of watch-2.webp must say Ice')
@@ -346,6 +506,11 @@ class Page(unittest.TestCase):
         self.assertEqual(graphics.unshown(files), [])
         del files['docs/img/screen-theme-ice.png']
         self.assertEqual(graphics.unshown(files), ['docs/settings.md shows img/screen-theme-ice.png, which nothing draws'])
+
+    def test_the_readme_s_picture_that_nothing_draws(self):
+        files = graphics.pictures()
+        del files['docs/img/designs-premium.png']
+        self.assertEqual(graphics.unshown(files), ['README.md shows docs/img/designs-premium.png, which nothing draws'])
 
     def test_each_digit_has_its_drawing_and_its_explanation(self):
         rows = re.findall(r'<li><svg data-digit="(\d)"[^>]*>(.*?)</svg><b>(\d)</b><span>([^<]+)</span></li>', self.text)
