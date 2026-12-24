@@ -55,6 +55,10 @@ come from the [theme](#theme).
 | Cushion | bars narrow in the middle, and square dots with rounded corners |
 | Hourglass | bars narrower in the middle and round dots, leaning slightly to the right |
 
+| Abacus | Notation | Bricks | Cushion | Hourglass |
+|:-:|:-:|:-:|:-:|:-:|
+| ![12:34 in Abacus](img/screen-design-abacus.png) | ![12:34 in Notation](img/screen-design-notation.png) | ![12:34 in Bricks](img/screen-design-bricks.png) | ![12:34 in Cushion](img/screen-design-cushion.png) | ![12:34 in Hourglass](img/screen-design-hourglass.png) |
+
 ## Layout
 
 - **One line:** the hours and the minutes side by side, across the middle of the screen, with a wider gap
@@ -62,6 +66,10 @@ come from the [theme](#theme).
 - **Stacked:** the hours above the minutes, with the same digits. In both rows the left digits end, and the
   right digits start, at one vertical line, and the whole time is centred on the screen. Premium can
   [align](#stacked-alignment) and [size](#stacked-size) them otherwise.
+
+| One line | Stacked |
+|:-:|:-:|
+| ![12:34 in one line](img/screen-design-hourglass.png) | ![12 above 34](img/screen-layout-stacked.png) |
 
 In both, the gaps between digits side by side do not depend on the digits, and the time is centred again each
 minute, so it moves when a digit changes to a wider or a narrower one.
@@ -78,6 +86,10 @@ other as it is. In one line, the hours take the first colour and the minutes the
 | Meadow | yellow `#FFFF00` | green `#00AA00` | black `#000000` | |
 | Dusk | amber `#FFAA00` | red `#FF0000` | black `#000000` | warm and dim, for the dark |
 | Paper | black `#000000` | blue `#0055FF` | white `#FFFFFF` | like print: best on a watch whose screen reflects daylight; on an AMOLED screen it lights every pixel, which uses more battery |
+
+| Orange | Ice | Meadow | Dusk | Paper |
+|:-:|:-:|:-:|:-:|:-:|
+| ![12:34, white and orange on black](img/screen-design-hourglass.png) | ![12:34, white and sky blue on black](img/screen-theme-ice.png) | ![12:34, yellow and green on black](img/screen-theme-meadow.png) | ![12:34, amber and red on black](img/screen-theme-dusk.png) | ![12:34, black and blue on white](img/screen-theme-paper.png) |
 
 The colours are the same on every watch: they are chosen from the 64 that a memory-in-pixel (MIP) screen,
 such as the fēnix 7X's, can show, so nothing shifts there. In each theme one colour is at least twice as
@@ -116,6 +128,10 @@ Premium only. How large the stacked digits are:
 Not a setting of the face, but of the watch: whether an AMOLED screen stays on while your wrist is down. If it
 does, the face shows the time all along, in your design, layout and colours. When it is off, or in sleep mode if
 the watch turns the screen off there, the face shows nothing.
+
+| Awake | Always-on |
+|:-:|:-:|
+| ![12:34 awake](img/screen-design-hourglass.png) | ![12:34 in always-on: the same, dimmer](img/screen-always-on.png) |
 
 - **The digits stay exactly where they are awake**, so nothing moves when you raise your wrist: they only get
   brighter.

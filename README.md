@@ -6,6 +6,8 @@
 
 A Garmin watch face with digits built from bars and dots.
 
+![BarDot Time on a watch at 12:34, white hours and orange minutes, and beside it the ten digits, 0 to 9, each with its numeral](store/lite/graphics/BarDotTimeHero-small.png)
+
 ![The ten digits, 0 to 9](design/images/digits.svg)
 
 Each digit is a bar, with a dot wherever the strokes of the familiar digit stick out from it: a 7 has one at the top left, a 6 has three on the right. Without a bar, 0 is a single dot and 8 is three. So the digits can be worked out, not only memorised ([how they work](design/README.md)).
