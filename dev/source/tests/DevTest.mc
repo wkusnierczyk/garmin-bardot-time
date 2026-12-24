@@ -111,7 +111,16 @@ class DevTest {
         for (var i = 0; i < others.size(); i++) {
             whole += Dev.isWhole(others[i]) ? 1 : 0;
         }
-        var fresh = Dev.isWhole(Dev.fresh(0, 0) as Array<Storage.ValueType>);
+        // One number out of its range at a time: a count, a sum, a longest, the start, the battery, the
+        // charge, the memory.
+        var wrong = [[Dev.AWAKE + Dev.COUNT, -1], [Dev.OWN + Dev.SUM, Dev.FULL + 1], [Dev.ALWAYS_ON + Dev.WORST, -5],
+            [Dev.SINCE, -1], [Dev.BATTERY_START, 1001], [Dev.BATTERY, -1], [Dev.CHARGED, 2], [Dev.PEAK, -1]] as Array<Array<Number>>;
+        for (var i = 0; i < wrong.size(); i++) {
+            var figures = Dev.fresh(1000, 900);
+            figures[wrong[i][0]] = wrong[i][1];
+            whole += Dev.isWhole(figures as Array<Storage.ValueType>) ? 1 : 0;
+        }
+        var fresh = Dev.isWhole(Dev.fresh(0, 1000) as Array<Storage.ValueType>);
         Dev.figures = kept;
         Dev.save();
         Test.assertEqual(restarted, "1/7.0/7 1000 900");
@@ -168,6 +177,35 @@ class DevTest {
         SettingsTest.assertSame(after, [60900, 1000, 1000]);
         Test.assertMessage(saved, "a save after a quarter of an hour, and no line");
         Test.assertEqual(line, 1000 + Dev.HOUR);
+        return true;
+    }
+
+    // A sum near what a Number holds starts the measurement again, rather than turn negative.
+    (:test)
+    static function aFullSumStartsAgain(logger as Test.Logger) as Boolean {
+        var kept = Dev.figures;
+        var counts = [] as Array<Number>;
+        for (var at = 0; at <= Dev.OWN; at += 3) {
+            Dev.figures = Dev.fresh(1000, 900);
+            Dev.figures[at + Dev.COUNT] = 9;
+            Dev.figures[at + Dev.SUM] = Dev.FULL;
+            Dev.minute(Dev._minute);
+            counts.add(Dev.figures[at + Dev.COUNT]);
+            Dev.add(at, 1);
+            Dev.minute(Dev._minute);
+            counts.add(Dev.figures[at + Dev.COUNT]);
+        }
+        Dev.figures = kept;
+        Dev.save();
+        SettingsTest.assertSame(counts, [9, 0, 9, 0, 9, 0, 9, 0]);
+        return true;
+    }
+
+    (:test)
+    static function theRateIsByTheSecond(logger as Test.Logger) as Boolean {
+        Test.assertEqual(DevPages.hourly(119, 119), "3600");
+        Test.assertEqual(DevPages.hourly(10, 30), "1200");
+        Test.assertEqual(DevPages.hourly(5, 0), "-");
         return true;
     }
 

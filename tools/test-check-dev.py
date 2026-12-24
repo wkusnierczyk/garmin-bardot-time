@@ -126,9 +126,18 @@ class CheckDev(Checks):
         self.write('source/Extra.mc', '(:store)\nmodule Extra {}\n')
         self.refused(self.check(), 'source/Edition.mc alone')
 
-    def test_a_name_of_the_development_build_s_without_its_prefix(self):
-        self.write('dev/source/Extra.mc', 'class Extra {}\n')
-        self.refused(self.check(), 'must start with Dev')
+    def test_a_name_of_the_development_build_s_that_is_not_listed(self):
+        self.write('dev/source/Extra.mc', 'class DevExtra {}\n')
+        self.refused(self.check(), "NAMES lists, and Edition: not listed ['DevExtra']")
+
+    def test_the_development_build_s_code_moved_into_the_shared_sources(self):
+        for name in ('Dev', 'DevPages', 'DevMenu'):
+            for home in ('source', 'premium/source'):
+                with self.subTest(name, home=home):
+                    here, there = (os.path.join(self.tree, d, f'{name}.mc') for d in ('dev/source', home))
+                    shutil.move(here, there)
+                    self.refused(self.check(), "must declare what this check's NAMES lists", f'{name} in {home}/{name}.mc')
+                    shutil.move(there, here)
 
 
 class Builds(Checks):
@@ -160,6 +169,11 @@ class Builds(Checks):
                     self.write(f'bin/{edition}-fenix7x.prg', b'BarDot Time\0' + text.encode(), 'wb')
                     self.refused(self.run_check(), f"{edition}-fenix7x.prg must have none: ['{text}']")
                     self.write(f'bin/{edition}-fenix7x.prg', b'BarDot Time', 'wb')
+
+    def test_a_text_in_a_store_build_s_source_too_is_no_excuse(self):
+        self.write('source/Extra.mc', 'module Extra { const TEXT = "Measure again"; }\n')
+        self.write('bin/lite-fenix7x.prg', b'BarDot Time\0Measure again', 'wb')
+        self.refused(self.run_check(), "lite-fenix7x.prg must have none: ['Measure again']")
 
     def test_a_text_missing_from_the_development_build(self):
         self.write('bin/dev-fenix7x.prg', self.texts.replace(b'Measure again', b''), 'wb')

@@ -26,7 +26,8 @@ class DevFace extends Face {
     }
 
     // Face.onUpdate draws one of these two, or neither with the display off, so the count goes by what
-    // was drawn and not by a guess at it.
+    // was drawn and not by a guess at it. This one more call, with an assignment, is all that is in the
+    // update's time and not the face's.
     function drawTime(dc as Graphics.Dc, width as Number, height as Number, digits as Array<Number>) as Void {
         _scene = Dev.AWAKE;
         Face.drawTime(dc, width, height, digits);

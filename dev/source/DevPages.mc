@@ -61,11 +61,10 @@ class DevPages extends WatchUi.View {
             ] as Array<Array<String>>;
         }
         if (page == UPDATES) {
-            var minutes = Dev.minutes();
             var all = Dev.updates();
             return [
                 ["Since the start", duration(), counted(all),
-                    (minutes > 0 ? (all / (minutes / 60.0)).format("%d") : "-") + " an hour",
+                    hourly(all, Dev.seconds()) + " an hour",
                     f[Dev.OFF + Dev.COUNT] + " display off"],
                 ["Measuring an update", times(Dev.OWN)]
             ] as Array<Array<String>>;
@@ -80,6 +79,10 @@ class DevPages extends WatchUi.View {
 
     static function times(at as Number) as String {
         return "mean " + Dev.mean(at) + ", worst " + Dev.figures[at + Dev.WORST] + " ms";
+    }
+
+    static function hourly(updates as Number, seconds as Number) as String {
+        return seconds > 0 ? (updates * 3600.0 / seconds).format("%.0f") : "-";
     }
 
     static function counted(updates as Number) as String {

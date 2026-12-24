@@ -114,14 +114,20 @@ none of them. So for the switch to reach a feature that differs between the edit
 run from a start, over restarts of the watch and of the face, until *Measure again* starts them anew:
 
 - the time per update, awake and in always-on: the mean, the longest, and how many. The clock counts whole
-  milliseconds, so one time is right to 1 ms; the mean of many is finer. It is the face's own time, from the
-  start of its `onUpdate` to its end: what the watch does afterwards to show the picture is not in it;
+  milliseconds, so one time is right to 1 ms; the mean of many is finer. It is the time of the face's `onUpdate`, from its
+  start to its end, with one step of this build's in it, a call that notes which scene is drawn (13 instructions). What the watch does
+  afterwards to show the picture is not in it;
 - the updates since the start, how many that makes an hour, and those with the display off, which draw nothing;
 - the memory in use, free, and the most in use at any reading: once a minute, and when a setting changes or
   the menu or a page opens. A peak inside one update, as when the fonts' table is read, is not seen;
 - the battery now and at the start, and the time between. *charged* means that it has been on the charger or rose
   by 3 % or more, so the drop says nothing;
-- the time the measuring itself takes at each update, beyond the face's.
+- *Measuring an update*: the time from the end of the face's update to the end of the adding up, with the reading,
+  the save and the line of the log when they are due. The few steps around it are not in it: those before the update's
+  time starts, and the one that adds this very time.
+
+A measurement whose times add up to some 12 days of drawing writes its line and starts again, and so does one whose stored
+figures cannot be right.
 
 The memory is the development build's, which holds both editions' code and its own: a store build uses less
 ([The weakest watches](devices.md#the-weakest-watches)). The face goes on updating under the menu and the pages, so a
@@ -129,7 +135,7 @@ look at them adds awake updates.
 
 **What the measuring costs.** At each update it reads the clock three times and adds up: about 100 instructions, where
 an update of the face takes about 550 awake and 830 in always-on. Once a minute it reads the memory and the battery (about
-120), every quarter of an hour it stores the figures (one value of 20 numbers), and once an hour it writes a line (about
+140), every quarter of an hour it stores the figures (one value of 20 numbers), and once an hour it writes a line (about
 400). All of that comes after the update's time is taken, so it is in none of the face's times, but it is in the battery's.
 Counted in the simulator, by filling one update with each until the watch's limit of 240,000 stopped it; what
 it takes in time on a watch is the figure under *Measuring an update*.

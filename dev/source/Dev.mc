@@ -56,6 +56,10 @@ module Dev {
     // than a reading's own wavering.
     const CHARGE = 30;
 
+    // The most a sum may be, in ms, some 12 days of drawing: a measurement that gets there starts again,
+    // well before a Number is full.
+    const FULL = 0x3FFFFFFF;
+
     // Where the figures are stored, so that they outlast a restart, and what each log line starts with.
     const KEY = "devFigures";
     const LOG = "BTD ";
@@ -111,20 +115,35 @@ module Dev {
         return out;
     }
 
-    // Whether a stored value is all the figures of this version.
+    // Whether a stored value is all the figures of this version, each one it can be. A start later than now
+    // is let pass: the watch's clock may be behind for a while after it starts.
     function isWhole(stored as Storage.ValueType or Null) as Boolean {
         if (!(stored instanceof Lang.Array) || stored.size() != FIELDS) {
             return false;
         }
         for (var i = 0; i < FIELDS; i++) {
-            if (!(stored[i] instanceof Lang.Number)) {
+            var value = stored[i];
+            if (!(value instanceof Lang.Number) || value < 0 || value > most(i)) {
                 return false;
             }
         }
         return true;
     }
 
-    // An update that drew `scene`, took `ms` and ended at `now`, by System.getTimer.
+    // The most a field can be.
+    function most(field as Number) as Number {
+        if (field >= BATTERY_START && field <= BATTERY) {
+            return 1000;
+        }
+        if (field == CHARGED) {
+            return 1;
+        }
+        return field < SINCE && field % 3 == SUM ? FULL : 0x7FFFFFFF;
+    }
+
+    // An update that drew `scene`, took `ms` and ended at `now`, by System.getTimer. What OWN gets is the
+    // time from there on: the adding up, and the minute's work when it is due. Not in it are the last line
+    // here, which adds it, and what DevFace does before the update's time starts.
     function updated(scene as Number, ms as Number, now as Number) as Void {
         add(scene, ms);
         if (now - _minute >= MINUTE) {
@@ -145,6 +164,11 @@ module Dev {
     function minute(now as Number) as Void {
         _minute = now;
         read();
+        if (figures[AWAKE + SUM] > FULL || figures[ALWAYS_ON + SUM] > FULL || figures[OFF + SUM] > FULL
+                || figures[OWN + SUM] > FULL) {
+            log("full " + line());
+            again();
+        }
         if (now - _logged >= HOUR) {
             _logged = now;
             log(line());
@@ -193,9 +217,14 @@ module Dev {
         return figures[AWAKE + COUNT] + figures[ALWAYS_ON + COUNT] + figures[OFF + COUNT];
     }
 
-    function minutes() as Number {
+    // Since the start of the measurement.
+    function seconds() as Number {
         var seconds = Time.now().value() - figures[SINCE];
-        return seconds > 0 ? seconds / 60 : 0;
+        return seconds > 0 ? seconds : 0;
+    }
+
+    function minutes() as Number {
+        return seconds() / 60;
     }
 
     // A scene's mean, "12.3", or "-" for none.
