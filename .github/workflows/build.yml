@@ -373,9 +373,8 @@ jobs:
     # an export takes a few minutes.
     timeout-minutes: 30
     # One job per edition, so the two exports, the slowest step of a run, go at once
-    # (top). Premium is exported too although only Lite is released for now (#14): the
-    # export is what proves every product in its manifest builds, and a Premium that
-    # stopped exporting would otherwise be found on the day it is first released.
+    # (top). The export is what proves every product in an edition's manifest builds, and an
+    # edition that stopped exporting would otherwise be found on the day of a release.
     strategy:
       fail-fast: false
       matrix:

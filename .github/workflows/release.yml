@@ -7,12 +7,10 @@
 # edition attached. The only place the real developer key is involved at all.
 #
 # The released editions are the ones tools/release-notes.py lists (MANIFESTS, APPS,
-# NAMES): Lite, from manifest.xml, as BarDotTime-<version>.iq. Premium is built from
-# the same tree but not released until #17 decides what it adds (#14); with its first
-# store release it gets its entry there, and this workflow then builds, signs and
-# attaches its bundle too, with no change here but the comments: the bundle job is a
-# matrix over that list, and the draft release job refuses any bundle the list does
-# not name.
+# NAMES): Lite, from manifest.xml, as BarDotTime-<version>.iq, and Premium, from
+# manifest-premium.xml, as BarDotTimePremium-<version>.iq. The bundle job is a matrix
+# over that list, and the draft release job refuses any bundle the list does not name,
+# the development build's among them, and a release without one that it does.
 #
 # A tag is a code release of the repository, and each edition's manifest carries its
 # version. Every tag gives each released edition a new version: its manifest must be
@@ -117,7 +115,7 @@ jobs:
       # list of bundles at the end, and gives the bundle job's matrix: one entry
       # per released edition, with its manifest's version. Pure Python, seconds.
       # The same check, before there is a tag: make check-release VERSION=x.y.z.
-      - name: Check the tag against the manifest, CHANGELOG.md and the store texts
+      - name: Check the tag against the manifests, CHANGELOG.md and the store texts
         id: check
         run: |
           tools/release-notes.py "$GITHUB_REF_NAME" -o notes.md -b bundles.json
@@ -132,7 +130,7 @@ jobs:
     name: signed bundle (${{ matrix.edition }} ${{ matrix.version }})
     needs: version
     runs-on: ubuntu-latest
-    # One entry per released edition, from tools/release-notes.py: Lite today. Each
+    # One entry per released edition, from tools/release-notes.py: Lite and Premium. Each
     # edition's bundle goes through the same steps, with the same key and the same
     # checks. fail-fast stays on: a release with one bundle missing is no release,
     # and the draft release job needs every one.
@@ -253,7 +251,7 @@ jobs:
 
       # Exactly the bundles the version check listed, one per released edition at its
       # manifest's version, and nothing else: a missing edition, a bundle under
-      # another version, or a bundle of an edition not released (Premium, until #17)
+      # another version, or a bundle of anything not released (the development build)
       # stops the release before it is created. The glob below would attach all of
       # them without a word.
       - name: Check the bundles are the released editions'
