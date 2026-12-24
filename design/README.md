@@ -250,7 +250,7 @@ Older issues and pull requests use these. Hangul, Notation and Stickies kept the
 
 ## Legibility
 
-Of the designs in the watch face, only the five that both editions have were checked. **Premium's eleven own designs were not looked at in this way**, neither on a mock-up at real size nor on a watch; what is known of them is measured alone: no two digits touch, every time fits, and between the dots of 8 at least one clean pixel stays ([The fonts as drawn](../docs/fonts.md#the-fonts-as-drawn)). The narrowest are Sway's, 1 px at 260 x 260 and 2 px from 280 x 280 to 390 x 390.
+Of the designs in the watch face, only the five that both editions have were checked. **Premium's eleven own designs were not looked at in this way**, neither on a mock-up at real size nor on a watch; what is known of them is measured alone: no two digits touch, every time fits, and between the dots of 8 at least one clean pixel stays. The narrowest white is between a dot and its stem: 1 px in Quill on every screen and in Sway on all but the 466 x 466 and the 448 x 486, 1 px on the smaller screens in Bristle, Brush, Nib, Pebble and Pennant, and in Bristle's 4 at 260 x 260 not one wholly clean pixel ([The fonts as drawn](../docs/fonts.md#the-fonts-as-drawn)).
 
 All five are readable on both reference screens, in one line and stacked (#4, checked on 2026-12-23):
 
@@ -316,7 +316,7 @@ For the first release, 0.1.0:
 - **Settings** (#17, #22). Lite and Premium: the design, the layout (one line or stacked) and the theme. Premium alone: the stacked time's colours (by row or by column), alignment (centre line or columns) and size (as in one line, or the largest that fits). [Settings](../docs/settings.md) describes them.
 - **Colours** (#2). A theme goes with any design, so the colours saved with a design are the mock's alone. Colour by column is for the stacked layout only, and Premium's.
 - **Spacing and alignment** (#21). Gaps are measured ink to ink, with a digit gap per design; the stacked rows share a centre line, and Premium can line them up in columns instead ([Reading and ambiguity](#reading-and-ambiguity), [Spacing](../docs/fonts.md#spacing)).
-- **Screens** (#5, #18). 68 watches, AMOLED and 64-colour MIP, round and rectangular, from 260 px up ([Devices](devices.md#what-was-decided)). Where a design leaves white between two parts of a digit, at least one clean pixel of it stays on every screen ([Whole pixels](../docs/fonts.md#whole-pixels)).
+- **Screens** (#5, #18). 68 watches, AMOLED and 64-colour MIP, round and rectangular, from 260 px up ([Devices](devices.md#what-was-decided)). Where a design leaves white between two parts of a digit, at least one clean pixel of it stays on every screen, with one exception among Premium's own designs, the 4 of Bristle at 260 x 260 ([Whole pixels](../docs/fonts.md#whole-pixels)).
 - **Legibility** (#4). The five designs of both editions are readable on both reference screens, on a mock-up at real size ([Legibility](#legibility)).
 - **Script styles** (#2, #31). None of the five designs uses the strokes of a [script style](#notes-on-the-script-styles), so Lite needs no review of them. Hook, one of Premium's, does, so the review (#16) is needed before Premium is released.
 - **Rendering** (#3). Bitmap fonts made from the mock's geometry, one per design and resolution ([Rendering](rendering.md)).

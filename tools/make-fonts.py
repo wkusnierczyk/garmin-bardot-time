@@ -42,8 +42,11 @@ How a font is drawn:
    whole pixels, every stem one width, and each is moved and scaled a fraction of a pixel so that
    its box starts and ends on pixel edges; dots of a row share their row's pixels. Where the
    design leaves white between two parts (the dots of an 8, a dot and its stem), at least one
-   whole pixel of it stays white, the dots shrinking or moving a pixel if rounding closed it; where
-   parts overlap (Notation's dots on their stems), at least one pixel still overlaps.
+   whole pixel of it stays white between their boxes, the dots shrinking or moving a pixel if rounding
+   closed it; where parts overlap (Notation's dots on their stems), at least one pixel still overlaps.
+   The boxes are upright. In a design that leans, those of a dot and its stem can overlap where the two
+   do not, and then nothing keeps a pixel white between them: --report counts what there is (clear),
+   and tools/test-graphics.py holds it.
 4. Fit: if some time of day leaves the screen in either layout (the circle, or a rectangle's
    edges, as LayoutTest checks it, on the ink), the font is drawn a hundredth smaller, again,
    until every time fits. The largest digits come down from LARGEST of the screen's height, in steps
@@ -74,7 +77,8 @@ Usage:
   tools/make-fonts.py            write the fonts
   tools/make-fonts.py --check    compare them with what would be written, pixel by pixel
   tools/make-fonts.py --report   print each font's height, gaps, space inside a digit, widest time,
-                                 the white between the 8's dot rows, and widths; write nothing
+                                 the white between the 8's dot rows and, in one line, between a dot
+                                 and its stem, and widths; write nothing
 
 Needs Pillow, the version the Makefile names (GRAPHICS_PILLOW_VERSION), and nothing else: the
 sampling is this file's own, so the pixels do not depend on Pillow's polygon filling.
@@ -231,7 +235,9 @@ class Hinted:
             x0, y0, x1, y1 = b = box(e['polygons'])
             left = half_up((x0 + x1) / 2 * k - self.dot_w / 2)
             if bar and e['side']:
-                # The white (or the overlap) between dot and stem, in pixels, as the design has it.
+                # The white (or the overlap) between the upright boxes of dot and stem, in pixels, as the
+                # design has it. Boxes that overlap only because the digit leans are kept overlapping,
+                # and the white between the strokes is not looked at here (clear counts it).
                 bx0, _, bx1, _ = box(bar['polygons'])
                 true = (x0 - bx1 if e['side'] > 0 else bx0 - x1) * k
                 snapped = lambda l: (l - bar_box[2]) if e['side'] > 0 else (bar_box[0] - l - self.dot_w)
@@ -447,19 +453,53 @@ def widest(m):
     return max(width_in_line(m, t) for t in TIMES) / SUBPIXELS
 
 
+def scales(design, rule, screen):
+    """The scales `size` tries, in pixels per design unit, the largest first."""
+    _, across, down = screen
+    highest = TALLEST * down / HIGH
+    k = min(highest, 1.03 * highest * WIDEST * across / widest(measure(design, rule, highest)[2]))
+    while True:
+        yield k
+        k *= 0.995
+
+
 def size(design, rule, screen):
     """The scale a font starts from, in pixels per design unit: the first that fits, coming down in
     steps of half a per cent, so that the widest time in one line takes at most WIDEST of the width,
     and no digit is higher than TALLEST of the height. It comes down from 3 % above what the width at
     the largest digit asks for, since the gaps and the digits' boxes are whole pixels at each scale.
     So a scale between two steps may fit and be a little larger."""
-    _, across, down = screen
-    wide = lambda k: widest(measure(design, rule, k)[2])
-    highest = TALLEST * down / HIGH
-    k = min(highest, 1.03 * highest * WIDEST * across / wide(highest))
-    while wide(k) > WIDEST * across + 1e-9:
-        k *= 0.995
-    return k
+    return next(k for k in scales(design, rule, screen)
+                if widest(measure(design, rule, k)[2]) <= WIDEST * screen[1] + 1e-9)
+
+
+def clear(digits, metrics):
+    """The white between a dot and its stem at the narrowest, over a font's ten digits: how many clear pixels
+    are between the ink of the one and that of the other, each drawn alone, along the row or the column or
+    across a corner. 0 when some of their pixels are neighbours, and None when the two share a pixel, as in
+    the designs whose strokes touch."""
+    def ends(part, digit):
+        glyph = coverage([part], metrics[WIDTHS + digit], metrics[HEIGHT])
+        rows = [glyph.crop((0, y, glyph.width, y + 1)).getbbox() for y in range(glyph.height)]
+        return [(r[0], r[2]) if r else None for r in rows]
+
+    least = None
+    for digit, placed in enumerate(digits):
+        stem = next((ends(part, digit) for part in placed if part[0]['role'] == 'bar'), None)
+        for part in placed if stem else []:
+            side = part[0].get('side')
+            if not side:
+                continue
+            for y, dot in enumerate(ends(part, digit)):
+                for z, bar in enumerate(stem) if dot else []:
+                    if not bar:
+                        continue
+                    across = dot[0] - bar[1] if side > 0 else bar[0] - dot[1]
+                    if z == y and across < 0:
+                        return None
+                    white = max(across, abs(z - y) - 1)
+                    least = white if least is None else min(least, white)
+    return least
 
 
 def touching(glyphs, m):
@@ -483,22 +523,21 @@ def touching(glyphs, m):
 
 
 def draw_font(slug, design, screen):
-    """One font: (its glyphs' coverage, metrics, the columns' numbers, the white between dot rows, how
+    """One font: (the parts of each digit, metrics, the columns' numbers, the white between dot rows, how
     much smaller than its starting size it is drawn, and the space inside a digit).
 
     At its starting size (size) unless that puts some time off the screen; then a hundredth smaller
     at a time until every time fits."""
     if slug not in DESIGNS:
         sys.exit(f"tools/make-fonts.py: {slug} has no digit gap in DESIGNS")
-    name = f'{font_id(slug)} on {directory(screen)}'
     k0 = size(design, DESIGNS[slug], screen)
     for step in range(50):
         hinted, digits, metrics, columns, inside = measure(design, DESIGNS[slug], k0 * (1 - step / 100))
         if fits(screen, metrics):
             break
     else:
-        sys.exit(f'{name}: no scale down to half its size fits the screen')
-    return drawn(name, digits, metrics), metrics, columns, hinted.row_gap, step, inside
+        sys.exit(f'{font_id(slug)} on {directory(screen)}: no scale down to half its size fits the screen')
+    return digits, metrics, columns, hinted.row_gap, step, inside
 
 
 def drawn(name, digits, metrics):
@@ -529,13 +568,18 @@ def bounded(screen, m, layouts):
     return True
 
 
+def largest_scales(screen):
+    """The scales `largest` tries, the largest first."""
+    return (LARGEST * screen[2] / HIGH * (1 - step / 200) for step in range(200))
+
+
 def largest(design, rule, screen, layouts):
     """The largest digits with which every time fits the screen, stacked in each of the layouts:
     (the parts of each digit, Premium's metrics). The first size that does, coming down from LARGEST
     of the height in steps of half a per cent of that. The gaps are whole pixels at each size, so a
     size between two steps may fit and be a pixel larger."""
-    for step in range(200):
-        _, digits, metrics, columns, _ = measure(design, rule, LARGEST * screen[2] / HIGH * (1 - step / 200))
+    for k in largest_scales(screen):
+        _, digits, metrics, columns, _ = measure(design, rule, k)
         metrics = metrics + columns
         if bounded(screen, metrics, layouts) and fits(screen, metrics, layouts):
             return digits, metrics
@@ -575,24 +619,29 @@ def typeset(name, glyphs):
     return {f'{name}.fnt': text, f'{name}.png': sheet}
 
 
-def fonts(geometry, screen):
+def fonts(geometry, screen, count=False):
     """What the screen's fonts directories hold, Lite's and Premium's, each {file name: text or image},
-    and a report of each."""
+    and a report of each, with the white between a dot and its stem if it is to be counted (clear)."""
     lite, premium = {}, {}
     metrics, all_metrics = {}, {}
     report, premium_report = [], []
     for slug, design in geometry['designs'].items():
         name = font_id(slug)
-        glyphs, m, columns, row_gap, smaller, inside = draw_font(slug, design, screen)
+        digits, m, columns, row_gap, smaller, inside = draw_font(slug, design, screen)
+        glyphs = drawn(f'{name} on {directory(screen)}', digits, m)
         in_lite = slug in LITE_DESIGNS
         (lite if in_lite else premium).update(typeset(name, glyphs))
         if in_lite:
             metrics[name] = m
         shrunk = f', {smaller} % under its starting size to fit' if smaller else ''
+        white = ''
+        if count:
+            pixels = clear(digits, m)
+            white = ' dots touch their stems;' if pixels is None else f' {pixels} clear between a dot and its stem;'
         line = (f'{name}: {m[HEIGHT]} px high{shrunk}; {inside:.2f} inside a digit, digit gap {m[GAP]},'
                 f' hours to minutes {m[HOURS_TO_MINUTES]}; stacked, tens to ones {2 * m[TO_LINE]},'
                 f' rows {m[BETWEEN_ROWS]} apart; the widest time {widest(m):.1f},'
-                f' {100 * widest(m) / screen[1]:.1f} % of the width; dot rows {row_gap} apart;'
+                f' {100 * widest(m) / screen[1]:.1f} % of the width; dot rows {row_gap} apart;{white}'
                 f' ink widths {m[WIDTHS:LEADS]}')
         (report if in_lite else premium_report).append(line)
         all_metrics[name] = m + columns
@@ -770,7 +819,7 @@ def main(arguments):
         sys.exit('design/geometry.json is older than what it was exported from: '
                  + ', '.join(changed) + '.\nRun make fonts-geometry, then make fonts.')
     wrong = 0
-    for screen, edition, (files, report) in ((s, e, f) for s in SCREENS for e, f in zip(EDITIONS, fonts(geometry, s))):
+    for screen, edition, (files, report) in ((s, e, f) for s in SCREENS for e, f in zip(EDITIONS, fonts(geometry, s, arguments == ['--report']))):
         where = os.path.join(edition, directory(screen))
         if arguments == ['--report']:
             print(where)

@@ -145,8 +145,10 @@ and the right dots, and the middle ones line up in both rows; the dots of 0 and 
   every screen and at every time, the gaps in one line; the boxes they are measured between, against the pixels
   of the digits as drawn; and the widest time within its share of the width.
 - `make check` again, for Premium: every time fits in both alignments and both sizes on every screen; the middle columns,
-  measured on the pixels of the digits as drawn, line up, symmetric about the middle (where a stem or a dot has no
-  middle to measure, as a brush's, the stem of every digit is where that of the 1 is); and the columns of the
+  measured on the pixels of the digits as drawn, line up. The 1's is as far from the middle of the screen in
+  both columns, and the stem of every other digit is where the 1's is, to the pixel; where a pen or a brush draws
+  each stem anew, that is measured on the outline of the stem drawn alone. The middle of the ink of a 0 and of an 8 is
+  at most half a pixel from that line, but 1 px in Brush and Tempo and 1.5 in Twig. And the columns of the
   two reference screens are where the mock-up has them, or in Cushion and Hourglass where the wider gap puts them.
 - The tool itself, in every mode, stops if two digits side by side touch: for each of the 100 pairs, at least
   one clear pixel between their ink in every row, corners included.
@@ -270,12 +272,20 @@ dot on whole pixels, as a font's hinting would.
   a fraction of a pixel so that its box starts and ends on pixel edges. The dots of a row share the
   row's pixels, in every digit.
 - Where the design leaves white between two parts (the three dots of an 8, a dot and its stem), at least
-  one whole pixel of it stays clear: the dots shrink a pixel, or move a pixel outward, if rounding
-  closed it. Where parts overlap (Notation's dots on their stems), at least a pixel still overlaps.
+  one whole pixel of it stays clear between their boxes: the dots shrink a pixel, or move a pixel outward, if
+  rounding closed it. Where parts overlap (Notation's dots on their stems), at least a pixel still overlaps.
 - A leaning stem (Hourglass, 3°) or one drawn with a pen or a brush cannot have whole-pixel edges; its box is still snapped.
 
-So the white between the dots of an 8, the narrowest feature, is whole pixels too: the second table below.
-It is 2 px or more everywhere but in Sway at 260 × 260, where it is 1.
+So the white between the dots of an 8 is whole pixels too: the [second table below](#the-fonts-as-drawn). It is 2 px or
+more everywhere but in Sway at 260 × 260, where it is 1.
+
+**Between a dot and its stem the boxes do not decide in a design that leans**: they are upright, so by 10° of lean they
+overlap where the dot and the stem do not, and the rule keeps no pixel clear. The white there is what the design
+leaves at that size, counted on the pixels: the third table. In Lite's designs it is 2 px or more, but for Notation, whose
+dots touch their stems. In seven of Premium's own it is the narrowest feature: 1 px in Quill on every screen, in Sway on all but
+two, and in Bristle, Brush, Nib, Pebble and Pennant on the smaller ones. **In Bristle's 4 at 260 × 260 no pixel is wholly
+clear**: the edges of the stem and of the right dot are neighbouring pixels, both very faint (1 and 10 of 255). At the
+[largest size](#premiums-largest-digits) it is 1 px or more in every design whose dots do not touch.
 
 ## The fonts as drawn
 
@@ -303,7 +313,7 @@ nine screens are the products' ([Devices](devices.md)).
 | `Tempo` | 70 | 75 | 97 | 104 | 111 | 120 | 125 | 85 | 120 |
 | `Twig` | 81 | 88 | 114 | 122 | 131 | 142 | 146 | 100 | 142 |
 
-**The white between the 8's dot rows**, the narrowest feature:
+**The white between the 8's dot rows:**
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -323,6 +333,28 @@ nine screens are the products' ([Devices](devices.md)).
 | `Sway` | 1 | 2 | 2 | 2 | 3 | 3 | 4 | 2 | 3 |
 | `Tempo` | 4 | 4 | 4 | 5 | 5 | 5 | 6 | 4 | 5 |
 | `Twig` | 2 | 2 | 3 | 3 | 3 | 4 | 4 | 2 | 4 |
+
+**The white between a dot and its stem**, at the narrowest, over the ten digits: the clear pixels between the ink of the
+one and of the other, along a row, a column or across a corner. *touch* is for the designs whose dots touch their stems:
+
+| Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| `Abacus` | 3 | 4 | 5 | 5 | 6 | 6 | 6 | 4 | 6 |
+| `Notation` | touch | touch | touch | touch | touch | touch | touch | touch | touch |
+| `Bricks` | 2 | 2 | 4 | 4 | 4 | 4 | 4 | 3 | 5 |
+| `Cushion` | 3 | 4 | 5 | 5 | 5 | 6 | 6 | 4 | 6 |
+| `Hourglass` | 3 | 3 | 4 | 5 | 5 | 5 | 5 | 4 | 5 |
+| `Bristle` | 0 | 1 | 1 | 1 | 1 | 3 | 2 | 1 | 2 |
+| `Brush` | 1 | 1 | 2 | 2 | 2 | 3 | 3 | 2 | 3 |
+| `Hook` | touch | touch | touch | touch | touch | touch | touch | touch | touch |
+| `Nib` | 1 | 2 | 2 | 2 | 3 | 2 | 2 | 2 | 3 |
+| `Pebble` | 1 | 2 | 2 | 2 | 2 | 3 | 3 | 2 | 3 |
+| `Pennant` | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 1 | 2 |
+| `Quill` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `Spanner` | 5 | 5 | 7 | 8 | 8 | 9 | 9 | 6 | 9 |
+| `Sway` | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 1 | 2 |
+| `Tempo` | touch | touch | touch | touch | touch | touch | touch | touch | touch |
+| `Twig` | touch | touch | touch | touch | touch | touch | touch | touch | touch |
 
 **The digit gap:**
 

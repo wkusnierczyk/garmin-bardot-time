@@ -212,6 +212,28 @@ class Fonts(Tree):
         self.assertEqual(sorted(os.listdir(self.left)), before)
 
 
+def parts(tool, slug, screen, m, glyphs, scales):
+    """The parts of a committed font's digits, each apart (tool.measure's), which its pixels do not tell: a stem,
+    say, without the dots that hide a side of it. The scale is the one of those the tool tries that gives the
+    font's glyphs, and they are the font's own by its pixels: all the parts together ink the same ones."""
+    with open(tool.GEOMETRY, encoding='utf-8') as f:
+        design = json.load(f)['designs'][slug]
+    for k in scales:
+        height = math.floor(tool.HIGH * k + 0.5)
+        if height < m[tool.HEIGHT]:
+            break
+        if height == m[tool.HEIGHT]:
+            _, digits, metrics, _, _ = tool.measure(design, tool.DESIGNS[slug], k)
+            if metrics == m[:tool.APART] and all(
+                    ink(tool.coverage(placed, *glyph.size)) == ink(glyph) for placed, glyph in zip(digits, glyphs)):
+                return digits
+    raise AssertionError(f'{slug} on {screen}: no scale the tool tries gives the committed font')
+
+
+def ink(glyph):
+    return [value > 0 for value in glyph.tobytes()]
+
+
 class Spacing(unittest.TestCase):
     """The committed fonts and their metrics, for every screen, by the spacing rules (#21)."""
 
@@ -324,6 +346,52 @@ class Spacing(unittest.TestCase):
                         else:
                             self.assertEqual(xs[i + 1] - xs[i] - m[t.WIDTHS + a], gap, time)
 
+    # The white between a dot and its stem at the narrowest, in clear pixels, on each of SCREENS (docs/fonts.md
+    # has the table); None where the dots touch their stems by design. A leaning design may have less than the
+    # pixel that make-fonts.py keeps between upright boxes: in Bristle's 4 at 260 x 260 there is none, the
+    # faint edges of the stem and of the right dot being neighbours.
+    CLEAR = {
+        'Abacus': (3, 4, 5, 5, 6, 6, 6, 4, 6),
+        'Notation': None,
+        'Bricks': (2, 2, 4, 4, 4, 4, 4, 3, 5),
+        'Cushion': (3, 4, 5, 5, 5, 6, 6, 4, 6),
+        'Hourglass': (3, 3, 4, 5, 5, 5, 5, 4, 5),
+        'Bristle': (0, 1, 1, 1, 1, 3, 2, 1, 2),
+        'Brush': (1, 1, 2, 2, 2, 3, 3, 2, 3),
+        'Hook': None,
+        'Nib': (1, 2, 2, 2, 3, 2, 2, 2, 3),
+        'Pebble': (1, 2, 2, 2, 2, 3, 3, 2, 3),
+        'Pennant': (1, 1, 1, 1, 2, 2, 2, 1, 2),
+        'Quill': (1, 1, 1, 1, 1, 1, 1, 1, 1),
+        'Spanner': (5, 5, 7, 8, 8, 9, 9, 6, 9),
+        'Sway': (1, 1, 1, 1, 1, 1, 2, 1, 2),
+        'Tempo': None,
+        'Twig': None,
+    }
+
+    def test_the_white_between_a_dot_and_its_stem_is_as_stated(self):
+        t = self.tool
+        with open(t.GEOMETRY, encoding='utf-8') as f:
+            designs = json.load(f)['designs']
+        slugs = {t.font_id(slug): slug for slug in t.DESIGNS}
+        for screen, name, m, glyphs in self.fonts:
+            with self.subTest(font=name, screen=screen):
+                slug, stated = slugs[name], self.CLEAR[name]
+                digits = parts(t, slug, screen, m, glyphs, t.scales(designs[slug], t.DESIGNS[slug], screen))
+                self.assertEqual(t.clear(digits, m), stated and stated[t.SCREENS.index(screen)])
+
+    def test_white_that_closes_is_counted(self):
+        # Two squares 4 wide and high, the dot right of the stem: as far apart as said, at the same height or not.
+        square = lambda x, y: [[(x, y), (x + 4, y), (x + 4, y + 4), (x, y + 4)]]
+        m = [12] + [0] * 4 + [20] * 10
+        for x, y, white in ((9, 0, 5), (5, 0, 1), (4, 0, 0), (3, 0, None), (4, 4, 0), (5, 5, 1), (2, 6, 2), (6, 7, 3)):
+            with self.subTest(x=x, y=y):
+                digit = [({'role': 'bar'}, square(0, 0)), ({'role': 'dot', 'side': 1}, square(x, y))]
+                self.assertEqual(self.tool.clear([digit], m), white)
+                mirrored = [({**e, **({'side': -1} if 'side' in e else {})}, [[(20 - a, b) for a, b in p] for p in q])
+                            for e, q in digit]
+                self.assertEqual(self.tool.clear([mirrored], m), white)
+
     def test_the_widest_time_takes_88_percent_of_the_width(self):
         # At most, and less by no more than the whole pixels of the gaps and the digits cost: Hourglass
         # at 280 takes 85.6 %, and digits a pixel higher would take 88.5 %. Hook at 260 takes the least, 85.4 %.
@@ -361,11 +429,14 @@ class Largest(unittest.TestCase):
     LEANING = Spacing.LEANING
     # How many of the fonts are a design's columns' own (#22).
     OWN = 29
-    # The designs whose stem is a stroke of a pen or a brush, drawn anew for each digit: how much of the ink
-    # of one digit's stem can be missing from another's.
-    STROKES = {'Bristle': 0.23, 'Brush': 0.13, 'Nib': 0.05, 'Pennant': 0.06, 'Quill': 0.06}
-    # Those whose stem's middle is not that of its box, for a crown and a tail; and those whose dots, a brush's
-    # or tilted, have their middle elsewhere at half their height.
+    # The designs whose stem is a stroke of a pen or a brush, drawn anew for each digit.
+    STROKES = {'Bristle', 'Brush', 'Nib', 'Pennant', 'Quill'}
+    # How far the middle of a 0's or an 8's ink may be from the line of the stems, in pixels: half a pixel, the
+    # rounding, but for the dots whose furthest points left and right are at different heights: the tool takes
+    # the middle of their leaning box, which is then not that of their ink.
+    OFF = {'Brush': 1, 'Tempo': 1, 'Twig': 1.5}
+    # Those whose stem's middle, in the rows free of dots, is not that of its box, for a crown and a tail; and
+    # those whose dots, a brush's or tilted, have their middle elsewhere at half their height.
     CROOKED = {*STROKES, 'Hook'}
     TILTED = {*CROOKED, 'Pebble', 'Tempo', 'Twig'}
     # As the mock-up has the columns, on the reference screens (#22), and as the wider digit gap has Cushion's
@@ -523,18 +594,53 @@ class Largest(unittest.TestCase):
                     # 0 and 8 go to the nearest pixel; a leaning stem's edges fall between pixels.
                     self.assertLessEqual(abs(at + half), 0.6 if digit in (0, 8) else 0.3 if lean else 0.01)
 
-    def test_every_digit_s_stem_is_where_the_1_s_is(self):
-        # In columns, on the pixels: the 1, a stem alone, laid on each digit that has one, as the metrics
-        # place the two, covers nothing but ink. In every design, whatever its stem's shape.
+    def test_the_1_and_the_dots_of_0_and_8_are_on_the_line_of_the_stems(self):
+        # In columns, in every design, by the ink alone. The line is the middle of the 1, a stem and nothing
+        # else, half the columns' distance left of the screen's middle; the ink of a 0 and of an 8 has its middle there.
         t = self.tool
         for screen, name, m, glyphs in list(self.fonts()) + self.lines():
+            at = {}
+            for digit in (0, 1, 8):
+                left, _, right, _ = glyphs[digit].getbbox()
+                at[digit] = m[t.STARTS + digit] + (left + right) / 2 + m[t.APART] / 2
+            for digit, off in ((1, 0), (0, self.OFF.get(t.design_of(name), 0.5)), (8, self.OFF.get(t.design_of(name), 0.5))):
+                with self.subTest(font=name, screen=screen, digit=digit):
+                    self.assertLessEqual(abs(at[digit]), off)
+
+    def test_every_digit_s_stroke_is_where_the_1_s_is(self):
+        # The same for the designs of STROKES, where one digit's stem does not cover another's: each stem, drawn
+        # apart from the dots beside it, starts and ends where the 1 does.
+        t = self.tool
+        slugs = {t.font_id(slug): slug for slug in t.DESIGNS}
+        with open(t.GEOMETRY, encoding='utf-8') as f:
+            designs = json.load(f)['designs']
+        for screen, name, m, glyphs in list(self.fonts()) + self.lines():
+            if t.design_of(name) not in self.STROKES:
+                continue
+            slug = slugs[t.design_of(name)]
+            digits = parts(t, slug, screen, m, glyphs, t.largest_scales(screen) if 'Largest' in name
+                           else t.scales(designs[slug], t.DESIGNS[slug], screen))
+            for digit in (2, 3, 4, 5, 6, 7, 9):
+                with self.subTest(font=name, screen=screen, digit=digit):
+                    stem = [part for part in digits[digit] if part[0]['role'] == 'bar']
+                    left, _, right, _ = t.coverage(stem, *glyphs[digit].size).getbbox()
+                    start = m[t.STARTS + digit] - m[t.STARTS + 1]
+                    self.assertEqual((start + left, start + right), (0, glyphs[1].width))
+
+    def test_every_digit_s_stem_is_where_the_1_s_is(self):
+        # In columns, on the pixels: the 1, a stem alone, laid on each digit that has one, as the metrics
+        # place the two, covers nothing but ink. In every design whose stem is the same in every digit.
+        t = self.tool
+        for screen, name, m, glyphs in list(self.fonts()) + self.lines():
+            if t.design_of(name) in self.STROKES:
+                continue
             one = glyphs[1]
             for digit in (2, 3, 4, 5, 6, 7, 9):
                 with self.subTest(font=name, screen=screen, digit=digit):
                     under = Image.new('L', one.size)
                     under.paste(glyphs[digit], (m[t.STARTS + digit] - m[t.STARTS + 1], 0))
                     missing = sum(ImageChops.subtract(one, under).tobytes()) / sum(one.tobytes())
-                    self.assertLessEqual(missing, self.STROKES.get(t.design_of(name), 0))
+                    self.assertEqual(missing, 0)
 
     def lines(self):
         """The one-line fonts, with Premium's metrics: the columns' other size."""
