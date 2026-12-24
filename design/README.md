@@ -183,7 +183,7 @@ Dots can also be flipped sideways, upside down or both, and the dots right of th
 
 ### Notes on the script styles
 
-The Arabic, Hebrew, Hangul, Chinese, Devanagari and Mongolian styles borrow stroke shapes. They are interpretations, not authentic calligraphy, and should be reviewed by people who write those scripts before release. One design of the watch face has such a stroke: Hook, whose bar is the Mongolian style's, in Premium. So its review (#16) comes before Premium is released.
+The Arabic, Hebrew, Hangul, Chinese, Devanagari and Mongolian styles borrow stroke shapes. They are interpretations, not authentic calligraphy, and are not meant to be: the digits only have to read as digits, so a design with such a stroke needs no review by people who write the script (#16). One design of the watch face has one: Hook, in Premium, whose bar is the Mongolian style's.
 
 Some shapes already carry meaning elsewhere:
 
@@ -318,7 +318,7 @@ For the first release, 0.1.0:
 - **Spacing and alignment** (#21). Gaps are measured ink to ink, with a digit gap per design; the stacked rows share a centre line, and Premium can line them up in columns instead ([Reading and ambiguity](#reading-and-ambiguity), [Spacing](../docs/fonts.md#spacing)).
 - **Screens** (#5, #18). 68 watches, AMOLED and 64-colour MIP, round and rectangular, from 260 px up ([Devices](devices.md#what-was-decided)). Where a design leaves white between two parts of a digit, at least one clean pixel of it stays on every screen, with one exception among Premium's own designs, the 4 of Bristle at 260 x 260 ([Whole pixels](../docs/fonts.md#whole-pixels)).
 - **Legibility** (#4). The five designs of both editions are readable on both reference screens, on a mock-up at real size ([Legibility](#legibility)).
-- **Script styles** (#2, #31). None of the five designs uses the strokes of a [script style](#notes-on-the-script-styles), so Lite needs no review of them. Hook, one of Premium's, does, so the review (#16) is needed before Premium is released.
+- **Script styles** (#2, #31). Hook, one of Premium's, uses a stroke of a [script style](#notes-on-the-script-styles); no other design does. It need not resemble the script, so it is released without a review (#16).
 - **Rendering** (#3). Bitmap fonts made from the mock's geometry, one per design and resolution ([Rendering](rendering.md)).
 
 ## Open questions
