@@ -13,6 +13,7 @@ build](development.md#the-development-build), in `manifest-dev.xml`. The reasons
 - [Adding a product](#adding-a-product)
 - [The weakest watches](#the-weakest-watches)
 - [The size of a build](#the-size-of-a-build)
+- [The pictures of the designs](#the-pictures-of-the-designs)
 - [Launcher icons](#launcher-icons)
 
 ## The watches
@@ -48,8 +49,10 @@ digits](fonts.md#premiums-largest-digits) have more fonts for every screen.
 2. Add it to `manifest.xml`, and copy the line to `manifest-premium.xml` and `manifest-dev.xml` (`make check-manifests`).
 3. If its screen is new, add it to `SCREENS` in `tools/make-fonts.py` and to the jungles, for the fonts and for
    always-on, and run `make fonts` ([Adding a resolution](fonts.md#adding-a-resolution-or-a-design)).
-4. Run `make icons`: it maps the product to its icon, and adds the size if it is new.
-5. If its limits are lower than those of the products run below, run the face on it before listing it.
+4. Run `make check-design-pictures`: it says whether the product's menu has room for its screen's [pictures of the
+   designs](#the-pictures-of-the-designs). A new screen needs a line in `PICTURES` in `tools/design-pictures.py`.
+5. Run `make icons`: it maps the product to its icon, and adds the size if it is new.
+6. If its limits are lower than those of the products run below, run the face on it before listing it.
 
 CI needs no edit: its builds and unit tests take one product per screen from the manifest
 ([CI](development.md#ci)). The container image must have the product's definition.
@@ -165,22 +168,57 @@ instructions (SDK 9.3.0).
 ## The size of a build
 
 The program a watch gets has the fonts of its own screen. In KB of 1,000 bytes, as `make export`
-builds it, for one product of each screen, Premium with its first five designs and with all 16:
+builds it, for one product of each screen: before and with the [pictures of the 16
+designs](#the-pictures-of-the-designs), and for Premium with its first five designs too:
 
-| Product | Screen | Lite | Premium, 5 designs | Premium, 16 designs |
-|:--|:--|--:|--:|--:|
-| `fr255` | 260 | 27 | 56 | 146 |
-| `fenix7x` | 280 | 19 | 31 | 89 |
-| `venu2s` | 360 | 31 | 52 | 129 |
-| `epix2pro42mm` | 390 | 32 | 58 | 142 |
-| `epix2pro47mm` | 416 | 32 | 50 | 138 |
-| `fr965` | 454 | 35 | 58 | 159 |
-| `fenix9pro51mm` | 466 | 35 | 57 | 166 |
-| `venusq2` | 320 × 360 | 35 | 95 | 243 |
-| `venux1` | 448 × 486 | 35 | 65 | 197 |
+| Product | Screen | Lite | Lite, with the pictures | Premium, 5 designs | Premium, 16 designs | Premium, with the pictures |
+|:--|:--|--:|--:|--:|--:|--:|
+| `fr255` | 260 | 27 | 33 | 56 | 146 | 152 |
+| `fenix7x` | 280 | 19 | 28 | 31 | 89 | 97 |
+| `venu2s` | 360 | 31 | 53 | 52 | 129 | 151 |
+| `epix2pro42mm` | 390 | 32 | 54 | 58 | 142 | 163 |
+| `epix2pro47mm` | 416 | 32 | 55 | 50 | 138 | 160 |
+| `fr965` | 454 | 35 | 59 | 58 | 159 | 182 |
+| `fenix9pro51mm` | 466 | 35 | 62 | 57 | 166 | 192 |
+| `venusq2` | 320 × 360 | 35 | 53 | 95 | 243 | 261 |
+| `venux1` | 448 × 486 | 35 | 64 | 65 | 197 | 226 |
 
-The store's bundle, with the programs of all 68 products, is 1.8 MB for Lite, and for Premium it went from 3.1 to
-10.0 MB. The size takes room in the watch's storage alone: a font, like a table, is read only when it is used.
+The store's bundle, with the programs of all 68 products, went from 1.8 to 3.2 MB for Lite with the pictures, and for
+Premium from 3.1 to 10.0 MB with the designs, and to 11.4 MB with the pictures. The size takes room in the watch's
+storage alone: a font, like a table or a picture, is read only when it is used.
+
+## The pictures of the designs
+
+[The list of the designs](settings.md#the-list-on-the-watch) on the watch has a picture of a 9 in each, a white stem and
+orange dots (`#FF5500`) on black, as the launcher icon. `make design-pictures` draws them with
+`tools/design-pictures.py` from the geometry the fonts are drawn from, at the size of the screen, not scaled;
+`make check-design-pictures`, part of `make check`, compares them pixel by pixel. Both editions have all 16.
+
+The watch's menu draws them, in a box beside the row's text whose size is the product's own, and cuts what does not
+fit. So a screen's pictures fit the smallest box of its products, and are drawn in the middle of a larger one:
+
+| Screen | The menus' boxes | Picture | The 9's height |
+|:--|:--|--:|--:|
+| Round 260 | 40 × 50 to 45 × 82 | 40 × 50 | 44 |
+| Round 280 | 40 × 56 to 47 × 86 | 40 × 54 | 48 |
+| Round 360 | 60 × 84 to 60 × 89 | 60 × 80 | 68 |
+| Round 390 | 60 × 80 to 65 × 128 | 60 × 78 | 68 |
+| Round 416 | 60 × 80 to 70 × 128 | 60 × 80 | 70 |
+| Round 454 | 60 × 87 to 76 × 140 | 60 × 86 | 74 |
+| Round 466 | 78 × 117 | 76 × 96 | 84 |
+| Rectangular 320 × 360 | 53 × 96 | 52 × 78 | 64 |
+| Rectangular 448 × 486 | 75 × 138 | 74 × 104 | 88 |
+| Instinct 3 AMOLED, 45 and 50 mm | 60 × 30 | 30 × 30 | 28 |
+
+The Instinct 3 AMOLED has pictures of its own (`resources-design-pictures-small/`), which `monkey.jungle` gives to its two
+products. The boxes are those of the SDK's device definitions, and `make check-design-pictures` compares them with
+every product's where the definitions are.
+
+- **Black is drawn, not left clear.** The menu of some watches is white in the simulator, the Venu 2S's for one, and
+  a white stem would not show there. Where a row has a colour of its own, the picture is a black tile on it.
+- **On a MIP screen** every colour of a picture is one of its 64, its edges' too, so nothing is dithered.
+- **The menu's icon is a `WatchUi.Bitmap`.** With the loaded bitmap itself, which the interface also allows, the
+  simulator (SDK 9.3.0) ends the app as the list opens.
 
 ## Launcher icons
 
