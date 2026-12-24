@@ -88,6 +88,9 @@ class Check(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.addCleanup(setattr, tool, 'ROOT', tool.ROOT)
+        # Drawn once, for all the tests.
+        self.addCleanup(setattr, tool, 'drawn', tool.drawn)
+        tool.drawn = lambda designs: DRAWN
         tool.ROOT = self.tree = directory.name
         for name in ('monkey.jungle', 'manifest.xml'):
             shutil.copy(os.path.join(ROOT, name), self.tree)
@@ -140,6 +143,28 @@ class Check(unittest.TestCase):
         self.refused('resources-round-240x240/drawables/nine_abacus.png')
         self.run_tool()
         self.assertEqual(os.listdir(home), [])
+
+    def test_a_picture_declared_again_anywhere(self):
+        for home in ('resources/drawables', 'resources-icon-60', 'resources-round-416x416/fonts', 'lite/resources-base',
+                     'premium/resources-base/drawables', 'premium/resources-round-416x416', 'dev/resources-base'):
+            for text in ('<drawables><bitmap id="NineAbacus" filename="nine_twig.png"/></drawables>',
+                         "<resources><drawables><bitmap id=' NineAbacus ' filename='../a.png'/></drawables></resources>",
+                         '<resources><drawable-list id="NineAbacus"/></resources>'):
+                with self.subTest(home=home, text=text):
+                    os.makedirs(self.path(home), exist_ok=True)
+                    path = self.path(home, 'more.xml')
+                    with open(path, 'w', encoding='utf-8') as f:
+                        f.write(text)
+                    self.refused(f'{home}/more.xml declares NineAbacus')
+                    self.assertNotIn(self.run_tool()[0], (0, None))     # nor does drawing again pass over it
+                    os.remove(path)
+        self.assertEqual(self.run_tool('--check')[0], 0)
+
+    def test_another_file_s_bitmaps_pass(self):
+        os.makedirs(self.path('dev/resources-base'))
+        with open(self.path('dev/resources-base', 'more.xml'), 'w', encoding='utf-8') as f:
+            f.write('<drawables><!-- <bitmap id="NineAbacus"/> --><bitmap id="Nine" filename="a.png"/></drawables>')
+        self.assertEqual(self.run_tool('--check')[0], 0)
 
     def devices(self, width, height, products=('epix2pro47mm',)):
         for product in products:

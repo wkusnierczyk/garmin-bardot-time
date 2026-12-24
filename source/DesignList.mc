@@ -87,24 +87,37 @@ class DesignList extends WatchUi.Menu2 {
 
 class DesignListDelegate extends WatchUi.Menu2InputDelegate {
 
+    // Set as the list starts to go back, before the app is told and before anything is popped. A press that follows quickly still comes here: it
+    // would store another design, or close the settings menu below too (seen in the simulator, SDK 9.3.0).
+    private var _closed as Boolean = false;
+
     function initialize() {
         Menu2InputDelegate.initialize();
     }
 
     // The settings menu below shows the new design's name, since the app tells every open menu.
     function onSelect(item as WatchUi.MenuItem) as Void {
-        if (Options.choose(Options.DESIGN, item.getId() as Number)) {
+        if (!_closed && Options.choose(Options.DESIGN, item.getId() as Number)) {
+            _closed = true;
             (Application.getApp() as App).onSettingsChanged();
             leave();
         }
     }
 
     function onBack() as Void {
-        leave();
+        if (!_closed) {
+            _closed = true;
+            leave();
+        }
     }
 
-    // Apart from the two, so that a test can stand in for it: a watch face's tests have no view to go back to.
-    function leave() as Void {
+    private function leave() as Void {
+        SettingsMenu.covered = false;
+        pop();
+    }
+
+    // Apart from leave, so that a test can stand in for it: a watch face's tests have no view to go back to.
+    function pop() as Void {
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
     }
 

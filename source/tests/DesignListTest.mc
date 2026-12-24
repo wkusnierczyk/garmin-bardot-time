@@ -6,19 +6,41 @@ using Toybox.WatchUi;
 import Toybox.Lang;
 
 
-// The list's delegate, which counts how often it goes back instead: a watch face's tests have no view to go
-// back to.
+// The list's delegate, with a stand-in for the watch's stack of views, which holds the views it is given until
+// they are popped, the last one first. A watch face's tests cannot push or pop a view of the watch's own.
 (:test)
-class StayingDelegate extends DesignListDelegate {
+class StackingDelegate extends DesignListDelegate {
 
-    var left as Number = 0;
+    var views as Array<WatchUi.Views>;
+    var closed as Number = 0;
 
-    function initialize() {
+    function initialize(stack as Array<WatchUi.Views>) {
         DesignListDelegate.initialize();
+        views = stack;
     }
 
-    function leave() as Void {
-        left++;
+    function pop() as Void {
+        closed++;
+        if (views.size() > 0) {
+            views = views.slice(0, views.size() - 1);
+        }
+    }
+
+}
+
+
+// The settings menu's delegate, which keeps what it would push.
+(:test)
+class PushingDelegate extends SettingsMenuDelegate {
+
+    var pushed as Array<WatchUi.Views> = [];
+
+    function initialize() {
+        SettingsMenuDelegate.initialize();
+    }
+
+    function push(page as [WatchUi.Views, WatchUi.InputDelegates]) as Void {
+        pushed.add(page[0]);
     }
 
 }
@@ -76,25 +98,28 @@ class DesignListTest {
         StoredSettings.write([Designs.HOURGLASS, Layout.LINE, Themes.ORANGE]);
         var face = app.getInitialView()[0] as Face;
         var menu = (app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates])[0] as SettingsMenu;
-        var list = open();
-        var delegate = new StayingDelegate();
+        var lines = [] as Array<Array<String>>;
         var wrong = null;
         for (var design = 0; design < own() && wrong == null; design++) {
+            var list = open();
+            var delegate = new StackingDelegate([menu, list]);
             delegate.onSelect(list.getItem(design) as WatchUi.MenuItem);
+            lines.add(linesOf(list));
             var got = [Properties.getValue(Options.DESIGN), SettingsMenuTest.rowOf(menu, Options.DESIGN).getSubLabel(),
-                delegate.left, (list.getItem(design) as WatchUi.MenuItem).getSubLabel()].toString();
-            var want = [design, NAMES[design], design + 1, "In use"].toString();
+                delegate.closed].toString();
+            var want = [design, NAMES[design], 1].toString();
             var places = SettingsTest.draw(face, 280, 280, [1, 2, 3, 4]).places.toString();
             var right = Layout.place(Layout.LINE, 280, 280, Fonts.metrics(design), [1, 2, 3, 4], new [8] as Array<Number>).toString();
             if (!got.equals(want) || !places.equals(right)) {
                 wrong = NAMES[design] + ": " + got + ", not " + want + ", or drawn at " + places + ", not " + right;
             }
         }
-        var lines = linesOf(list);
         stored.restore();
         app.onSettingsChanged();
         Test.assertMessage(wrong == null, "" + wrong);
-        assertLines(lines, own() - 1);
+        for (var design = 0; design < own(); design++) {
+            assertLines(lines[design], design);
+        }
         return true;
     }
 
@@ -105,7 +130,7 @@ class DesignListTest {
         var stored = new StoredSettings();
         Properties.setValue(Options.DESIGN, 1000);
         var list = open();
-        var delegate = new StayingDelegate();
+        var delegate = new StackingDelegate([list]);
         for (var design = own(); design < NAMES.size(); design++) {
             delegate.onSelect(list.getItem(design) as WatchUi.MenuItem);
         }
@@ -114,7 +139,7 @@ class DesignListTest {
         var chosen = Options.choose(Options.DESIGN, own()) || Options.choose(Options.DESIGN, -1);
         var after = Properties.getValue(Options.DESIGN) as Number;
         stored.restore();
-        Test.assertEqual(delegate.left, 0);
+        Test.assertEqual(delegate.closed, 0);
         Test.assertEqual(kept, 1000);
         Test.assertMessage(!chosen && after == 1000, "nor is one that the edition does not have");
         assertLines(lines, Designs.HOURGLASS);
@@ -160,21 +185,80 @@ class DesignListTest {
         return true;
     }
 
-    // Back leaves everything as it was. And a list that is closed is freed, and no longer told of changes.
+    // However many presses follow the one that closes the list, it is closed once: the design is that of the
+    // first, and the settings menu stays. And the stack held the last reference to the list: closed, it is freed.
+    //
+    // What this cannot show, since a watch face's tests have no view to pop: that pop takes the list off the
+    // watch's own stack (tools/check-settings.py holds it to WatchUi.popView), and that the watch lets go of a
+    // view it has popped.
     (:test)
-    static function backChangesNothingAndTheListIsFreed(logger as Test.Logger) as Boolean {
+    static function aListIsClosedOnceAndFreed(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
-        Properties.setValue(Options.DESIGN, Designs.BRICKS);
-        var held = open().weak();
-        var delegate = new StayingDelegate();
-        delegate.onBack();
-        var kept = Properties.getValue(Options.DESIGN) as Number;
-        DesignList.refreshOpen();
+        var app = Application.getApp() as App;
+        var menu = (app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates])[0] as SettingsMenu;
+        var got = [] as Array<String>;
+        for (var first = 0; first < 2; first++) {
+            Properties.setValue(Options.DESIGN, Designs.BRICKS);
+            var delegate = new StackingDelegate([menu, open()]);
+            var list = (delegate.views[1] as DesignList).weak();
+            var before = list.stillAlive();
+            if (first == 0) {
+                delegate.onBack();
+            } else {
+                delegate.onSelect(row(Designs.NOTATION));
+            }
+            var after = list.stillAlive();
+            delegate.onSelect(row(Designs.CUSHION));
+            delegate.onBack();
+            delegate.onBack();
+            got.add([before, after, delegate.closed, delegate.views.size(), delegate.views.indexOf(menu),
+                Properties.getValue(Options.DESIGN)].toString());
+        }
         stored.restore();
-        Test.assertEqual(delegate.left, 1);
-        Test.assertEqual(kept, Designs.BRICKS);
-        Test.assertMessage(!held.stillAlive(), "nothing holds a closed list");
+        app.onSettingsChanged();
+        Test.assertEqualMessage(got[0], [true, false, 1, 1, 0, Designs.BRICKS].toString(), "back");
+        Test.assertEqualMessage(got[1], [true, false, 1, 1, 0, Designs.NOTATION].toString(), "select");
         return true;
+    }
+
+    // However many presses follow the select that opens the list, or About, it is opened once, and nothing else
+    // changes; and it can be opened again when it has gone back.
+    (:test)
+    static function aPageIsOpenedOnce(logger as Test.Logger) as Boolean {
+        var stored = new StoredSettings();
+        var app = Application.getApp() as App;
+        Properties.setValue(Options.LAYOUT, Layout.LINE);
+        var menu = (app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates])[0] as SettingsMenu;
+        var delegate = new PushingDelegate();
+        var opened = [] as Array<Number>;
+        for (var i = 0; i < 2; i++) {
+            for (var press = 0; press < 3; press++) {
+                delegate.onSelect(SettingsMenuTest.rowOf(menu, Options.DESIGN));
+                delegate.onSelect(SettingsMenuTest.rowOf(menu, Options.LAYOUT));
+                delegate.onBack();
+            }
+            opened.add(delegate.pushed.size());
+            new StackingDelegate([]).onBack();      // the list's, which goes back
+        }
+        var covered = SettingsMenu.covered;
+        for (var press = 0; press < 3; press++) {
+            delegate.onSelect(SettingsMenuTest.rowOf(menu, About.ID));
+        }
+        var layout = Options.value(Options.LAYOUT);
+        menu = new SettingsMenu();                  // a new menu has nothing over it
+        var fresh = SettingsMenu.covered;
+        stored.restore();
+        app.onSettingsChanged();
+        Test.assertEqual(opened.toString(), [1, 2].toString());
+        Test.assertMessage(!covered && !fresh, "the menu answers again");
+        Test.assertEqual(delegate.pushed.size(), 3);
+        Test.assertMessage(delegate.pushed[0] instanceof DesignList && delegate.pushed[2] instanceof AboutView, "the list, and About");
+        Test.assertEqual(layout, Layout.LINE);
+        return true;
+    }
+
+    static function row(design as Number) as WatchUi.MenuItem {
+        return new WatchUi.MenuItem("", null, design, null);
     }
 
     // The list, as select on the settings menu's row opens it.

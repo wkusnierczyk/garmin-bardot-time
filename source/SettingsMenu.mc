@@ -12,7 +12,14 @@ import Toybox.Lang;
 // and Zipper Time's, the marked rows after Heartrate Time's.
 class SettingsMenu extends WatchUi.Menu2 {
 
+    // Whether a page is over the menu, from the select that opens it until it goes back. A press that follows
+    // quickly still comes to the menu below: without this, each more select opened the page once more, and
+    // back closed it unseen (seen in the simulator, SDK 9.3.0). A page's delegate clears it as it goes
+    // back, and so does a new menu.
+    static var covered as Boolean = false;
+
     function initialize() {
+        covered = false;
         Menu2.initialize({:title => Application.loadResource(Rez.Strings.SettingsTitle) as String});
         for (var i = 0; i < Options.KEYS.size(); i++) {
             var key = Options.KEYS[i];
@@ -60,10 +67,14 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
+        if (SettingsMenu.covered) {
+            return;
+        }
         var id = item.getId() as String;
         var page = SettingsMenu.pageFor(id);
         if (page != null) {
-            WatchUi.pushView(page[0], page[1], WatchUi.SLIDE_LEFT);
+            SettingsMenu.covered = true;
+            push(page);
             return;
         }
         // The system calls onSettingsChanged for a change from the phone alone. It tells the face,
@@ -74,7 +85,14 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onBack() as Void {
-        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        if (!SettingsMenu.covered) {
+            WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        }
+    }
+
+    // Apart from onSelect, so that a test can stand in for it.
+    function push(page as [WatchUi.Views, WatchUi.InputDelegates]) as Void {
+        WatchUi.pushView(page[0], page[1], WatchUi.SLIDE_LEFT);
     }
 
 }

@@ -69,7 +69,8 @@ class DevEditionTest {
             && DesignListTest.selectOnALockedDesignDoesNothing(logger)
             && DesignListTest.anUnknownDesignOpensOnTheDefault(logger)
             && DesignListTest.aChangeOnThePhoneMovesTheMark(logger)
-            && DesignListTest.backChangesNothingAndTheListIsFreed(logger)
+            && DesignListTest.aListIsClosedOnceAndFreed(logger)
+            && DesignListTest.aPageIsOpenedOnce(logger)
             && FaceTest.sleepAndWakingChangeTheScene(logger);
     }
 

@@ -299,8 +299,11 @@ ok('setValue(' not in menu and 'if (Options.step(id)) {' in menu and 'return Opt
 
 listing = re.sub(r'\s+', ' ', code(DESIGN_LIST))
 ok('setValue(' not in listing and '(design < own ? null : locked)' in listing and 'var own = Options.designs().size();' in listing
-   and 'if (Options.choose(Options.DESIGN, item.getId() as Number)) {' in listing,
+   and 'if (!_closed && Options.choose(Options.DESIGN, item.getId() as Number)) {' in listing,
    "the list of the designs must mark those that Lite does not have, and change the design by Options.choose alone")
+ok('function pop() as Void { WatchUi.popView(WatchUi.SLIDE_RIGHT); }' in listing and listing.count('popView(') == 1
+   and 'function leave() as Void { SettingsMenu.covered = false; pop(); }' in listing,
+   "the list of the designs must go back by WatchUi.popView, in one place, which the unit tests cannot show")
 nines = re.findall(r'Rez\.Drawables\.(\w+)', listing)
 ok(nines == ['Nine' + i.removeprefix('Design') for i in all_designs],
    "the list of the designs must have each one's picture, in the order of Designs.labels", f"{nines}")

@@ -18,6 +18,8 @@ with a digit of one height in the middle.
     (simulator.json's icons in the SDK's device definitions), since a menu cuts what is outside. --check
     compares them where --devices has the definitions, and says so where it has not (CI).
   - Black is drawn, not left clear: some watches' menus are white, and a white stem would not show there.
+  - The build takes the last bitmap of an id that it reads, without a word. So no other resource file, of
+    either edition or of the development build, may declare one of these ids.
   - On a MIP screen, one that monkey.jungle leaves (:amoled) out for, every colour is one of its 64.
 
 Usage:
@@ -34,6 +36,7 @@ import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 from PIL import Image
 
@@ -111,14 +114,35 @@ def drawn(designs):
     return out
 
 
+def others(wanted):
+    """Every file in a resource directory of either edition, or of the development build, but the wanted ones."""
+    for path in sorted(p for edition in ('', 'lite', 'premium', 'dev')
+                       for p in glob.glob(os.path.join(ROOT, edition, 'resources*', '**', '*'), recursive=True)):
+        home, name = os.path.split(os.path.relpath(path, ROOT))
+        if os.path.isfile(path) and name not in wanted.get(home, {}):
+            yield path, name
+
+
+def declared_again(wanted, designs):
+    """The other files that declare a bitmap, or anything else, of one of these ids: [(path, why)]."""
+    ids = {f'Nine{fonts.font_id(slug)}' for slug in designs}
+    out = []
+    for path, name in others(wanted):
+        if name.lower().endswith('.xml'):
+            try:
+                found = {(e.get('id') or '').strip() for e in ET.parse(path).getroot().iter()} & ids
+            except ET.ParseError:
+                out.append((path, 'cannot be read as XML'))
+                continue
+            if found:
+                out.append((path, f"declares {', '.join(sorted(found))}, and a build could take that one"))
+    return out
+
+
 def strays(wanted):
     """Every picture of a 9, and every file of this tool's, that a build could take besides the wanted ones."""
     out = []
-    for path in sorted(glob.glob(os.path.join(ROOT, 'resources*', '**', '*'), recursive=True)
-                       + glob.glob(os.path.join(ROOT, 'premium', 'resources*', '**', '*'), recursive=True)):
-        home, name = os.path.split(os.path.relpath(path, ROOT))
-        if not os.path.isfile(path) or name in wanted.get(home, {}):
-            continue
+    for path, name in others(wanted):
         if name.startswith('nine_') and name.endswith('.png'):
             out.append(path)
         elif name.endswith('.xml'):
@@ -204,6 +228,11 @@ def main():
         else:
             os.remove(path)
             print(f'  {os.path.relpath(path, ROOT)} removed')
+    for path, why in declared_again(wanted, geometry['designs']):
+        print(f'  FAIL  {os.path.relpath(path, ROOT)} {why}; change it by hand')
+        wrong += 1
+    if wrong and not arguments.check:
+        sys.exit(f'\n{wrong} PROBLEM(S)\n')
     if arguments.check:
         if arguments.devices and os.path.isdir(arguments.devices):
             small, seen, count = boxes(arguments.devices)

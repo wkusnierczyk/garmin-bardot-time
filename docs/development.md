@@ -203,7 +203,9 @@ What the settings do is in [Settings](settings.md). `source/utils/Options.mc` is
 editions: the settings in order, their names, their values' names, and their defaults, Premium's own after the
 first `Options.LITE`. The watch's menu (`source/SettingsMenu.mc`) is made from it, with *About* last. Select steps a
 setting (`Options.step`), but on the design it opens a list (`source/DesignList.mc`), whose rows store the design chosen
-(`Options.choose`). An open list follows a change on the phone, as the menu does.
+(`Options.choose`). An open list follows a change on the phone, as the menu does. Presses in quick succession still
+reach the view that is going, or the one just covered: so the menu opens one page at a time (`SettingsMenu.covered`), and the
+list and *About* go back once.
 
 **In Lite, Premium's settings are locked** (`Options.locked`): the menu marks each one's value (`LockedValue`,
 *By row · Premium*), select on it does nothing (`Options.step` writes nothing), and it reads as its default whatever is

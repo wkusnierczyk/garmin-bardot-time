@@ -251,7 +251,6 @@ class StackedTest {
         StoredSettings.write([Designs.ABACUS, Layout.STACKED, Themes.ORANGE]);
         var face = app.getInitialView()[0] as Face;
         var menu = new SettingsMenuDelegate();
-        var list = new StayingDelegate();
         var wrong = null;
         for (var row = 0; row < 8 && wrong == null; row++) {
             // The three settings step through their eight combinations; the design and the layout once in each.
@@ -261,7 +260,7 @@ class StackedTest {
                 var before = Settings.read().font;
                 var old = (SettingsTest.draw(face, width, height, digits).fonts[0] as Object).weak();
                 if (keys[i].equals(Options.DESIGN)) {     // chosen from its list, the next one
-                    list.onSelect(new WatchUi.MenuItem("", null, Options.value(Options.DESIGN) + 1, null));
+                    new StackingDelegate([]).onSelect(DesignListTest.row(Options.value(Options.DESIGN) + 1));
                 } else {
                     menu.onSelect(new WatchUi.MenuItem("", null, keys[i], null));
                 }

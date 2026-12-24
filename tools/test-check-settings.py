@@ -366,11 +366,20 @@ class CheckSettings(unittest.TestCase):
     def test_a_list_of_designs_that_does_not_ask_what_lite_has(self):
         for pattern, instead in ((r'design < own \? null : locked', 'null'),
                                  (r'Options\.designs\(\)', 'Designs.labels()'),
-                                 (r'if \(Options\.choose', 'Properties.setValue("design", 1); if (Options.choose')):
+                                 (r'if \(!_closed && Options\.choose', 'Properties.setValue("design", 1); if (!_closed && Options.choose')):
             with self.subTest(instead=instead):
                 self.setUp()
                 self.change(DESIGN_LIST, pattern, instead)
                 self.refused('the list of the designs must mark')
+
+    def test_a_list_of_designs_that_does_not_go_back(self):
+        for pattern, instead in ((r'WatchUi\.popView\(WatchUi\.SLIDE_RIGHT\);', ''),
+                                 (r'(SettingsMenu\.covered = false;\s*)pop\(\);', r'\1'),
+                                 (r'SettingsMenu\.covered = false;\s*', '')):
+            with self.subTest(pattern=pattern):
+                self.setUp()
+                self.change(DESIGN_LIST, pattern, instead)
+                self.refused('must go back by WatchUi.popView')
 
     def test_two_pictures_swapped_in_the_list_of_designs(self):
         self.change(DESIGN_LIST, r'(Rez\.Drawables\.)NineAbacus(.*?)NineNotation', r'\1NineNotation\2NineAbacus')

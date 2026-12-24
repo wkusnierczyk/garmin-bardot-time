@@ -78,6 +78,9 @@ class AboutView extends WatchUi.View {
 
 class AboutDelegate extends WatchUi.BehaviorDelegate {
 
+    // Set by the first back. One that follows quickly would close the menu below too.
+    private var _closed as Boolean = false;
+
     function initialize() {
         BehaviorDelegate.initialize();
     }
@@ -87,7 +90,11 @@ class AboutDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onBack() as Boolean {
-        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        if (!_closed) {
+            _closed = true;
+            SettingsMenu.covered = false;
+            WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        }
         return true;
     }
 
