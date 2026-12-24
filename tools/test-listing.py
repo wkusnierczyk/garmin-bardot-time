@@ -5,14 +5,17 @@ pass on the repository, so nothing there shows that they would fail.
 The pictures it spoils are copies, in a directory for each test under gen/test-listing/, which is build
 output. The page's own placing of the digits is run in Node.js, where there is one. Needs Pillow; no SDK.
 """
+import ast
 import contextlib
 import importlib.util
+import inspect
 import io
 import json
 import os
 import re
 import shutil
 import subprocess
+import textwrap
 import unittest
 from unittest import mock
 
@@ -347,6 +350,12 @@ class Proof(unittest.TestCase):
         """The simulator's shows 17:59 as 05:59, and every such sample would differ."""
         times = [sample.get('time', '12:34') for samples in self.watch.SAMPLES.values() for sample in samples]
         self.assertEqual([time for time in times if not 1 <= int(time[:2]) <= 12], [])
+
+    def test_the_digests_are_the_same_in_every_python(self):
+        """An f-string is one word before Python 3.12, and several since."""
+        for name, function in self.watch.MIRROR.items():
+            tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
+            self.assertFalse([n for n in ast.walk(tree) if isinstance(n, ast.JoinedStr)], name)
 
     def test_another_filter(self):
         self.change('resources-always-on/drawables/drawables.xml', 'dithering="none"', 'dithering="floyd_steinberg"')

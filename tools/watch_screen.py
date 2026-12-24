@@ -126,8 +126,8 @@ def font_of(size, design, columns, largest):
     """The font a design is drawn in: premium/source/Largest.mc's font, and in Lite the design's own."""
     table = committed(size, LITE if design in DESIGNS and not columns and not largest else PREMIUM)
     name = design + ('Largest' if largest else '')
-    if largest and columns and f'{name}Columns' in table:
-        name = f'{name}Columns'
+    if largest and columns and name + 'Columns' in table:
+        name += 'Columns'
     return table[name]
 
 
@@ -291,7 +291,8 @@ def function_in(path, name):
 
 
 def bare_python(function):
-    """A function's words, without its comments and its docstring."""
+    """A function's words, without its comments and its docstring. Not for one with an f-string, which Python takes apart
+    from 3.12 on: its digest would be another there."""
     skipped = (tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE)
     words = tokenize.generate_tokens(io.StringIO(inspect.getsource(function)).readline)
     return '\n'.join('' if w.type in (tokenize.INDENT, tokenize.DEDENT) else w.string for w in words
