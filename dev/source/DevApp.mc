@@ -52,7 +52,7 @@ class DevApp extends App {
         if (menu != null && menu.stillAlive()) {
             (menu.get() as DevMenu).refresh();
         }
-        Dev.read();
+        Dev.changed();
         App.onSettingsChanged();
     }
 

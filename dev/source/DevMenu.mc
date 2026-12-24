@@ -14,7 +14,7 @@ class DevMenu extends SettingsMenu {
 
     function initialize() {
         SettingsMenu.initialize();
-        addItem(new WatchUi.MenuItem("Figures", DevPages.COUNT + " pages", FIGURES, null));
+        addItem(new WatchUi.MenuItem("Figures", DevPages.count() + " pages", FIGURES, null));
         addItem(new WatchUi.MenuItem("Measure again", running(), AGAIN, null));
     }
 
@@ -44,7 +44,7 @@ class DevMenu extends SettingsMenu {
     }
 
     static function running() as String {
-        return "Running " + DevPages.duration();
+        return "For " + DevPages.duration();
     }
 
     // As SettingsMenu.pageFor, for this build's pages: About has one more line here.
@@ -78,7 +78,6 @@ class DevMenuDelegate extends SettingsMenuDelegate {
             WatchUi.pushView(page[0], page[1], WatchUi.SLIDE_LEFT);
         } else if (id.equals(Edition.SWITCH)) {
             Properties.setValue(Edition.SWITCH, !Edition.isPremium());
-            Dev.log("switched");
             (Application.getApp() as App).onSettingsChanged();
         } else {
             SettingsMenuDelegate.onSelect(item);
@@ -97,9 +96,8 @@ class DevAgainDelegate extends WatchUi.ConfirmationDelegate {
     // The figures so far go to the log first.
     function onResponse(response as WatchUi.Confirm) as Boolean {
         if (response == WatchUi.CONFIRM_YES) {
-            Dev.log(Dev.line());
-            Dev.again();
-            Dev.log("again");
+            Dev.end();
+            Dev.again(Dev.ASKED);
             (Application.getApp() as App).onSettingsChanged();
         }
         return true;

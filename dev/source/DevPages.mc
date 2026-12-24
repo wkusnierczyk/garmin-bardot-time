@@ -1,3 +1,4 @@
+using Toybox.Application;
 using Toybox.Graphics;
 using Toybox.System;
 using Toybox.WatchUi;
@@ -9,17 +10,24 @@ import Toybox.Lang;
 // returns to the menu. They are read when a page is drawn.
 class DevPages extends WatchUi.View {
 
-    enum { TIMES, UPDATES, MEMORY_AND_BATTERY, COUNT }
+    // Then the battery by the hour, READINGS to a page.
+    enum { MEASURED, TIMES, RATES, MEMORY_AND_BATTERY, BATTERY_BY_THE_HOUR }
 
-    private var _page as Number = TIMES;
+    static const READINGS = 18;
+
+    private var _page as Number = MEASURED;
 
     function initialize() {
         View.initialize();
     }
 
     function turn(by as Number) as Void {
-        _page = (_page + by + COUNT) % COUNT;
+        _page = (_page + by + count()) % count();
         WatchUi.requestUpdate();
+    }
+
+    static function count() as Number {
+        return BATTERY_BY_THE_HOUR + (Dev.figures[Dev.READINGS] > READINGS ? 2 : 1);
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -48,50 +56,96 @@ class DevPages extends WatchUi.View {
         }
     }
 
-    // A page's lines, seven at most: DevPagesTest holds them to the screen.
+    // A page's lines: DevTest holds them to the screen.
     static function groups(page as Number) as Array<Array<String>> {
+        switch (page) {
+            case MEASURED: return measured();
+            case TIMES: return [["median / 95 % / worst, ms"], times(Dev.AWAKE), times(Dev.ALWAYS_ON)] as Array<Array<String>>;
+            case RATES: return rates();
+            case MEMORY_AND_BATTERY: return memoryAndBattery();
+        }
+        return [byTheHour((page - BATTERY_BY_THE_HOUR) * READINGS)] as Array<Array<String>>;
+    }
+
+    // What was measured, and since when: the build, the edition, the settings by their values' names, two to
+    // a line, and why the measurement started. With them one set of photographs is a whole record.
+    static function measured() as Array<Array<String>> {
         var f = Dev.figures;
-        if (page == TIMES) {
-            return [
-                ["Awake", times(Dev.AWAKE), counted(f[Dev.AWAKE + Dev.COUNT])],
-                (System has :getDisplayMode)
-                    ? ["Always-on", times(Dev.ALWAYS_ON), counted(f[Dev.ALWAYS_ON + Dev.COUNT])]
-                    : ["Always-on", "none on this watch"],
-                ["clock: whole ms"]
-            ] as Array<Array<String>>;
+        var premium = (f[Dev.SETUP] >> (4 * Options.KEYS.size())) == 1;
+        var what = [About.commit(), (premium ? "Premium, " : "Lite, ") + valueOf(0)] as Array<String>;
+        for (var i = 1; i < (premium ? Options.KEYS.size() : Options.LITE); i += 2) {
+            var next = i + 1 < Options.KEYS.size() ? ", " + valueOf(i + 1) : "";
+            what.add(valueOf(i) + next);
         }
-        if (page == UPDATES) {
-            var all = Dev.updates();
-            return [
-                ["Since the start", duration(), counted(all),
-                    hourly(all, Dev.seconds()) + " an hour",
-                    f[Dev.OFF + Dev.COUNT] + " display off"],
-                ["Measuring an update", times(Dev.OWN)]
-            ] as Array<Array<String>>;
-        }
+        var why = ["", "another set-up", "another build"][f[Dev.REASON]] as String;
         return [
-            ["Memory, KB", "used " + Dev.kilobytes(f[Dev.USED]) + ", free " + Dev.kilobytes(f[Dev.FREE]),
-                "most used " + Dev.kilobytes(f[Dev.PEAK])],
-            ["Battery, %", Dev.percent(f[Dev.BATTERY_START]) + " at the start", Dev.percent(f[Dev.BATTERY]) + " now",
-                (f[Dev.CHARGED] == 1 ? "charged, " : "after ") + duration()]
+            what,
+            ["Since " + Dev.date(f[Dev.SINCE]) + " " + Dev.clock(f[Dev.SINCE]), duration() + ", " + f[Dev.STARTS] + " starts"],
+            Dev._other ? ["set-up changed: not counted"] : why.equals("") ? [] : [why]
         ] as Array<Array<String>>;
     }
 
-    static function times(at as Number) as String {
-        return "mean " + Dev.mean(at) + ", worst " + Dev.figures[at + Dev.WORST] + " ms";
+    static function valueOf(place as Number) as String {
+        var labels = Options.labels(Options.KEYS[place]);
+        return Application.loadResource(labels[Dev.valueIn(Dev.figures[Dev.SETUP], place)]) as String;
+    }
+
+    static function times(scene as Number) as Array<String> {
+        var f = Dev.figures;
+        var name = scene == Dev.AWAKE ? "Awake" : "Always-on";
+        if (scene == Dev.ALWAYS_ON && !(System has :getDisplayMode)) {
+            return [name, "none on this watch"];
+        }
+        return [
+            name + ", " + Dev.counted(scene),
+            Dev.percentile(scene, 50) + " / " + Dev.percentile(scene, 95) + " / " + f[Dev.WORST + scene],
+            "first: " + f[Dev.FIRST + scene] + ", worst " + f[Dev.FIRST_WORST + scene]
+        ];
+    }
+
+    static function rates() as Array<Array<String>> {
+        var seconds = Dev.seconds();
+        return [
+            ["Updates an hour", "awake " + hourly(Dev.updates(Dev.AWAKE), seconds),
+                "always-on " + hourly(Dev.updates(Dev.ALWAYS_ON), seconds), "display off " + hourly(Dev.updates(Dev.OFF), seconds)],
+            ["Measuring an update, ms", "mean " + Dev.ownMean() + ", worst " + Dev.figures[Dev.OWN_WORST]]
+        ] as Array<Array<String>>;
     }
 
     static function hourly(updates as Number, seconds as Number) as String {
         return seconds > 0 ? (updates * 3600.0 / seconds).format("%.0f") : "-";
     }
 
-    static function counted(updates as Number) as String {
-        return updates + " updates";
+    static function memoryAndBattery() as Array<Array<String>> {
+        var f = Dev.figures;
+        return [
+            ["Memory, KB", "used " + Dev.kilobytes(f[Dev.USED]) + ", free " + Dev.kilobytes(f[Dev.FREE]),
+                "most used " + Dev.kilobytes(f[Dev.PEAK])],
+            ["Battery, %", Dev.percent(f[Dev.BATTERY_START]) + " at the start",
+                Dev.percent(f[Dev.LOWEST]) + " at " + Dev.clock(f[Dev.LOWEST_AT]) + (f[Dev.CHARGED] == 1 ? ", charged" : ""),
+                Dev.percent(f[Dev.BATTERY]) + " now"]
+        ] as Array<Array<String>>;
+    }
+
+    // READINGS from the one at `from` on, three to a line, each "08h 97.1".
+    static function byTheHour(from as Number) as Array<String> {
+        var out = ["Battery by the hour"] as Array<String>;
+        var f = Dev.figures;
+        for (var i = from; i < f[Dev.READINGS] && i < from + READINGS; i++) {
+            var reading = f[Dev.HISTORY + i];
+            var text = (reading / 10000).format("%02d") + "h " + Dev.percent(reading % 10000);
+            if ((i - from) % 3 == 0) {
+                out.add(text);
+            } else {
+                out[out.size() - 1] = out[out.size() - 1] + "  " + text;
+            }
+        }
+        return out;
     }
 
     // Since the start of the measurement: "26 h 5 min".
     static function duration() as String {
-        var minutes = Dev.minutes();
+        var minutes = Dev.seconds() / 60;
         return minutes / 60 + " h " + minutes % 60 + " min";
     }
 

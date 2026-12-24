@@ -110,51 +110,75 @@ leaves out by its annotation, `(:store)`. The code in `dev/source/` extends `App
 none of them. So for the switch to reach a feature that differs between the editions, the feature must ask
 `Edition.isPremium()` while the face runs, or go by a setting that is locked in Lite.
 
-**The figures** are on three pages at *Figures* in the menu (up, down or select turns them), and in the device log. They
-run from a start, over restarts of the watch and of the face, until *Measure again* starts them anew:
+A change made on the watch is kept at once: the watch saves a face's settings when it stops the face, and would lose
+them if the face ended in another way, so this build keeps a copy in the app's storage and puts it back at a start.
 
-- the time per update, awake and in always-on: the mean, the longest, and how many. The clock counts whole
-  milliseconds, so one time is right to 1 ms; the mean of many is finer. It is the time of the face's `onUpdate`, from its
-  start to its end, with one step of this build's in it, a call that notes which scene is drawn (13 instructions). What the watch does
-  afterwards to show the picture is not in it;
-- the updates since the start, how many that makes an hour, and those with the display off, which draw nothing;
-- the memory in use, free, and the most in use at any reading: once a minute, and when a setting changes or
-  the menu or a page opens. A peak inside one update, as when the fonts' table is read, is not seen;
-- the battery now and at the start, and the time between. *charged* means that it has been on the charger or rose
-  by 3 % or more, so the drop says nothing;
-- *Measuring an update*: the time from the end of the face's update to the end of the adding up, with the reading,
-  the save and the line of the log when they are due. The few steps around it are not in it: those before the update's
-  time starts, and the one that adds this very time.
+**A measurement** is of one set-up: the edition, the settings and the build. Its figures are on the pages at *Figures* in
+the menu (up, down or select turns them), which are a whole record by themselves, and in the device log. It goes on over
+restarts of the watch and of the face. Another measurement starts, and this one's figures go to the log:
 
-A measurement whose times add up to some 12 days of drawing writes its line and starts again, and so does one whose stored
-figures cannot be right.
+- with *Measure again*;
+- when the edition or a setting is changed and stays so for a minute. In that minute nothing is counted, and
+  with the old set-up back within it the measurement goes on;
+- at the face's first start in another build. So photograph the pages before installing one.
 
-The memory is the development build's, which holds both editions' code and its own: a store build uses less
-([The weakest watches](devices.md#the-weakest-watches)). The face goes on updating under the menu and the pages, so a
-look at them adds awake updates.
+| Page | Shows |
+|:--|:--|
+| 1 | the build, the edition and the settings; since when, for how long, how often the face started; and whether another set-up or build began it |
+| 2 | awake, and in always-on: how many updates; the median, the 95th percentile and the longest of their times, in ms; and apart from them the first update after each start of the face, how many and the longest |
+| 3 | the updates an hour, by the wall clock, the time with the face not shown included; and the time the measuring itself takes at an update |
+| 4 | the memory in use, free, and the most in use at any reading; the battery at the start, at its lowest before it was first charged, with the time of day, and now |
+| 5, 6 | the battery by the hour, the last 36: the hour of the day and the reading |
 
-**What the measuring costs.** At each update it reads the clock three times and adds up: about 100 instructions, where
-an update of the face takes about 550 awake and 830 in always-on. Once a minute it reads the memory and the battery (about
-140), every quarter of an hour it stores the figures (one value of 20 numbers), and once an hour it writes a line (about
-400). All of that comes after the update's time is taken, so it is in none of the face's times, but it is in the battery's.
-Counted in the simulator, by filling one update with each until the watch's limit of 240,000 stopped it; what
-it takes in time on a watch is the figure under *Measuring an update*.
+- **A time** is of the face's `onUpdate`, from its start to its end, with one step of this build's in it, a call that
+  notes which scene is drawn (13 instructions). What the watch does afterwards to show the picture is not in it. The clock counts whole
+  milliseconds. The times are counted in groups: one for each millisecond up to 55, then of 8 ms up to 119, of 32 up to 247, and
+  one for all above. A median or percentile is the longest time of its group, so it is exact up to 55 ms, and never too low.
+- **The first update** after a start is apart because in always-on it also loads the pattern's picture.
+- **Measuring an update** is the time from the end of the face's update to the end of the counting, with the reading,
+  the save and the line of the log when they are due. The few steps around it are not in it, nor is the work when the face
+  starts and stops, which is in no figure.
+- **The memory** is read once a minute, and when a setting changes or the menu or a page opens. A peak inside one
+  update, as when the fonts' table is read, is not seen. It is this build's, which holds both editions' code and its own: a
+  store build uses less ([The weakest watches](devices.md#the-weakest-watches)).
+- **The battery** counts as charged when the watch is on the charger, or once it is 3 % above its lowest. From then on
+  the drop from the start to the lowest is the one to go by.
+- The face goes on updating under the menu and the pages, so a look at them adds awake updates.
+- In an hour without an update, as in sleep mode, there is no reading of the battery and no line in the log.
 
-**The device log**, `GARMIN/Apps/LOGS/BarDotTimeDev.TXT`, gets a line an hour, and one when the face starts, stops,
-is switched to the other edition or measures again. The watch starts a new file at about 5 KB and keeps the one before as
-`BarDotTimeDev.BAK`; a day of hourly lines is under that. A line:
+**What the measuring costs.** At each update it reads the clock three times and adds to a few numbers: about 110 instructions, where
+an update of the face takes about 550 awake and 830 in always-on, and nothing is allocated. Once a minute it reads the
+memory, the battery and the time (about 150); once an hour it writes a line (10,000 to 15,000, for the medians, of the
+240,000 the watch allows a call) and a reading of the battery (about 600 at most). The figures are stored as three values of some 350 bytes, at
+every stop of the face, with each line of the log, and when the last time is half an hour ago: some 150 writes in a day without a stop, and
+some 400 in one with a hundred. All of that comes after the update's time is taken, so it is in none of the face's times, but
+it is in the battery's. Counted in the simulator, by filling one update with each until the watch's limit stopped it;
+what it takes in time on a watch is the figure under *Measuring an update*.
+
+**The device log**, `GARMIN/Apps/LOGS/BarDotTimeDev.TXT`, gets one line in every hour by the watch's clock, however often the
+face starts; one when the face stops, if the last is half an hour old; one at the end of a measurement, with `end` after it;
+and `new` at the start of one. The watch starts a new file at about 5 KB and keeps the one before as `BarDotTimeDev.BAK`. A day
+with a hundred starts fits in the two. A line, and what it says:
 
 ```
-BTD 12-24 13:05 Lite min=300 awake=1234/12.3/31 aod=4321/9.1/15 off=0 own=5555/0.2/21 mem=28.4/95.4/29.0 bat=97.0>95.5
+BTD 12-24 13:05 1410100 1a2b3c4 m300 n12 aw 1234/12/19/31+12/45 ao 4321/9/10/14+9/112 of 3 own 0.4/74 kb 28/95/35 b 97.0>71.0@11:40>95.5c
 ```
 
 | Part | Is |
 |:--|:--|
-| `min` | the minutes since the start |
-| `awake`, `aod`, `own` | the updates awake, those in always-on, and the measuring: how many, the mean and the longest in ms |
-| `off` | the updates with the display off |
-| `mem` | the memory in use, free, and the most in use, in KB of 1,024 bytes |
-| `bat` | the battery at the start and now, in %, with `c` after it when it was charged between |
+| `1410100` | the edition, 0 for Lite or 1 for Premium, then each setting's value in the menu's order, counted from 0 |
+| `1a2b3c4` | the build, with `d` after it for uncommitted work |
+| `m`, `n` | the minutes since the start, and the starts of the face |
+| `aw`, `ao` | awake and in always-on: how many updates, the median, the 95th percentile and the longest, in ms; after the `+`, the first updates after a start, how many and the longest |
+| `of` | the updates with the display off |
+| `own` | the measuring of an update: the mean and the longest, in ms |
+| `kb` | the memory in use, free, and the most in use, in KB of 1,024 bytes |
+| `b` | the battery at the start, its lowest and when; and after a charge, now, with `c` |
+
+The watch names the log, and the app's stored data, after the file an app was first installed from, and keeps to it: another app's
+development build, installed again under a new file name, went on in the log of the old name, and the new one stayed empty. So
+`BarDotTimeDev.prg` must keep its name for as long as its application id. If the log is empty all the same, the pages have
+everything but the hourly lines.
 
 **What keeps it out of the store builds.** `make check-dev`, part of `make check`, reads what a store build compiles:
 no name, text, property or annotation of the development build's may be there. `make check-store` builds all three for
@@ -164,8 +188,8 @@ and expects each to be refused.
 
 It has every product of the store editions, but is meant for two: the epix Pro (Gen 2) 47 mm (`epix2pro47mm`, AMOLED)
 and the fēnix 7X (`fenix7x`, MIP), where its suite runs. Its heap's peak, in the
-simulator, is 35.3 of 123.8 KB (29 %) on the first and 34.9 KB (28 %) on the second: with Premium's heaviest settings, the
-settings stepped from the menu, *About* and the figures opened, a new start of the measurement, and always-on.
+simulator, is 40.4 of 123.8 KB (33 %) on the first and 39.9 KB (32 %) on the second: with Premium's heaviest settings, the
+settings stepped from the menu, *About* and the figures opened, and always-on.
 
 ## Settings in the code
 
@@ -334,7 +358,7 @@ watch, builds for it, and installs the `.prg` over MTP, retrying while the watch
 
 `make sideload` installs the [development build](#the-development-build), and `make sideload EDITION=lite` a store
 edition, which the watch takes for the one from the store. To read the log back, connect the watch, which stops the
-face with a last line, and copy the file: `mtp-files` lists the watch's files with their ids, and
+face, and copy the file: `mtp-files` lists the watch's files with their ids, and
 `mtp-getfile <id> BarDotTimeDev.TXT` copies one.
 
 `DEVICE=<product>` builds for that product when the watch answers but cannot be identified. `make
