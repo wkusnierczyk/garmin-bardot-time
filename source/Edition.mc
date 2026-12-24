@@ -6,7 +6,10 @@ import Toybox.Lang;
 // Code, strings and fonts that Lite must not carry are kept out by the build instead: in premium/, or
 // annotated (:premium).
 //
-// Each build compiles one of the two, the one its jungle does not exclude.
+// Each store build compiles one of the two, the one its jungle does not exclude. The development build
+// compiles neither: dev.jungle excludes this module, annotated (:store), for its own of the same name,
+// which its switch answers for (dev/source/Edition.mc).
+(:store)
 module Edition {
 
     (:lite) function isPremium() as Boolean {

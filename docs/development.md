@@ -7,6 +7,7 @@ How to build, test and install BarDot Time, and how the work on it is tracked.
 - [What you need](#what-you-need)
 - [Targets](#targets)
 - [Editions in the build](#editions-in-the-build)
+- [The development build](#the-development-build)
 - [Settings in the code](#settings-in-the-code)
 - [Always-on in the code](#always-on-in-the-code)
 - [Unit tests](#unit-tests)
@@ -46,30 +47,32 @@ its value; it needs no SDK. The ones used most:
 
 | Command | Does |
 |:--|:--|
-| `make build` | builds the `.prg` for `DEVICE` (default `epix2pro47mm`) |
+| `make build` | builds the `.prg` of the [development build](#the-development-build) for `DEVICE` (default `epix2pro47mm`); a store edition is named: `make build EDITION=lite` |
 | `make run` | builds it, starts the simulator, and loads it there |
-| `make test` | runs the unit tests in the simulator |
-| `make check` | the consistency checks, which need no SDK: the manifests, the fonts, [always-on](#always-on-in-the-code) and the launcher icons (with Pillow and `garmin-graphics-generator`), what those checks refuse, the fonts' [spacing](fonts.md#spacing), the icon's drawing, the [settings](#settings-in-the-code), the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
+| `make test` | runs the unit tests in the simulator, the development build's unless `EDITION` names another's |
+| `make check` | the consistency checks, which need no SDK: the manifests, the fonts, [always-on](#always-on-in-the-code) and the launcher icons (with Pillow and `garmin-graphics-generator`), what those checks refuse, the fonts' [spacing](fonts.md#spacing), the icon's drawing, the [settings](#settings-in-the-code), nothing of the development build in what a store build compiles, the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
 | `make fonts` | draws the digits' fonts again from `design/geometry.json` ([The digits' fonts](fonts.md)) |
 | `make always-on` | draws again the pictures always-on lays over the digits ([Always-on in the code](#always-on-in-the-code)) |
 | `make icons` | draws the launcher icons again, and maps each product to its size ([Launcher icons](devices.md#launcher-icons)) |
-| `make check-lite` | checks that the Premium-only files leave the Lite build unchanged (below) |
+| `make check-lite`, `make check-premium` | check that the files of the other builds leave that edition's unchanged (below) |
+| `make check-store` | builds all three and checks that the store builds hold no text of the development build's (below) |
 | `make check-release VERSION=x.y.z` | checks that `vx.y.z` can be tagged ([Releases](#releases)) |
-| `make sideload` | builds for the watch connected over USB and installs it there |
-| `make export` | the signed store bundle, `export/BarDotTime-<version>.iq` |
+| `make sideload` | builds for the watch connected over USB and installs it there: the development build, unless `EDITION` names another |
+| `make export EDITION=lite` | the signed store bundle, `export/BarDotTime-<version>.iq`; it must name its edition |
 | `make clean` | removes every build output |
 
-`EDITION=lite`, the default, or `EDITION=premium` picks the edition, and is taken from the command
-line only.
+`EDITION` picks what is built, and is taken from the command line only: `lite`, `premium`, or `dev`, the
+development build, which is the default, so that a slip never builds a store edition. `make export` refuses `dev`.
 
 ## Editions in the build
 
-One source tree builds both editions. `monkey.jungle` holds what they share and names no manifest, so
-it never builds on its own; each edition's jungle comes last and names its manifest:
+One source tree builds both editions, and the development build. `monkey.jungle` holds what they share and names no manifest, so
+it never builds on its own; each one's jungle comes last and names its manifest:
 
 ```bash
 monkeyc -f "monkey.jungle;lite.jungle"    ...    # Lite: manifest.xml
 monkeyc -f "monkey.jungle;premium.jungle" ...    # Premium: manifest-premium.xml
+monkeyc -f "monkey.jungle;dev.jungle"     ...    # the development build: manifest-dev.xml
 ```
 
 Premium adds `premium/source` to the source path and `premium/resources-base` to the resource path,
@@ -77,15 +80,116 @@ whose `AppName` gives it its own name on the watch, and for each screen `premium
 fonts of its largest digits ([The digits' fonts](fonts.md#premiums-largest-digits)). A declaration annotated `(:premium)` is compiled
 into Premium alone, and one annotated `(:lite)` into Lite alone.
 
-- The two manifests differ only in the application id and the version. `make check-manifests` holds
-  them together, and holds each to its own id, pinned in `tools/check-manifests.py`: the store keys
-  on that id, so never edit or swap one. Add a product to `manifest.xml` first, then copy it across
+- The manifests differ only in the application id and the version, and the development build's in its
+  entry point. `make check-manifests` holds them together, and holds each to its own id, pinned in `tools/check-manifests.py`: the store keys
+  on that id, so never edit or swap one. Add a product to `manifest.xml` first, then copy it to the others
   ([Adding a product](devices.md#adding-a-product)).
-- `make check-lite` builds Lite as a release build from this tree and from a copy with every
-  Premium-only file deleted (`premium/`, `premium.jungle`, `manifest-premium.xml`), and requires the
-  two to be identical, byte for byte (`DEVICES` names the products).
+- `make check-lite` builds Lite as a release build from this tree and from a copy with every file deleted
+  that is only Premium's (`premium/`, `premium.jungle`, `manifest-premium.xml`) or only the development build's
+  (`dev/`, `dev.jungle`, `manifest-dev.xml`), and requires the two to be identical, byte for byte (`DEVICES`
+  names the products). `make check-premium` does the same for Premium, without the development build's files.
 - The edition tests (`source/tests/EditionTest.mc`, `premium/source/tests/EditionTest.mc`) fail when
-  either jungle's exclusion is dropped, or when `premium/source` reaches Lite.
+  either jungle's exclusion is dropped, or when `premium/source` reaches Lite. What each edition draws from the
+  same stored settings is written out in numbers in `source/tests/EditionDrawingTest.mc`, for a 416 px AMOLED
+  screen and a 280 px MIP one.
+
+## The development build
+
+**BarDot Dev** is for trying the face on a watch: both editions in one app, with a switch between them, and
+figures of what the face costs. It has an application id and a name of its own, so it sits on a watch beside
+either store edition. It is never released, and `make export` refuses it.
+
+**The switch** is the first row of its menu on the watch, *Edition*: Lite, as installed, or Premium. As Lite the
+face shows and does what Lite does: Premium's rows are locked, and what was stored for them is ignored but kept.
+As Premium it has every setting. A change shows at once. *About* shows the edition in use, over the version and
+the build.
+
+The build carries Premium's code, which draws as Lite does when Premium's settings read as their defaults. Only the
+answer to *which edition* is its own: `dev/source/Edition.mc`, in place of `source/Edition.mc`, which `dev.jungle`
+leaves out by its annotation, `(:store)`. The code in `dev/source/` extends `App`, `Face` and `SettingsMenu`, and changes
+none of them. So for the switch to reach a feature that differs between the editions, the feature must ask
+`Edition.isPremium()` while the face runs, or go by a setting that is locked in Lite.
+
+A change made on the watch is kept at once: the watch saves a face's settings when it stops the face, and would lose
+them if the face ended in another way, so this build keeps a copy in the app's storage and puts it back at a start.
+
+**A measurement** is of one set-up: the edition, the settings and the build. Its figures are on the pages at *Figures* in
+the menu (up, down or select turns them), which are a whole record by themselves, and in the device log. It goes on over
+restarts of the watch and of the face. Another measurement starts, and this one's figures go to the log:
+
+- with *Measure again*;
+- when the edition or a setting is changed and stays so for a minute. In that minute nothing is counted, and
+  with the old set-up back within it the measurement goes on;
+- at the face's first start in another build. So photograph the pages before installing one.
+
+| Page | Shows |
+|:--|:--|
+| 1 | the build, the edition and the settings; since when, for how long, how often the face started; and whether another set-up or build began it |
+| 2 | awake, and in always-on: how many updates; the median, the 95th percentile and the longest of their times, in ms; and apart from them the first update after each start of the face, how many and the longest |
+| 3 | the updates an hour, by the wall clock, the time with the face not shown included; and the time the measuring itself takes at an update |
+| 4 | the memory in use, free, and the most in use at any reading; the battery at the start, at its lowest before it was first charged, with the time of day, and now |
+| 5, 6 | the battery by the hour, the last 36: the hour of the day and the reading |
+
+- **A time** is of the face's `onUpdate`, from its start to its end, with one step of this build's in it, a call that
+  notes which scene is drawn (13 instructions). What the watch does afterwards to show the picture is not in it. The clock counts whole
+  milliseconds. The times are counted in groups: one for each millisecond up to 55, then of 8 ms up to 119, of 32 up to 247, and
+  one for all above. A median or percentile is the longest time of its group, so it is exact up to 55 ms, and never too low.
+- **The first update** after a start is apart because in always-on it also loads the pattern's picture.
+- **Measuring an update** is the time from the end of the face's update to the end of the counting, with the reading,
+  the save and the line of the log when they are due. The few steps around it are not in it, nor is the work when the face
+  starts and stops, which is in no figure.
+- **The memory** is read once a minute, and when a setting changes or the menu or a page opens. A peak inside one
+  update, as when the fonts' table is read, is not seen. It is this build's, which holds both editions' code and its own: a
+  store build uses less ([The weakest watches](devices.md#the-weakest-watches)).
+- **The battery** counts as charged when the watch is on the charger, or once it is 3 % above its lowest. From then on
+  the drop from the start to the lowest is the one to go by.
+- The face goes on updating under the menu and the pages, so a look at them adds awake updates.
+- In an hour without an update, as in sleep mode, there is no reading of the battery and no line in the log.
+
+**What the measuring costs.** At each update it reads the clock three times and adds to a few numbers: about 110 instructions, where
+an update of the face takes about 550 awake and 830 in always-on, and nothing is allocated. Once a minute it reads the
+memory, the battery and the time (about 150); once an hour it writes a line (10,000 to 15,000, for the medians, of the
+240,000 the watch allows a call) and a reading of the battery (about 600 at most). The figures are stored as three values of some 350 bytes, at
+every stop of the face, with each line of the log, and when the last time is half an hour ago: some 150 writes in a day without a stop, and
+some 400 in one with a hundred. All of that comes after the update's time is taken, so it is in none of the face's times, but
+it is in the battery's. Counted in the simulator, by filling one update with each until the watch's limit stopped it;
+what it takes in time on a watch is the figure under *Measuring an update*.
+
+**The device log**, `GARMIN/Apps/LOGS/BarDotTimeDev.TXT`, gets one line in every hour by the watch's clock, however often the
+face starts; one when the face stops, if the last is half an hour old; one at the end of a measurement, with `end` after it;
+and `new` at the start of one. The watch starts a new file at about 5 KB and keeps the one before as `BarDotTimeDev.BAK`. A day
+with a hundred starts fits in the two. A line, and what it says:
+
+```
+BTD 12-24 13:05 1410100 1a2b3c4 m300 n12 aw 1234/12/19/31+12/45 ao 4321/9/10/14+9/112 of 3 own 0.4/74 kb 28/95/35 b 97.0>71.0@11:40>95.5c
+```
+
+| Part | Is |
+|:--|:--|
+| `1410100` | the edition, 0 for Lite or 1 for Premium, then each setting's value in the menu's order, counted from 0 |
+| `1a2b3c4` | the build, with `d` after it for uncommitted work |
+| `m`, `n` | the minutes since the start, and the starts of the face |
+| `aw`, `ao` | awake and in always-on: how many updates, the median, the 95th percentile and the longest, in ms; after the `+`, the first updates after a start, how many and the longest |
+| `of` | the updates with the display off |
+| `own` | the measuring of an update: the mean and the longest, in ms |
+| `kb` | the memory in use, free, and the most in use, in KB of 1,024 bytes |
+| `b` | the battery at the start, its lowest and when; and after a charge, now, with `c` |
+
+The watch names the log, and the app's stored data, after the file an app was first installed from, and keeps to it: another app's
+development build, installed again under a new file name, went on in the log of the old name, and the new one stayed empty. So
+`BarDotTimeDev.prg` must keep its name for as long as its application id. If the log is empty all the same, the pages have
+everything but the hourly lines.
+
+**What keeps it out of the store builds.** `make check-dev`, part of `make check`, reads what a store build compiles:
+no name, text, property or annotation of the development build's may be there. `make check-store` builds all three for
+`DEVICES` and looks for the texts of `dev/` in the store builds, the name *BarDot Dev* among them. `make check-lite`
+and `make check-premium` prove the rest, byte for byte. `make test-check-dev` makes one mistake at a time in a copy
+and expects each to be refused.
+
+It has every product of the store editions, but is meant for two: the epix Pro (Gen 2) 47 mm (`epix2pro47mm`, AMOLED)
+and the fēnix 7X (`fenix7x`, MIP), where its suite runs. Its heap's peak, in the
+simulator, is 40.4 of 123.8 KB (33 %) on the first and 39.9 KB (32 %) on the second: with Premium's heaviest settings, the
+settings stepped from the menu, *About* and the figures opened, and always-on.
 
 ## Settings in the code
 
@@ -145,7 +249,7 @@ refused.
   `premium/resources-base/`; and its line in `PREMIUM_SETTINGS`.
 
 The About page's version and commit are written by `make` before every build, test build and export, into
-`lite/resources-stamp` or `premium/resources-stamp` (`STAMP` in the `Makefile`; not tracked), since an app can
+`lite/resources-stamp`, `premium/resources-stamp` or `dev/resources-stamp` (`STAMP` in the `Makefile`; not tracked), since an app can
 read neither for itself: the version is the edition's manifest's, and the commit has `-dirty` after it when
 the tree differs from it. A build therefore needs a checkout of this repository, or `APP_COMMIT=<seven hex digits>`:
 a source archive unpacked inside another repository is refused rather than stamped with that one's commit. A build
@@ -232,7 +336,7 @@ those it should, or if a picture of the mesh is declared anywhere else. A longer
 
 `make test` builds the suite for `DEVICE` and `EDITION`, starts the simulator if it is not running,
 and runs it there; it fails unless the suite reports `PASSED`. Locally, test on the default device,
-and on another product with `make test DEVICE=fenix7x`. CI builds both editions and runs both suites on
+and on another product with `make test DEVICE=fenix7x`. CI builds all three, and runs both editions' suites on
 one product per screen ([CI](#ci)).
 
 The arithmetic lives in pure modules under `source/utils/`, with its tests in `source/tests/`.
@@ -248,9 +352,14 @@ watch, builds for it, and installs the `.prg` over MTP, retrying while the watch
 
 - keeps a copy of the `.prg` as sent, with its `.prg.debug.xml`, in `.dev/sideloads/`, named by the
   commit and the product: the `.debug.xml` turns the addresses in a crash log back into source lines;
-- creates the empty device log `GARMIN/Apps/LOGS/BarDotTime.TXT` (`BarDotTimePremium.TXT` for
-  Premium) when it is not on the watch. A sideloaded app's `System.println` lines reach it only if it
-  exists, and nothing on the watch creates it. One that is there is left as it is.
+- for the development build, creates the empty device log `GARMIN/Apps/LOGS/BarDotTimeDev.TXT` when it is not on
+  the watch. A sideloaded app's `System.println` lines reach it only if it exists, and nothing on the watch
+  creates it. One that is there is left as it is. The store editions write no line, so they get no log.
+
+`make sideload` installs the [development build](#the-development-build), and `make sideload EDITION=lite` a store
+edition, which the watch takes for the one from the store. To read the log back, connect the watch, which stops the
+face, and copy the file: `mtp-files` lists the watch's files with their ids, and
+`mtp-getfile <id> BarDotTimeDev.TXT` copies one.
 
 `DEVICE=<product>` builds for that product when the watch answers but cannot be identified. `make
 test-sideload`, part of `make check`, tests the device log step against a made-up watch.
@@ -267,15 +376,16 @@ Every push to `main` or a release branch (`dev-*`) and every pull request runs
   `garmin-graphics-generator`, into a virtual environment of its own and passes it to `make check` as
   `GRAPHICS_PYTHON`;
 - in a container with the SDK and the device definitions, as parallel jobs:
-  - `make build` of each edition for one product per screen family (`tools/ci-devices.py`, which reads
+  - `make build` of each edition and of the development build for one product per screen family (`tools/ci-devices.py`, which reads
     the products from `manifest.xml`, parsed as XML, and their families from the device definitions, so
     the set grows with the manifest; `make test-ci-devices` tests it),
-    and, on Lite's job, `make check-lite` on the same products;
+    then `make check-lite` and `make check-premium` on the same products, each on its edition's job, and on the
+    development build's, `make check-store` for its two watches, and that `make export` refuses it;
   - `make export` of each edition, which builds every product in its manifest, and fails on a launcher icon
     that is not the size its product asks for: `monkeyc` only warns and scales it, and `make check-icons`
     has no device definitions to compare with on the bare runner;
   - `make test` of each edition on those same products, one per screen family, in three jobs per edition,
-    each taking every third family.
+    each taking every third family, and of the development build on `epix2pro47mm` and `fenix7x`, in one.
 
 A pull request whose changes all lie under `design/` or `docs/`, or are `*.md` files at the top, runs
 only the bare runner's checks: its code is the base's, which the push that moved the base built and
@@ -296,7 +406,8 @@ listing until what it adds is decided (#17). It joins the release with its entry
 texts in `store/premium/`.
 
 Every release goes through a release branch `dev-<version>`. Its last PR, `[DOCS] Release as X.Y.Z`,
-sets the version of each edition that gets one and adds the `CHANGELOG.md` section, headed
+sets the version of each edition that gets one, and the development build's, which is the later of the two
+(`make check-manifests`), and adds the `CHANGELOG.md` section, headed
 `## X.Y.Z -- YYYY-MM-DD` (two hyphens, and the date the tag is pushed), and the store's *What's New*,
 `store/lite/whats-new-<version>.txt`. Before tagging, check that the tag will be accepted:
 
@@ -391,8 +502,9 @@ issue.
 | `resources-always-on/` | the picture always-on lays over the digits, for the AMOLED screens, drawn by `make always-on`; Premium's two for its largest digits are in `premium/resources-always-on/` and `premium/resources-always-on-rectangle/` |
 | `resources-icon-<size>/` | the launcher icon in each size, drawn by `make icons`; `monkey.jungle` maps each product to its own |
 | `premium/` | what Premium alone has: `premium/source/`, `premium/resources-base/`, and `premium/resources-<screen>/`, its fonts, drawn by `make fonts` |
-| `monkey.jungle`, `lite.jungle`, `premium.jungle` | the shared build settings, and each edition's |
-| `manifest.xml`, `manifest-premium.xml` | the editions' manifests |
+| `dev/` | what the [development build](#the-development-build) alone has: its code and tests in `dev/source/`, its name and switch in `dev/resources-base/` |
+| `monkey.jungle`, `lite.jungle`, `premium.jungle`, `dev.jungle` | the shared build settings, each edition's, and the development build's |
+| `manifest.xml`, `manifest-premium.xml`, `manifest-dev.xml` | the editions' manifests, and the development build's |
 | `tools/` | the scripts behind the `Makefile` and CI; `tools/requirements.txt`, the Pillow the font tool needs |
 | `.github/workflows/` | CI (`build.yml`) and the release (`release.yml`) |
 | `design/` | the design of the digits, and its mock |

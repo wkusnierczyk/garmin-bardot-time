@@ -1,14 +1,16 @@
 # Build and test verification (#11), adapted from Heartrate Time's build.yml
 # (wkusnierczyk/garmin-heartrate-time#11, #141) and Matrix Time's
 # (wkusnierczyk/garmin-matrix-time#41, #102, #109, #135, #257) to this repository's two
-# editions, Lite and Premium (the Makefile's EDITION). Every push to main or a dev-*
+# editions, Lite and Premium, and its development build, both with a switch between them (the
+# Makefile's EDITION). Every push to main or a dev-*
 # release branch, and every pull request, runs the checks that need no SDK (the
 # manifests, the fonts, the launcher icons, the settings, sideload's device log step, the release check's refusals, the
-# device set's parsing, no tracked build output, the help); compiles both editions for one product per deviceFamily,
-# and checks that the Premium-only files leave the Lite build unchanged; exports the
+# device set's parsing, no tracked build output, the help); compiles all three for one product per deviceFamily,
+# and checks that each store build is unchanged by the files of the others, and holds nothing of the
+# development build; exports the
 # store bundle of each edition, which builds every product the manifests name; and
 # runs each edition's unit tests in the simulator under a virtual display, on one
-# product per deviceFamily.
+# product per deviceFamily, and the development build's on the two watches it is worn on.
 #
 # In parallel jobs: monkeyc has no option to build in parallel, so each edition's
 # per-family builds, each edition's export and each third of each edition's tests
@@ -110,8 +112,8 @@ jobs:
         with:
           lfs: true
 
-      # Every check the Makefile has that needs no SDK: the two manifests against
-      # each other and their pinned ids, the fonts against what tools/make-fonts.py draws,
+      # Every check the Makefile has that needs no SDK: the three manifests against
+      # each other and their pinned ids, the development build kept out of the store ones, the fonts against what tools/make-fonts.py draws,
       # the launcher icons against the manifest and what tools/launcher_icon.py draws,
       # the settings' phone screen, defaults and menu against each other,
       # sideload's device log step against stubbed
@@ -195,13 +197,13 @@ jobs:
     # A hung monkeyc would otherwise run, and bill, up to GitHub's default of six hours;
     # the job takes a few minutes.
     timeout-minutes: 30
-    # One job per edition, so the two editions' builds run at once (top). fail-fast off,
-    # so a Premium failure does not cancel the Lite leg -- which is the one carrying the
-    # Lite invariant -- and the reverse.
+    # One job per edition, and one for the development build, so that they run at once (top).
+    # fail-fast off, so a Premium failure does not cancel the Lite leg, and the reverse: each
+    # carries its own invariant, below.
     strategy:
       fail-fast: false
       matrix:
-        edition: [lite, premium]
+        edition: [lite, premium, dev]
     # A job's permissions replace the workflow's, so contents: read is repeated.
     permissions:
       contents: read
@@ -249,8 +251,8 @@ jobs:
       #
       # The device set comes from manifest.xml and the image's device definitions, one
       # product per deviceFamily (tools/ci-devices.py), so it grows with the manifest
-      # and names no product here. It serves both editions: make check, in the checks
-      # job, holds the two manifests to one product list. Each edition is built for
+      # and names no product here. It serves all three: make check, in the checks
+      # job, holds the manifests to one product list. Each edition is built for
       # each family, because each has its own jungle, and a type error in premium/ is
       # in no Lite build.
       #
@@ -314,16 +316,16 @@ jobs:
           fi
           exit $status
 
-      # The Lite invariant: a change that touches only Premium files must leave the
-      # Lite release build byte for byte what it was. make check-lite builds Lite as a
+      # The store builds' invariants: a change that touches only another build's files must
+      # leave the edition's release build byte for byte what it was. make check-lite builds Lite as a
       # release PRG for one product per family, once from the checkout and once from a
-      # copy with every Premium-only file deleted, and fails if any pair differs.
+      # copy with every file of Premium's and of the development build's deleted, and fails if any
+      # pair differs; make check-premium the same for Premium, without the development build's.
       #
-      # On the Lite leg only: it is a statement about Lite, and running it twice would
-      # prove the same thing twice. The families as in the step above, resolved the
+      # Each on its own edition's leg. The families as in the step above, resolved the
       # same way, guarded the same way. HOME for the device definitions, as above.
-      - name: Check the Lite invariant
-        if: matrix.edition == 'lite'
+      - name: Check that the other builds leave the edition alone
+        if: matrix.edition != 'dev'
         shell: bash
         env:
           HOME: /root
@@ -331,7 +333,31 @@ jobs:
           devices=$(python3 tools/ci-devices.py)
           test -n "$devices" || { echo "::error::no device families resolved"; exit 1; }
           products=$(echo "$devices" | cut -d' ' -f2 | tr '\n' ' ')
-          make check-lite DEVICES="$products" SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
+          make check-${{ matrix.edition }} DEVICES="$products" SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
+
+      # And the other way about, on the development build's leg: its texts, its name among them, are
+      # in its own build and in no store build. The invariants above prove more; this one
+      # still holds should a file of the development build's be moved into the shared tree.
+      # On the two watches the development build is worn on, an AMOLED one and a MIP one.
+      - name: Check that the store builds hold nothing of the development build
+        if: matrix.edition == 'dev'
+        env:
+          HOME: /root
+        run: make check-store DEVICES="epix2pro47mm fenix7x" SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
+
+      # A bare make export must not make a bundle: the default build is the development one.
+      - name: Check that the development build is never exported
+        if: matrix.edition == 'dev'
+        shell: bash
+        env:
+          HOME: /root
+        run: |
+          for arguments in "" "EDITION=dev"; do
+            if make export $arguments SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key; then
+              echo "::error::make export $arguments passed"; exit 1
+            fi
+          done
+          test ! -e export || { echo "::error::a refused export left export/"; exit 1; }
 
   export:
     name: export (${{ matrix.edition }})
@@ -428,7 +454,7 @@ jobs:
             exit 1; }
 
   test:
-    name: unit tests (${{ matrix.edition }}, ${{ matrix.part }} of 3)
+    name: unit tests (${{ matrix.edition }}, ${{ matrix.part }} of ${{ matrix.edition == 'dev' && 1 || 3 }})
     runs-on: ubuntu-latest
     needs: changes
     # Skipped for a fork's pull request, which cannot pull the private image (top), and for
@@ -446,11 +472,16 @@ jobs:
     # would be 18 jobs, each pulling the image to run half a minute of tests, and one job
     # would take the time of all nine. fail-fast off, so one failure does not cancel the
     # others' results. part is 1 to PARTS, below; the name says 3 too.
+    #
+    # The development build's suite (the editions' tests with the switch either way, and
+    # dev/source/tests) runs in one job, on the two watches it is worn on.
     strategy:
       fail-fast: false
       matrix:
         edition: [lite, premium]
         part: [1, 2, 3]
+        include:
+          - {edition: dev, part: 1}
     # monkeydo pushes a .prg into a RUNNING simulator, and the simulator is a GUI
     # application. The image carries xvfb because its own entrypoint runs the
     # simulator under one, but a container job replaces that entrypoint with its own
@@ -521,7 +552,7 @@ jobs:
       # test passed, not monkeydo's exit status, which is 1 whether every test passed
       # or one failed (wkusnierczyk/garmin-matrix-time#23). Do not "simplify" this into
       # trusting the status.
-      - name: Run the unit tests on one product per device family
+      - name: Run the unit tests
         shell: bash
         timeout-minutes: 15
         env:
@@ -531,6 +562,10 @@ jobs:
           PARTS: 3
         run: |
           families=$(python3 tools/ci-devices.py)
+          if [ "$EDITION" = dev ]; then
+            families=$(printf '%s\n' "round-416x416 epix2pro47mm" "round-280x280 fenix7x")
+            PARTS=1
+          fi
           devices=$(echo "$families" | awk -v part="$PART" -v parts="$PARTS" 'NR % parts == part % parts')
           test -n "$devices" || { echo "::error::no device families in part $PART of $PARTS"; exit 1; }
           echo "Testing $EDITION on $(echo "$devices" | wc -l) of $(echo "$families" | wc -l) families:"

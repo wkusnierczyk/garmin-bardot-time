@@ -1,0 +1,44 @@
+# The development build, for trying the face on a watch: both editions in one app, with a switch between
+# them, and the figures of what the face costs (dev/). Layered over monkey.jungle, and always last:
+#
+#   monkeyc -f "monkey.jungle;dev.jungle" ...
+#
+# An app of its own (manifest-dev.xml: its own id, its own name, DevApp for its entry), so it sits on a
+# watch beside either store edition. It never goes to the store: make export refuses it, and neither
+# store build changes by a byte when all of its files are deleted (make check-lite, make check-premium).
+
+project.manifest = manifest-dev.xml
+
+# All of Premium's code, so that the switch has something to turn on, and the development build's own.
+base.sourcePath = $(base.sourcePath);premium/source;dev/source
+
+# Premium's declarations, then, and not Lite's; nor the store builds' answer to which edition this is,
+# source/Edition.mc, which is (:store): dev/source/Edition.mc answers here, by the switch. Appended, and
+# this jungle last, for the reason lite.jungle gives.
+base.excludeAnnotations = $(base.excludeAnnotations);lite;store
+
+# Premium's resources, then the development build's own name and switch, which replace those of the same
+# id; then the build stamp, as in lite.jungle.
+base.resourcePath = $(base.resourcePath);premium/resources-base;dev/resources-base;dev/resources-stamp
+
+# What premium.jungle gives each screen, the same lines: the largest digits, and always-on's pictures for
+# them. They are here again because monkeyc refuses two jungles that each name a manifest. make
+# check-manifests holds the two lists to each other.
+round-260x260.resourcePath = $(round-260x260.resourcePath);premium/resources-round-260x260
+round-280x280.resourcePath = $(round-280x280.resourcePath);premium/resources-round-280x280
+round-360x360.resourcePath = $(round-360x360.resourcePath);premium/resources-round-360x360
+round-390x390.resourcePath = $(round-390x390.resourcePath);premium/resources-round-390x390
+round-416x416.resourcePath = $(round-416x416.resourcePath);premium/resources-round-416x416
+round-454x454.resourcePath = $(round-454x454.resourcePath);premium/resources-round-454x454
+round-466x466.resourcePath = $(round-466x466.resourcePath);premium/resources-round-466x466
+rectangle-320x360.resourcePath = $(rectangle-320x360.resourcePath);premium/resources-rectangle-320x360
+rectangle-448x486.resourcePath = $(rectangle-448x486.resourcePath);premium/resources-rectangle-448x486
+round-360x360.resourcePath = $(round-360x360.resourcePath);premium/resources-always-on
+round-390x390.resourcePath = $(round-390x390.resourcePath);premium/resources-always-on
+round-416x416.resourcePath = $(round-416x416.resourcePath);premium/resources-always-on
+round-454x454.resourcePath = $(round-454x454.resourcePath);premium/resources-always-on
+round-466x466.resourcePath = $(round-466x466.resourcePath);premium/resources-always-on
+rectangle-320x360.resourcePath = $(rectangle-320x360.resourcePath);premium/resources-always-on
+rectangle-448x486.resourcePath = $(rectangle-448x486.resourcePath);premium/resources-always-on
+rectangle-320x360.resourcePath = $(rectangle-320x360.resourcePath);premium/resources-always-on-rectangle
+rectangle-448x486.resourcePath = $(rectangle-448x486.resourcePath);premium/resources-always-on-rectangle

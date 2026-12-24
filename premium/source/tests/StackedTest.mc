@@ -66,6 +66,9 @@ class StackedTest {
     // other anywhere between the store and the face, some combination would differ.
     (:test)
     static function eachStoredSettingDoesItsOwn(logger as Test.Logger) as Boolean {
+        if (switchedToLite(logger)) {
+            return true;
+        }
         // Stacked colours, alignment and size as stored; then whether the font is a largest one, the
         // layout, and the four digits' colours in Dusk: amber and red.
         var a = 0xFFAA00;
@@ -106,6 +109,9 @@ class StackedTest {
     // The choices are kept while the layout is one line, and show again once it is stacked.
     (:test)
     static function theChoicesAreKeptWhileInOneLine(logger as Test.Logger) as Boolean {
+        if (switchedToLite(logger)) {
+            return true;
+        }
         var stored = new StoredSettings();
         StoredSettings.write([Designs.ABACUS, Layout.STACKED, Themes.DUSK, StackedOptions.BY_COLUMN,
             StackedOptions.COLUMNS, StackedOptions.LARGEST]);
@@ -234,6 +240,9 @@ class StackedTest {
     // before is freed: the one in use is the only one.
     (:test)
     static function aChangeOfAnySettingShowsAtOnce(logger as Test.Logger) as Boolean {
+        if (switchedToLite(logger)) {
+            return true;
+        }
         var stored = new StoredSettings();
         var app = Application.getApp() as App;
         var width = System.getDeviceSettings().screenWidth;
@@ -272,13 +281,16 @@ class StackedTest {
     // Premium's own rows in the watch's menu, after Lite's: a select on each shows its second value.
     (:test)
     static function theMenuStepsPremiumsOwnSettings(logger as Test.Logger) as Boolean {
+        if (switchedToLite(logger)) {
+            return true;
+        }
         var stored = new StoredSettings();
         var app = Application.getApp() as App;
         StoredSettings.write([Designs.HOURGLASS, Layout.STACKED, Themes.ORANGE]);
         var views = app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates];
         var labels = [] as Array<String>;
         for (var i = 3; i < 6; i++) {
-            var item = (views[0] as SettingsMenu).getItem(i) as WatchUi.MenuItem;
+            var item = SettingsMenuTest.rowOf(views[0] as SettingsMenu, Options.KEYS[i]);
             labels.addAll([item.getLabel(), item.getSubLabel() as String]);
             (views[1] as SettingsMenuDelegate).onSelect(item);
             labels.add(item.getSubLabel() as String);
@@ -299,6 +311,16 @@ class StackedTest {
 
     static function stacked(design as Number, alignment as Number, size as Number) as Settings {
         return StackedOptions.settings(design, Layout.STACKED, Themes.ORANGE, StackedOptions.BY_ROW, alignment, size);
+    }
+
+    // The tests that go by what is stored need Premium. The development build runs its suite as Lite, and
+    // then these again as Premium (DevEditionTest). Never so in Premium's own build, whose EditionTest
+    // says that it is Premium.
+    static function switchedToLite(logger as Test.Logger) as Boolean {
+        if (!Edition.isPremium()) {
+            logger.debug("Premium's: DevEditionTest runs it with the switch on");
+        }
+        return !Edition.isPremium();
     }
 
     static function same(got as Array<Number>, want as Array<Number>) as Boolean {

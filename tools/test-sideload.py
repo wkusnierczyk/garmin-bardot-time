@@ -6,7 +6,7 @@ Matrix Time's sideload.sh, onto which the log step was ported: 2 when no watch a
 and 3 when it answered and then failed, both retried, before the send; 1 for every failure
 from the send on, so that no retry sends a second file.
 
-make sideload creates GARMIN/Apps/LOGS/BarDotTime.TXT (or BarDotTimePremium.TXT), empty,
+make sideload creates GARMIN/Apps/LOGS/BarDotTimeDev.TXT, empty, for the development build,
 when it is not on the watch, and must never send a second one (the watch would keep both:
 sending does not overwrite) nor touch one that is there (it holds what the build logged).
 Every libmtp tool
@@ -27,7 +27,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIDELOAD = os.path.join(ROOT, 'tools', 'sideload.sh')
-LOG = 'BarDotTime.TXT'
+LOG = 'BarDotTimeDev.TXT'
 
 # The folders as mtp-folders prints them: "<id>\t<two spaces per level><name>".
 FOLDERS = ['1\tGARMIN', '2\t  Apps', '3\t    LOGS', '4\t  Activity']
@@ -93,7 +93,7 @@ exec {perl} "$@"
 TOOLS = ('mtp-files', 'mtp-folders', 'mtp-sendfile', 'mtp-delfile', 'mtp-detect', 'mtp-getfile',
          'mtp-newfolder', 'mtp-connect')
 
-BASE_FILES = ['10|GarminDevice.xml|4000|1', '11|BarDotTime.prg|300000|2',
+BASE_FILES = ['10|GarminDevice.xml|4000|1', '11|BarDotTimeDev.prg|300000|2',
               '12|CIQ_LOG.YAML|900|3']
 
 
@@ -163,7 +163,7 @@ class Log(unittest.TestCase):
     def test_absent_log_is_created_empty_in_logs(self):
         status, out = self.run_log()
         self.assertEqual(status, 0, out)
-        self.assertIn('Created the device log /GARMIN/Apps/LOGS/BarDotTime.TXT, empty', out)
+        self.assertIn('Created the device log /GARMIN/Apps/LOGS/BarDotTimeDev.TXT, empty', out)
         sends = self.calls('mtp-sendfile')
         self.assertEqual(len(sends), 1)
         local, folder = sends[0].split(' ')[1:]
@@ -186,7 +186,7 @@ class Log(unittest.TestCase):
                 self.assert_no_change()
 
     def test_present_log_in_another_case_is_left_alone(self):
-        self.watch(BASE_FILES + ['13|bardottime.txt|50|3'])
+        self.watch(BASE_FILES + ['13|bardottimedev.txt|50|3'])
         status, out = self.run_log()
         self.assertEqual(status, 0, out)
         self.assertIn('left as it is', out)
@@ -231,7 +231,7 @@ class Log(unittest.TestCase):
         self.send_mode('double')
         status, out = self.run_log()
         self.assertEqual(status, 1, out)
-        self.assertIn('lists 2 file(s) named BarDotTime.TXT', out)
+        self.assertIn('lists 2 file(s) named BarDotTimeDev.TXT', out)
         self.assertEqual(self.calls('mtp-delfile'), [])
 
     def test_a_non_empty_object_after_sending_fails(self):
@@ -309,7 +309,7 @@ class Log(unittest.TestCase):
         self.assert_no_change()
 
     def test_install_takes_a_failed_folder_listing_as_no_watch(self):
-        prg = os.path.join(self.dir, 'BarDotTime.prg')
+        prg = os.path.join(self.dir, 'BarDotTimeDev.prg')
         with open(prg, 'wb') as handle:
             handle.write(b'x' * 10)
         self.write('folders-status', ['1'])
@@ -326,7 +326,7 @@ class Log(unittest.TestCase):
         self.assert_no_change()
 
     def test_a_path_is_not_a_name(self):
-        status, out = self.run_log('LOGS/BarDotTime.TXT')
+        status, out = self.run_log('LOGS/BarDotTimeDev.TXT')
         self.assertEqual(status, 1, out)
         self.assertEqual(self.read('calls.txt'), '')
 

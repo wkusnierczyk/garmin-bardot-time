@@ -1,5 +1,5 @@
 # Adapted from Matrix Time's (wkusnierczyk/garmin-matrix-time): build, sim, run, test,
-# sideload, export, the checks, clean and help, for the two editions. Its graphics,
+# sideload, export, the checks, clean and help, for the two editions and the development build. Its graphics,
 # hero and preview targets come with the work that needs them (#13). Its release
 # tooling, check-release and test-release, came with CI (#11), from Heartrate Time's.
 
@@ -27,15 +27,16 @@ MAIN_CHECKOUT := $(shell d=$$(git rev-parse --path-format=absolute --git-common-
 DEV_KEY ?= $(if $(MAIN_CHECKOUT),$(MAIN_CHECKOUT),.)/../garmin-keys/developer_key
 KEY := $(patsubst ~/%,$(HOME)/%,$(DEV_KEY))
 
-# The device to simulate (must match one in the manifest): the epix Pro (Gen 2) 47 mm, the
-# watch the owner wears.
+# The device to simulate (must match one in the manifest): the epix Pro (Gen 2) 47 mm, one of
+# the two watches the development build is worn on.
 ## The product to build for, one of the manifest's
 DEVICE ?= epix2pro47mm
 
-# Which edition to build: lite, the free one, or premium, the paid one. One source tree
-# builds both. The edition picks the jungle list, the manifest -- and so the application
-# id -- and the output names, so the two never overwrite each other. Lite is the default,
-# so a slip never builds the paid one.
+# Which build to make: lite, the free edition; premium, the paid one; or dev, the
+# development build, which is both with a switch between them, and is never released. One
+# source tree builds all three. EDITION picks the jungle list, the manifest -- and so the
+# application id -- and the output names, so none overwrites another. dev is the default,
+# so a slip never builds a store edition: whatever makes one names it, and export refuses dev.
 #
 # The edition jungle comes LAST in the list, always. It appends its exclusion to
 # base.excludeAnnotations; a jungle layered after it that replaced the list would
@@ -44,20 +45,26 @@ DEVICE ?= epix2pro47mm
 # Taken from the command line only: EDITION is a plausible name for an environment
 # variable, and one exported in the shell would otherwise silently build another app.
 # Its origin is "environment", or "environment override" under make -e.
-## lite, the free edition, or premium, the paid one
-EDITION ?= lite
+## dev, the development build; lite, the free edition; or premium, the paid one
+EDITION ?= dev
 ifneq ($(findstring environment,$(origin EDITION)),)
-  $(warning EDITION=$(EDITION) from the environment is ignored and lite is built; pass it as make <target> EDITION=premium)
-  override EDITION := lite
+  $(warning EDITION=$(EDITION) from the environment is ignored and dev is built; pass it as make <target> EDITION=lite)
+  override EDITION := dev
 endif
+# The development build alone keeps a device log (DEVICE_LOG): a store edition writes no line.
+override LOGS :=
 ifeq ($(EDITION),lite)
   MANIFEST := manifest.xml
   APP := BarDotTime
 else ifeq ($(EDITION),premium)
   MANIFEST := manifest-premium.xml
   APP := BarDotTimePremium
+else ifeq ($(EDITION),dev)
+  MANIFEST := manifest-dev.xml
+  APP := BarDotTimeDev
+  override LOGS := 1
 else
-  $(error EDITION must be lite or premium, not "$(EDITION)")
+  $(error EDITION must be dev, lite or premium, not "$(EDITION)")
 endif
 JUNGLES := monkey.jungle;$(EDITION).jungle
 
@@ -115,9 +122,10 @@ endif
 # bundle.
 EXPORT_STAGE = $(EXPORT_DIR)/.stage/$(APP)
 
-# The products "make check-lite" compares Lite on. One is enough to catch a Premium
-# file on Lite's path; CI passes one product per device family (tools/ci-devices.py).
-## The products check-lite compares Lite on
+# The products "make check-lite" and "make check-premium" compare the store builds on. One is
+# enough to catch a file on the wrong path; CI passes one product per device family
+# (tools/ci-devices.py). "make check-store" reads the strings of the same products' builds.
+## The products check-lite, check-premium and check-store build
 DEVICES ?= $(DEVICE)
 
 # "make sideload" does not give up on a watch that is slow to show up
@@ -148,9 +156,8 @@ BACKOFF ?= 5
 
 # The device log make sideload creates on the watch, GARMIN/Apps/LOGS/<prg name>.TXT: a
 # sideloaded app's System.println lines reach it only if it exists, and nothing on the
-# watch creates it. Both
-# editions have one while there is no development build; once there is, it alone keeps
-# a log, as Heartrate Time's does.
+# watch creates it. For the development build alone: it writes what it measures there, and
+# the store editions write nothing.
 DEVICE_LOG := $(APP).TXT
 
 # Where make sideload keeps a copy of each .prg it sends, with its .prg.debug.xml, the map
@@ -258,7 +265,8 @@ TEST_FLAGS := -w -y "$(KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
 # profiler can say something useful, and the shipped bundle has no use for them.
 EXPORT_FLAGS := -e -r -w -y "$(KEY)" -f "$(JUNGLES)"
 
-.PHONY: all build sim run test sideload export check check-manifests check-lite test-sideload \
+.PHONY: all build sim run test sideload export check check-manifests check-lite check-premium \
+        check-dev check-store test-check-dev test-sideload \
         check-release test-release check-tracked test-ci-devices version clean help check-help \
         fonts check-fonts fonts-geometry always-on check-always-on test-always-on icons check-icons \
         test-graphics check-settings test-check-settings
@@ -385,11 +393,11 @@ test: sim
 # consulted.
 #
 # Once installed, the .prg and its .prg.debug.xml are kept as sent (SIDELOADS), and the
-# device log is created on the watch when it is not there (DEVICE_LOG). Every failure of
+# development build's device log is created on the watch when it is not there (DEVICE_LOG). Every failure of
 # the log step after its file was sent is exit 1, never retried, since a retry would find
 # the file it had just sent and pass without the check. The face is installed by then, so
 # a failure says so.
-## Build for the plugged-in watch, install it, keep a copy, create its device log [DEVICE EDITION RELEASE DEV_KEY WAIT EVERY TRIES BACKOFF CIQ_HOME]
+## Build for the plugged-in watch, install it, keep a copy, create the development build's device log [DEVICE EDITION RELEASE DEV_KEY WAIT EVERY TRIES BACKOFF CIQ_HOME]
 sideload:
 	$(require_sdk)
 	$(require_key)
@@ -423,7 +431,7 @@ sideload:
 	  { test ! -f "$(OUTPUT).debug.xml" || cp "$(OUTPUT).debug.xml" "$$kept.prg.debug.xml"; } && \
 	  echo "Kept as sent: $$kept.prg, with its map of crash addresses, if the build wrote one." || { \
 	  echo "$(OUTPUT) is installed, but the copy kept for crash analysis could not be written to $(SIDELOADS)."; exit 1; }; \
-	tools/sideload.sh retry "$(TRIES)" "$(BACKOFF)" log "$(DEVICE_LOG)" || { \
+	test -z "$(LOGS)" || tools/sideload.sh retry "$(TRIES)" "$(BACKOFF)" log "$(DEVICE_LOG)" || { \
 	  echo "$(OUTPUT) is installed, but its device log $(DEVICE_LOG) was not created (above)."; exit 1; }
 
 # The store bundle. "export" is also a GNU make directive, but only when what
@@ -468,8 +476,13 @@ sideload:
 # regular-expression metacharacters: letters, digits, "_" and ":" only.
 EXPORT_STATUS := __monkeyc_status__:
 
-## Build the signed .iq store bundle [EDITION DEV_KEY]
+# The development build goes to no store, so EDITION's default is refused, before anything is
+# built or removed: an export names its edition.
+## Build the signed .iq store bundle of EDITION, lite or premium [EDITION DEV_KEY]
 export: check-manifests
+	@test "$(EDITION)" != dev || { \
+	  echo "The development build is never exported: it has no store listing. Name an edition:"; \
+	  echo "  make export EDITION=lite"; echo "  make export EDITION=premium"; exit 1; }
 	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
 	@rm -f $(EXPORT)
 	$(require_sdk)
@@ -491,8 +504,8 @@ export: check-manifests
 	@mkdir -p $(dir $(EXPORT)) && mv "$(EXPORT_STAGE)/$(APP).iq" $(EXPORT)
 	@echo "Export complete: $(EXPORT)"
 
-## Run the consistency checks, which need no SDK: the manifests, the fonts, always-on's picture and the pixels it lights, the launcher icons, what those checks refuse, the fonts' spacing, the icon's drawing, the settings, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
-check: check-manifests check-fonts check-always-on check-icons test-graphics test-always-on check-settings test-check-settings test-sideload test-release test-ci-devices check-tracked check-help
+## Run the consistency checks, which need no SDK: the manifests, the fonts, always-on's picture and the pixels it lights, the launcher icons, what those checks refuse, the fonts' spacing, the icon's drawing, the settings, the development build kept out of the store ones, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
+check: check-manifests check-fonts check-always-on check-icons test-graphics test-always-on check-settings test-check-settings check-dev test-check-dev test-sideload test-release test-ci-devices check-tracked check-help
 
 # The time's digits are bitmap fonts of our own, one per design and resolution, in
 # resources-<shape>-<W>x<H>/fonts/ (design/rendering.md). tools/make-fonts.py draws them from
@@ -607,13 +620,14 @@ test-graphics:
 	@echo "Testing the checks of the fonts and the icons, the fonts' spacing and the icon's drawing..."
 	@"$(GRAPHICS_PYTHON)" tools/test-graphics.py
 
-# manifest-premium.xml duplicates manifest.xml's product list, and everything else
-# in it but the application id and version. Checked rather than generated: the
-# duplicate is small, a generator would be one more step to forget before a commit,
-# and a check cannot be forgotten. The ids are pinned in the script. Pure Python, no SDK.
-## Check that the two edition manifests agree, and carry their own ids
+# manifest-premium.xml and manifest-dev.xml duplicate manifest.xml's product list, and
+# everything else in it but the application id and version, and the development build's
+# entry. dev.jungle duplicates premium.jungle's lines for each screen. Checked rather than
+# generated: the duplicates are small, a generator would be one more step to forget before a
+# commit, and a check cannot be forgotten. The ids are pinned in the script. Pure Python, no SDK.
+## Check that the three manifests agree, and carry their own ids, and that dev.jungle has what premium.jungle has
 check-manifests:
-	@echo "Checking the edition manifests against each other..."
+	@echo "Checking the manifests and the jungles against each other..."
 	@python3 tools/check-manifests.py
 
 # Each setting is written down four times: in source/utils/Options.mc, which the watch's menu is
@@ -632,16 +646,46 @@ test-check-settings:
 	@echo "Testing the settings check..."
 	@python3 tools/test-check-settings.py
 
-# The Lite invariant: a change that touches only Premium files -- premium/,
-# premium.jungle, manifest-premium.xml -- must leave the Lite release build byte for
-# byte what it was. The script builds Lite twice per product, here and in a copy of
-# the tree with the Premium files deleted, and compares the release PRGs. Release,
+# The invariants of the store builds: what is only Premium's or only the development
+# build's must leave the Lite release build byte for byte what it was, and what is only the
+# development build's, the Premium one. The script builds the edition twice per product, here
+# and in a copy of the tree with those files deleted, and compares the release PRGs. Release,
 # not debug, because a debug build embeds the build path.
-## Check that Premium leaves the Lite build alone [DEVICES DEV_KEY]
-check-lite:
+define invariant
 	$(require_sdk)
 	$(require_key)
-	@SDK_BIN="$(SDK_BIN)" DEV_KEY="$(KEY)" tools/check-lite-invariant.sh $(DEVICES)
+	@SDK_BIN="$(SDK_BIN)" DEV_KEY="$(KEY)" tools/check-edition-invariant.sh $(1) $(DEVICES)
+endef
+
+## Check that the files of Premium and of the development build leave the Lite build alone [DEVICES DEV_KEY]
+check-lite:
+	$(call invariant,lite)
+
+## Check that the development build's files leave the Premium build alone [DEVICES DEV_KEY]
+check-premium:
+	$(call invariant,premium)
+
+# tools/check-dev.py: nothing of the development build is in a store build. What a store
+# build compiles names nothing of dev/ (check-dev, which needs no SDK, part of check), and the
+# store builds themselves hold none of its strings and are not named as it is (check-store,
+# which builds all three, for DEVICES, into bin/store/).
+## Check that nothing a store build compiles is the development build's
+check-dev:
+	@echo "Checking that the store builds leave out the development build's code..."
+	@python3 tools/check-dev.py
+
+## Test the refusals of the development build's check
+test-check-dev:
+	@echo "Testing the development build's check..."
+	@python3 tools/test-check-dev.py
+
+## Build all three, and check that the store builds hold no string of the development build's [DEVICES DEV_KEY]
+check-store:
+	@mkdir -p bin/store
+	@for device in $(DEVICES); do for edition in lite premium dev; do \
+	  $(SUBMAKE) --no-print-directory build EDITION=$$edition RELEASE=1 DEVICE=$$device \
+	    OUTPUT=bin/store/$$edition-$$device.prg || exit 1; done; done
+	@python3 tools/check-dev.py --builds bin/store $(DEVICES)
 
 # tools/sideload.sh log, which make sideload runs on the watch and nothing else exercises:
 # the device log is created empty when absent, one that is there, in any case, is never
@@ -705,8 +749,8 @@ check-tracked:
 
 ## Remove every build output
 clean:
-	@rm -Rf BarDotTime.prg BarDotTimePremium.prg BarDotTime*-settings.json test_build* *.debug.xml bin/ deploy/ gen/ internal-mir/ external-mir/ export/ \
-	  lite/resources-stamp premium/resources-stamp
+	@rm -Rf BarDotTime.prg BarDotTimePremium.prg BarDotTimeDev.prg BarDotTime*-settings.json test_build* *.debug.xml bin/ deploy/ gen/ internal-mir/ external-mir/ export/ \
+	  lite/resources-stamp premium/resources-stamp dev/resources-stamp
 	@echo "Clean complete."
 
 # The help is the "## " line above each target and each ?= variable, so a description

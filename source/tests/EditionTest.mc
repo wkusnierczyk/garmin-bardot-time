@@ -14,6 +14,9 @@ import Toybox.Lang;
 // annotated with one edition and asserts that edition's name: compiled into the other
 // edition's suite, it fails there. Neither exclusion can be dropped quietly.
 //
+// The development build compiles what is (:premium) too, under a name of its own, so Premium's test is
+// also (:store), which dev.jungle excludes; its own is in dev/source/tests.
+//
 // Module-level functions, not a module of tests: a module that holds nothing but tests stays
 // in the release PRG, and Lite's hash would move (wkusnierczyk/garmin-ferrata-time#294). Unit
 // tests are stripped from a release build, so this file leaves the Lite release PRG byte for
@@ -28,7 +31,7 @@ function liteDeclarationsStayOutOfPremium(logger as Test.Logger) as Boolean {
 }
 
 
-(:test :premium)
+(:test :premium :store)
 function premiumDeclarationsStayOutOfLite(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(
         Application.loadResource(Rez.Strings.AppName), "BarDot Time Premium",

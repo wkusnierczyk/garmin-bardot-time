@@ -1,10 +1,11 @@
-# Every setting the two editions share, and nothing that tells them apart.
+# Every setting the editions and the development build share, and nothing that tells them apart.
 #
 # This file names no manifest, so it does not build on its own: an edition jungle always
 # follows it, and is always the LAST file in the list --
 #
 #   monkeyc -f "monkey.jungle;lite.jungle"       Lite, the free edition
 #   monkeyc -f "monkey.jungle;premium.jungle"    Premium, the paid edition
+#   monkeyc -f "monkey.jungle;dev.jungle"        the development build, both with a switch
 #
 # The manifest cannot live here and be overridden per edition: monkeyc refuses to set
 # project.manifest twice in one build ("Attempting to reset project property 'manifest'"),
