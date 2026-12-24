@@ -52,8 +52,14 @@ class Description(unittest.TestCase):
     def test_a_symbol_the_store_refuses(self):
         self.refused(self.text + '♥', '♥')
 
-    def test_a_theme_left_out(self):
-        self.refused(self.text.replace('Meadow', ''), 'does not name Meadow')
+    def test_each_name_left_out(self):
+        """Ice among them, which "licence" ends with but for a letter."""
+        names = re.findall(r'<string id="(?:Design|Theme|Layout)\w+">([^<]+)<', STRINGS)
+        self.assertEqual(len(names), 12)
+        for name in names:
+            if name != store.UNNAMED:
+                with self.subTest(name):
+                    self.refused(re.sub(rf'\b{name}\b', '', self.text, flags=re.I), f'does not name {name}')
 
     def test_a_permission_that_the_text_denies(self):
         asked = self.manifest.replace('<iq:permissions/>', '<iq:uses-permission id="Sensor"/>')
@@ -74,7 +80,8 @@ class Pictures(unittest.TestCase):
         self.copy(self.CAPTURE)
         self.copy(graphics.PICTURES)
         for name, value in (('ROOT', self.root), ('pictures', lambda: few),
-                            ('digits_js', lambda: graphics.watch.source(graphics.DIGITS_JS)), ('page', lambda text: text)):
+                            ('digits_js', lambda: graphics.watch.source(graphics.DIGITS_JS)), ('page', lambda text: text),
+                            ('facts', lambda text: []), ('unshown', lambda files: [])):
             patch = mock.patch.object(graphics, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -120,7 +127,7 @@ class Pictures(unittest.TestCase):
 
     def test_a_changed_theme(self):
         self.copy(self.SHOT)
-        with mock.patch.dict(graphics.watch.THEMES, Orange=(0xFFFFFF, 0xFF0000, 0)):
+        with mock.patch.dict(graphics.watch.THEMES, {graphics.watch.INSTALLED['theme']: (0x55AA00, 0xAA0055, 0)}):
             _, said = self.result()
         self.assertEqual(said.count('not of the face as it is now'), 2)
 
@@ -231,6 +238,28 @@ class Proof(unittest.TestCase):
     def test_a_comment_mark_in_a_string(self):
         self.assertNotEqual(self.watch.bare('a.mc', 'x("//a");'), self.watch.bare('a.mc', 'x("//b");'))
 
+    def test_a_glyph_moved_by_its_descriptor(self):
+        """A yoffset is neither in the metrics nor in the glyphs' pixels. The watch would draw the digit lower,
+        so what is drawn here moves too, and the two are to be compared again."""
+        path = f'{graphics.fonts.directory(self.watch.ROUND)}/fonts/{self.watch.INSTALLED["design"]}.fnt'
+        before = self.watch.screen()
+        text = self.watch.source(path)
+        moved = re.sub(r'(char id=49 .*?yoffset=)0', r'\g<1>3', text)
+        self.assertNotEqual(moved, text)
+        self.files[path] = moved
+        self.assertEqual(self.watch.unproved(), ["the fonts' .fnt files, beside their glyphs' places and sizes"])
+        self.assertNotEqual(self.watch.screen().tobytes(), before.tobytes())
+
+    def test_a_font_drawn_anew(self):
+        """Other sizes and places in the sheet, by the same rules, are no reason to compare again."""
+        path = f'{graphics.fonts.directory(self.watch.ROUND)}/fonts/Bricks.fnt'
+        text = self.watch.source(path)
+        wider = re.sub(r'(id=57 x=\d+ y=0 width=)(\d+)(.*xadvance=)(\d+)',
+                       lambda m: f'{m[1]}{int(m[2]) + 1}{m[3]}{int(m[4]) + 1}', text)
+        self.assertNotEqual(wider, text)
+        self.files[path] = wider
+        self.assertEqual(self.watch.unproved(), [])
+
     def test_another_drop_here(self):
         with mock.patch.object(self.watch, 'DROP', 0):
             self.assertEqual(self.watch.unproved(), ['DROP and SHADES in tools/watch_screen.py'])
@@ -274,6 +303,49 @@ class Page(unittest.TestCase):
         spoilt = re.sub(r'(<svg data-digit="7"[^>]*>).*?</svg>', r'\1</svg>', self.text, flags=re.S)
         self.assertNotEqual(spoilt, self.text)
         self.assertEqual(graphics.page(spoilt), self.text)
+
+    def wrong(self, old, new, reason, count=1):
+        self.assertEqual(self.text.count(old), count, old)
+        self.assertIn(reason, ' '.join(graphics.facts(self.text.replace(old, new))))
+
+    def test_what_it_says_by_hand(self):
+        self.assertEqual(graphics.facts(self.text), [])
+
+    def test_a_choice_missing(self):
+        self.wrong('<label><input type="radio" name="theme" value="Ice">Ice</label>', '', 'the choices of the theme')
+
+    def test_a_choice_by_another_name(self):
+        self.wrong('value="Bricks">Bricks<', 'value="Bricks">Brick<', 'the choices of the design')
+
+    def test_a_theme_renamed_in_the_face(self):
+        themes = {('Glacier' if name == 'Ice' else name): row for name, row in graphics.watch.THEMES.items()}
+        with mock.patch.object(graphics.watch, 'THEMES', themes):
+            self.assertIn('the choices of the theme', ' '.join(graphics.facts(self.text)))
+
+    def test_another_default(self):
+        other = {**graphics.watch.INSTALLED, 'theme': next(t for t in graphics.watch.THEMES if t != graphics.watch.INSTALLED['theme'])}
+        with mock.patch.object(graphics.watch, 'INSTALLED', other):
+            said = ' '.join(graphics.facts(self.text))
+        self.assertIn('the theme chosen at first', said)
+        self.assertIn('the caption of watch-1.webp', said)
+
+    def test_two_watches_fewer(self):
+        real = graphics.watch.source
+        fewer = re.sub(r'<iq:product id="[^"]*"/>', '', real('manifest.xml'), count=2)
+        with mock.patch.object(graphics.watch, 'source', lambda path: fewer if path == 'manifest.xml' else real(path)):
+            self.assertIn('the heading must say 66 watches', ' '.join(graphics.facts(self.text)))
+
+    def test_another_number_of_designs(self):
+        self.wrong('Five designs, two layouts', 'Four designs, two layouts', 'must say "Five designs', 2)
+
+    def test_a_wrong_caption(self):
+        self.wrong('</b>Stacked, Ice<', '</b>Stacked, Dusk<', 'the caption of watch-2.webp must say Ice')
+
+    def test_a_picture_that_nothing_draws(self):
+        files = graphics.pictures()
+        self.assertEqual(graphics.unshown(files), [])
+        del files['docs/img/screen-theme-ice.png']
+        self.assertEqual(graphics.unshown(files), ['docs/settings.md shows img/screen-theme-ice.png, which nothing draws'])
 
     def test_each_digit_has_its_drawing_and_its_explanation(self):
         rows = re.findall(r'<li><svg data-digit="(\d)"[^>]*>(.*?)</svg><b>(\d)</b><span>([^<]+)</span></li>', self.text)

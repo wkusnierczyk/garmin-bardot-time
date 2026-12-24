@@ -15,7 +15,7 @@ What to enter in the Connect IQ store's upload form for Lite, beside the bundle,
 | Permissions | none: `manifest.xml` asks for none, so the store lists none and no text about them is needed |
 | Collects user data | no, so no privacy policy is asked for |
 | Needs a subscription, or an app on the phone | no |
-| Website | `https://wkusnierczyk.github.io/garmin-bardot-time/` |
+| Website | `https://wkusnierczyk.github.io/garmin-bardot-time/`, which the description links to as well: it must be [live](../../docs/development.md#the-pictures-and-the-product-page) before the store reviews the listing |
 | Version | exactly `manifest.xml`'s, without a `v` |
 
 The pictures are in [`graphics/`](graphics), all drawn by `make graphics` and checked by `make check`:
@@ -32,7 +32,7 @@ The screenshots show, on an epix Pro (Gen 2) 47 mm:
 2. Abacus, stacked, Ice;
 3. Notation, one line, Meadow;
 4. Cushion, stacked, Paper;
-5. always-on, as installed.
+5. always-on: Bricks, one line, Dusk.
 
 The limits are those the upload form has set for the listings of the collection's other faces, as known on
 2026-12-24, and the form was not opened again for this one. The description's, 4,000 characters, is taken from the

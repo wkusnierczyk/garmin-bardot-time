@@ -244,13 +244,14 @@ the pictures. `make check-graphics`, part of `make check`, fails until then.
 - **The check** needs neither the SDK nor the definitions. It holds each picture to two digests recorded when it was drawn,
   in `tools/graphics-pictures.json`: of the pixels in the file, and of what it was made from, which it puts together
   again. Without the definitions, a picture with a watch in it is not drawn again as well. It also holds the store's pictures to
-  the store's sizes and weight.
+  the store's sizes and weight, and what the page says by hand to the face: the settings it offers and their
+  defaults, the number of watches, the captions, and that every picture shown is one of these.
 - **The proof.** `make prove-graphics` runs the face in the simulator, in CI's container image, with its clock stopped
   and its settings set, and compares 11 screens with the drawn ones: every design, layout and theme, always-on, on
   a round and on a rectangular screen. Every pixel that the watch's case leaves clear must be the same, within the 16-bit colours of the simulator's screen
   (5 levels of 255). It then records digests of the code that draws, the watch's and the tool's, in
   `tools/graphics-proof.json`. `make check-graphics` fails once that code is not what was recorded, and names
-  what changed: comments and white space do not count, nor do the fonts, the metrics, the colours and the
+  what changed: comments and white space do not count, nor do the glyphs, the metrics, the colours and the
   defaults, which the tool reads itself. `MIRRORED` in `tools/watch_screen.py` lists the watch's files. If the watch
   draws otherwise now, change `tools/watch_screen.py` with it, and the page's `place()`, then run `make prove-graphics` and
   `make graphics`. The comparison needs Docker and access to that image, which is private.
@@ -272,11 +273,14 @@ the drawings of the ten digits into the page itself, so that they are there with
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs    # then open http://127.0.0.1:8000/
 ```
 
-Pages is enabled once, by hand, after the page has reached `main`:
+Pages is enabled once, by hand, after the page has reached `main` and **before the store reviews the listing**, whose
+description links to the page:
 
 ```sh
 gh api -X POST repos/wkusnierczyk/garmin-bardot-time/pages -f 'source[branch]=main' -f 'source[path]=/docs'
 ```
+
+Then open the page as a reader would, and check that its link preview shows.
 
 Until the store has the face, the page says *Coming soon* in two places, the header and *Editions*. Both become
 links to the listing then.
@@ -383,8 +387,9 @@ The push runs [`.github/workflows/release.yml`](../.github/workflows/release.yml
 | `signed bundle` | `make export` for each released edition in the CI image, signed with the developer key; the bundle's name is checked against its manifest's version |
 | `draft release` | checks that the bundles are exactly the released editions', one each at its manifest's version, then a **draft** release for the tag, with that `CHANGELOG.md` section as its notes and the bundles attached |
 
-Nothing is uploaded to the store: publishing the draft and uploading the bundle are done by hand. The
-store publishes on upload, and its version field is free text, so type the manifest's version exactly
+Nothing is uploaded to the store: publishing the draft and uploading the bundle are done by hand. Before the first
+upload is reviewed, the [product page](#the-pictures-and-the-product-page) has to be live, since the
+listing links to it. The store publishes on upload, and its version field is free text, so type the manifest's version exactly
 and paste its *What's New*. The store texts in `store/` are plain text, since the store renders no
 Markdown.
 

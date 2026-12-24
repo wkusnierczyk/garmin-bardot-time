@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BarDot Time</title>
-<meta name="description" content="BarDot Time, a free Garmin watch face: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes.">
+<meta name="description" content="BarDot Time, a free watch face for Garmin watches: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://wkusnierczyk.github.io/garmin-bardot-time/">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BarDot Time">
 <meta property="og:title" content="BarDot Time">
-<meta property="og:description" content="BarDot Time, a free Garmin watch face: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes.">
+<meta property="og:description" content="BarDot Time, a free watch face for Garmin watches: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes.">
 <meta property="og:url" content="https://wkusnierczyk.github.io/garmin-bardot-time/">
 <meta property="og:image" content="https://wkusnierczyk.github.io/garmin-bardot-time/img/og-preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -30,7 +30,7 @@
   color-scheme: light dark;
   --bg: #ffffff; --surface: #f4f4f4; --line: #d6d6d6; --control: #767676;
   --ink: #111111; --ink-muted: #474747; --ink-faint: #636363;
-  --accent: #b83d00; --dot: #ff5500; --focus: #0055ff;
+  --accent: #b83d00; --focus: #0055ff;
   --wrap: 1080px; --gutter: 16px; --radius: 14px;
 }
 @media (prefers-color-scheme: dark) {
@@ -80,7 +80,7 @@ section + section { border-top: 1px solid var(--line); }
 h2 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.15; margin: 0 0 10px; }
 .section-lede { color: var(--ink-muted); max-width: 42em; margin: 0 0 32px; }
 
-/* The ten digits: the drawing, its numeral, and what it is made of */
+/* The ten digits: the drawing, in one colour as on the watch, its numeral, and what it is made of */
 .digits { list-style: none; margin: 0 0 40px; padding: 0; display: grid; gap: 26px 8px; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; }
 .digits svg { width: 100%; max-width: 104px; margin: 0 auto 8px; aspect-ratio: 96 / 88; overflow: visible; }
 .digits b { display: block; font-size: 22px; line-height: 1.2; }
@@ -93,7 +93,7 @@ h2 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.15; margin: 0 0 10px; }
   .digits span { margin: 0; }
 }
 .shapes { position: absolute; width: 0; height: 0; }
-.bar { fill: var(--ink); } .dot { fill: var(--dot); }
+.bar, .dot { fill: var(--ink); }
 .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px 40px; }
 @media (min-width: 720px) { .points { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .points b { display: block; }
@@ -119,6 +119,14 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 .sw { display: inline-flex; border: 1px solid #808080; border-radius: 50%; overflow: hidden; width: 20px; height: 20px; padding: 3px 4px; gap: 2px; }
 .sw i { flex: 1; border-radius: 2px; }
 .small { font-size: 15px; color: var(--ink-faint); margin: 0; }
+/* Forced colours (high contrast) drop backgrounds and shadows: the choice made, the themes' swatches, the digits
+   and the watch's edge are given theirs. */
+@media (forced-colors: active) {
+  .choices label:has(:checked) { forced-color-adjust: none; background: Highlight; border-color: Highlight; color: HighlightText; }
+  .sw { forced-color-adjust: none; }
+  .bar, .dot { fill: CanvasText; }
+  #watch, .round, .square { border: 2px solid CanvasText; }
+}
 
 /* Awake and always-on, round and rectangular: two screens side by side */
 .pair { display: grid; gap: 28px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; }
@@ -156,7 +164,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
   <div class="wrap hero-inner">
     <svg id="now" viewBox="20 160 376 140" role="img" aria-label="12:34, in bars and dots"><image href="img/screen-design-hourglass.png" width="416" height="416"/></svg>
     <h1>BarDot Time</h1>
-    <p>A Garmin watch face that shows the hours and the minutes in digits made of bars and dots, and nothing else.</p>
+    <p>A watch face for Garmin watches that shows the hours and the minutes in digits made of bars and dots, and nothing else.</p>
     <!-- Until the store has the face: then the link to it, here and under Editions. -->
     <div class="cta"><span class="soon">Coming soon to Connect IQ</span> <a href="#digits">How to read it</a></div>
   </div>
@@ -195,8 +203,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     </ol>
     <ul class="points">
       <li><b>Work it out</b> <span>A 7 has one stroke, at the top left, so it has one dot there. A 6 has three strokes to the right of its spine, so it has three dots there.</span></li>
-      <li><b>Mirror images</b> <span>2 and 5 are each other’s mirror image, and so are 3 and 6.</span></li>
-      <li><b>Always two digits</b> <span>Seven o’clock is 07, on a 12-hour watch too: otherwise 18 and 6 would be the same bar and dots.</span></li>
+      <li><b>Sides swapped</b> <span>2 and 5 have the same dots with the sides swapped, and so do 3 and 6.</span></li>
+      <li><b>Always four digits</b> <span>Seven o’clock is 07:00, not 7:00, on a 12-hour watch as on a 24-hour one. On its own, a 6 has the same bar and dots as 18.</span></li>
       <li><b>Two colours</b> <span>The hours have one colour and the minutes another, so there is no colon.</span></li>
     </ul>
   </div>
@@ -208,10 +216,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     <p class="section-lede">Every setting of the face, on a clock that keeps your time. On the watch they are in the face’s <i>Customize</i> menu, and on the phone in the Connect IQ app.</p>
     <div class="try">
       <figure class="screen">
-        <svg id="watch" viewBox="0 0 416 416" role="img" aria-labelledby="caption"><image href="img/screen-design-hourglass.png" width="416" height="416"/></svg>
+        <svg id="watch" viewBox="0 0 416 416" role="img" aria-label="The watch shows 12:34, in Hourglass, one line, Orange"><image href="img/screen-design-hourglass.png" width="416" height="416"/></svg>
         <figcaption id="caption" aria-live="polite">12:34, in Hourglass</figcaption>
       </figure>
-      <form id="settings">
+      <p class="small" id="no-script">The clock and its settings need JavaScript.</p>
+      <form id="settings" hidden>
         <fieldset><legend>Design</legend><div class="choices">
           <label><input type="radio" name="design" value="Hourglass" checked>Hourglass</label>
           <label><input type="radio" name="design" value="Abacus">Abacus</label>
@@ -236,7 +245,6 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
           <button class="press" type="button" id="another">Another time</button>
           <button class="press" type="button" id="back" hidden>Back to now</button>
         </div></fieldset>
-        <noscript><p class="small">The clock and the choices need JavaScript.</p></noscript>
       </form>
     </div>
   </div>
@@ -265,7 +273,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
       <li><figure><img src="img/watch-2.webp" width="401" height="550" loading="lazy" alt="10 above 56, white and sky blue, in straight bars and round dots"><figcaption><b>Abacus</b>Stacked, Ice</figcaption></figure></li>
       <li><figure><img src="img/watch-3.webp" width="401" height="550" loading="lazy" alt="09:27, yellow and green, in thin bars and tilted oval dots, like notes on their stems"><figcaption><b>Notation</b>One line, Meadow</figcaption></figure></li>
       <li><figure><img src="img/watch-4.webp" width="401" height="550" loading="lazy" alt="07 above 48, black and blue on white, in waisted bars and rounded square dots"><figcaption><b>Cushion</b>Stacked, Paper</figcaption></figure></li>
-      <li><figure><img src="img/watch-5.webp" width="401" height="550" loading="lazy" alt="12:34 in white and orange, dimmed"><figcaption><b>Always-on</b>Hourglass, Orange</figcaption></figure></li>
+      <li><figure><img src="img/watch-5.webp" width="401" height="550" loading="lazy" alt="11:29, amber and red, dimmed, in thick straight bars and square dots"><figcaption><b>Always-on</b>Bricks, one line, Dusk</figcaption></figure></li>
     </ul>
   </div>
 </section>
@@ -277,7 +285,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     <div class="editions">
       <article class="edition" aria-labelledby="lite-h">
         <h3 id="lite-h">BarDot Time, free</h3>
-        <p>Everything on this page. It is open source, asks for no permissions and collects nothing.</p>
+        <p>Every design, layout and theme on this page, and always-on. It is open source, asks for no permissions and collects nothing.</p>
         <span class="soon">Coming soon to Connect IQ</span>
       </article>
       <article class="edition" aria-labelledby="premium-h">
@@ -315,7 +323,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
 <footer>
   <div class="wrap">
     <span><a href="https://github.com/wkusnierczyk/garmin-bardot-time">Source code</a> under the <a href="https://github.com/wkusnierczyk/garmin-bardot-time/blob/main/LICENSE">MIT licence</a> · <a href="https://github.com/wkusnierczyk/garmin-bardot-time/issues">Report a problem</a></span>
-    <span>One of a <a href="https://github.com/wkusnierczyk/garmin-apps">collection of Garmin watch faces</a></span>
+    <span>One of a <a href="https://github.com/wkusnierczyk/garmin-apps">collection of watch faces for Garmin watches</a></span>
+    <span>BarDot Time is an independent project, not affiliated with Garmin.</span>
   </div>
 </footer>
 
@@ -361,7 +370,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     return Math.round(255 * (light > 0.0031308 ? 1.055 * light ** (1 / 2.4) - 0.055 : 12.92 * light)).toString(16).padStart(2, "0");
   }).join("");
 
-  function draw(svg, digits, { design = "Hourglass", layout = "Line", theme = "Orange", asleep = false, numerals = false } = {}) {
+  function draw(svg, digits, settings) {
+    const { design, layout, theme, asleep, numerals } = { ...BARDOT.installed, ...settings };
     const face = BARDOT.designs[design], m = face.metrics;
     let [hours, minutes, ground] = BARDOT.themes[theme];
     if (asleep) {
@@ -390,7 +400,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
 
   const now = document.getElementById("now"), watch = document.getElementById("watch");
   const form = document.getElementById("settings"), caption = document.getElementById("caption"), back = document.getElementById("back");
-  let other = null, shown = "";       // another time to practise on; what is drawn
+  let other = null, tries = 0, shown = "";        // another time to practise on, and how many so far; what is drawn
 
   for (const input of form.elements.theme) {      // each theme's two colours on its ground
     const swatch = document.createElement("span"), [a, b, ground] = BARDOT.themes[input.value];
@@ -410,9 +420,13 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     now.setAttribute("aria-label", `The time now, ${words(time)}, in bars and dots`);
     draw(watch, digits, settings);
     // A change of the minute leaves the caption as it is, so that it is not read out each time.
-    const text = other ? (settings.numerals ? `It is ${words(digits)}` : "What time is it? Show the numerals to check")
+    // Each time to practise on has its number, so that a new one is read out.
+    const text = other ? (settings.numerals ? `It is ${words(digits)}` : `Practice time ${tries}: what does it say? Show the numerals to check`)
       : settings.asleep ? "The time now, as it looks with your wrist down" : "The time now";
     if (caption.textContent !== text) caption.textContent = text;
+    // What the watch shows, for who cannot see it; not read out by itself, and without the answer while practising.
+    const layout = form.querySelector("[name=layout]:checked").parentNode.textContent.toLowerCase();
+    watch.setAttribute("aria-label", `The watch shows ${other && !settings.numerals ? "a time to read" : words(digits)}, in ${settings.design}, ${layout}, ${settings.theme}${settings.asleep ? ", in always-on" : ""}`);
     back.hidden = !other;
   }
 
@@ -422,12 +436,15 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     const before = other && words(other);
     do other = digitsOf(Math.trunc(24 * Math.random()), Math.trunc(60 * Math.random())); while (words(other) === before);
     form.numerals.checked = false;
+    tries++;
     update();
   });
   back.addEventListener("click", () => { other = null; update(); document.getElementById("another").focus(); });
   document.addEventListener("visibilitychange", update);
   setInterval(update, 1000);
   update();
+  form.hidden = false;
+  document.getElementById("no-script").remove();
 })();
 </script>
 </body>

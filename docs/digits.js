@@ -1,9 +1,11 @@
 // Written by tools/make-graphics.py (make graphics): do not edit.
 // The face on a 416 px screen: the outlines its fonts are drawn from, a digit as [shape, x, y, whether
 // it is a dot], the metrics the digits are placed by (source/utils/Layout.mc), how much lower the
-// simulator draws them, the themes (hours, minutes, background) and the colours that always-on changes.
+// simulator draws them, the settings on a fresh install, the themes (hours, minutes, background) and the
+// colours that always-on changes.
 const BARDOT = {
 "drop": 1,
+"installed": {"design": "Hourglass", "layout": "Line", "theme": "Orange"},
 "themes": {"Orange": ["#FFFFFF", "#FF5500", "#000000"], "Ice": ["#FFFFFF", "#00AAFF", "#000000"], "Meadow": ["#FFFF00", "#00AA00", "#000000"], "Dusk": ["#FFAA00", "#FF0000", "#000000"], "Paper": ["#000000", "#0055FF", "#FFFFFF"]},
 "onBlack": {"#000000": "#FFFFFF", "#0055FF": "#55AAFF"},
 "designs": {

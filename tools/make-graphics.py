@@ -24,12 +24,13 @@ a change of the face, running this again is all there is to do, and the check sa
                                 it was made from
 
 The watches around the screens are the SDK's pictures of them, from its device definitions, so drawing
-needs those. The check does without where they are missing (CI). It holds three things:
+needs those. The check does without where they are missing (CI). It holds four things:
 
   - the pictures are of the face as it is: each is put together again with plain bodies for the watches, and that
     has the digest recorded when it was drawn;
   - nobody has changed them since: the pixels in each file have the digest recorded then. And where nothing is
     missing to draw a picture, it is drawn again and compared;
+  - what the page says by hand agrees with the face: the settings it offers, the number of watches, the captions;
   - the screens in them are what the watch draws: the code that draws, there and here, is what it was when the
     two were last compared in the simulator (tools/watch_screen.py, and make prove-graphics).
 
@@ -79,14 +80,14 @@ GALLERY = (
     {'design': 'Abacus', 'layout': 'Stacked', 'theme': 'Ice', 'time': '10:56'},
     {'design': 'Notation', 'theme': 'Meadow', 'time': '09:27'},
     {'design': 'Cushion', 'layout': 'Stacked', 'theme': 'Paper', 'time': '07:48'},
-    {'asleep': True},
+    {'design': 'Bricks', 'theme': 'Dusk', 'time': '11:29', 'asleep': True},
 )
 
 # The page's screens. Each choice is shown at the same time of day, with the others as installed.
 SCREENS = {
     **{f'design-{name.lower()}': {'design': name} for name in watch.DESIGNS},
     'layout-stacked': {'layout': 'Stacked'},
-    **{f'theme-{name.lower()}': {'theme': name} for name in watch.THEMES if name != 'Orange'},
+    **{f'theme-{name.lower()}': {'theme': name} for name in watch.THEMES if name != watch.INSTALLED['theme']},
     'always-on': {'asleep': True},
     'rectangle': {'size': watch.RECTANGLE},
     'rectangle-stacked': {'size': watch.RECTANGLE, 'design': 'Bricks', 'layout': 'Stacked', 'theme': 'Ice'},
@@ -242,28 +243,30 @@ def write(image, text, middle, size, colour):
     ImageDraw.Draw(image).text(middle, text, fill=colour, font=ImageFont.load_default(size), anchor='mm')
 
 
-def alphabet(image, digits, columns, box, numerals, order='0123456789'):
-    """The ten digits in rows, evenly spaced over a box, each with its numeral under it."""
+def alphabet(image, digits, columns, box, numerals, colours, order='0123456789'):
+    """The ten digits in rows, evenly spaced over a box, each with its numeral under it. `colours` are each row's:
+    its bars' and its dots'."""
     x0, y0, x1, y1 = box
     rows = -(-len(order) // columns)
     high = digits.m[fonts.HEIGHT]
     for i, c in enumerate(order):
         x = x0 + (x1 - x0) * (2 * (i % columns) + 1) // (2 * columns)
         y = y0 + ((y1 - y0) - high - 2 * numerals) * (i // columns) // max(1, rows - 1)
-        digits.draw(image, int(c), (x - digits.width(int(c)) // 2, y), WHITE, ORANGE)
+        digits.draw(image, int(c), (x - digits.width(int(c)) // 2, y), *colours[i // columns])
         write(image, c, (x, y + high + round(1.35 * numerals)), numerals, GREY)
 
 
 # ------------------------------------------------------------------ the pictures
 
-def hero_reading(watches, size):
-    """The face as installed, and beside it the ten digits with their numerals."""
+def hero_reading(watches, size, colours=((WHITE, WHITE), (ORANGE, ORANGE))):
+    """The face as installed, and beside it the ten digits with their numerals, each in one of the face's two
+    colours, as on the watch."""
     w, h = size
     image = Image.new('RGB', size, BLACK)
     worn = watches.wearing(BLACK, round(0.94 * h))
     image.paste(worn, (round(0.05 * w), (h - worn.height) // 2))
     alphabet(image, Digits('Hourglass', round(0.205 * h)), 5,
-             (round(0.43 * w), round(0.165 * h), round(0.97 * w), round(0.86 * h)), round(0.056 * h))
+             (round(0.43 * w), round(0.165 * h), round(0.97 * w), round(0.86 * h)), round(0.056 * h), colours)
     return image
 
 
@@ -292,22 +295,32 @@ def hero_designs(watches, size):
     return image
 
 
-def cover_icon(watches, size):
-    return launcher_icon.render(size[0])
+# The covers' colours: the ground, the bars (or the hours) and the dots (or the minutes). Garmin's guidelines for the
+# store advise against a black ground (https://developer.garmin.com/brand-guidelines/connect-iq/, 2026-12-24).
+ON_BLACK, ON_ORANGE, ON_WHITE = (BLACK, WHITE, ORANGE), (ORANGE, WHITE, BLACK), (WHITE, BLACK, ORANGE)
 
 
-def cover_time(watches, size):
-    image = Image.new('RGB', size, BLACK)
-    Digits('Hourglass', round(0.40 * size[1])).time(image, '12:34', 'Stacked', (size[0] // 2, size[1] // 2))
+def cover_icon(size, ground, bars, dots):
+    """The launcher icon's drawing."""
+    image = Image.new('RGB', size, ground)
+    for left, top, width, height, radius, colour in launcher_icon.layout(size[0]):
+        image.paste(bars if colour == launcher_icon.STEM else dots, (left, top),
+                    launcher_icon.coverage(width, height, radius))
     return image
 
 
-def cover_keypad(watches, size):
+def cover_time(size, ground, hours, minutes):
+    image = Image.new('RGB', size, ground)
+    Digits('Hourglass', round(0.40 * size[1])).time(image, '12:34', 'Stacked', (size[0] // 2, size[1] // 2), hours, minutes)
+    return image
+
+
+def cover_keypad(size, ground, bars, dots):
     """1 to 9 where a telephone has them."""
-    image, digits = Image.new('RGB', size, BLACK), Digits('Hourglass', round(0.21 * size[1]))
+    image, digits = Image.new('RGB', size, ground), Digits('Hourglass', round(0.21 * size[1]))
     for d in range(1, 10):
         x, y = size[0] * (0.21 + 0.29 * ((d - 1) % 3)), size[1] * (0.21 + 0.29 * ((d - 1) // 3))
-        digits.draw(image, d, (round(x - digits.middle(d)), round(y - digits.m[fonts.HEIGHT] / 2)), WHITE, ORANGE)
+        digits.draw(image, d, (round(x - digits.middle(d)), round(y - digits.m[fonts.HEIGHT] / 2)), bars, dots)
     return image
 
 
@@ -325,9 +338,16 @@ def preview(watches, size):
 # The heroes and the covers to choose from (--proposals), and the ones in place. To change one: its name here,
 # make graphics, and for the hero the README's text for it and the sentence in store/lite/description.txt that
 # says the picture shows all ten digits.
-HEROES = {'The digits': hero_reading, 'The time': hero_time, 'The designs': hero_designs}
-COVERS = {'The icon': cover_icon, 'The time': cover_time, 'The digits': cover_keypad}
-HERO_IN_PLACE, COVER_IN_PLACE = 'The digits', 'The icon'
+HEROES = {
+    'The digits': hero_reading,
+    'The digits, bars and dots apart': lambda w, size: hero_reading(w, size, ((WHITE, ORANGE),) * 2),
+    'The time': hero_time,
+    'The designs': hero_designs,
+}
+COVERS = {f'{name}, on {ground}': lambda size, d=drawn, c=colours: d(size, *c)
+          for name, drawn in (('The icon', cover_icon), ('The time', cover_time), ('The digits', cover_keypad))
+          for ground, colours in (('black', ON_BLACK), ('orange', ON_ORANGE), ('white', ON_WHITE))}
+HERO_IN_PLACE, COVER_IN_PLACE = 'The digits', 'The icon, on black'
 
 
 def shot(watches, settings):
@@ -389,8 +409,9 @@ def outlines(names=watch.DESIGNS):
 
 def page(text):
     """The product page with its drawings of the ten digits, which it must have without its script too: in each
-    <svg data-digit="N">, digit N in Hourglass; in <svg data-digit="shapes">, the shapes they are put together from."""
-    face = outlines(('Hourglass',))['Hourglass']
+    <svg data-digit="N">, digit N in the design as installed; in <svg data-digit="shapes">, the shapes they are put together from."""
+    design = watch.INSTALLED['design']
+    face = outlines((design,))[design]
     within = {'shapes': ''.join(f'<path id="shape-{i}" d="{s}"/>' for i, s in enumerate(face['shapes']))}
     for digit, parts in enumerate(face['digits']):
         within[str(digit)] = ''.join(f'<use href="#shape-{shape}" x="{x:g}" y="{y:g}" class="{"dot" if dot else "bar"}"/>'
@@ -413,12 +434,60 @@ def digits_js():
     return ('// Written by tools/make-graphics.py (make graphics): do not edit.\n'
             '// The face on a 416 px screen: the outlines its fonts are drawn from, a digit as [shape, x, y, whether\n'
             '// it is a dot], the metrics the digits are placed by (source/utils/Layout.mc), how much lower the\n'
-            '// simulator draws them, the themes (hours, minutes, background) and the colours that always-on changes.\n'
+            '// simulator draws them, the settings on a fresh install, the themes (hours, minutes, background) and the\n'
+            '// colours that always-on changes.\n'
             'const BARDOT = {\n'
             f'"drop": {watch.DROP},\n'
+            f'"installed": {json.dumps(watch.INSTALLED)},\n'
             f'"themes": {json.dumps({n: colours(row) for n, row in watch.THEMES.items()})},\n'
             f'"onBlack": {json.dumps(dict(colours(pair) for pair in watch.ON_BLACK.items()))},\n'
             '"designs": {\n' + ',\n'.join(lines) + '\n}};\n')
+
+
+def facts(text):
+    """What the page says by hand that the face, the manifest or the pictures do not bear out, one line each."""
+    out = []
+    strings = dict(re.findall(r'<string id="(\w+)">([^<]*)<', watch.source('resources/strings/strings.xml')))
+    offered = {'design': watch.DESIGNS, 'layout': watch.LAYOUTS, 'theme': tuple(watch.THEMES)}
+    inputs = re.findall(r'<input type="radio" name="(\w+)" value="([^"]*)"( checked)?>([^<]*)<', text)
+    for setting, values in offered.items():
+        shown = {value: label for name, value, _, label in inputs if name == setting}
+        there = {value: strings.get(setting.capitalize() + value) for value in values}
+        if shown != there:
+            out.append(f'the choices of the {setting} are {shown}, not {there}')
+        checked = [value for name, value, on, _ in inputs if name == setting and on]
+        if checked != [watch.INSTALLED[setting]]:
+            out.append(f'the {setting} chosen at first is {checked}, not {watch.INSTALLED[setting]}')
+    numbers = ('no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten')
+    said = '{} designs, {} layouts, {} colour themes'.format(*(numbers[len(v)] for v in offered.values())).capitalize()
+    if text.count(said) != 2:
+        out.append(f'its two descriptions must say "{said}"')
+    products = len(set(re.findall(r'<iq:product id="(\w+)"', watch.source('manifest.xml'))))
+    if f'<h2 id="watches-h">{products} watches' not in text:
+        out.append(f'the heading must say {products} watches, as manifest.xml has')
+    captions = re.findall(r'src="img/watch-(\d+)\.webp"[^>]*><figcaption><b>([^<]*)</b>([^<]*)<', text)
+    if [int(i) for i, _, _ in captions] != list(range(1, len(GALLERY) + 1)):
+        out.append(f'it must show watch-1.webp to watch-{len(GALLERY)}.webp in order, each with its caption')
+    for (i, title, rest), settings in zip(captions, GALLERY):
+        look = {**watch.INSTALLED, **settings}
+        names = {look['design'], strings['Layout' + look['layout']], look['theme'],
+                 *(('Always-on',) if look.get('asleep') else ())}
+        missing = [name for name in sorted(names) if name.lower() not in f'{title}, {rest}'.lower()]
+        if missing or ('as installed' in rest) != (look.items() <= {**watch.INSTALLED}.items()):
+            out.append(f'the caption of watch-{i}.webp must say {", ".join(missing) or "as installed, if it is and only then"}')
+    return out
+
+
+def unshown(files):
+    """The pictures that the page and the Markdown pages ask for, and nothing here draws."""
+    out = []
+    pages = [PAGE, 'README.md'] + sorted(f'docs/{n}' for n in os.listdir(os.path.join(ROOT, 'docs')) if n.endswith('.md'))
+    for path in pages:
+        for link in re.findall(r'["(]((?:img|store/lite/graphics)/[^")]+)[")]', watch.source(path)):
+            full = f'docs/{link}' if link.startswith('img/') else link
+            if full not in files:
+                out.append(f'{path} shows {link}, which nothing draws')
+    return out
 
 
 # ------------------------------------------------------------------ the files
@@ -428,7 +497,7 @@ def pictures():
     app = f'{STORE}/BarDotTime'
     hero, cover = HEROES[HERO_IN_PLACE], COVERS[COVER_IN_PLACE]
     out = {
-        f'{app}Cover.png': (lambda w: cover(w, COVER), COVER, False),
+        f'{app}Cover.png': (lambda w: cover(COVER), COVER, False),
         f'{app}Hero.png': (lambda w: hero(w, HERO), HERO, True),
         f'{app}Hero-small.png': (lambda w: shrink(hero(w, HERO), HERO_SMALL), HERO_SMALL, True),
         f'{app}Capture.png': (lambda w: screen(), watch.ROUND[1:], False),
@@ -552,6 +621,9 @@ def check(devices):
             same = False
         print(f"  {'OK  ' if same else 'FAIL'}  {path}" + ('' if same else ': its digits are not what would be written'))
         wrong += not same
+    mistakes = [f'{PAGE}: {line}' for line in facts(watch.source(PAGE))] + unshown(files)
+    for line in mistakes:
+        print(f'  FAIL  {line}')
     if not there:
         print('  No device definitions here: the pictures with a watch were checked by their digests.')
     changed = watch.unproved()
@@ -562,22 +634,31 @@ def check(devices):
         print('\nThe code above has changed since the pictures were last seen to show what the watch draws. If it draws\n'
               'otherwise now, change tools/watch_screen.py with it, and place() in docs/index.html. Then run make\n'
               'prove-graphics, which compares the two in the simulator and records it, and make graphics.')
-    if wrong or changed:
+    if mistakes:
+        print(f'\n{len(mistakes)} PROBLEM(S) in what the pages say: change them by hand')
+    if wrong or changed or mistakes:
         sys.exit(1)
 
 
 def proposals(watches, out):
-    """The heroes and the covers to choose from, on one sheet."""
-    sheet = Image.new('RGB', (3 * 920 + 20, 1150), (0x50, 0x50, 0x50))
-    for i, ((hero_name, hero), (cover_name, cover)) in enumerate(zip(HEROES.items(), COVERS.items())):
-        x = 20 + 920 * i
-        write(sheet, f'Hero {i + 1}: {hero_name}' + ', in place' * (hero_name == HERO_IN_PLACE), (x + 450, 40), 34, WHITE)
-        sheet.paste(shrink(hero(watches, HERO), HERO_SMALL), (x, 80))
-        write(sheet, f'Cover {i + 1}: {cover_name}' + ', in place' * (cover_name == COVER_IN_PLACE), (x + 450, 580), 34, WHITE)
-        drawn = cover(watches, COVER)
-        sheet.paste(drawn, (x + 100, 620))
-        for size, y in ((120, 620), (60, 760)):         # as small as the phone shows it
-            sheet.paste(shrink(drawn, (size, size)), (x + 640, y))
+    """The heroes and the covers to choose from, on one sheet, the covers as a list shows them too, on a light
+    and on a dark page."""
+    named = lambda name, chosen: name + ', in place' * (name == chosen)
+    sheet = Image.new('RGB', (1880, 1090 + 3 * 400), (0x50, 0x50, 0x50))
+    for i, (name, hero) in enumerate(HEROES.items()):
+        x, y = 20 + 920 * (i % 2), 60 + 530 * (i // 2)
+        write(sheet, f'Hero {i + 1}: {named(name, HERO_IN_PLACE)}', (x + 450, y - 25), 30, WHITE)
+        sheet.paste(shrink(hero(watches, HERO), HERO_SMALL), (x, y))
+    for i, (name, cover) in enumerate(COVERS.items()):
+        x, y = 20 + 613 * (i % 3), 1140 + 400 * (i // 3)
+        write(sheet, f'Cover {i + 1}: {named(name, COVER_IN_PLACE)}', (x + 303, y - 25), 30, WHITE)
+        drawn = cover(COVER)
+        sheet.paste(shrink(drawn, (320, 320)), (x, y))
+        for j, ground in enumerate((WHITE, (0x1C, 0x1C, 0x1E))):
+            page = Image.new('RGB', (275, 160), ground)
+            page.paste(shrink(drawn, (120, 120)), (20, 20))
+            page.paste(shrink(drawn, (60, 60)), (170, 50))
+            sheet.paste(page, (x + 325, y + 160 * j))
     sheet.save(out)
 
 

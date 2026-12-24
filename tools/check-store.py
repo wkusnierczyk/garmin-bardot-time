@@ -14,6 +14,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DESCRIPTION, LIMIT = 'store/lite/description.txt', 4000
+UNNAMED = 'Stacked'     # the description says what it is instead: the hours above the minutes
 
 
 def read(path):
@@ -34,8 +35,8 @@ def problems(text, strings, manifest):
     names = re.findall(r'<string id="(?:Setting)?(?:Design|Theme|Layout)\w*">([^<]+)<', strings)
     if not names:
         out.append('no names of the settings found in resources/strings/strings.xml')
-    out += [f'it does not name {name}' for name in names if name.lower() not in text.lower()
-            and name != 'Stacked']       # the description says what it is instead
+    out += [f'it does not name {name}' for name in names if name != UNNAMED
+            and not re.search(rf'\b{re.escape(name)}\b', text, re.I)]
     if 'asks for no permissions' in text and re.search(r'<iq:uses-permission\b', manifest):
         out.append('it says the face asks for no permissions, but manifest.xml asks for some')
     return out
