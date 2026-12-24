@@ -136,11 +136,12 @@ and the right dots, and the middle ones line up in both rows; the dots of 0 and 
 ### What holds the rules
 
 - `make check`: the fonts redrawn and compared; the figures of the two reference screens, 416 and 280 px, as
-  they were decided on a mock-up; on every screen and at every time, the gaps in one line; the boxes they are measured
-  between, against the pixels of the digits as drawn; and the widest time within its share of the width.
+  they were decided on a mock-up, and in Cushion and Hourglass as their wider gap (issue #36) makes them; on
+  every screen and at every time, the gaps in one line; the boxes they are measured between, against the pixels
+  of the digits as drawn; and the widest time within its share of the width.
 - `make check` again, for Premium: every time fits in both alignments and both sizes on every screen; the middle columns,
   measured on the pixels of the digits as drawn, line up, symmetric about the middle; and the columns of the
-  two reference screens are where the mock-up has them.
+  two reference screens are where the mock-up has them, or in Cushion and Hourglass where the wider gap puts them.
 - The tool itself, in every mode, stops if two digits side by side touch: for each of the 100 pairs, at least
   one clear pixel between their ink in every row, corners included.
 - `LayoutTest`, on the product's own screen, for every design at each of the 1,440 times: the whole time on the
@@ -180,7 +181,8 @@ The size comes down from 42 % of the screen's height in steps of half a per cent
 which every time fits. On a round screen the circle is the bound: some digit of some time comes within a
 few pixels of it. **On a rectangular screen the time takes at most 88 % of the width**, as one line does, **and
 of the height**: its corners are round, so digits up to its edges would be cut there. The height bounds
-Abacus and Notation, the narrow designs, and the width the other three.
+Abacus and Notation, the narrow designs, and the width the other three, but for Cushion's and Hourglass's columns,
+which can reach the height's bound too.
 
 **One font serves both alignments, unless that costs the columns more than 2 % of a digit's height.**
 The centre line needs a little more room than the columns, since the whole time moves to stay centred, so

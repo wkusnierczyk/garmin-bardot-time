@@ -413,11 +413,12 @@ def page(text):
     design = watch.INSTALLED['design']
     face = outlines((design,))[design]
     within = {'shapes': ''.join(f'<path id="shape-{i}" d="{s}"/>' for i, s in enumerate(face['shapes']))}
+    top = face['metrics'][fonts.HEIGHT] / 2 - 44    # the digit in the middle of a box 88 high
     for digit, parts in enumerate(face['digits']):
         within[str(digit)] = ''.join(f'<use href="#shape-{shape}" x="{x:g}" y="{y:g}" class="{"dot" if dot else "bar"}"/>'
                                      for shape, x, y, dot in parts)
         left = face['metrics'][fonts.WIDTHS + digit] / 2 - 48
-        text = re.sub(rf'(<svg data-digit="{digit}" viewBox=")[^"]*', rf'\g<1>{left:g} -1 96 88', text)
+        text = re.sub(rf'(<svg data-digit="{digit}" viewBox=")[^"]*', rf'\g<1>{left:g} {top:g} 96 88', text)
     for name, drawing in within.items():
         text, n = re.subn(rf'(<svg data-digit="{name}"[^>]*>).*?(</svg>)', lambda m, d=drawing: m[1] + d + m[2], text,
                           flags=re.S)

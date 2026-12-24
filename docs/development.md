@@ -284,8 +284,8 @@ the square around it. At most, in per cent of the pixels, the same in both layou
 | Abacus | 4.6 | 4.6 | 4.6 | 4.7 | 4.8 | 3.3 | 3.5 |
 | Notation | 5.4 | 5.5 | 5.3 | 5.4 | 5.2 | 3.8 | 3.9 |
 | Bricks | 5.6 | 5.6 | 5.8 | 5.7 | 5.8 | 4.0 | 4.0 |
-| Cushion | 3.5 | 3.6 | 3.7 | 3.6 | 3.5 | 2.5 | 2.5 |
-| Hourglass | 4.0 | 4.1 | 4.0 | 4.1 | 4.1 | 2.9 | 3.0 |
+| Cushion | 3.2 | 3.2 | 3.4 | 3.2 | 3.3 | 2.3 | 2.3 |
+| Hourglass | 3.7 | 3.7 | 3.9 | 3.8 | 3.8 | 2.6 | 2.8 |
 
 Premium's columns, at the size of one line, light the same to a hundredth. Its largest digits, by their own
 pictures ([below](#premiums-largest-digits-in-always-on)), in the alignment that lights more:
@@ -295,8 +295,8 @@ pictures ([below](#premiums-largest-digits-in-always-on)), in the alignment that
 | Abacus | 6.8 | 7.0 | 6.8 | 6.7 | 6.8 | 8.0 | 7.6 |
 | Notation | 6.3 | 6.5 | 6.2 | 6.3 | 6.3 | 6.5 | 6.3 |
 | Bricks | 9.4 | 9.5 | 9.7 | 9.5 | 9.4 | 8.6 | 8.5 |
-| Cushion | 5.9 | 5.9 | 6.1 | 6.2 | 6.2 | 7.2 | 7.5 |
-| Hourglass | 6.2 | 6.2 | 6.1 | 6.1 | 6.1 | 7.7 | 7.4 |
+| Cushion | 5.8 | 5.6 | 5.5 | 5.4 | 5.7 | 6.8 | 6.8 |
+| Hourglass | 6.1 | 5.9 | 5.6 | 6.0 | 5.7 | 7.3 | 6.8 |
 
 No pixel is lit two minutes in a row: not in the day, on a 24- or a 12-hour clock, nor over midnight, nor if
 the digits stayed the same while the minutes went on. The pattern goes by the clock's minute, so after a clock
