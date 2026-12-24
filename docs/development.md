@@ -52,11 +52,11 @@ its value; it needs no SDK. The ones used most:
 | `make build` | builds the `.prg` of the [development build](#the-development-build) for `DEVICE` (default `epix2pro47mm`); a store edition is named: `make build EDITION=lite` |
 | `make run` | builds it, starts the simulator, and loads it there |
 | `make test` | runs the unit tests in the simulator, the development build's unless `EDITION` names another's |
-| `make check` | the consistency checks, which need no SDK: the manifests, the fonts, the [designs' pictures](devices.md#the-pictures-of-the-designs), [always-on](#always-on-in-the-code) and the launcher icons (with Pillow and `garmin-graphics-generator`), what those checks refuse, the fonts' [spacing](fonts.md#spacing), the icon's drawing, the [pictures](#the-pictures-and-the-product-page) and the store's description, the [settings](#settings-in-the-code), nothing of the development build in what a store build compiles, the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
+| `make check` | the consistency checks, which need no SDK: the manifests, the fonts, the [designs' pictures](devices.md#the-pictures-of-the-designs), [always-on](#always-on-in-the-code) and the launcher icons (with Pillow and `garmin-graphics-generator`), what those checks refuse, the fonts' [spacing](fonts.md#spacing), the icons' drawing, the [pictures](#the-pictures-and-the-product-page) and the store's description, the [settings](#settings-in-the-code), nothing of the development build in what a store build compiles, the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
 | `make fonts` | draws the digits' fonts again from `design/geometry.json` ([The digits' fonts](fonts.md)) |
 | `make design-pictures` | draws the 9 of each design again, for the list on the watch ([The pictures of the designs](devices.md#the-pictures-of-the-designs)) |
 | `make always-on` | draws again the pictures always-on lays over the digits ([Always-on in the code](#always-on-in-the-code)) |
-| `make icons` | draws the launcher icons again, and maps each product to its size ([Launcher icons](devices.md#launcher-icons)) |
+| `make icons` | draws both editions' launcher icons again, and maps each product to its size ([Launcher icons](devices.md#launcher-icons)) |
 | `make graphics` | draws again the pictures of the store, the README and the product page ([below](#the-pictures-and-the-product-page)) |
 | `make check-lite`, `make check-premium` | check that the files of the other builds leave that edition's unchanged (below) |
 | `make check-store` | builds all three and checks that the store builds hold no text of the development build's (below) |
@@ -81,7 +81,8 @@ monkeyc -f "monkey.jungle;dev.jungle"     ...    # the development build: manife
 
 Premium adds `premium/source` to the source path and `premium/resources-base` to the resource path,
 whose `AppName` gives it its own name on the watch, and for each screen `premium/resources-<screen>`, with the
-fonts of its own designs and of its largest digits ([The digits' fonts](fonts.md#premiums-largest-digits)). A declaration annotated `(:premium)` is compiled
+fonts of its own designs and of its largest digits ([The digits' fonts](fonts.md#premiums-largest-digits)). Each product
+gets Premium's [launcher icon](devices.md#launcher-icons) in place of Lite's. A declaration annotated `(:premium)` is compiled
 into Premium alone, and one annotated `(:lite)` into Lite alone.
 
 - The manifests differ only in the application id and the version, and the development build's in its
@@ -593,8 +594,8 @@ issue.
 | `resources-round-<W>x<H>/`, `resources-rectangle-<W>x<H>/` | for each screen, the digits' fonts, drawn by `make fonts`, and in `drawables/` the designs' pictures, drawn by `make design-pictures` |
 | `resources-design-pictures-small/` | those pictures for the two products whose menu has a low box for them |
 | `resources-always-on/` | the picture always-on lays over the digits, for the AMOLED screens, drawn by `make always-on`; Premium's two for its largest digits are in `premium/resources-always-on/` and `premium/resources-always-on-rectangle/` |
-| `resources-icon-<size>/` | the launcher icon in each size, drawn by `make icons`; `monkey.jungle` maps each product to its own |
-| `premium/` | what Premium alone has: `premium/source/`, `premium/resources-base/`, and `premium/resources-<screen>/`, its fonts, drawn by `make fonts` |
+| `resources-icon-<size>/` | the launcher icon in each size, drawn by `make icons`; `monkey.jungle` maps each product to its own. Premium's are in `premium/resources-icon-<size>/`, mapped in `premium.jungle` |
+| `premium/` | what Premium alone has: `premium/source/`, `premium/resources-base/`, and `premium/resources-<screen>/`, its fonts, drawn by `make fonts`; its launcher icons, and `premium/tools/`, which draws them |
 | `dev/` | what the [development build](#the-development-build) alone has: its code and tests in `dev/source/`, its name and switch in `dev/resources-base/` |
 | `monkey.jungle`, `lite.jungle`, `premium.jungle`, `dev.jungle` | the shared build settings, each edition's, and the development build's |
 | `manifest.xml`, `manifest-premium.xml`, `manifest-dev.xml` | the editions' manifests, and the development build's |

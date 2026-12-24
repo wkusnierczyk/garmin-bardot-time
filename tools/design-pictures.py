@@ -4,7 +4,7 @@
 Both editions list all the designs, so all of them are in both builds. For each screen in PICTURES,
 resources-<shape>-<W>x<H>/drawables/ gets
 
-  nine_<design>.png    the 9: its dots orange and its stem white on black, as the launcher icon has them
+  nine_<design>.png    the 9: its dots orange and its stem white on black, the launcher icon's colours
   drawables.xml        the pictures, as bitmaps Nine<Design>
 
 and SMALL's directory the same, for the products whose menu has a lower box than the rest of their screen;

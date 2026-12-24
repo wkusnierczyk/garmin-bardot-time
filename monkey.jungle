@@ -47,7 +47,8 @@ instinct3amoled45mm.resourcePath = $(instinct3amoled45mm.resourcePath);resources
 instinct3amoled50mm.resourcePath = $(instinct3amoled50mm.resourcePath);resources-design-pictures-small
 
 # The launcher icons, one resource path per product: the size is the product's, not its screen's.
-# Written by make icons, for both editions; never edit the block by hand.
+# These are Lite's, which the development build has too; premium.jungle maps Premium's after them.
+# Written by make icons; never edit the block by hand.
 
 # BEGIN generated launcher icon mapping -- garmin-graphics-generator
 # Launcher icon size is per device, not per device family.

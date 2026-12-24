@@ -115,7 +115,8 @@ jobs:
       # Every check the Makefile has that needs no SDK: the three manifests against
       # each other and their pinned ids, the development build kept out of the store ones, the fonts against what tools/make-fonts.py draws,
       # the designs' pictures against what tools/design-pictures.py draws,
-      # the launcher icons against the manifest and what tools/launcher_icon.py draws,
+      # the launcher icons against the manifest and what tools/launcher_icon.py and
+      # premium/tools/launcher_icon.py draw,
       # the settings' phone screen, defaults and menu against each other,
       # sideload's device log step against stubbed
       # libmtp tools, the release check's refusals and tools/ci-devices.py on made-up

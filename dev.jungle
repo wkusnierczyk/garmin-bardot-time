@@ -23,7 +23,8 @@ base.resourcePath = $(base.resourcePath);premium/resources-base;dev/resources-ba
 
 # What premium.jungle gives each screen, the same lines: Premium's fonts, and always-on's pictures for the
 # largest digits. They are here again because monkeyc refuses two jungles that each name a manifest. make
-# check-manifests holds the two lists to each other.
+# check-manifests holds the two lists to each other. Premium's launcher icons are not among them: this
+# build has Lite's, from monkey.jungle.
 round-260x260.resourcePath = $(round-260x260.resourcePath);premium/resources-round-260x260
 round-280x280.resourcePath = $(round-280x280.resourcePath);premium/resources-round-280x280
 round-360x360.resourcePath = $(round-360x360.resourcePath);premium/resources-round-360x360

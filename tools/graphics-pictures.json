@@ -1,7 +1,7 @@
 {
   "store/lite/graphics/BarDotTimeCover.png": {
-    "pixels": "80eabf832c8c3a3c5d29e087546f20f23b8d96dd5ebb78b5485eaf7a914c5ca5",
-    "made of": "80eabf832c8c3a3c5d29e087546f20f23b8d96dd5ebb78b5485eaf7a914c5ca5"
+    "pixels": "14fd12e50cb5dcb3a9f888449e15b11f264b2e93c1f17c3947f5999222ef51fc",
+    "made of": "14fd12e50cb5dcb3a9f888449e15b11f264b2e93c1f17c3947f5999222ef51fc"
   },
   "store/lite/graphics/BarDotTimeHero.png": {
     "pixels": "ec9a012d0fe5ebfa1f1717e2a638b3d8475b7bae47f4077caad87a0a5cc9601b",
@@ -112,11 +112,11 @@
     "made of": "7ca01529fc9b513d48eac9eca37b233e80f6364bc58406c0ea50166bc08ae16c"
   },
   "docs/img/favicon-32.png": {
-    "pixels": "81d7979a4ff084fce916f656bb1671471a10066a980cda5cf11261cb5a804090",
-    "made of": "81d7979a4ff084fce916f656bb1671471a10066a980cda5cf11261cb5a804090"
+    "pixels": "5458ceeaf9a3651c8a8a28d7886f5732dfc8b23a53ef5fedc79fe71b8c464441",
+    "made of": "5458ceeaf9a3651c8a8a28d7886f5732dfc8b23a53ef5fedc79fe71b8c464441"
   },
   "docs/img/favicon-180.png": {
-    "pixels": "684709edc8aa89941234e921b6359cecf97a1c01074432ea0e5511a7aa65fe33",
-    "made of": "684709edc8aa89941234e921b6359cecf97a1c01074432ea0e5511a7aa65fe33"
+    "pixels": "54732ac6bf88a2710ec7e140557e1d197dac2b7629d64c2364c15b70968d073c",
+    "made of": "54732ac6bf88a2710ec7e140557e1d197dac2b7629d64c2364c15b70968d073c"
   }
 }
