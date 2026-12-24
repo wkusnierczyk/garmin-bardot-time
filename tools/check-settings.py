@@ -18,8 +18,13 @@ setting or a value left out of any of them fails without a word:
   - the menu: a row for each of Options.KEYS, then About.
 
 Lite's files are in resources/; Premium's build reads those and then its own, in
-premium/resources-base/, so there each file is the two, one after the other. The labels of Premium's
-settings are in premium/source/StackedOptions.mc.
+premium/resources-base/, so there each file is the two, one after the other; but a setting on the phone
+that is in both is Premium's, in the place of Lite's. The labels of Premium's settings are in
+premium/source/StackedOptions.mc.
+
+Premium has more designs (#31), after Lite's: their enum and the labels of all of them are in
+premium/source/MoreDesigns.mc. So the same number is the same design in both editions, and Lite may
+name none of them.
 
 And between the editions:
 
@@ -49,6 +54,7 @@ import xml.etree.ElementTree as ET
 
 MARKER = 'settingsSchema'
 SHARED, OWN = 'source/utils/Options.mc', 'premium/source/StackedOptions.mc'
+MORE_DESIGNS = 'premium/source/MoreDesigns.mc'
 LITE, PREMIUM = 'Lite', 'Premium'
 # Each edition's resources, in the order its build reads them.
 RESOURCES = {LITE: ['resources'], PREMIUM: ['resources', 'premium/resources-base']}
@@ -64,6 +70,9 @@ PREMIUM_SETTINGS = {
     'STACKED_ALIGNMENT': ('StackedAlignment', OWN, 'CENTRE_LINE'),
     'STACKED_SIZE': ('StackedSize', OWN, 'AS_IN_ONE_LINE'),
 }
+# The values that Premium adds to a setting of both editions, after Lite's: the file and the first name of
+# their enum.
+MORE_VALUES = {'DESIGN': (MORE_DESIGNS, 'BRISTLE')}
 # How Lite marks the value it fixes one of Premium's settings at.
 LOCKED = '$1$ · Premium'
 CONTRAST = 4.5
@@ -107,6 +116,12 @@ def enum(path, first):
     return [name for name, _ in members(path, first)]
 
 
+def values_of(edition, key):
+    """The values of a setting, as `members`: those of its enum, and in Premium those it adds."""
+    more = MORE_VALUES.get(key) if edition == PREMIUM else None
+    return members(*{**SETTINGS, **PREMIUM_SETTINGS}[key][1:]) + (members(*more) if more else [])
+
+
 def reference(text, kind):
     """The id in a reference such as @Strings.ThemeIce. Anything else as it is, which matches no id."""
     found = re.fullmatch(rf'@{kind}\.(\w+)', (text or '').strip())
@@ -121,7 +136,7 @@ def rez(text):
     return re.findall(r'Rez\.Strings\.(\w+)', text)
 
 
-options, own = code(SHARED), code(OWN)
+options, own, more_designs = code(SHARED), code(OWN), code(MORE_DESIGNS)
 ids = dict(re.findall(r'const (\w+) = "(\w+)";', options))
 
 
@@ -140,9 +155,11 @@ def branches(source, function, last, annotation=''):
     return got
 
 
-# The names and the labels of every setting, by its constant; and the labels Lite has of Premium's.
+# The names of every setting, by its constant; its labels in each edition; and those Lite has of Premium's.
 names = branches(options, 'name', 'STACKED_SIZE')
-labels = {**branches(options, 'labels', None), **branches(own, 'labels', 'STACKED_SIZE')}
+labels = {LITE: branches(options, 'labels', None, r'\(:lite\)'),
+          PREMIUM: {**branches(options, 'labels', None, r'\(:premium\)'), **branches(own, 'labels', 'STACKED_SIZE'),
+                    'DESIGN': rez(find(r'function labels\(\).*?return \[(.*?)\]', more_designs, 'MoreDesigns.labels'))}}
 fixed = branches(options, 'stackedLabels', 'STACKED_SIZE', r'\(:lite\)')
 
 everything, all_defaults = listed('KEYS'), listed('DEFAULTS')
@@ -154,6 +171,23 @@ used = {}       # each edition's names and labels
 def merged(edition, path):
     """The elements at the top of the edition's files of that name, in the order its build has them."""
     return [e for d in RESOURCES[edition] if os.path.exists(f'{d}/{path}') for e in ET.parse(f'{d}/{path}').getroot()]
+
+
+def phone_settings(edition):
+    """The elements of the edition's phone screen. A setting in a later file takes the place of the one of the
+    same property in an earlier file, as the build has it (seen in the settings file it writes beside the
+    program)."""
+    out = []
+    for d in RESOURCES[edition]:
+        path = f'{d}/settings/settings.xml'
+        here = list(ET.parse(path).getroot()) if os.path.exists(path) else []
+        places = {e.get('propertyKey'): i for i, e in enumerate(out) if e.tag == 'setting'}
+        for e in here:
+            if e.tag == 'setting' and e.get('propertyKey') in places:
+                out[places.pop(e.get('propertyKey'))] = e
+            else:
+                out.append(e)
+    return out
 
 
 def check(edition):
@@ -170,13 +204,13 @@ def check(edition):
     number = {}     # each setting's default, as the properties must have it
     for key, default in zip(order, defaults):
         prefix, path, first = known[key]
-        values = enum(path, first)
-        want.append((ids[key], names.get(key), labels.get(key)))
+        values = [name for name, _ in values_of(edition, key)]
+        want.append((ids[key], names.get(key), labels[edition].get(key)))
         # What is stored is a value's place in its list, so the enum must count as the list does.
-        misplaced = [f'{name} = {given}' for i, (name, given) in enumerate(members(path, first)) if given not in (None, str(i))]
+        misplaced = [f'{name} = {given}' for i, (name, given) in enumerate(values_of(edition, key)) if given not in (None, str(i))]
         ok(not misplaced, f"{ids[key]}: the values in {path} must count from 0, one by one", f"{misplaced}")
-        ok(labels.get(key) == [prefix + camel(v) for v in values],
-           f"{ids[key]}: the labels must be {path}'s, in its order", f"{labels.get(key)} against {values}")
+        ok(labels[edition].get(key) == [prefix + camel(v) for v in values],
+           f"{ids[key]}: the labels must be {path}'s, in its order", f"{labels[edition].get(key)} against {values}")
         if key in PREMIUM_SETTINGS:
             # What Lite does, and the only value it names.
             ok(default == '0', f"{ids[key]}: the default must be the first value, 0", default)
@@ -193,7 +227,7 @@ def check(edition):
 
     phone = []
     # Whatever stands at the top, so that a setting put into a group, say, is not taken for one of the list.
-    for s in merged(edition, 'settings/settings.xml'):
+    for s in phone_settings(edition):
         key = reference(s.get('propertyKey'), 'Properties') if s.tag == 'setting' else f'<{s.tag}>'
         config = s[0] if len(s) else s
         ok([c.tag for c in s] == ['settingConfig'] and config.get('type') == 'list'
@@ -251,6 +285,8 @@ ok('setValue(' not in menu and 'if (Options.step(id)) {' in menu and 'return Opt
 stray = []
 keys = {ids[key] for key in PREMIUM_SETTINGS if key in ids}
 rows_texts = [i for prefix, _, first in PREMIUM_SETTINGS.values() for i in (f'Setting{prefix}', prefix + camel(first))]
+# And the names of the values that Premium adds to a setting of both.
+theirs_alone = [SETTINGS[key][0] + camel(v) for key, more in MORE_VALUES.items() for v in enum(*more)]
 strings_of = tuple(prefix for prefix, _, _ in PREMIUM_SETTINGS.values()) + tuple(
     f'Setting{prefix}' for prefix, _, _ in PREMIUM_SETTINGS.values())
 for path in (p for d in ('resources*', 'lite') for p in sorted(glob.glob(f'{d}/**/*.xml', recursive=True))):
@@ -258,20 +294,25 @@ for path in (p for d in ('resources*', 'lite') for p in sorted(glob.glob(f'{d}/*
         name = {'property': e.get('id'), 'setting': reference(e.get('propertyKey'), 'Properties'),
                 'string': e.get('id')}.get(e.tag) or ''
         name = name.strip()
-        if e.tag != 'string' and name in keys or e.tag == 'string' and name.startswith(strings_of) and name not in rows_texts:
+        if e.tag != 'string' and name in keys or e.tag == 'string' and (
+                name.startswith(strings_of) and name not in rows_texts or name in theirs_alone):
             stray.append(f'{name} in {path}')
 for path in sorted(glob.glob('source/**/*.mc', recursive=True)):
     if os.path.dirname(path) != 'source/tests':
-        stray += [f'{i} in {path}' for i in rez(code(path)) if i.startswith(strings_of) and i not in rows_texts]
+        stray += [f'{i} in {path}' for i in rez(code(path))
+                  if i.startswith(strings_of) and i not in rows_texts or i in theirs_alone]
         if path != SHARED:
             stray += [f'"{i}" in {path}' for i in re.findall(r'"(\w+)"', code(path)) if i in keys]
-ok(not stray, "Lite must have no more of Premium's settings than their rows", f"{stray}")
+ok(not stray, "Lite must have no more of Premium's settings than their rows, and none of its designs' names", f"{stray}")
 
 designs = code('source/utils/Designs.mc')
-fonts = re.findall(r'"(\w+)"', find(r'const NAMES = \[(.*?)\]', designs, 'Designs.NAMES'))
-how_many = int(find(r'const COUNT = (\d+);', designs, 'Designs.COUNT'))
-values = [camel(v) for v in enum(*SETTINGS['DESIGN'][1:])]
-ok(fonts == values and how_many == len(values), "design: Designs.NAMES and COUNT must be the enum's", f"{fonts}, {how_many}")
+for edition in RESOURCES:
+    only = rf'\(:{edition.lower()}\) const'
+    fonts = re.findall(r'"(\w+)"', find(rf'{only} NAMES = \[(.*?)\]', designs, f"{edition}'s Designs.NAMES"))
+    how_many = int(find(rf'{only} COUNT = (\d+);', designs, f"{edition}'s Designs.COUNT"))
+    values = [camel(name) for name, _ in values_of(edition, 'DESIGN')]
+    ok(fonts == values and how_many == len(values), f"design: {edition}'s Designs.NAMES and COUNT must be the enum's",
+       f"{fonts}, {how_many}")
 
 others = []
 theirs = [f'{d}/{path}' for d in RESOURCES[PREMIUM]

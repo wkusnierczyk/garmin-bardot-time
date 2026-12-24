@@ -1,0 +1,14 @@
+info face="HookLargest" size=134 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=134 base=134 scaleW=675 scaleH=135 pages=1 packed=0
+page id=0 file="HookLargest.png"
+chars count=10
+char id=48 x=0 y=0 width=33 height=134 xoffset=0 yoffset=0 xadvance=33 page=0 chnl=15
+char id=49 x=34 y=0 width=42 height=134 xoffset=0 yoffset=0 xadvance=42 page=0 chnl=15
+char id=50 x=77 y=0 width=94 height=134 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=51 x=172 y=0 width=70 height=134 xoffset=0 yoffset=0 xadvance=70 page=0 chnl=15
+char id=52 x=243 y=0 width=88 height=134 xoffset=0 yoffset=0 xadvance=88 page=0 chnl=15
+char id=53 x=332 y=0 width=90 height=134 xoffset=0 yoffset=0 xadvance=90 page=0 chnl=15
+char id=54 x=423 y=0 width=66 height=134 xoffset=0 yoffset=0 xadvance=66 page=0 chnl=15
+char id=55 x=490 y=0 width=70 height=134 xoffset=0 yoffset=0 xadvance=70 page=0 chnl=15
+char id=56 x=561 y=0 width=42 height=134 xoffset=0 yoffset=0 xadvance=42 page=0 chnl=15
+char id=57 x=604 y=0 width=70 height=134 xoffset=0 yoffset=0 xadvance=70 page=0 chnl=15

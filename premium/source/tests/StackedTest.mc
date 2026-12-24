@@ -14,11 +14,11 @@ import Toybox.Lang;
 class StackedTest {
 
     // What the wearer's settings come to, for every design, alignment and size. The columns' largest
-    // digits are in a font of their own on the screens that have one, as FontMetrics lists it.
+    // digits are in a font of their own on the screens that have one, as the design's table lists it.
     (:test)
     static function theSettingsSayWhichFontAndWhichPlaces(logger as Test.Logger) as Boolean {
-        var table = WatchUi.loadResource(Rez.JsonData.FontMetrics) as Dictionary<String, Array<Number>>;
         for (var design = 0; design < Designs.COUNT; design++) {
+            var table = Largest.table(design);
             for (var alignment = 0; alignment < 2; alignment++) {
                 for (var size = 0; size < 2; size++) {
                     var settings = stacked(design, alignment, size);
@@ -93,8 +93,8 @@ class StackedTest {
             got.add(Settings.read());
         }
         stored.restore();
-        // The columns' largest digits are in a font of their own on some screens, as FontMetrics lists it.
-        var table = WatchUi.loadResource(Rez.JsonData.FontMetrics) as Dictionary<String, Array<Number>>;
+        // The columns' largest digits are in a font of their own on some screens, as the design's table lists it.
+        var table = Largest.table(Designs.NOTATION);
         var ofColumns = table.hasKey("NotationLargestColumns") ? "NotationLargestColumns" : "NotationLargest";
         for (var i = 0; i < cases.size(); i++) {
             var name = "stored " + cases[i].slice(0, 3);
@@ -275,6 +275,27 @@ class StackedTest {
         stored.restore();
         app.onSettingsChanged();
         Test.assertMessage(wrong == null, "" + wrong);
+        return true;
+    }
+
+    // Premium's own designs have the numbers after Lite's (#31), each with its own font at the size of one
+    // line, and nothing but its own fonts' metrics in its table. The numbers are what is stored, so they are
+    // written out.
+    (:test)
+    static function premiumsOwnDesignsFollowLites(logger as Test.Logger) as Boolean {
+        var names = ["Abacus", "Notation", "Bricks", "Cushion", "Hourglass", "Bristle", "Brush", "Hook", "Nib", "Pebble",
+            "Pennant", "Quill", "Spanner", "Sway", "Tempo", "Twig"];
+        Test.assertEqual(Designs.COUNT, names.size());
+        for (var design = 0; design < names.size(); design++) {
+            var name = names[design];
+            Test.assertEqual(Largest.name(design), name);
+            if (Edition.isPremium()) {     // the development build runs this as Lite, and as Premium again
+                Test.assertEqual(Application.loadResource(Options.labels(Options.DESIGN)[design]) as String, name);
+            }
+            var table = Largest.table(design);
+            Test.assertMessage(table.hasKey(name) && table.hasKey(name + "Largest"), name + ": its table has its fonts");
+            Test.assertEqualMessage(table.size(), Largest.ofColumns(design) == null ? 2 : 3, name + ": and no other");
+        }
         return true;
     }
 

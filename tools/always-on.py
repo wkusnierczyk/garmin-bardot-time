@@ -47,7 +47,6 @@ Needs Pillow, as tools/make-fonts.py does.
 """
 import glob
 import importlib.util
-import json
 import math
 import os
 import re
@@ -221,13 +220,13 @@ class Font:
 
 
 def committed(screen, edition=LITE):
-    """The fonts an edition's build has for a screen, by its FontMetrics. Premium's are Lite's, with
-    more metrics, and its own."""
-    lite, premium = (os.path.join(ROOT, home, fonts.directory(screen), 'fonts') for home in fonts.EDITIONS)
-    home = premium if edition == PREMIUM else lite
-    with open(os.path.join(home, 'metrics.json'), encoding='utf-8') as f:
-        table = json.load(f)
-    return [Font(screen, name, metrics, os.path.join(home if home == lite or 'Largest' in name else lite, f'{name}.png'))
+    """The fonts an edition's build has for a screen, by its metrics. Premium's are Lite's, with more
+    metrics, and its own: the largest digits of every design, and the designs that Lite has not."""
+    lite, premium = fonts.EDITIONS
+    table = fonts.committed(screen, premium if edition == PREMIUM else lite, ROOT)
+    shared = table if edition == LITE else {fonts.font_id(slug) for slug in fonts.LITE_DESIGNS}
+    return [Font(screen, name, metrics, os.path.join(
+        ROOT, lite if name in shared else premium, fonts.directory(screen), 'fonts', f'{name}.png'))
             for name, metrics in table.items()]
 
 
@@ -241,11 +240,12 @@ def scenes(screen, edition, mesh_for):
         return [(font, layout, mesh) for font in table.values() for layout in fonts.LAYOUTS]
     longer = constant('LONGER_PERIOD', LARGEST_MESH)
     dense = densest() if given('premium.jungle', screen, longer) else None
+    lite = {fonts.font_id(slug) for slug in fonts.LITE_DESIGNS}
     out = []
     for name, font in table.items():
-        largest = mesh_for(longer if name.split('Largest')[0] == dense else constant('PERIOD', LARGEST_MESH))
+        largest = mesh_for(longer if fonts.design_of(name) == dense else constant('PERIOD', LARGEST_MESH))
         if 'Largest' not in name:
-            out.append((font, 'Columns', mesh))
+            out += [(font, layout, mesh) for layout in (() if name in lite else fonts.LAYOUTS) + ('Columns',)]
         elif name.endswith('Columns'):
             out.append((font, 'Columns', largest))
         else:       # the columns' too, unless they have one of their own

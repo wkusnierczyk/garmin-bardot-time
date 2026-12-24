@@ -17,12 +17,16 @@ and premium/resources-<shape>-<W>x<H>/fonts/, which only Premium's build has (#2
   <Design>LargestColumns.*     where the columns' digits can be more than SHARED larger than those that
                                fit in both alignments: a font of their own, and the one above is the
                                centre line's
-  metrics.json                 the metrics of every font of Premium's, Lite's among them, each with the
+  <Design>.fnt, .png           the designs that only Premium has, as Lite's above (#31)
+  <Design>Metrics.json         the metrics of each design's fonts, Lite's designs among them, each with the
                                columns' numbers after it (columns_of; premium/source/Columns.mc)
-  fonts.xml                    those fonts, and the metrics as FontMetrics in place of Lite's
+  fonts.xml                    those fonts, and the metrics as jsonData <Design>Metrics; FontMetrics, Lite's
+                               table, is left empty. A table for each design, since the watch reads one whole
+                               to use a row of it: one for all takes 20 KB more of memory (docs/devices.md)
 
 Adding a resolution is a line in SCREENS, and one in premium.jungle; adding a design, a line in
-tools/export-geometry.py's DESIGNS and its export, and its digit gap in DESIGNS here.
+tools/export-geometry.py's PREMIUM (or LITE) and its export, and its digit gap in PREMIUM_DESIGNS
+(or LITE_DESIGNS) here.
 
 How a font is drawn:
 
@@ -60,7 +64,7 @@ design has no digit gap in DESIGNS.
 
 Fonts under any other resources-<qualifier>/ are refused: a build picks them by the directory's
 name, so those of a screen no longer in SCREENS would still ship. Drawing removes this tool's own.
-So is a font, or a FontMetrics, anywhere else in a resource directory of either edition, resources/
+So is a font, or a table of metrics, anywhere else in a resource directory of either edition, resources/
 among them: a build takes every XML file there, whatever its directory, and Lite would carry it.
 
 design/geometry.json records the SHA-256 of the files it was exported from; every mode stops if
@@ -106,14 +110,30 @@ SCREENS = (
 # inside a digit, ('units', n) is n design units, a digit being 92 high. It is wider than the space
 # inside, so that a digit holds together and two stand apart: 2 times it (issue #36).
 # Notation's dots touch their bars, so it has no space inside to multiply; at 8 units the 2 and the 3
-# of 23:59 stay apart on both screens, and below that they start to join.
-DESIGNS = {
+# of 23:59 stay apart on both screens, and below that they start to join. So do those of Hook, Tempo and
+# Twig (issue #31). Lite's designs, which Premium has too; and Premium's own, whose fonts Lite does not
+# carry. Each in the order of the setting's values, as in tools/export-geometry.py.
+LITE_DESIGNS = {
     'abacus': ('inside', 2),
     'notation': ('units', 8),
     'bricks': ('inside', 2),
     'cushion': ('inside', 2),
     'hourglass': ('inside', 2),
 }
+PREMIUM_DESIGNS = {
+    'bristle': ('inside', 2),
+    'brush': ('inside', 2),
+    'hook': ('units', 8),
+    'nib': ('inside', 2),
+    'pebble': ('inside', 2),
+    'pennant': ('inside', 2),
+    'quill': ('inside', 2),
+    'spanner': ('inside', 2),
+    'sway': ('inside', 2),
+    'tempo': ('units', 8),
+    'twig': ('units', 8),
+}
+DESIGNS = {**LITE_DESIGNS, **PREMIUM_DESIGNS}
 # The other gaps, in digit gaps, and the size, for every design (issue #21).
 GROUPS = 1.5     # in one line, between the hours and the minutes: wider, so that they read as two groups
 BESIDE = 0.75    # stacked, from the line both rows share to the tens on its left and the ones on its right
@@ -564,14 +584,17 @@ def fonts(geometry, screen):
     for slug, design in geometry['designs'].items():
         name = font_id(slug)
         glyphs, m, columns, row_gap, smaller, inside = draw_font(slug, design, screen)
-        lite.update(typeset(name, glyphs))
-        metrics[name] = m
+        in_lite = slug in LITE_DESIGNS
+        (lite if in_lite else premium).update(typeset(name, glyphs))
+        if in_lite:
+            metrics[name] = m
         shrunk = f', {smaller} % under its starting size to fit' if smaller else ''
-        report.append(f'{name}: {m[HEIGHT]} px high{shrunk}; {inside:.2f} inside a digit, digit gap {m[GAP]},'
-                      f' hours to minutes {m[HOURS_TO_MINUTES]}; stacked, tens to ones {2 * m[TO_LINE]},'
-                      f' rows {m[BETWEEN_ROWS]} apart; the widest time {widest(m):.1f},'
-                      f' {100 * widest(m) / screen[1]:.1f} % of the width; dot rows {row_gap} apart;'
-                      f' ink widths {m[WIDTHS:LEADS]}')
+        line = (f'{name}: {m[HEIGHT]} px high{shrunk}; {inside:.2f} inside a digit, digit gap {m[GAP]},'
+                f' hours to minutes {m[HOURS_TO_MINUTES]}; stacked, tens to ones {2 * m[TO_LINE]},'
+                f' rows {m[BETWEEN_ROWS]} apart; the widest time {widest(m):.1f},'
+                f' {100 * widest(m) / screen[1]:.1f} % of the width; dot rows {row_gap} apart;'
+                f' ink widths {m[WIDTHS:LEADS]}')
+        (report if in_lite else premium_report).append(line)
         all_metrics[name] = m + columns
         if not fits(screen, m + columns, ('Columns',)):
             sys.exit(f'{name} on {directory(screen)}: not every time fits the screen in columns')
@@ -581,27 +604,54 @@ def fonts(geometry, screen):
             all_metrics[name] = m
             premium_report.append(f'{name}: {m[HEIGHT]} px high; digit gap {m[GAP]}; tens to ones {2 * m[TO_LINE]},'
                                   f' rows {m[BETWEEN_ROWS]} apart; columns {m[APART]} apart')
-    lite.update(tables(metrics, list(metrics),
-                       'FontMetrics: per font the sizes and the spacing the face places its digits by\n'
-                       '         (source/utils/Layout.mc).'))
-    premium.update(tables(all_metrics, [n for n in all_metrics if n not in metrics],
-                          "The stacked time's largest digits, Premium's alone, and FontMetrics in place of Lite's:\n"
-                          "         Lite's fonts and these, each with the columns' numbers (premium/source/Columns.mc)."))
+    lite['metrics.json'] = table(metrics)
+    lite['fonts.xml'] = declarations(
+        list(metrics), ['    <jsonData id="FontMetrics" filename="metrics.json"/>'],
+        'FontMetrics: per font the sizes and the spacing the face places its digits by\n'
+        '         (source/utils/Layout.mc).')
+    names = [font_id(slug) for slug in geometry['designs']]
+    for name in names:
+        premium[f'{name}Metrics.json'] = table({n: m for n, m in all_metrics.items() if design_of(n) == name})
+    premium['fonts.xml'] = declarations(
+        [n for n in all_metrics if n not in metrics],
+        [f'    <jsonData id="{name}Metrics" filename="{name}Metrics.json"/>' for name in names]
+        + ['    <jsonData id="FontMetrics">{}</jsonData>'],
+        "Premium's own designs, and the stacked time's largest digits of every design. For each design, Lite's\n"
+        "         too, its fonts' metrics, with the columns' numbers (premium/source/Columns.mc). Lite's table of\n"
+        "         all its fonts, FontMetrics, is not read in Premium, so it is left empty.")
     return (lite, report), (premium, premium_report)
 
 
-def tables(metrics, names, note):
-    """metrics.json, and the fonts.xml that declares it and the fonts named."""
-    return {
-        'metrics.json': '{\n' + ',\n'.join(
-            f'  {json.dumps(n)}: {json.dumps(m)}' for n, m in metrics.items()) + '\n}\n',
-        'fonts.xml': ('<resources>\n    ' + NOTE + '\n'
-                      f'    <!-- {note} -->\n'
-                      '    <fonts>\n' + ''.join(
-                          f'        <font id="{n}" filename="{n}.fnt" antialias="true"/>\n' for n in names) +
-                      '    </fonts>\n'
-                      '    <jsonData id="FontMetrics" filename="metrics.json"/>\n'
-                      '</resources>\n')}
+def design_of(name):
+    """The design a font is of, by its name: Abacus for AbacusLargestColumns."""
+    return name.split('Largest')[0]
+
+
+def table(metrics):
+    """The metrics of some fonts, as a JSON file: a line for each."""
+    return '{\n' + ',\n'.join(f'  {json.dumps(n)}: {json.dumps(m)}' for n, m in metrics.items()) + '\n}\n'
+
+
+def committed(screen, edition, root=None):
+    """The metrics of every font that an edition's build has for a screen, by its name, as committed: Lite's
+    ('') in one table, Premium's in one for each design. The files are taken from what the edition's fonts.xml
+    declares, as the build does."""
+    home = os.path.join(root or ROOT, edition, directory(screen), 'fonts')
+    out = {}
+    for e in ET.parse(os.path.join(home, 'fonts.xml')).getroot().iter('jsonData'):
+        if e.get('filename'):
+            with open(os.path.join(home, e.get('filename')), encoding='utf-8') as f:
+                out.update(json.load(f))
+    return out
+
+
+def declarations(names, tables, note):
+    """The fonts.xml that declares the fonts named, and the tables of metrics."""
+    return ('<resources>\n    ' + NOTE + '\n'
+            f'    <!-- {note} -->\n'
+            '    <fonts>\n' + ''.join(
+                f'        <font id="{n}" filename="{n}.fnt" antialias="true"/>\n' for n in names) +
+            '    </fonts>\n' + ''.join(line + '\n' for line in tables) + '</resources>\n')
 
 
 # Where each edition's resources are, in the order of what `fonts` returns: Lite's at the top, for both
@@ -624,7 +674,7 @@ def obsolete():
 
 
 def misplaced():
-    """Every font file, and every XML file that declares a font or FontMetrics, in a resource directory
+    """Every font file, and every XML file that declares a font or a table of metrics, in a resource directory
     of either edition but outside the directories this tool writes (which main compares file by file)
     and the obsolete ones: [(path, why)]."""
     ours = [os.path.join(ROOT, edition, directory(screen), 'fonts') for edition in EDITIONS for screen in SCREENS]
@@ -645,9 +695,9 @@ def misplaced():
                         except ET.ParseError:
                             out.append((path, 'cannot be read as XML'))
                             continue
-                        if any(e.tag == 'font' or e.tag == 'jsonData' and (e.get('id') or '').strip() == 'FontMetrics'
+                        if any(e.tag == 'font' or e.tag == 'jsonData' and (e.get('id') or '').strip().endswith('Metrics')
                                for e in elements):
-                            out.append((path, 'declares a font or FontMetrics'))
+                            out.append((path, 'declares a font or its metrics'))
     return out
 
 
@@ -662,7 +712,7 @@ def remove_obsolete(home):
         text = f.read()
     if NOTE not in text:
         return 0
-    own = {'fonts.xml', 'metrics.json'}
+    own = {'fonts.xml'} | set(re.findall(r'filename="(\w+\.json)"', text))
     for name in re.findall(r'filename="(\w+)\.fnt"', text):
         own |= {f'{name}.fnt', f'{name}.png'}
     own &= set(os.listdir(home))
@@ -712,6 +762,9 @@ def main(arguments):
     check = arguments == ['--check']
     with open(GEOMETRY, encoding='utf-8') as f:
         geometry = json.load(f)
+    if list(geometry['designs']) != list(DESIGNS):
+        sys.exit('design/geometry.json has other designs than DESIGNS in tools/make-fonts.py, or in another order: '
+                 + ', '.join(geometry['designs']))
     changed = stale(geometry)
     if changed:
         sys.exit('design/geometry.json is older than what it was exported from: '

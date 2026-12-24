@@ -5,7 +5,7 @@ import Toybox.Lang;
 // every time without a screen.
 //
 // Every gap is measured between the digits themselves, ink to ink, and the digits of both layouts
-// are the same (issue #21). The metrics are a font's row of FontMetrics, written by
+// are the same (issue #21). The metrics are a font's row of its table, written by
 // tools/make-fonts.py beside the font (resources-<shape>-<W>x<H>/fonts/metrics.json): the tool
 // works out every size and gap, and the watch only adds them up. A digit's glyph is its ink's box,
 // so its advance is the ink's width.

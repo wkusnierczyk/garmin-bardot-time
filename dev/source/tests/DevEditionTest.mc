@@ -49,7 +49,8 @@ class DevEditionTest {
             && StackedTest.eachStoredSettingDoesItsOwn(logger)
             && StackedTest.theChoicesAreKeptWhileInOneLine(logger)
             && StackedTest.aChangeOfAnySettingShowsAtOnce(logger)
-            && StackedTest.theMenuStepsPremiumsOwnSettings(logger);
+            && StackedTest.theMenuStepsPremiumsOwnSettings(logger)
+            && StackedTest.premiumsOwnDesignsFollowLites(logger);
         turn(before);
         return passed;
     }
@@ -100,6 +101,39 @@ class DevEditionTest {
         // The first two digits: a colour each by column, one colour by row, as Lite has them.
         SettingsTest.assertSame(drawn[0].slice(1, 3) as Array<Number>, [0xFFAA00, 0xFF0000]);
         SettingsTest.assertSame(drawn[1].slice(1, 3) as Array<Number>, [0xFFAA00, 0xFFAA00]);
+        return true;
+    }
+
+    // Premium's own designs in Lite (#31): each of their numbers draws as the default design and shows its
+    // name on the menu's row, and is there again once the switch is back on Premium.
+    (:test)
+    static function aPremiumDesignIsTheDefaultInLiteAndKept(logger as Test.Logger) as Boolean {
+        var before = turn(true);
+        var stored = new StoredSettings();
+        var app = Application.getApp() as App;
+        var face = app.getInitialView()[0] as Face;
+        var wrong = null;
+        for (var design = 5; design < 16; design++) {
+            StoredSettings.write([design, Layout.LINE, Themes.ORANGE]);
+            app.onSettingsChanged();
+            var premium = new DrawingRow().of(face).toString();
+            turn(false);
+            var lite = new DrawingRow().of(face).toString();
+            var row = SettingsMenuTest.rowOf(new SettingsMenu(), Options.DESIGN).getSubLabel() as String;
+            var read = Options.value(Options.DESIGN);
+            turn(true);
+            var again = new DrawingRow().of(face).toString();
+            StoredSettings.write([Designs.HOURGLASS, Layout.LINE, Themes.ORANGE]);
+            app.onSettingsChanged();
+            var hourglass = new DrawingRow().of(face).toString();
+            if (read != Designs.HOURGLASS || !row.equals("Hourglass") || !lite.equals(hourglass)
+                    || premium.equals(hourglass) || !again.equals(premium)) {
+                wrong = design + ": " + [read, row, premium, lite, again, hourglass];
+            }
+        }
+        stored.restore();
+        turn(before);
+        Test.assertMessage(wrong == null, "" + wrong);
         return true;
     }
 

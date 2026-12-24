@@ -29,11 +29,12 @@ PHONE = 'resources/settings/settings.xml'
 STRINGS = 'resources/strings/strings.xml'
 # Premium's own (#22).
 STACKED = 'premium/source/StackedOptions.mc'
+MORE_DESIGNS = 'premium/source/MoreDesigns.mc'     # and its designs (#31)
 PREMIUM = 'premium/resources-base/'
 PREMIUM_PROPERTIES, PREMIUM_PHONE = PREMIUM + 'properties/properties.xml', PREMIUM + 'settings/settings.xml'
 PREMIUM_STRINGS = PREMIUM + 'strings/strings.xml'
 FILES = (OPTIONS, THEMES, DESIGNS, MENU, EDITION, PROPERTIES, PHONE, STRINGS, 'source/utils/Layout.mc',
-         STACKED, PREMIUM_PROPERTIES, PREMIUM_PHONE, PREMIUM_STRINGS)
+         STACKED, MORE_DESIGNS, PREMIUM_PROPERTIES, PREMIUM_PHONE, PREMIUM_STRINGS)
 
 
 class CheckSettings(unittest.TestCase):
@@ -126,7 +127,7 @@ class CheckSettings(unittest.TestCase):
 
     def test_a_design_without_its_label(self):
         self.change(DESIGNS, r'HOURGLASS\n', 'HOURGLASS,\n        SWAY\n')
-        self.refused('design: the labels', 'design: Designs.NAMES')
+        self.refused('design: the labels', "design: Lite's Designs.NAMES")
 
     def test_an_enum_that_does_not_start_at_zero(self):
         self.change('source/utils/Layout.mc', r'\bLINE,', 'LINE = 1,')
@@ -298,6 +299,57 @@ class CheckSettings(unittest.TestCase):
     def test_a_missing_premium_string(self):
         self.change(PREMIUM_STRINGS, r'    <string id="StackedSizeLargest">.*?</string>\n', '')
         self.refused('must be a string, once')
+
+    # Premium's own designs, after Lite's (#31): the same numbers on the phone, in the code and in the fonts.
+
+    def test_a_premium_design_left_out_of_the_phone(self):
+        self.change(PREMIUM_PHONE, r'\s*<listEntry value="15">@Strings\.DesignTwig</listEntry>', '')
+        self.refused("design: the phone's name and values")
+
+    def test_premium_s_phone_without_its_list_of_designs(self):
+        # Then Lite's list shows there, with the first five alone.
+        self.change(PREMIUM_PHONE, r'    <setting propertyKey="@Properties\.design".*?</setting>\n', '')
+        self.refused("design: the phone's name and values")
+
+    def test_premium_s_designs_twice_on_the_phone(self):
+        self.change(PREMIUM_PHONE, r'(    <setting propertyKey="@Properties\.design".*?</setting>\n)', r'\1\1')
+        self.refused("Options.KEYS' order")
+
+    def test_two_designs_swapped_in_premium_alone(self):
+        # Another design for a number that both editions have.
+        self.change(PREMIUM_PHONE, r'(value="0">@Strings\.)DesignAbacus(.*?value="1">@Strings\.)DesignNotation',
+                    r'\1DesignNotation\2DesignAbacus')
+        self.refused("design: the phone's name and values")
+        self.setUp()
+        self.change(MORE_DESIGNS, r'Rez\.Strings\.DesignAbacus, Rez\.Strings\.DesignNotation',
+                    'Rez.Strings.DesignNotation, Rez.Strings.DesignAbacus')
+        self.refused('design: the labels')
+
+    def test_a_premium_design_with_another_number(self):
+        for number in ('4', '6', '16'):
+            with self.subTest(number=number):
+                self.setUp()
+                self.change(MORE_DESIGNS, r'BRISTLE = 5', f'BRISTLE = {number}')
+                self.refused('design: the values')
+
+    def test_a_premium_design_without_its_label_or_its_name(self):
+        self.change(MORE_DESIGNS, r',\s*Rez\.Strings\.DesignTwig\]', ']')
+        self.refused('design: the labels')
+        self.setUp()
+        self.change(DESIGNS, r', "Twig"\]', ']')
+        self.refused("design: Premium's Designs.NAMES")
+
+    def test_a_premium_design_s_name_in_lite(self):
+        self.move('<string id="DesignTwig"', '</string>', PREMIUM_STRINGS, STRINGS)
+        self.refused("none of its designs' names")
+        self.setUp()
+        self.change(OPTIONS, r'(Rez\.Strings\.DesignHourglass)\]', r'\1, Rez.Strings.DesignTwig]')
+        self.refused("none of its designs' names", 'design: the labels')
+
+    def test_a_layout_or_a_theme_of_premium_s_alone(self):
+        # Premium's list of labels says them again (Options.labels).
+        self.change(OPTIONS, r'(\(:premium\) function labels.*?)Rez\.Strings\.ThemeIce, ', r'\1')
+        self.refused('theme: the labels')
 
     # The rows Lite has of them: the same names, the one value it uses, and the mark.
 

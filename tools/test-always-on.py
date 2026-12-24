@@ -56,7 +56,9 @@ class Counting(unittest.TestCase):
             for d, (x, y) in zip(digits, at):
                 start = sum(font.m[fonts.WIDTHS + i] + 1 for i in range(d))
                 box = (start, 0, start + font.m[fonts.WIDTHS + d], font.m[fonts.HEIGHT])
-                image.paste(sheet.crop(box), (x, y + lower))
+                # Its ink alone: the boxes of two leaning digits can overlap, though their ink does not.
+                glyph = sheet.crop(box)
+                image.paste(glyph, (x, y + lower), glyph.point(lambda v: 255 if v else 0))
         picture = self.tool.draw(period, 144)
         x0 = min(at[0][0], at[2][0]) - 2
         y0 = at[0][1] - 2
@@ -94,10 +96,13 @@ class Counting(unittest.TestCase):
                         painted = self.painted(font, layout, time, 1, mesh.period)
                         self.assertEqual(self.tool.lit_at(font, layout, time, 1, mesh, tallies), len(painted))
                         self.assertTrue(all((x + y + time) % mesh.period == 0 for x, y in painted))
-        # Every design in columns at the size of one line, and largest in both alignments.
-        self.assertEqual(len(seen), 2 * 15)
+        # Every design in columns at the size of one line, and largest in both alignments; and Premium's own
+        # designs in one line and on the centre line too, which for the others is Lite's count.
+        fonts = self.tool.fonts
+        self.assertEqual(len(seen), 2 * (3 * len(fonts.DESIGNS) + 2 * len(fonts.PREMIUM_DESIGNS)))
         self.assertEqual({(name, layout) for screen, name, layout, period in seen if period == 2 and screen == ROUND},
-                         {(self.tool.fonts.font_id(d), 'Columns') for d in self.tool.fonts.DESIGNS})
+                         {(fonts.font_id(d), 'Columns') for d in fonts.DESIGNS}
+                         | {(fonts.font_id(d), layout) for d in fonts.PREMIUM_DESIGNS for layout in fonts.LAYOUTS})
         self.assertEqual({name for screen, name, _, period in seen if period == 4 and screen == SQUARE},
                          {'BricksLargest', 'BricksLargestColumns'})
         self.assertFalse([1 for screen, _, _, period in seen if period == 4 and screen == ROUND])
@@ -171,6 +176,16 @@ class Refusals(unittest.TestCase):
         screens = [os.path.join(home, self.tool.fonts.directory(s)) for home in ('', 'premium') for s in (ROUND, SQUARE)]
         for path in sorted(self.tool.PICTURES.values()) + screens:
             shutil.copytree(os.path.join(root, path), os.path.join(self.root, path))
+        # Of Premium's own designs one, Twig, so that each check takes a few seconds: what is refused does not
+        # depend on how many there are.
+        for screen in (ROUND, SQUARE):
+            path = os.path.join(self.root, 'premium', self.tool.fonts.directory(screen), 'fonts', 'fonts.xml')
+            with open(path, encoding='utf-8') as f:
+                lines = f.read().splitlines(keepends=True)
+            others = tuple(f'<jsonData id="{self.tool.fonts.font_id(d)}Metrics"'
+                           for d in self.tool.fonts.PREMIUM_DESIGNS if d != 'twig')
+            with open(path, 'w', encoding='utf-8') as f:
+                f.writelines(line for line in lines if not line.strip().startswith(others))
         self.picture = os.path.join(self.root, 'resources-always-on', 'drawables', 'mesh_2.png')
 
     def check(self, mode='--check'):

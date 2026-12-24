@@ -144,7 +144,7 @@ class LayoutTest {
         for (var design = 0; design < Designs.COUNT; design++) {
             var name = Designs.NAMES[design] as String;
             var m = Fonts.metrics(design);
-            var leaning = design == Designs.HOURGLASS;
+            var leaning = leans(m);
             var widest = 0;
             for (var time = 0; time < 1440; time++) {
                 var digits = TimeText.digits(time / 60, time % 60, true);
@@ -224,20 +224,27 @@ class LayoutTest {
     }
 
     // No two digits touch side by side, any of the ten after any other, in one line or stacked: at
-    // least two clear pixels between their ink boxes. tools/make-fonts.py checks the same pairs on
-    // the pixels it draws.
+    // least two clear pixels between their ink boxes, or in one line, where a leaning digit's head may be
+    // above the next one's foot, between their leaning boxes. tools/make-fonts.py checks the same pairs
+    // on the pixels it draws.
     (:test)
     static function noPairOfDigitsTouches(logger as Test.Logger) as Boolean {
         var settings = System.getDeviceSettings();
         var at = new [8] as Array<Number>;
         for (var design = 0; design < Designs.COUNT; design++) {
             var m = Fonts.metrics(design);
+            var leaning = leans(m);
             for (var layout = Layout.LINE; layout <= Layout.STACKED; layout++) {
                 for (var a = 0; a < 10; a++) {
                     for (var b = 0; b < 10; b++) {
-                        Layout.place(layout, settings.screenWidth, settings.screenHeight, m, [a, b, a, b], at);
+                        var digits = [a, b, a, b] as Array<Number>;
+                        Layout.place(layout, settings.screenWidth, settings.screenHeight, m, digits, at);
                         var hours = at[2] - at[0] - Layout.width(m, a);
                         var minutes = at[6] - at[4] - Layout.width(m, a);
+                        if (leaning && layout == Layout.LINE) {
+                            hours = (left(m, at, digits, 1) - right(m, at, digits, 0)) / Layout.SUBPIXELS;
+                            minutes = (left(m, at, digits, 3) - right(m, at, digits, 2)) / Layout.SUBPIXELS;
+                        }
                         if (hours < 2 || minutes < 2) {
                             Test.assertMessage(false, Designs.NAMES[design] + ", layout " + layout + ": " + a + " and " + b
                                 + " are " + hours + " and " + minutes + " px apart");
@@ -247,6 +254,16 @@ class LayoutTest {
             }
         }
         return true;
+    }
+
+    // Whether the font is of a design that leans: an upright one's boxes start at their ink.
+    static function leans(m as Array<Number>) as Boolean {
+        for (var digit = 0; digit < 10; digit++) {
+            if (m[Layout.LEADS + digit] != 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // The sides of digit i's box, in SUBPIXELS, where `at` places it.

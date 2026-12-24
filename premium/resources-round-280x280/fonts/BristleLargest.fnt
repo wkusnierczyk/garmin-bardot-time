@@ -1,0 +1,14 @@
+info face="BristleLargest" size=81 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=81 base=81 scaleW=588 scaleH=82 pages=1 packed=0
+page id=0 file="BristleLargest.png"
+chars count=10
+char id=48 x=0 y=0 width=24 height=81 xoffset=0 yoffset=0 xadvance=24 page=0 chnl=15
+char id=49 x=25 y=0 width=37 height=81 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=50 x=63 y=0 width=66 height=81 xoffset=0 yoffset=0 xadvance=66 page=0 chnl=15
+char id=51 x=130 y=0 width=65 height=81 xoffset=0 yoffset=0 xadvance=65 page=0 chnl=15
+char id=52 x=196 y=0 width=80 height=81 xoffset=0 yoffset=0 xadvance=80 page=0 chnl=15
+char id=53 x=277 y=0 width=94 height=81 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=54 x=372 y=0 width=66 height=81 xoffset=0 yoffset=0 xadvance=66 page=0 chnl=15
+char id=55 x=439 y=0 width=54 height=81 xoffset=0 yoffset=0 xadvance=54 page=0 chnl=15
+char id=56 x=494 y=0 width=34 height=81 xoffset=0 yoffset=0 xadvance=34 page=0 chnl=15
+char id=57 x=529 y=0 width=58 height=81 xoffset=0 yoffset=0 xadvance=58 page=0 chnl=15

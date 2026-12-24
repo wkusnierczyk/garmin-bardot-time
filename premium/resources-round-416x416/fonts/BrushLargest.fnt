@@ -1,0 +1,14 @@
+info face="BrushLargest" size=128 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=128 base=128 scaleW=859 scaleH=129 pages=1 packed=0
+page id=0 file="BrushLargest.png"
+chars count=10
+char id=48 x=0 y=0 width=38 height=128 xoffset=0 yoffset=0 xadvance=38 page=0 chnl=15
+char id=49 x=39 y=0 width=40 height=128 xoffset=0 yoffset=0 xadvance=40 page=0 chnl=15
+char id=50 x=80 y=0 width=130 height=128 xoffset=0 yoffset=0 xadvance=130 page=0 chnl=15
+char id=51 x=211 y=0 width=86 height=128 xoffset=0 yoffset=0 xadvance=86 page=0 chnl=15
+char id=52 x=298 y=0 width=129 height=128 xoffset=0 yoffset=0 xadvance=129 page=0 chnl=15
+char id=53 x=428 y=0 width=117 height=128 xoffset=0 yoffset=0 xadvance=117 page=0 chnl=15
+char id=54 x=546 y=0 width=85 height=128 xoffset=0 yoffset=0 xadvance=85 page=0 chnl=15
+char id=55 x=632 y=0 width=86 height=128 xoffset=0 yoffset=0 xadvance=86 page=0 chnl=15
+char id=56 x=719 y=0 width=54 height=128 xoffset=0 yoffset=0 xadvance=54 page=0 chnl=15
+char id=57 x=774 y=0 width=84 height=128 xoffset=0 yoffset=0 xadvance=84 page=0 chnl=15

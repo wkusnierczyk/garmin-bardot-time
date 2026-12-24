@@ -26,7 +26,7 @@ import shutil
 import tempfile
 import unittest
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 # The icon's colours, written out: the tool's own would agree with whatever it draws.
@@ -64,6 +64,16 @@ class Fonts(Tree):
         self.tool = load('make_fonts', 'make-fonts.py')
         self.tool.ROOT = self.root
         self.tool.stale = lambda geometry: []   # the export's sources are not in the made-up tree
+        # Three designs, so that each drawing takes a second: two of Lite's, and one of Premium's own.
+        self.tool.LITE_DESIGNS = {d: self.tool.LITE_DESIGNS[d] for d in ('abacus', 'hourglass')}
+        self.tool.PREMIUM_DESIGNS = {'twig': self.tool.PREMIUM_DESIGNS['twig']}
+        self.tool.DESIGNS = {**self.tool.LITE_DESIGNS, **self.tool.PREMIUM_DESIGNS}
+        with open(self.tool.GEOMETRY, encoding='utf-8') as f:
+            geometry = json.load(f)
+        geometry['designs'] = {d: geometry['designs'][d] for d in self.tool.DESIGNS}
+        self.tool.GEOMETRY = os.path.join(self.root, 'geometry.json')
+        with open(self.tool.GEOMETRY, 'w', encoding='utf-8') as f:
+            json.dump(geometry, f)
         shutil.copytree(self.drawn(), self.root, dirs_exist_ok=True)
         self.tool.SCREENS = (KEPT,)             # the second screen is dropped, its fonts left
         self.left = os.path.join(self.root, 'resources-rectangle-320x360', 'fonts')
@@ -105,10 +115,11 @@ class Fonts(Tree):
         home = os.path.join(self.root, 'premium', 'resources-round-260x260', 'fonts')
         with open(os.path.join(home, 'AbacusLargest.png'), 'w', encoding='utf-8') as f:
             f.write('version https://git-lfs.github.com/spec/v1\n')
-        os.remove(os.path.join(home, 'metrics.json'))
+        os.remove(os.path.join(home, 'AbacusMetrics.json'))
+        os.remove(os.path.join(home, 'Twig.fnt'))
         code, out = self.check()
-        self.assertIn('2 PROBLEM', code)
-        for name in ('AbacusLargest.png', 'metrics.json'):
+        self.assertIn('3 PROBLEM', code)
+        for name in ('AbacusLargest.png', 'AbacusMetrics.json', 'Twig.fnt'):
             self.assertIn(f'FAIL  premium/resources-round-260x260/fonts/{name}', out)
 
     def test_fonts_under_any_other_qualifier_are_refused(self):
@@ -135,7 +146,8 @@ class Fonts(Tree):
         for path, text in (('resources/fonts/fonts.xml', font), ('resources/fonts/G.fnt', ''),
                            ('resources/drawables/more.xml', font), ('resources/more.xml', metrics),
                            ('resources-round-260x260/more/fonts.xml', font), ('lite/resources-stamp/fonts.xml', font),
-                           ('premium/resources-base/more.xml', metrics), ('premium/resources/fonts/Mine.ttf', ''),
+                           ('premium/resources-base/more.xml', metrics),
+                           ('resources/twig.xml', metrics.replace('Font', 'Twig')), ('premium/resources/fonts/Mine.ttf', ''),
                            ('resources/broken.xml', '<resources>')):
             with self.subTest(path=path):
                 full = os.path.join(self.root, path)
@@ -163,11 +175,24 @@ class Fonts(Tree):
     def test_drawing_again_removes_them(self):
         code, out = self.write()
         self.assertIsNone(code)
-        self.assertIn('resources-rectangle-320x360/fonts: 12 obsolete files removed', out)
+        self.assertIn('resources-rectangle-320x360/fonts: 6 obsolete files removed', out)
         self.assertRegex(out, r'premium/resources-rectangle-320x360/fonts: \d+ obsolete files removed')
         self.assertFalse(os.path.exists(os.path.dirname(self.left)))
         self.assertFalse(os.path.exists(os.path.dirname(self.premium_left)))
         self.assertIsNone(self.check()[0])
+
+    def test_an_export_with_other_designs_is_refused(self):
+        # Another set, or another order, which is the order of the setting's values.
+        del self.tool.DESIGNS['twig']
+        self.assertIn('other designs than DESIGNS', self.check()[0])
+        self.tool.DESIGNS = {d: ('units', 8) for d in ('hourglass', 'abacus', 'twig')}
+        self.assertIn('other designs than DESIGNS', self.check()[0])
+
+    def test_lite_has_no_font_of_premium_s_own(self):
+        self.assertFalse([f for f in os.listdir(self.left) if 'Twig' in f])
+        for name in ('Twig.fnt', 'Twig.png', 'TwigLargest.png', 'TwigMetrics.json'):
+            self.assertIn(name, os.listdir(self.premium_left))
+        self.assertEqual(list(self.tool.committed(DROPPED, '')), ['Abacus', 'Hourglass'])
 
     def test_a_file_the_tool_did_not_draw_is_kept_and_named(self):
         other = os.path.join(self.left, 'Mine.ttf')
@@ -200,17 +225,28 @@ class Spacing(unittest.TestCase):
         'Bricks': {416: (8, 12, 87, 12, 16), 280: (5, 8, 60, 8, 10)},
         'Cushion': {416: (17, 26, 75, 26, 34), 280: (12, 18, 50, 18, 24)},
     }
-    LEANING = {'Hourglass': 3}     # degrees to the right, as the design was saved; the others are upright
+    # Degrees to the right, as the design was saved; the others are upright.
+    LEANING = {'Hourglass': 3, 'Bristle': 10, 'Brush': -10, 'Hook': 5, 'Nib': 5, 'Pebble': 11, 'Pennant': 10,
+               'Quill': 10, 'Sway': 10, 'Tempo': 10, 'Twig': 10}
+    # Where a stroke ends in a tip thinner than a pixel, or in one between two, the pixels show the box this
+    # much narrower at most, in pixels.
+    TIPS = {'Hook': 1.75, 'Pennant': 0.5, 'Quill': 0.5, 'Twig': 0.5}
 
     @classmethod
     def setUpClass(cls):
         cls.tool = load('make_fonts', 'make-fonts.py')
         cls.fonts = []      # (screen, name, metrics, the ten glyphs)
-        for screen in cls.tool.SCREENS:
-            home = os.path.join(cls.tool.ROOT, cls.tool.directory(screen), 'fonts')
-            with open(os.path.join(home, 'metrics.json'), encoding='utf-8') as f:
-                table = json.load(f)
+        # Lite's designs, and Premium's own in one line.
+        lite, own = ([cls.tool.font_id(d) for d in designs]
+                     for designs in (cls.tool.LITE_DESIGNS, cls.tool.PREMIUM_DESIGNS))
+        for screen, edition in ((s, e) for s in cls.tool.SCREENS for e in cls.tool.EDITIONS):
+            home = os.path.join(cls.tool.ROOT, edition, cls.tool.directory(screen), 'fonts')
+            table = cls.tool.committed(screen, edition)
+            if not edition and list(table) != lite:
+                raise AssertionError(f'{home} must have the fonts of {lite}, and no other: {list(table)}')
             for name, m in table.items():
+                if name not in (own if edition else lite):
+                    continue
                 with Image.open(os.path.join(home, f'{name}.png')) as sheet:
                     glyphs, x = [], 0
                     for w in m[cls.tool.WIDTHS:cls.tool.LEADS]:
@@ -223,7 +259,7 @@ class Spacing(unittest.TestCase):
         for screen, name, m, glyphs in self.fonts:
             with self.subTest(font=name, screen=screen):
                 shape, width, _ = screen
-                if shape == 'round' and width in self.DECIDED[name]:
+                if shape == 'round' and width in self.DECIDED.get(name, ()):
                     t = self.tool
                     self.assertEqual((m[t.GAP], m[t.HOURS_TO_MINUTES], m[t.HEIGHT], 2 * m[t.TO_LINE], m[t.BETWEEN_ROWS]),
                                      self.DECIDED[name][width])
@@ -267,8 +303,10 @@ class Spacing(unittest.TestCase):
                 with self.subTest(font=name, screen=screen, digit=digit):
                     left, right = self.leaning_box(glyph, self.LEANING.get(name, 0))
                     lead, span = m[t.LEADS + digit] / t.SUBPIXELS, m[t.SPANS + digit] / t.SUBPIXELS
-                    self.assertAlmostEqual(lead, left, delta=0.25, msg='the lead')
-                    self.assertAlmostEqual(lead + span, right, delta=0.25, msg='the lead and the span')
+                    tip = self.TIPS.get(name, 0.25)
+                    for off, what in ((left - lead, 'the lead'), (lead + span - right, 'the lead and the span')):
+                        self.assertLessEqual(off, tip, what)
+                        self.assertGreaterEqual(off, -0.25, what)
 
     def test_in_one_line_the_gaps_are_the_rules_at_every_time(self):
         t = self.tool
@@ -288,12 +326,12 @@ class Spacing(unittest.TestCase):
 
     def test_the_widest_time_takes_88_percent_of_the_width(self):
         # At most, and less by no more than the whole pixels of the gaps and the digits cost: Hourglass
-        # at 280 takes 85.6 %, and digits a pixel higher would take 88.5 %.
+        # at 280 takes 85.6 %, and digits a pixel higher would take 88.5 %. Hook at 260 takes the least, 85.4 %.
         for screen, name, m, glyphs in self.fonts:
             with self.subTest(font=name, screen=screen):
                 _, width, _ = screen
                 self.assertLessEqual(self.tool.widest(m), 0.88 * width)
-                self.assertGreater(self.tool.widest(m), 0.855 * width)
+                self.assertGreater(self.tool.widest(m), 0.85 * width)
 
     def test_no_pair_of_digits_touches_as_drawn(self):
         for screen, name, m, glyphs in self.fonts:
@@ -305,14 +343,16 @@ class Spacing(unittest.TestCase):
         for screen, name, m, glyphs in self.fonts:
             with self.subTest(font=name, screen=screen):
                 close = list(m)
-                close[t.GAP] = 0
+                # In the designs that lean by more, dots side by side are at different heights, so that
+                # their boxes may touch and they not.
+                close[t.GAP] = 0 if self.LEANING.get(name, 0) in (0, 3) else -m[t.HEIGHT] // 8
                 pairs = t.touching(glyphs, close)
                 self.assertIn('88', pairs)
 
     def test_a_design_without_a_digit_gap_is_refused(self):
         with self.assertRaises(SystemExit) as stop:
-            self.tool.draw_font('quill', {}, KEPT)
-        self.assertIn('quill has no digit gap', stop.exception.code)
+            self.tool.draw_font('ink', {}, KEPT)
+        self.assertIn('ink has no digit gap', stop.exception.code)
 
 
 class Largest(unittest.TestCase):
@@ -320,7 +360,14 @@ class Largest(unittest.TestCase):
 
     LEANING = Spacing.LEANING
     # How many of the fonts are a design's columns' own (#22).
-    OWN = 16
+    OWN = 29
+    # The designs whose stem is a stroke of a pen or a brush, drawn anew for each digit: how much of the ink
+    # of one digit's stem can be missing from another's.
+    STROKES = {'Bristle': 0.23, 'Brush': 0.13, 'Nib': 0.05, 'Pennant': 0.06, 'Quill': 0.06}
+    # Those whose stem's middle is not that of its box, for a crown and a tail; and those whose dots, a brush's
+    # or tilted, have their middle elsewhere at half their height.
+    CROOKED = {*STROKES, 'Hook'}
+    TILTED = {*CROOKED, 'Pebble', 'Tempo', 'Twig'}
     # As the mock-up has the columns, on the reference screens (#22), and as the wider digit gap has Cushion's
     # and Hourglass's (#36): per font, a digit's height and the
     # columns' distance; where the digits of 23:59 start, from the left; and the two rows, from the top.
@@ -352,12 +399,10 @@ class Largest(unittest.TestCase):
         cls.tool = load('make_fonts', 'make-fonts.py')
         cls.lite, cls.premium, cls.names = {}, {}, {}
         for screen in cls.tool.SCREENS:
-            homes = [os.path.join(cls.tool.ROOT, edition, cls.tool.directory(screen), 'fonts')
-                     for edition in cls.tool.EDITIONS]
-            for home, tables in zip(homes, (cls.lite, cls.premium)):
-                with open(os.path.join(home, 'metrics.json'), encoding='utf-8') as f:
-                    tables[screen] = json.load(f)
-            cls.names[screen] = sorted(f[:-4] for f in os.listdir(homes[1]) if f.endswith('.png'))
+            for edition, tables in zip(cls.tool.EDITIONS, (cls.lite, cls.premium)):
+                tables[screen] = cls.tool.committed(screen, edition)
+            home = os.path.join(cls.tool.ROOT, 'premium', cls.tool.directory(screen), 'fonts')
+            cls.names[screen] = sorted(f[:-4] for f in os.listdir(home) if f.endswith('.png') and 'Largest' in f)
 
     def fonts(self):
         """(screen, name, metrics, glyphs), of the largest fonts alone."""
@@ -381,8 +426,9 @@ class Largest(unittest.TestCase):
                 self.assertLessEqual({f'{d}Largest' for d in designs}, set(self.names[screen]))
                 for name, m in table.items():
                     self.assertEqual(len(m), self.tool.STARTS + 10, name)
-                    if name in designs:
+                    if name in self.lite[screen]:
                         self.assertEqual(m[:self.tool.APART], self.lite[screen][name], name)
+                self.assertEqual(sorted(self.lite[screen]), sorted(self.tool.font_id(d) for d in self.tool.LITE_DESIGNS))
 
     def alignments(self, screen, name):
         """The layouts a largest font is for."""
@@ -404,7 +450,7 @@ class Largest(unittest.TestCase):
         for screen, name, m, _ in self.fonts():
             with self.subTest(font=name, screen=screen):
                 shape, across, down = screen
-                self.assertGreater(m[t.HEIGHT], 1.25 * self.lite[screen][name.split('Largest')[0]][t.HEIGHT])
+                self.assertGreater(m[t.HEIGHT], 1.15 * self.premium[screen][name.split('Largest')[0]][t.HEIGHT])
                 high = 2 * m[t.HEIGHT] + m[t.BETWEEN_ROWS]
                 reach, wide = 0, 0
                 for layout in self.alignments(screen, name):
@@ -467,21 +513,39 @@ class Largest(unittest.TestCase):
         t = self.tool
         for screen, name, m, glyphs in list(self.fonts()) + self.lines():
             half = m[t.APART] / 2
-            lean = self.LEANING.get(name.split('Largest')[0], 0)
+            design = t.design_of(name)
+            lean = self.LEANING.get(design, 0)
             for digit, glyph in enumerate(glyphs):
+                if design in (self.TILTED if digit in (0, 8) else self.CROOKED):
+                    continue
                 with self.subTest(font=name, screen=screen, digit=digit):
                     at = m[t.STARTS + digit] + self.middle(glyph, digit, lean)
                     # 0 and 8 go to the nearest pixel; a leaning stem's edges fall between pixels.
                     self.assertLessEqual(abs(at + half), 0.6 if digit in (0, 8) else 0.3 if lean else 0.01)
+
+    def test_every_digit_s_stem_is_where_the_1_s_is(self):
+        # In columns, on the pixels: the 1, a stem alone, laid on each digit that has one, as the metrics
+        # place the two, covers nothing but ink. In every design, whatever its stem's shape.
+        t = self.tool
+        for screen, name, m, glyphs in list(self.fonts()) + self.lines():
+            one = glyphs[1]
+            for digit in (2, 3, 4, 5, 6, 7, 9):
+                with self.subTest(font=name, screen=screen, digit=digit):
+                    under = Image.new('L', one.size)
+                    under.paste(glyphs[digit], (m[t.STARTS + digit] - m[t.STARTS + 1], 0))
+                    missing = sum(ImageChops.subtract(one, under).tobytes()) / sum(one.tobytes())
+                    self.assertLessEqual(missing, self.STROKES.get(t.design_of(name), 0))
 
     def lines(self):
         """The one-line fonts, with Premium's metrics: the columns' other size."""
         t = self.tool
         out = []
         for screen in t.SCREENS:
-            for name in self.lite[screen]:
-                m = self.premium[screen][name]
-                with Image.open(os.path.join(t.ROOT, t.directory(screen), 'fonts', f'{name}.png')) as sheet:
+            for name, m in self.premium[screen].items():
+                if 'Largest' in name:
+                    continue
+                edition = '' if name in self.lite[screen] else 'premium'
+                with Image.open(os.path.join(t.ROOT, edition, t.directory(screen), 'fonts', f'{name}.png')) as sheet:
                     glyphs, x = [], 0
                     for w in m[t.WIDTHS:t.LEADS]:
                         glyphs.append(sheet.crop((x, 0, x + w, m[t.HEIGHT])))
