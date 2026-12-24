@@ -39,7 +39,7 @@ You change the settings on the watch, from the face's *Customize* menu, or in th
 ## Editions
 
 - **BarDot Time**, Lite, is free, and has everything above. It is the one that 0.1.0 releases.
-- **BarDot Time Premium** will be a paid app of its own, and follows later. It has all of Lite, and three [settings](docs/settings.md#stacked-colours) for the stacked time: colours by row or by column, digits on a centre line or in columns, and digits as large as the screen allows. More designs, a choice of lean and free colours are planned for it.
+- **BarDot Time Premium** will be a paid app of its own, and follows later. It has all of Lite, eleven more [designs](docs/settings.md#design), and three [settings](docs/settings.md#stacked-colours) for the stacked time: colours by row or by column, digits on a centre line or in columns, and digits as large as the screen allows. A choice of lean and free colours are planned for it.
 
 Lite's menu on the watch lists Premium's three settings too, marked *Premium*; they cannot be changed there.
 

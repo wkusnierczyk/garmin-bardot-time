@@ -1,7 +1,7 @@
 # Settings
 
 What you can change about BarDot Time, where, and what each choice looks like. Premium has Lite's
-settings, and three of its own, all of the stacked time.
+settings, with eleven more designs, and three of its own, all of the stacked time.
 
 ## Contents
 
@@ -27,7 +27,7 @@ face installed over USB rather than from the store has its settings on the watch
 
 | Setting | Edition | Values | Default |
 |:--|:--|:--|:--|
-| Design | Lite, Premium | Abacus, Notation, Bricks, Cushion, Hourglass | Hourglass |
+| Design | Lite, Premium | Abacus, Notation, Bricks, Cushion, Hourglass; in Premium also Bristle, Brush, Hook, Nib, Pebble, Pennant, Quill, Spanner, Sway, Tempo, Twig | Hourglass |
 | Layout | Lite, Premium | One line, Stacked | One line |
 | Theme | Lite, Premium | Orange, Ice, Meadow, Dusk, Paper | Orange |
 | Stacked colours | Premium | By row, By column | By row |
@@ -58,6 +58,22 @@ come from the [theme](#theme).
 | Abacus | Notation | Bricks | Cushion | Hourglass |
 |:-:|:-:|:-:|:-:|:-:|
 | ![12:34 in Abacus](img/screen-design-abacus.png) | ![12:34 in Notation](img/screen-design-notation.png) | ![12:34 in Bricks](img/screen-design-bricks.png) | ![12:34 in Cushion](img/screen-design-cushion.png) | ![12:34 in Hourglass](img/screen-design-hourglass.png) |
+
+Premium has eleven more, after these five:
+
+| Design | Looks |
+|:--|:--|
+| Bristle | broad strokes of a brush running dry, leaning to the right |
+| Brush | strokes of a full brush, leaning to the left |
+| Hook | bars with a crown at the head and a tail that sweeps to the right at the foot, and tilted, oval dots that touch them, leaning slightly to the right |
+| Nib | bars drawn with a flat pen and tilted, oval dots, leaning slightly to the right |
+| Pebble | straight bars and tilted, oval dots, leaning to the right |
+| Pennant | curved bars and diamond dots, drawn with a flat pen, leaning to the right |
+| Quill | as Pennant, with the pen held at another angle |
+| Spanner | bars with round ends, narrower in the middle, and rings in place of dots |
+| Sway | bars narrow in the middle, and square dots with rounded corners, leaning to the right |
+| Tempo | thin bars and brushed dots that touch them, leaning to the right |
+| Twig | thin bars with leaves in place of dots, leaning to the right |
 
 ## Layout
 
@@ -118,7 +134,7 @@ Premium only. How the two rows stand above each other:
 Premium only. How large the stacked digits are:
 
 - **As in one line:** the digits of the one-line time.
-- **Largest:** as large as every time of day fits the screen, 1.3 to 1.6 times as high as in one
+- **Largest:** as large as every time of day fits the screen, 1.2 to 1.7 times as high as in one
   line on a round screen, and up to 2.2 times on a rectangular one, depending on the design. On a rectangular
   screen the time keeps the margins of the one-line time, 6 % on each side, and the same above and below. In some
   designs the digits in columns are a little larger than those on the centre line.
