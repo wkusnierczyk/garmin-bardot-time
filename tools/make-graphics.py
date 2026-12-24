@@ -19,11 +19,19 @@ a change of the face, running this again is all there is to do, and the check sa
     favicon-32.png, -180.png    the launcher icon's drawing
   docs/digits.js                the digits' outlines as the 416 px fonts are drawn from them, with those fonts'
                                 metrics, and the themes: the page's clock is drawn from it
+  docs/index.html               its drawings of the ten digits, and nothing else of it
+  tools/graphics-pictures.json  two digests of each picture, for the check: of the pixels in the file, and of what
+                                it was made from
 
 The watches around the screens are the SDK's pictures of them, from its device definitions, so drawing
-needs those. The check does without where they are missing (CI): each picture carries, as its EXIF
-description, a digest of itself with plain bodies for the watches, which says whether it is of today's
-face. All else in it is compared too, pixel by pixel, except in the pictures with a watch.
+needs those. The check does without where they are missing (CI). It holds three things:
+
+  - the pictures are of the face as it is: each is put together again with plain bodies for the watches, and that
+    has the digest recorded when it was drawn;
+  - nobody has changed them since: the pixels in each file have the digest recorded then. And where nothing is
+    missing to draw a picture, it is drawn again and compared;
+  - the screens in them are what the watch draws: the code that draws, there and here, is what it was when the
+    two were last compared in the simulator (tools/watch_screen.py, and make prove-graphics).
 
 Pictures are made smaller in linear light. In always-on every second pixel is lit, and averaged otherwise
 the digits would look darker than they are.
@@ -53,6 +61,7 @@ import watch_screen as watch                                                # no
 from watch_screen import ROOT, fonts, screen                                # noqa: E402
 
 STORE, IMG, DIGITS_JS = 'store/lite/graphics', 'docs/img', 'docs/digits.js'
+PAGE, PICTURES = 'docs/index.html', 'tools/graphics-pictures.json'
 DEVICES = os.path.expanduser('~/Library/Application Support/Garmin/ConnectIQ/Devices')
 
 # What the store takes, as its upload form has it for our other faces' listings (2026-12-24): the cover's size
@@ -313,9 +322,12 @@ def preview(watches, size):
     return image
 
 
-# The proposals for the hero and the cover (--proposals); the first of each is the one drawn.
+# The heroes and the covers to choose from (--proposals), and the ones in place. To change one: its name here,
+# make graphics, and for the hero the README's text for it and the sentence in store/lite/description.txt that
+# says the picture shows all ten digits.
 HEROES = {'The digits': hero_reading, 'The time': hero_time, 'The designs': hero_designs}
 COVERS = {'The icon': cover_icon, 'The time': cover_time, 'The digits': cover_keypad}
+HERO_IN_PLACE, COVER_IN_PLACE = 'The digits', 'The icon'
 
 
 def shot(watches, settings):
@@ -346,11 +358,12 @@ def alike(a, b):
         max(abs(ax - bx), abs(ay - by)) < 0.05 for p, q in zip(a, b) for (ax, ay), (bx, by) in zip(p, q))
 
 
-def digits_js():
-    """The outlines of the digits, as the 416 px fonts are drawn from them, for the page's clock."""
+def outlines(names=watch.DESIGNS):
+    """The outlines of the digits, as the 416 px fonts are drawn from them: per design its metrics, its shapes as
+    SVG paths, and each digit's parts as [shape, x, y, whether it is a dot]."""
     committed = {font.name: font.m for font in watch.always_on.committed(watch.ROUND)}
     designs = {}
-    for name in watch.DESIGNS:
+    for name in names:
         slug = name.lower()
         k = fonts.size(GEOMETRY[slug], fonts.DESIGNS[slug], watch.ROUND)
         _, parts, m, _, _ = fonts.measure(GEOMETRY[slug], fonts.DESIGNS[slug], k)
@@ -371,6 +384,30 @@ def digits_js():
         shapes = [''.join('M' + ' '.join(f'{x:.2f},{y:.2f}' for x, y in p) + 'z' for p in s) for s in shapes]
         shapes = [re.sub(r'(\.\d*?)0+(?=[ ,z])', r'\1', s).replace('.,', ',').replace('. ', ' ').replace('.z', 'z') for s in shapes]
         designs[name] = {'metrics': m, 'shapes': shapes, 'digits': drawn}
+    return designs
+
+
+def page(text):
+    """The product page with its drawings of the ten digits, which it must have without its script too: in each
+    <svg data-digit="N">, digit N in Hourglass; in <svg data-digit="shapes">, the shapes they are put together from."""
+    face = outlines(('Hourglass',))['Hourglass']
+    within = {'shapes': ''.join(f'<path id="shape-{i}" d="{s}"/>' for i, s in enumerate(face['shapes']))}
+    for digit, parts in enumerate(face['digits']):
+        within[str(digit)] = ''.join(f'<use href="#shape-{shape}" x="{x:g}" y="{y:g}" class="{"dot" if dot else "bar"}"/>'
+                                     for shape, x, y, dot in parts)
+        left = face['metrics'][fonts.WIDTHS + digit] / 2 - 48
+        text = re.sub(rf'(<svg data-digit="{digit}" viewBox=")[^"]*', rf'\g<1>{left:g} -1 96 88', text)
+    for name, drawing in within.items():
+        text, n = re.subn(rf'(<svg data-digit="{name}"[^>]*>).*?(</svg>)', lambda m, d=drawing: m[1] + d + m[2], text,
+                          flags=re.S)
+        if n != 1:
+            sys.exit(f'{PAGE} must have one <svg data-digit="{name}">')
+    return text
+
+
+def digits_js():
+    """The outlines, the metrics and the themes, for the page's clock."""
+    designs = outlines()
     colours = lambda row: [f'#{c:06X}' for c in row]
     lines = [f'  {json.dumps(n)}: {json.dumps(d, separators=(",", ":"))}' for n, d in designs.items()]
     return ('// Written by tools/make-graphics.py (make graphics): do not edit.\n'
@@ -389,7 +426,7 @@ def digits_js():
 def pictures():
     """Every picture: {its path: (how to draw it, given the watches; its size; whether it has a watch)}."""
     app = f'{STORE}/BarDotTime'
-    hero, cover = next(iter(HEROES.values())), next(iter(COVERS.values()))
+    hero, cover = HEROES[HERO_IN_PLACE], COVERS[COVER_IN_PLACE]
     out = {
         f'{app}Cover.png': (lambda w: cover(w, COVER), COVER, False),
         f'{app}Hero.png': (lambda w: hero(w, HERO), HERO, True),
@@ -408,31 +445,33 @@ def pictures():
     return out
 
 
-DESCRIPTION = 0x010E        # EXIF's ImageDescription
-
-
 def digest(image):
     return hashlib.sha256(f'{image.mode} {image.size}'.encode() + image.tobytes()).hexdigest()
 
 
-def encoded(path, image, mark):
+def encoded(path, image):
     """The file's bytes. The kinds with loss are only the page's."""
-    exif = Image.Exif()
-    exif[DESCRIPTION] = mark
     options = {'.png': {'format': 'PNG', 'optimize': True}, '.jpg': {'format': 'JPEG', 'quality': 90, 'subsampling': 0},
                '.webp': {'format': 'WEBP', 'quality': 88, 'method': 6}}[os.path.splitext(path)[1]]
     out = io.BytesIO()
-    image.save(out, exif=exif, **options)
+    image.save(out, **options)
     return out.getvalue()
 
 
-def differs(path, image):
+def recorded():
+    """PICTURES: {a picture's path: {'pixels': the digest of what is in the file, 'made of': of what it is made of}}."""
+    try:
+        with open(os.path.join(ROOT, PICTURES), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def differs(path, held, image):
     """What is wrong with the picture in the file, against the one just drawn; None if nothing."""
-    with Image.open(os.path.join(ROOT, path)) as held:
-        held.load()
     if path.endswith('.png'):
         return None if held.mode == image.mode and held.tobytes() == image.tobytes() else 'its pixels are not what would be drawn'
-    with Image.open(io.BytesIO(encoded(path, image, ''))) as fresh:
+    with Image.open(io.BytesIO(encoded(path, image))) as fresh:
         difference = ImageChops.difference(held.convert('RGBA'), fresh.convert('RGBA'))
     # Another build of the encoder may round otherwise, by a level or two.
     return None if max(high for _, high in difference.getextrema()) <= 8 else 'it is not what would be drawn'
@@ -460,6 +499,7 @@ def draw(devices):
     if not watches.there():
         sys.exit(f'No definitions of {" and ".join(watch.PRODUCTS.values())} in "{devices}":\n'
                  'download them in the SDK manager, or name their directory with CIQ_HOME.')
+    record = {}
     for path, (make, size, _) in files.items():
         image = make(watches)
         if image.size != size:
@@ -467,29 +507,35 @@ def draw(devices):
         full = os.path.join(ROOT, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
         with open(full, 'wb') as f:
-            f.write(encoded(path, image, digest(make(Bodies()))))
+            f.write(encoded(path, image))
+        with Image.open(full) as held:
+            record[path] = {'pixels': digest(held), 'made of': digest(make(Bodies()))}
         print(f'  {path}, {os.path.getsize(full) / 1000:.0f} KB')
-    with open(os.path.join(ROOT, DIGITS_JS), 'w', encoding='utf-8') as f:
-        f.write(digits_js())
-    print(f'  {DIGITS_JS}')
+    for path, text in ((DIGITS_JS, digits_js()), (PAGE, page(watch.source(PAGE))),
+                       (PICTURES, json.dumps(record, indent=2) + '\n')):
+        with open(os.path.join(ROOT, path), 'w', encoding='utf-8') as f:
+            f.write(text)
+        print(f'  {path}')
     for path in unknown(files):
         print(f'  {path} is not drawn here: remove it')
 
 
 def check(devices):
-    watches, files, wrong = Watches(devices), pictures(), 0
+    watches, files, record, wrong = Watches(devices), pictures(), recorded(), 0
     there = watches.there()
     for path, (make, size, worn) in files.items():
         problem = None
         try:
             with Image.open(os.path.join(ROOT, path)) as held:
-                found, mark = held.size, held.getexif().get(DESCRIPTION)
-            if found != size:
-                problem = f'it is {found[0]} x {found[1]}, not {size[0]} x {size[1]}'
-            elif mark != digest(make(Bodies())):
+                held.load()
+            if held.size != size:
+                problem = f'it is {held.width} x {held.height}, not {size[0]} x {size[1]}'
+            elif digest(held) != record.get(path, {}).get('pixels'):
+                problem = f'its pixels are not those that were drawn, by {PICTURES}'
+            elif digest(make(Bodies())) != record[path]['made of']:
                 problem = 'it is not of the face as it is now'
             elif there or not worn:
-                problem = differs(path, make(watches))
+                problem = differs(path, held, make(watches))
             problem = problem or limits(path)
         except (OSError, ValueError) as error:          # missing, or a Git LFS pointer
             problem = f'it cannot be read ({type(error).__name__})'
@@ -498,15 +544,26 @@ def check(devices):
     for path in unknown(files):
         print(f'  FAIL  {path}: nothing draws it')
         wrong += 1
-    try:
-        same = watch.source(DIGITS_JS) == digits_js()
-    except OSError:
-        same = False
-    print(f"  {'OK  ' if same else 'FAIL'}  {DIGITS_JS}" + ('' if same else ': it is not what would be written'))
+    for path, write_out in ((DIGITS_JS, lambda held: digits_js()), (PAGE, page)):
+        try:
+            held = watch.source(path)
+            same = held == write_out(held)
+        except OSError:
+            same = False
+        print(f"  {'OK  ' if same else 'FAIL'}  {path}" + ('' if same else ': its digits are not what would be written'))
+        wrong += not same
     if not there:
-        print('  No device definitions here: the pictures with a watch were checked by what they were made from.')
-    if wrong or not same:
-        sys.exit(f'\n{wrong + (not same)} PROBLEM(S): run make graphics, and look at the pictures\n')
+        print('  No device definitions here: the pictures with a watch were checked by their digests.')
+    changed = watch.unproved()
+    print(f"  {'FAIL' if changed else 'OK  '}  {watch.PROOF}" + ''.join(f'\n          {name}' for name in changed))
+    if wrong:
+        print(f'\n{wrong} PROBLEM(S): run make graphics, and look at the pictures')
+    if changed:
+        print('\nThe code above has changed since the pictures were last seen to show what the watch draws. If it draws\n'
+              'otherwise now, change tools/watch_screen.py with it, and place() in docs/index.html. Then run make\n'
+              'prove-graphics, which compares the two in the simulator and records it, and make graphics.')
+    if wrong or changed:
+        sys.exit(1)
 
 
 def proposals(watches, out):
@@ -514,9 +571,9 @@ def proposals(watches, out):
     sheet = Image.new('RGB', (3 * 920 + 20, 1150), (0x50, 0x50, 0x50))
     for i, ((hero_name, hero), (cover_name, cover)) in enumerate(zip(HEROES.items(), COVERS.items())):
         x = 20 + 920 * i
-        write(sheet, f'Hero {i + 1}: {hero_name}' + (', in place' if not i else ''), (x + 450, 40), 34, WHITE)
+        write(sheet, f'Hero {i + 1}: {hero_name}' + ', in place' * (hero_name == HERO_IN_PLACE), (x + 450, 40), 34, WHITE)
         sheet.paste(shrink(hero(watches, HERO), HERO_SMALL), (x, 80))
-        write(sheet, f'Cover {i + 1}: {cover_name}' + (', in place' if not i else ''), (x + 450, 580), 34, WHITE)
+        write(sheet, f'Cover {i + 1}: {cover_name}' + ', in place' * (cover_name == COVER_IN_PLACE), (x + 450, 580), 34, WHITE)
         drawn = cover(watches, COVER)
         sheet.paste(drawn, (x + 100, 620))
         for size, y in ((120, 620), (60, 760)):         # as small as the phone shows it

@@ -241,13 +241,21 @@ the pictures. `make check-graphics`, part of `make check`, fails until then.
 
 - **What it needs:** Pillow, and the SDK's device definitions of `epix2pro47mm`, for the watch around the screens, and
   `venux1`.
-- **The check** needs neither the SDK nor the definitions. A picture with a watch in it is then checked by the digest it
-  carries, of what it was made from. It also holds the store's pictures to the store's sizes and weight.
+- **The check** needs neither the SDK nor the definitions. It holds each picture to two digests recorded when it was drawn,
+  in `tools/graphics-pictures.json`: of the pixels in the file, and of what it was made from, which it puts together
+  again. Without the definitions, a picture with a watch in it is not drawn again as well. It also holds the store's pictures to
+  the store's sizes and weight.
 - **The proof.** `make prove-graphics` runs the face in the simulator, in CI's container image, with its clock stopped
   and its settings set, and compares 11 screens with the drawn ones: every design, layout and theme, always-on, on
   a round and on a rectangular screen. Every pixel that the watch's case leaves clear must be the same, within the 16-bit colours of the simulator's screen
-  (5 levels of 255). Run it after a change of how the face draws. It needs Docker and access to that
-  image, which is private.
+  (5 levels of 255). It then records digests of the code that draws, the watch's and the tool's, in
+  `tools/graphics-proof.json`. `make check-graphics` fails once that code is not what was recorded, and names
+  what changed: comments and white space do not count, nor do the fonts, the metrics, the colours and the
+  defaults, which the tool reads itself. `MIRRORED` in `tools/watch_screen.py` lists the watch's files. If the watch
+  draws otherwise now, change `tools/watch_screen.py` with it, and the page's `place()`, then run `make prove-graphics` and
+  `make graphics`. The comparison needs Docker and access to that image, which is private.
+- **Another hero or cover.** `make graphics` draws the ones named in `HERO_IN_PLACE` and `COVER_IN_PLACE` in
+  `tools/make-graphics.py`; `tools/make-graphics.py --proposals FILE` draws them all on one sheet.
 
 The store's description is [`store/lite/description.txt`](../store/lite/description.txt), which `make check-store`
 holds to the store's length and to the settings' names; the listing's other fields are in
@@ -256,7 +264,9 @@ holds to the store's length and to the settings' names; the listing's other fiel
 **The product page** is [`index.html`](index.html), with `digits.js` and `img/`, for GitHub Pages, served from
 `main`'s `/docs`. `_config.yml` keeps the Markdown pages here out of the site: they are read on GitHub. It asks for
 nothing from anywhere else. Its clock is drawn from `digits.js`, which `make graphics` writes: the outlines the
-416 px fonts are drawn from, their metrics and the themes; the placing is `Layout.mc`'s, repeated in the page. To look at it:
+416 px fonts are drawn from, their metrics and the themes; the placing is `Layout.mc`'s, repeated in the page, which
+`make test-store` compares with the tool's at every time of day, where there is Node.js. `make graphics` also writes
+the drawings of the ten digits into the page itself, so that they are there without JavaScript. To look at it:
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs    # then open http://127.0.0.1:8000/

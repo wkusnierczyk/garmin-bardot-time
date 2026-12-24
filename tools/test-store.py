@@ -3,13 +3,16 @@
 pass on the repository, so nothing there shows that they would fail.
 
 The pictures it spoils are copies, in a directory for each test under gen/test-store/, which is build
-output. Needs Pillow; no SDK.
+output. The page's own placing of the digits is run in Node.js, where there is one. Needs Pillow; no SDK.
 """
 import contextlib
 import importlib.util
 import io
+import json
 import os
+import re
 import shutil
+import subprocess
 import unittest
 from unittest import mock
 
@@ -66,13 +69,18 @@ class Pictures(unittest.TestCase):
     def setUp(self):
         self.root = os.path.join(ROOT, 'gen', 'test-store', self._testMethodName)
         few = {path: graphics.pictures()[path] for path in (self.CAPTURE, self.SHOT)}
-        os.makedirs(os.path.join(self.root, graphics.STORE), exist_ok=True)
+        for home in (graphics.STORE, 'tools'):
+            os.makedirs(os.path.join(self.root, home), exist_ok=True)
         self.copy(self.CAPTURE)
+        self.copy(graphics.PICTURES)
         for name, value in (('ROOT', self.root), ('pictures', lambda: few),
-                            ('digits_js', lambda: graphics.watch.source(graphics.DIGITS_JS))):
+                            ('digits_js', lambda: graphics.watch.source(graphics.DIGITS_JS)), ('page', lambda text: text)):
             patch = mock.patch.object(graphics, name, value)
             patch.start()
             self.addCleanup(patch.stop)
+        unproved = mock.patch.object(graphics.watch, 'unproved', list)      # Proof's
+        unproved.start()
+        self.addCleanup(unproved.stop)
 
     def copy(self, path, to=None):
         shutil.copy(os.path.join(ROOT, path), os.path.join(self.root, to or path))
@@ -93,11 +101,17 @@ class Pictures(unittest.TestCase):
         self.assertIn(reason, said)
 
     def save(self, path, change):
-        """A picture changed by hand, with the digest it had."""
+        """A picture changed by hand."""
         with graphics.Image.open(os.path.join(ROOT, path)) as held:
-            mark, image = held.getexif()[graphics.DESCRIPTION], change(held.copy())
+            image = change(held.copy())
         with open(os.path.join(self.root, path), 'wb') as f:
-            f.write(graphics.encoded(path, image, mark))
+            f.write(graphics.encoded(path, image))
+
+    @staticmethod
+    def paint(image):
+        colour = image.getpixel((100, 137))
+        image.putpixel((100, 137), (colour[0] ^ 1, *colour[1:]))
+        return image
 
     def test_as_they_are(self):
         self.copy(self.SHOT)
@@ -111,12 +125,28 @@ class Pictures(unittest.TestCase):
         self.assertEqual(said.count('not of the face as it is now'), 2)
 
     def test_a_pixel_painted_over(self):
-        def paint(image):
-            image.putpixel((200, 200), (1, 2, 3))
-            return image
         self.copy(self.SHOT)
-        self.save(self.CAPTURE, paint)
-        self.refused('its pixels are not')
+        self.save(self.CAPTURE, self.paint)
+        self.refused(f'{self.CAPTURE}: its pixels are not')
+
+    def test_a_pixel_painted_over_in_a_screenshot(self):
+        """With a watch in it, so that only its digest can tell where there are no device definitions."""
+        self.save(self.SHOT, self.paint)
+        self.refused(f'{self.SHOT}: its pixels are not')
+
+    def test_a_painted_picture_with_its_digest_renewed(self):
+        self.copy(self.SHOT)
+        self.save(self.CAPTURE, self.paint)
+        record = graphics.recorded()
+        with graphics.Image.open(os.path.join(self.root, self.CAPTURE)) as held:
+            record[self.CAPTURE]['pixels'] = graphics.digest(held)
+        with mock.patch.object(graphics, 'recorded', lambda: record):
+            self.refused('its pixels are not what would be drawn')
+
+    def test_no_record(self):
+        self.copy(self.SHOT)
+        with mock.patch.object(graphics, 'recorded', dict):
+            self.refused(graphics.PICTURES)
 
     def test_another_size(self):
         self.save(self.SHOT, lambda image: image.resize((100, 137)))
@@ -140,6 +170,137 @@ class Pictures(unittest.TestCase):
         with open(os.path.join(self.root, path), 'wb') as f:
             f.write(bytes(graphics.COVER_BYTES + 1))
         self.assertIn('over 300000', graphics.limits(path))
+
+
+class Proof(unittest.TestCase):
+    """What sends one back to the simulator (make prove-graphics), and what does not: the watch's own code
+    changed in earnest, on a copy in memory."""
+
+    watch = graphics.watch
+
+    def setUp(self):
+        # Proved as it is now, whatever the repository's own record says.
+        self.files = {self.watch.PROOF: json.dumps(self.watch.digests())}
+        real = self.watch.source
+        patch = mock.patch.object(self.watch, 'source', lambda path: self.files.get(path) or real(path))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def change(self, path, old, new):
+        text = self.watch.source(path)
+        self.assertEqual(text.count(old), 1, f'{path}: {old}')
+        self.files[path] = text.replace(old, new)
+
+    def test_no_record(self):
+        self.files[self.watch.PROOF] = 'none'
+        self.assertEqual(self.watch.unproved(), [f'{self.watch.PROOF} cannot be read'])
+
+    def test_a_shifted_digit(self):
+        self.change('source/Face.mc', 'dc.drawText(at[2 * i], ', 'dc.drawText(at[2 * i] + 1, ')
+        self.assertEqual(self.watch.unproved(), ['source/Face.mc'])
+
+    def test_another_rounding(self):
+        self.change('source/utils/Layout.mc', 'var half = SUBPIXELS / 2;', 'var half = 0;')
+        self.assertEqual(self.watch.unproved(), ['source/utils/Layout.mc'])
+
+    def test_another_filter(self):
+        self.change('resources-always-on/drawables/drawables.xml', 'dithering="none"', 'dithering="floyd_steinberg"')
+        self.assertEqual(self.watch.unproved(), ['resources-always-on/drawables/drawables.xml'])
+
+    def test_the_check_says_what_to_do(self):
+        self.change('source/Face.mc', 'dc.drawText(at[2 * i], ', 'dc.drawText(at[2 * i] + 1, ')
+        out = io.StringIO()
+        with mock.patch.object(graphics, 'pictures', dict), mock.patch.object(graphics, 'unknown', lambda files: []), \
+                contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+            graphics.check('/nowhere')
+        said = ' '.join(out.getvalue().split())
+        self.assertIn('FAIL tools/graphics-proof.json source/Face.mc', said)
+        self.assertIn('run make prove-graphics', said)
+
+    def test_comments_and_white_space(self):
+        for path in self.watch.MIRRORED:
+            text = self.watch.source(path)
+            if path.endswith('.mc'):
+                text = '/* Another\n   word. */\n' + text.replace('// ', '//   Reworded: ').replace('    ', '  ')
+            else:
+                text = text.replace('<!-- ', '<!--  Reworded: ')
+            self.assertNotEqual(text, self.watch.source(path))
+            self.files[path] = text
+        self.assertEqual(self.watch.unproved(), [])
+
+    def test_a_comment_mark_in_a_string(self):
+        self.assertNotEqual(self.watch.bare('a.mc', 'x("//a");'), self.watch.bare('a.mc', 'x("//b");'))
+
+    def test_another_drop_here(self):
+        with mock.patch.object(self.watch, 'DROP', 0):
+            self.assertEqual(self.watch.unproved(), ['DROP and SHADES in tools/watch_screen.py'])
+
+    def prove(self, same, meanwhile=lambda: None):
+        """Whether the record was written, after a comparison with that outcome."""
+        home = os.path.join('gen', 'test-store', self._testMethodName)
+        os.makedirs(os.path.join(ROOT, home), exist_ok=True)
+        record = os.path.join(home, 'proof.json')
+        with open(os.path.join(ROOT, record), 'w', encoding='utf-8') as f:
+            f.write('as it was')
+
+        def compare(*_):
+            meanwhile()
+            return same
+
+        with mock.patch.object(self.watch, 'PROOF', record), mock.patch.object(self.watch, 'compare', compare), \
+                contextlib.redirect_stdout(io.StringIO()):
+            passed = self.watch.prove('image')
+        with open(os.path.join(ROOT, record), encoding='utf-8') as f:
+            written = f.read() != 'as it was'
+        self.assertEqual(written, passed)
+        return written
+
+    def test_a_failed_comparison_records_nothing(self):
+        self.assertFalse(self.prove(False))
+
+    def test_a_passed_one_records(self):
+        self.assertTrue(self.prove(True))
+
+    def test_a_change_during_the_comparison_records_nothing(self):
+        self.assertFalse(self.prove(True, lambda: self.change(
+            'source/Face.mc', 'dc.drawText(at[2 * i], ', 'dc.drawText(at[2 * i] + 1, ')))
+
+
+class Page(unittest.TestCase):
+
+    text = graphics.watch.source(graphics.PAGE)
+
+    def test_a_digit_drawn_by_hand(self):
+        spoilt = re.sub(r'(<svg data-digit="7"[^>]*>).*?</svg>', r'\1</svg>', self.text, flags=re.S)
+        self.assertNotEqual(spoilt, self.text)
+        self.assertEqual(graphics.page(spoilt), self.text)
+
+    def test_each_digit_has_its_drawing_and_its_explanation(self):
+        rows = re.findall(r'<li><svg data-digit="(\d)"[^>]*>(.*?)</svg><b>(\d)</b><span>([^<]+)</span></li>', self.text)
+        self.assertEqual([(a, b) for a, _, b, _ in rows], [(str(d), str(d)) for d in range(10)])
+        dots = [drawing.count('class="dot"') for _, drawing, _, _ in rows]
+        bars = [drawing.count('class="bar"') for _, drawing, _, _ in rows]
+        self.assertEqual((dots, bars), ([1, 0, 2, 3, 3, 2, 3, 1, 3, 2], [0, 1, 1, 1, 1, 1, 1, 1, 0, 1]))
+
+    @unittest.skipUnless(shutil.which('node'), 'no Node.js')
+    def test_the_clock_places_the_digits_as_the_watch_does(self):
+        """place() in the page, against the tools' at each time of day, in every design and both layouts."""
+        fonts = graphics.fonts
+        place = re.search(r'\n  function place\(.*?\n  \}\n', self.text, re.S).group(0)
+        numbers = re.findall(r'\n  const HEIGHT = 0,.*?;', self.text) + ['const SIZE = 416, SUBPIXELS = 4096;']
+        metrics = {f.name: f.m for f in graphics.watch.always_on.committed(graphics.watch.ROUND)}
+        script = '\n'.join(numbers) + place + f"""
+            const metrics = {json.dumps(metrics)}, out = [];
+            for (const m of Object.values(metrics)) for (const layout of ["Line", "Stacked"])
+              for (let t = 0; t < 1440; t++) {{
+                const h = Math.trunc(t / 60), n = t % 60;
+                out.push(place(layout, m, [Math.trunc(h / 10), h % 10, Math.trunc(n / 10), n % 10]));
+              }}
+            console.log(JSON.stringify(out));"""
+        run = subprocess.run(['node', '-'], input=script, capture_output=True, text=True, check=True)
+        expected = [[list(at) for at in fonts.place(layout, graphics.watch.ROUND, m, graphics.watch.digits(f'{t // 60:02}:{t % 60:02}'))]
+                    for m in metrics.values() for layout in ('Line', 'Stacked') for t in range(1440)]
+        self.assertEqual(json.loads(run.stdout), expected)
 
 
 if __name__ == '__main__':

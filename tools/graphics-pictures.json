@@ -1,0 +1,122 @@
+{
+  "store/lite/graphics/BarDotTimeCover.png": {
+    "pixels": "80eabf832c8c3a3c5d29e087546f20f23b8d96dd5ebb78b5485eaf7a914c5ca5",
+    "made of": "80eabf832c8c3a3c5d29e087546f20f23b8d96dd5ebb78b5485eaf7a914c5ca5"
+  },
+  "store/lite/graphics/BarDotTimeHero.png": {
+    "pixels": "32b7630fa82df20abb39314475e3fa37e14f54e02e643f08f9c337cb5dea0e78",
+    "made of": "190b750cd852f88009ade0f8cfa2318114590c41b4ac2cd804aa0cb2b7808a5b"
+  },
+  "store/lite/graphics/BarDotTimeHero-small.png": {
+    "pixels": "5f18ac2f9e666b315173177d2c392ba4513a031797daf86d2ae2e0b7781a8498",
+    "made of": "b05441fe41a3d132e46d84c317f96a86a792f3888eae76011dab89c8a0956428"
+  },
+  "store/lite/graphics/BarDotTimeCapture.png": {
+    "pixels": "43a1214c468fc35574a9641247e8a5015e5d790fe77944f08f94b3e715e0b57f",
+    "made of": "43a1214c468fc35574a9641247e8a5015e5d790fe77944f08f94b3e715e0b57f"
+  },
+  "docs/img/og-preview.jpg": {
+    "pixels": "6531ede8d32ef09d6fcbae80723d3fc0b473e6464343737b16254a67ae0ae09b",
+    "made of": "ccba8ba28abbe8d0da768036262cc89fac1b9d20d5a0e2eeb8ba208c4216c62d"
+  },
+  "store/lite/graphics/BarDotTime1.png": {
+    "pixels": "02d4e4c598d135b3b5f60827ab7a0706753e169e4a4e43477d7ecd93bee67c45",
+    "made of": "691cd0c34a4fe965eedf8fed39e172462e38446ebb9a953b66cd77c81aafdaf8"
+  },
+  "docs/img/watch-1.webp": {
+    "pixels": "61632668e5a1e221d2806cb30c257e576a491ee5f700d124bd9ccecead86cf2b",
+    "made of": "1eabb5760afb41330a15390f8568f2b1a624c6dc484bf6b151745d0c48100e53"
+  },
+  "store/lite/graphics/BarDotTime2.png": {
+    "pixels": "3431797bf455263260b0d473697e12abd070033bfc0f722d696a8260d49d95a1",
+    "made of": "d66d768a34d7bf624d864380838d385c1210165f1376e73014b03d770f96d9ad"
+  },
+  "docs/img/watch-2.webp": {
+    "pixels": "a889663e91fe34f3825250c1caa0f8f17c3043dfb87d4b89619287fcc64bdfe6",
+    "made of": "35f15c265ad25d39614eb71d4cd9f87d6f3fa894d02dfa40632ffa95cbb17877"
+  },
+  "store/lite/graphics/BarDotTime3.png": {
+    "pixels": "617d96590f9756174b62e73c0e7b752d41196e029eb2e7a9ee47d8eabd191f9d",
+    "made of": "29894e292dcb37b3fda309341bbd6204c880b13e1c3f59df57611a126f4d0912"
+  },
+  "docs/img/watch-3.webp": {
+    "pixels": "afb8b78faa7209dacc2ff1556197b2254329a0f2e503858f735f1a44b29ac42e",
+    "made of": "9bda319c612cb57cc2958895759a2beb06800a318d66e2e80cb126bf8e716eac"
+  },
+  "store/lite/graphics/BarDotTime4.png": {
+    "pixels": "c119ec5f3c94b5f0cec8684e82341daa3d9b20e5f508d0d24b09ee18d14139ff",
+    "made of": "cfbb3d389b44cd355eb628ded2932627dbe83b6a29022b99c53c4b517d2bb0ab"
+  },
+  "docs/img/watch-4.webp": {
+    "pixels": "45d88860af9a85667d79982492bbb10b484ee31f0c2ca5c903cdff1d1e9a90fe",
+    "made of": "b3b7d97087d6ad126192183b7171a61822aeefbddec72cc1efe66bcc1917261c"
+  },
+  "store/lite/graphics/BarDotTime5.png": {
+    "pixels": "e9fbd0163c8c5f00320a5887e11688445bfb9f89ef1dfa4386b4264e0dc3d595",
+    "made of": "2aea520cf51c6fe7dbb4377eb94ead631c20ec80eca599ee54e46aa2875069ca"
+  },
+  "docs/img/watch-5.webp": {
+    "pixels": "d3580ba9275515b25edf36eaf8cde08baffdecef6af70f8758ea247219b9b3fc",
+    "made of": "600f7db9b702bcc2354105efb91b5821887450d5fb4ee15a609e992180005a16"
+  },
+  "docs/img/screen-design-abacus.png": {
+    "pixels": "5b3fdbdceaccc5285a1aca2d74d087df157d9807fcadc590e236e7f345d5dc88",
+    "made of": "5b3fdbdceaccc5285a1aca2d74d087df157d9807fcadc590e236e7f345d5dc88"
+  },
+  "docs/img/screen-design-notation.png": {
+    "pixels": "97370d9e9531a88440343acf5ecf50ec18e7b3cf0d77f71c2d91453bdde0a361",
+    "made of": "97370d9e9531a88440343acf5ecf50ec18e7b3cf0d77f71c2d91453bdde0a361"
+  },
+  "docs/img/screen-design-bricks.png": {
+    "pixels": "832661d5999cbfa0808ad5b7559ce527b08c256b3e26a5eb723885cc699a3975",
+    "made of": "832661d5999cbfa0808ad5b7559ce527b08c256b3e26a5eb723885cc699a3975"
+  },
+  "docs/img/screen-design-cushion.png": {
+    "pixels": "209bb2214dad4705ec7f7dea4e7fd50c69f7050bf2b8033dddf11068789eddda",
+    "made of": "209bb2214dad4705ec7f7dea4e7fd50c69f7050bf2b8033dddf11068789eddda"
+  },
+  "docs/img/screen-design-hourglass.png": {
+    "pixels": "d07111b8bcc559c4acc3f4b73f868d19e45349d285cfb3487683bd8eb102905b",
+    "made of": "d07111b8bcc559c4acc3f4b73f868d19e45349d285cfb3487683bd8eb102905b"
+  },
+  "docs/img/screen-layout-stacked.png": {
+    "pixels": "22eb186b42d89b5e5e5b089131c5ab7724bd44807f01c2bd76506290dc02f20b",
+    "made of": "22eb186b42d89b5e5e5b089131c5ab7724bd44807f01c2bd76506290dc02f20b"
+  },
+  "docs/img/screen-theme-ice.png": {
+    "pixels": "c853c8c898214582993ab3dd0f0cc4b7c57ce2870f79f6abfd5efde1e659ad4a",
+    "made of": "c853c8c898214582993ab3dd0f0cc4b7c57ce2870f79f6abfd5efde1e659ad4a"
+  },
+  "docs/img/screen-theme-meadow.png": {
+    "pixels": "02a638732a37cc1e942ab0aec01f8c5dac50f130c001d0f6c570065680b9f077",
+    "made of": "02a638732a37cc1e942ab0aec01f8c5dac50f130c001d0f6c570065680b9f077"
+  },
+  "docs/img/screen-theme-dusk.png": {
+    "pixels": "b65c651b87375cfa2288e8fbfb5e4b233b344939cb383bc477c34bfe8f78c8ed",
+    "made of": "b65c651b87375cfa2288e8fbfb5e4b233b344939cb383bc477c34bfe8f78c8ed"
+  },
+  "docs/img/screen-theme-paper.png": {
+    "pixels": "c30e6c8fa2140e3d93b1dd48a5975d45faed7ccf1ca100beb4093aaac9ab6a72",
+    "made of": "c30e6c8fa2140e3d93b1dd48a5975d45faed7ccf1ca100beb4093aaac9ab6a72"
+  },
+  "docs/img/screen-always-on.png": {
+    "pixels": "1330c4e4a666ec2696f7c0d7e2fc3b5ea2012bbc4a7978ff241aba93206d6d6d",
+    "made of": "1330c4e4a666ec2696f7c0d7e2fc3b5ea2012bbc4a7978ff241aba93206d6d6d"
+  },
+  "docs/img/screen-rectangle.png": {
+    "pixels": "95e3fbf70cbc252632427a1d999763c8837c5b7476a79f8a1e3820aa0490e360",
+    "made of": "95e3fbf70cbc252632427a1d999763c8837c5b7476a79f8a1e3820aa0490e360"
+  },
+  "docs/img/screen-rectangle-stacked.png": {
+    "pixels": "7ca01529fc9b513d48eac9eca37b233e80f6364bc58406c0ea50166bc08ae16c",
+    "made of": "7ca01529fc9b513d48eac9eca37b233e80f6364bc58406c0ea50166bc08ae16c"
+  },
+  "docs/img/favicon-32.png": {
+    "pixels": "81d7979a4ff084fce916f656bb1671471a10066a980cda5cf11261cb5a804090",
+    "made of": "81d7979a4ff084fce916f656bb1671471a10066a980cda5cf11261cb5a804090"
+  },
+  "docs/img/favicon-180.png": {
+    "pixels": "684709edc8aa89941234e921b6359cecf97a1c01074432ea0e5511a7aa65fe33",
+    "made of": "684709edc8aa89941234e921b6359cecf97a1c01074432ea0e5511a7aa65fe33"
+  }
+}

@@ -9,13 +9,20 @@ Two things that the simulator does are done here too, since it is what the pictu
 glyph one pixel lower than the face asks for it (DROP), and with four shades from clear to solid, whatever
 the font's picture has (SHADES). prove() is how these and all else here are known to be right: it runs the
 face in the simulator, at the same times and settings, and compares the two pixel by pixel (make
-prove-graphics). Needs Pillow; prove() Docker and garmin-graphics-generator too.
+prove-graphics). When they agree it records, in PROOF, digests of the code on both sides: the watch's that
+draws (MIRRORED) and this file's that repeats it. unproved() names what has changed since, and make check
+fails on it. Needs Pillow; prove() Docker and garmin-graphics-generator too.
 """
+import hashlib
 import importlib.util
+import inspect
+import io
+import json
 import os
 import re
 import sys
 import tempfile
+import tokenize
 
 from PIL import Image, ImageChops
 
@@ -35,8 +42,8 @@ fonts = always_on.fonts
 # The two screens the pictures are of: the epix Pro (Gen 2) 47 mm's, round, and the Venu X1's.
 ROUND, RECTANGLE = ('round', 416, 416), ('rectangle', 448, 486)
 PRODUCTS = {ROUND: 'epix2pro47mm', RECTANGLE: 'venux1'}
-DESIGNS = ('Abacus', 'Notation', 'Bricks', 'Cushion', 'Hourglass')
 LAYOUTS = fonts.LAYOUTS
+PROOF = 'tools/graphics-proof.json'
 
 
 def source(path):
@@ -64,8 +71,24 @@ def on_black():
             for a, b in re.findall(r'case (0x\w{6}): return (0x\w{6});', source('source/utils/Themes.mc'))}
 
 
+def designs():
+    """source/utils/Designs.mc's, in the order of the setting's values."""
+    return tuple(re.findall(r'"(\w+)"', re.search(r'NAMES = \[(.*?)\]', source('source/utils/Designs.mc'), re.S).group(1)))
+
+
 THEMES = themes()
 ON_BLACK = on_black()
+DESIGNS = designs()
+
+
+def installed(setting, values):
+    """What a setting is on a fresh install, by its default in resources/properties."""
+    default = re.search(rf'<property id="{setting}" type="number">(\d+)<', source('resources/properties/properties.xml'))
+    return list(values)[int(default.group(1))]
+
+
+INSTALLED = {'design': installed('design', DESIGNS), 'layout': installed('layout', LAYOUTS),
+             'theme': installed('theme', THEMES)}
 
 
 def digits(time):
@@ -73,7 +96,8 @@ def digits(time):
     return [int(c) for c in time.replace(':', '')]
 
 
-def screen(size=ROUND, design='Hourglass', layout='Line', theme='Orange', time='12:34', asleep=False):
+def screen(size=ROUND, design=INSTALLED['design'], layout=INSTALLED['layout'], theme=INSTALLED['theme'],
+           time='12:34', asleep=False):
     """The screen at a time of day on a 24-hour watch, as an RGB image of the screen's own pixels."""
     font = next(f for f in always_on.committed(size) if f.name == design)
     hours, minutes, background = THEMES[theme]
@@ -131,7 +155,8 @@ def replaced(text, old, new, path):
     return text.replace(old, new)
 
 
-def capture_files(design='Hourglass', layout='Line', theme='Orange', time='12:34', asleep=False):
+def capture_files(design=INSTALLED['design'], layout=INSTALLED['layout'], theme=INSTALLED['theme'],
+                  time='12:34', asleep=False):
     """The files that differ from the repository's in the build that shows one sample: the settings'
     defaults, a clock that stands still and, for always-on, the scene. The drawing is the face's own."""
     face = replaced(source('source/Face.mc'), 'return System.getClockTime();',
@@ -151,8 +176,71 @@ def capture_files(design='Hourglass', layout='Line', theme='Orange', time='12:34
     return {'source/Face.mc': face, path: properties, 'lite/resources-stamp/strings/stamp.xml': stamp}
 
 
+# The watch's code that decides what is drawn for given settings and a given time, which screen() repeats, and
+# the resources that say how a font and the mesh are loaded. Not the fonts and their metrics, the colours and
+# the defaults: screen() reads those. Nor what the proof itself sets, the scene (Scene.mc), or what only
+# carries the settings to the face (Options.mc and PropertyUtils.mc, which SettingsTest holds).
+MIRRORED = ('source/Face.mc', 'source/Fonts.mc', 'source/Mesh.mc', 'source/utils/Designs.mc',
+            'source/utils/Layout.mc', 'source/utils/Settings.mc', 'source/utils/Themes.mc',
+            'source/utils/TimeText.mc', 'resources-always-on/drawables/drawables.xml',
+            *(f'{fonts.directory(size)}/fonts/fonts.xml' for size in PRODUCTS))
+# What repeats it here.
+MIRROR = {f.__name__: f for f in (digits, screen, fonts.place, fonts.width_in_line, always_on.left, always_on.covered)}
+
+
+def bare(path, text):
+    """The text of a Monkey C or an XML file without its comments and its white space."""
+    if path.endswith('.xml'):
+        return re.sub(r'\s+', ' ', re.sub(r'<!--.*?-->', '', text, flags=re.S)).replace('> <', '><').strip()
+    words = re.findall(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/|\w+|[^\s\w]', text, re.S)
+    return '\n'.join(w for w in words if not w.startswith(('//', '/*')))
+
+
+def bare_python(function):
+    """A function's words, without its comments and its docstring."""
+    skipped = (tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE)
+    words = tokenize.generate_tokens(io.StringIO(inspect.getsource(function)).readline)
+    return '\n'.join('' if w.type in (tokenize.INDENT, tokenize.DEDENT) else w.string for w in words
+                     if w.type not in skipped and not w.string.startswith('"""'))
+
+
+def digests():
+    """What the proof is of: {a source, or a function here: the digest of its code}."""
+    words = {path: bare(path, source(path)) for path in MIRRORED}
+    words.update({f'{name}() in tools/': bare_python(function) for name, function in MIRROR.items()})
+    words['DROP and SHADES in tools/watch_screen.py'] = f'{DROP} {SHADES}'
+    return {name: hashlib.sha256(text.encode()).hexdigest() for name, text in words.items()}
+
+
+def unproved():
+    """What has changed since the simulator was last seen to draw what screen() draws, or all of it."""
+    try:
+        proved = json.loads(source(PROOF))
+    except (OSError, ValueError):
+        return [f'{PROOF} cannot be read']
+    now = digests()
+    return sorted(name for name in {*now, *proved} if now.get(name) != proved.get(name))
+
+
 def prove(image, platform=None, keep=None):
-    """Whether screen() and the simulator, in the container image given, draw the same pixels."""
+    """Whether screen() and the simulator, in the container image given, draw the same pixels; if so, it is
+    recorded in PROOF, for the code as it was when this began."""
+    code = digests()
+    same = compare(image, platform, keep)
+    if not same:
+        print(f'{PROOF} stays as it was: make tools/watch_screen.py draw what the watch does.')
+        return False
+    if digests() != code:
+        print(f'The code changed meanwhile, so {PROOF} stays as it was: run this again.')
+        return False
+    with open(os.path.join(ROOT, PROOF), 'w', encoding='utf-8') as f:
+        f.write(json.dumps(code, indent=2) + '\n')
+    print(f'Recorded in {PROOF}.')
+    return True
+
+
+def compare(image, platform, keep):
+    """Whether every one of SAMPLES has the same pixels in the simulator."""
     from garmin_graphics_generator import shots
 
     class Render(shots.DeviceRender):

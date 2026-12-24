@@ -624,9 +624,10 @@ check-graphics:
 	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py --check --devices "$(CIQ_HOME)/Devices"
 
 # Not part of check: it needs Docker, and the image CI builds and tests in, which is private and for amd64
-# alone, so an arm64 machine runs it emulated, in some minutes. Run it after a change of how the face draws;
-# a new font needs graphics alone.
-## Compare samples of the drawn screens with the simulator's, pixel by pixel, in CI's image [GRAPHICS_PYTHON]
+# alone, so an arm64 machine runs it emulated, in some minutes. When all is the same it records the code it
+# was so for, in tools/graphics-proof.json, and check-graphics asks for it again once that code changes. A new
+# font needs graphics alone.
+## Compare samples of the drawn screens with the simulator's, in CI's image, and record it for check-graphics [GRAPHICS_PYTHON]
 prove-graphics:
 	$(require_pillow)
 	$(require_icons_tool)
