@@ -35,8 +35,11 @@ MOCK = os.path.join(ROOT, 'design', 'mock', 'index.html')
 SCRIPT = os.path.join(ROOT, 'tools', 'export-geometry.js')
 SETTINGS = os.path.join(ROOT, 'design', 'settings')
 OUT = os.path.join(ROOT, 'design', 'geometry.json')
-# The designs exported: Lite's five (issue #17). Premium's join when it gets fonts.
-DESIGNS = ('abacus', 'notation', 'bricks', 'cushion', 'hourglass')
+# The designs exported, by the edition that draws them, each in the order of the setting's values: Lite's
+# five (issue #17), which Premium has too, and Premium's own (issue #31). tools/make-fonts.py has the same.
+LITE = ('abacus', 'notation', 'bricks', 'cushion', 'hourglass')
+PREMIUM = ('bristle', 'brush', 'hook', 'nib', 'pebble', 'pennant', 'quill', 'spanner', 'sway', 'tempo', 'twig')
+DESIGNS = LITE + PREMIUM
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 
 

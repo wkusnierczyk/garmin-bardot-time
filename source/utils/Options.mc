@@ -50,7 +50,7 @@ module Options {
     }
 
     // The names of the setting's values, in the order of the enum each is stored as.
-    function labels(key as String) as Array<ResourceId> {
+    (:lite) function labels(key as String) as Array<ResourceId> {
         switch (key) {
             case DESIGN: return [Rez.Strings.DesignAbacus, Rez.Strings.DesignNotation, Rez.Strings.DesignBricks,
                 Rez.Strings.DesignCushion, Rez.Strings.DesignHourglass] as Array<ResourceId>;
@@ -61,6 +61,25 @@ module Options {
         return stackedLabels(key);
     }
 
+    // Premium has more designs, and all the values of its own settings. The layouts and the themes are
+    // Lite's, written out again so that Lite's build is what it is without Premium's.
+    (:premium) function labels(key as String) as Array<ResourceId> {
+        switch (key) {
+            case DESIGN: return designs();
+            case LAYOUT: return [Rez.Strings.LayoutLine, Rez.Strings.LayoutStacked] as Array<ResourceId>;
+            case THEME: return [Rez.Strings.ThemeOrange, Rez.Strings.ThemeIce, Rez.Strings.ThemeMeadow,
+                Rez.Strings.ThemeDusk, Rez.Strings.ThemePaper] as Array<ResourceId>;
+        }
+        return StackedOptions.labels(key);
+    }
+
+    // The development build's switch can turn Premium into Lite, which has the first designs alone: the number
+    // of another then reads as the default, and is kept (value).
+    (:premium) function designs() as Array<ResourceId> {
+        var labels = MoreDesigns.labels();
+        return Edition.isPremium() ? labels : labels.slice(0, MoreDesigns.BRISTLE);
+    }
+
     // Premium's own settings' values: in Lite the one each is fixed at.
     (:lite) function stackedLabels(key as String) as Array<ResourceId> {
         switch (key) {
@@ -68,10 +87,6 @@ module Options {
             case STACKED_ALIGNMENT: return [Rez.Strings.StackedAlignmentCentreLine] as Array<ResourceId>;
         }
         return [Rez.Strings.StackedSizeAsInOneLine] as Array<ResourceId>;
-    }
-
-    (:premium) function stackedLabels(key as String) as Array<ResourceId> {
-        return StackedOptions.labels(key);
     }
 
     // The value the face draws by: the stored one, or the default for anything else, and for a

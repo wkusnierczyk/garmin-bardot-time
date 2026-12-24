@@ -80,7 +80,7 @@ monkeyc -f "monkey.jungle;dev.jungle"     ...    # the development build: manife
 
 Premium adds `premium/source` to the source path and `premium/resources-base` to the resource path,
 whose `AppName` gives it its own name on the watch, and for each screen `premium/resources-<screen>`, with the
-fonts of its largest digits ([The digits' fonts](fonts.md#premiums-largest-digits)). A declaration annotated `(:premium)` is compiled
+fonts of its own designs and of its largest digits ([The digits' fonts](fonts.md#premiums-largest-digits)). A declaration annotated `(:premium)` is compiled
 into Premium alone, and one annotated `(:lite)` into Lite alone.
 
 - The manifests differ only in the application id and the version, and the development build's in its
@@ -169,7 +169,7 @@ BTD 12-24 13:05 1410100 1a2b3c4 m300 n12 aw 1234/12/19/31+12/45 ao 4321/9/10/14+
 
 | Part | Is |
 |:--|:--|
-| `1410100` | the edition, 0 for Lite or 1 for Premium, then each setting's value in the menu's order, counted from 0 |
+| `1410100` | the edition, 0 for Lite or 1 for Premium, then each setting's value in the menu's order, counted from 0, as a hexadecimal digit: `f` is the 16th design |
 | `1a2b3c4` | the build, with `d` after it for uncommitted work |
 | `m`, `n` | the minutes since the start, and the starts of the face |
 | `aw`, `ao` | awake and in always-on: how many updates, the median, the 95th percentile and the longest, in ms; after the `+`, the first updates after a start, how many and the longest |
@@ -192,7 +192,10 @@ and expects each to be refused.
 It has every product of the store editions, but is meant for two: the epix Pro (Gen 2) 47 mm (`epix2pro47mm`, AMOLED)
 and the fēnix 7X (`fenix7x`, MIP), where its suite runs. Its heap's peak, in the
 simulator, is 40.4 of 123.8 KB (33 %) on the first and 39.9 KB (32 %) on the second: with Premium's heaviest settings, the
-settings stepped from the menu, *About* and the figures opened, and always-on.
+settings stepped from the menu, *About* and the figures opened, and always-on. That was with Premium's first five
+designs, before [#31](https://github.com/wkusnierczyk/garmin-bardot-time/issues/31), which lowered the store build's
+([Memory](devices.md#the-weakest-watches)). On the rectangular Venu Sq 2 one test of the suite fails: a line of the
+figures is wider than the screen.
 
 ## Settings in the code
 
@@ -204,11 +207,13 @@ first `Options.LITE`. The watch's menu (`source/SettingsMenu.mc`) is made from i
 *By row · Premium*), select on it does nothing (`Options.step` writes nothing), and it reads as its default whatever is
 stored. Lite carries their rows' texts, each setting's name and the one value Lite uses, and nothing more: no
 property, no entry on the phone, no other value's name, and none of the code or fonts behind them, which are
-in `premium/`. Which edition it is, the menu and the list ask while the face runs, from `Edition.isPremium()`
+in `premium/`. Of Premium's own designs Lite has nothing: no name, no font, and nothing in its menu says that there are more. Which edition it is, the menu and the list ask while the face runs, from `Edition.isPremium()`
 (`source/Edition.mc`), rather than being compiled for one.
 
 A setting is stored as a number, its value's
-place in its list, and anything else that is found there, or nothing, reads as the default. `Settings` is
+place in its list, and anything else that is found there, or nothing, reads as the default. Premium's own designs
+have the numbers after Lite's five (`premium/source/MoreDesigns.mc`), so the same number is the same design in both
+editions, and in Lite the number of one of Premium's reads as the default. `Settings` is
 what a scene draws by: the font, the layout, the four digits' colours and the background, read when
 the face starts and when a setting changes. The colours come from the theme alone, never from the design. The
 face loads another font only when `Settings.font` changes, and lets the old one go first: in Lite that is the
@@ -217,18 +222,19 @@ design, since both layouts draw the same digits.
 Where a digit goes and which font it is in are decided in one place, for any scene: `Layout.place(settings.layout, ...)`
 with `Fonts.metrics(settings.font)`, drawn in `Fonts.load(settings.font)`. Premium's own settings act through the same
 fields and nowhere else (`StackedOptions.settings`): *Columns* is one more layout (`premium/source/Columns.mc`),
-*Largest* a font with a number after the designs' (`premium/source/Largest.mc`), and *By column* another order of
+*Largest* a font with a number after the 16 designs' (`premium/source/Largest.mc`), and *By column* another order of
 the colours.
 
 The phone's screen (`resources/settings/settings.xml`), the properties with their defaults
 (`resources/properties/properties.xml`) and the names (`resources/strings/strings.xml`) repeat the list, since
 the phone reads only those. Premium's own are in three files of the same names in `premium/resources-base/`; its
-build reads both, Lite's first, so its phone screen has them in that order. One left out of any of them fails
+build reads both, Lite's first, so its phone screen has them in that order. The design is there too, with all of
+Premium's: a setting declared again for the same property takes the place of Lite's, and is still the first. One left out of any of them fails
 without a word, so `make check-settings` (`tools/check-settings.py`, part of `make check`) holds each edition's to
 its part of the list: the same settings, names, values and defaults, in one order, and the values in the order
 of the code's enums. A setting of Premium's that Lite could change is refused: one that is not locked, or a
 property or a phone entry of Lite's for it; and so is any text of theirs in Lite but its locked rows', and a row that
-differs from Premium's first value. The check also holds each theme to
+differs from Premium's first value; and so is the name of a design of Premium's in Lite. The check also holds each theme to
 colours that every screen can show: every channel `00`, `55`, `AA` or `FF`, the levels of a 64-colour MIP
 screen; each digit colour at a contrast of at least 4.5 to 1 with the background; and the two digit colours
 at least 2 to 1 apart. The same goes for the colours in always-on, on black (`Themes.onBlack`). `make test-check-settings` makes one mistake at a time in a copy and expects each to be
@@ -236,8 +242,8 @@ refused.
 
 - **A default:** `Options.DEFAULTS`, and the same number in `properties.xml`. For a setting of Premium's it is the
   first value, 0, the one Lite uses.
-- **A design's name, as the wearer sees it:** its string in `resources/strings/strings.xml`, which the phone,
-  the watch's menu and the tests read, and the tables in the README and in `docs/settings.md`. The code, the fonts and
+- **A design's name, as the wearer sees it:** its string in `resources/strings/strings.xml`, or in
+  `premium/resources-base/strings/strings.xml` for one of Premium's own, which the phone, the watch's menu and the tests read, and the tables in the README and in `docs/settings.md`. The code, the fonts and
   the [saved design](../design/README.md#saved-designs) go by the same name.
 - **A theme:** its name and its row of colours in `source/utils/Themes.mc`, with its colours on black in `onBlack`
   if its background is not black, its string, its label in
@@ -277,7 +283,8 @@ older, stricter rules.
 **The count.** `make check-always-on`, part of `make check`, puts together every minute of a day from the
 committed fonts and pictures, by the watch's own rules (`tools/always-on.py`), on each AMOLED screen, in every
 design and both layouts. A digit's grey edges count as lit, and a round screen's share is of its glass, not of
-the square around it. At most, in per cent of the pixels, the same in both layouts but for a hundredth or so:
+the square around it. At most, in per cent of the pixels, the same in both layouts but for a hundredth or so; the first five designs are both
+editions', the others Premium's alone:
 
 | Design | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|
@@ -286,6 +293,17 @@ the square around it. At most, in per cent of the pixels, the same in both layou
 | Bricks | 5.6 | 5.6 | 5.8 | 5.7 | 5.8 | 4.0 | 4.0 |
 | Cushion | 3.2 | 3.2 | 3.4 | 3.2 | 3.3 | 2.3 | 2.3 |
 | Hourglass | 3.7 | 3.7 | 3.9 | 3.8 | 3.8 | 2.6 | 2.8 |
+| Bristle | 4.3 | 4.2 | 4.2 | 4.1 | 4.2 | 3.0 | 3.0 |
+| Brush | 4.4 | 4.2 | 4.2 | 4.2 | 4.2 | 3.1 | 3.1 |
+| Hook | 5.1 | 5.0 | 4.8 | 5.0 | 4.9 | 3.5 | 3.6 |
+| Nib | 4.2 | 4.3 | 4.1 | 4.0 | 4.1 | 3.0 | 2.9 |
+| Pebble | 4.6 | 4.5 | 4.5 | 4.5 | 4.5 | 3.2 | 3.2 |
+| Pennant | 4.1 | 4.0 | 4.1 | 4.0 | 4.0 | 2.8 | 2.8 |
+| Quill | 3.8 | 3.9 | 3.9 | 3.8 | 3.8 | 2.8 | 2.7 |
+| Spanner | 2.3 | 2.3 | 2.4 | 2.2 | 2.3 | 1.7 | 1.6 |
+| Sway | 4.1 | 4.2 | 4.1 | 4.2 | 4.0 | 3.1 | 2.9 |
+| Tempo | 5.3 | 5.2 | 5.2 | 5.1 | 5.2 | 3.7 | 3.8 |
+| Twig | 5.4 | 5.4 | 5.4 | 5.3 | 5.2 | 3.8 | 3.9 |
 
 Premium's columns, at the size of one line, light the same to a hundredth. Its largest digits, by their own
 pictures ([below](#premiums-largest-digits-in-always-on)), in the alignment that lights more:
@@ -297,6 +315,17 @@ pictures ([below](#premiums-largest-digits-in-always-on)), in the alignment that
 | Bricks | 9.4 | 9.5 | 9.7 | 9.5 | 9.4 | 8.6 | 8.5 |
 | Cushion | 5.8 | 5.6 | 5.5 | 5.4 | 5.7 | 6.8 | 6.8 |
 | Hourglass | 6.1 | 5.9 | 5.6 | 6.0 | 5.7 | 7.3 | 6.8 |
+| Bristle | 6.2 | 6.2 | 6.0 | 6.0 | 6.0 | 6.0 | 6.1 |
+| Brush | 6.6 | 6.5 | 6.5 | 6.6 | 6.5 | 7.6 | 7.7 |
+| Hook | 6.7 | 6.6 | 6.5 | 6.7 | 6.6 | 6.8 | 6.5 |
+| Nib | 5.5 | 5.4 | 5.4 | 5.3 | 5.3 | 6.2 | 6.3 |
+| Pebble | 5.8 | 5.8 | 5.8 | 5.7 | 5.7 | 6.9 | 7.0 |
+| Pennant | 5.4 | 5.3 | 5.2 | 5.3 | 5.2 | 5.8 | 6.0 |
+| Quill | 5.4 | 5.3 | 5.4 | 5.3 | 5.2 | 5.8 | 6.1 |
+| Spanner | 4.3 | 4.1 | 3.9 | 4.1 | 4.0 | 4.8 | 4.9 |
+| Sway | 6.1 | 6.0 | 6.1 | 6.0 | 6.2 | 6.9 | 7.3 |
+| Tempo | 5.9 | 5.9 | 5.9 | 5.8 | 5.9 | 7.0 | 6.6 |
+| Twig | 4.8 | 4.8 | 4.8 | 4.7 | 4.8 | 5.2 | 4.9 |
 
 No pixel is lit two minutes in a row: not in the day, on a 24- or a 12-hour clock, nor over midnight, nor if
 the digits stayed the same while the minutes went on. The pattern goes by the clock's minute, so after a clock

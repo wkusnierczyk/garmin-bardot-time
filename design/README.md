@@ -4,7 +4,7 @@ Design document for the digits of a watch face. Each digit is built from two ele
 
 ![The ten digits in the Geometric style](images/digits.svg)
 
-Status: the digit structure is settled, and so is what the watch face's first release shows ([What was decided](#what-was-decided)): five of the [saved designs](#saved-designs), which the wearer chooses among in its [settings](../docs/settings.md). The [interactive mock](mock/index.html) is where other styles, leans and spacings are explored.
+Status: the digit structure is settled, and so is what the watch face shows ([What was decided](#what-was-decided)): 16 of the [saved designs](#saved-designs) in Premium, five of them in Lite, which the wearer chooses among in its [settings](../docs/settings.md). The [interactive mock](mock/index.html) is where other styles, leans and spacings are explored.
 
 How the digits are drawn on the watch is weighed in [Rendering](rendering.md): bitmap fonts, or shapes drawn in code.
 
@@ -183,7 +183,7 @@ Dots can also be flipped sideways, upside down or both, and the dots right of th
 
 ### Notes on the script styles
 
-The Arabic, Hebrew, Hangul, Chinese, Devanagari and Mongolian styles borrow stroke shapes. They are interpretations, not authentic calligraphy, and should be reviewed by people who write those scripts before release.
+The Arabic, Hebrew, Hangul, Chinese, Devanagari and Mongolian styles borrow stroke shapes. They are interpretations, not authentic calligraphy, and should be reviewed by people who write those scripts before release. One design of the watch face has such a stroke: Hook, whose bar is the Mongolian style's, in Premium. So its review (#16) comes before Premium is released.
 
 Some shapes already carry meaning elsewhere:
 
@@ -193,7 +193,7 @@ Some shapes already carry meaning elsewhere:
 
 ## Saved designs
 
-20 named designs, exported from the mock on 2026-12-22 and renamed since ([Former names](#former-names)). Both editions of the watch face offer the first release's five: Abacus, Bricks, Cushion, Hourglass and Notation.
+20 named designs, exported from the mock on 2026-12-22 and renamed since ([Former names](#former-names)). Both editions of the watch face offer five: Abacus, Bricks, Cushion, Hourglass and Notation. Premium offers eleven more (#31): Bristle, Brush, Hook, Nib, Pebble, Pennant, Quill, Spanner, Sway, Tempo and Twig. Ink and Pin may follow later (#38). Hangul and Stickies are in neither.
 
 ![The saved designs](images/saved-designs.svg)
 
@@ -250,7 +250,9 @@ Older issues and pull requests use these. Hangul, Notation and Stickies kept the
 
 ## Legibility
 
-All five of the watch face's designs are readable on both reference screens, in one line and stacked (#4, checked on 2026-12-23):
+Of the designs in the watch face, only the five that both editions have were checked. **Premium's eleven own designs were not looked at in this way**, neither on a mock-up at real size nor on a watch; what is known of them is measured alone: no two digits touch, every time fits, and between the dots of 8 at least one clean pixel stays. The narrowest white is between a dot and its stem: 1 px in Quill on every screen and in Sway on all but the 466 x 466 and the 448 x 486, 1 px on the smaller screens in Bristle, Brush, Nib, Pebble and Pennant, and in Bristle's 4 at 260 x 260 not one wholly clean pixel ([The fonts as drawn](../docs/fonts.md#the-fonts-as-drawn)).
+
+All five are readable on both reference screens, in one line and stacked (#4, checked on 2026-12-23):
 
 | Design | epix Pro (Gen 2) 47 mm: 416 x 416, AMOLED | fēnix 7X: 280 x 280, MIP, 64 colours |
 |---|---|---|
@@ -308,15 +310,15 @@ Designs saved before a setting existed do not have its key. The defaults are `tu
 
 For the first release, 0.1.0:
 
-- **Designs** (#2, #17). Five, in both editions: Abacus, Notation, Bricks, Cushion and Hourglass, in the order the settings list them. The other 15 are for Premium, later.
+- **Designs** (#2, #17, #31). Five in both editions: Abacus, Notation, Bricks, Cushion and Hourglass, in the order the settings list them. Premium has eleven more, after those in the alphabet's order: Bristle, Brush, Hook, Nib, Pebble, Pennant, Quill, Spanner, Sway, Tempo and Twig. A number stored for a design is the same design in both.
 - **The default design** is Hourglass (#2).
-- **Lean** (#2, #17). Lite has no lean setting: each design keeps the lean it was saved with, Hourglass 3° to the right and the other four upright. So does Premium for now. It is to get lean as a setting, of any angle, by default equal lean of about 10° to the right.
+- **Lean** (#2, #17). Lite has no lean setting: each design keeps the lean it was saved with, Hourglass 3° to the right and the other four upright. So does Premium for now: of its own, Spanner is upright, Brush leans 10° to the left, and the others 5 to 11° to the right. It is to get lean as a setting, of any angle, by default equal lean of about 10° to the right.
 - **Settings** (#17, #22). Lite and Premium: the design, the layout (one line or stacked) and the theme. Premium alone: the stacked time's colours (by row or by column), alignment (centre line or columns) and size (as in one line, or the largest that fits). [Settings](../docs/settings.md) describes them.
 - **Colours** (#2). A theme goes with any design, so the colours saved with a design are the mock's alone. Colour by column is for the stacked layout only, and Premium's.
 - **Spacing and alignment** (#21). Gaps are measured ink to ink, with a digit gap per design; the stacked rows share a centre line, and Premium can line them up in columns instead ([Reading and ambiguity](#reading-and-ambiguity), [Spacing](../docs/fonts.md#spacing)).
-- **Screens** (#5, #18). 68 watches, AMOLED and 64-colour MIP, round and rectangular, from 260 px up ([Devices](devices.md#what-was-decided)). Where a design leaves white between two parts of a digit, at least one clean pixel of it stays on every screen ([Whole pixels](../docs/fonts.md#whole-pixels)).
-- **Legibility** (#4). All five designs are readable on both reference screens, on a mock-up at real size ([Legibility](#legibility)).
-- **Script styles** (#2). None of the five designs uses the strokes of a [script style](#notes-on-the-script-styles), so the review those styles need (#16) is not needed for 0.1.0.
+- **Screens** (#5, #18). 68 watches, AMOLED and 64-colour MIP, round and rectangular, from 260 px up ([Devices](devices.md#what-was-decided)). Where a design leaves white between two parts of a digit, at least one clean pixel of it stays on every screen, with one exception among Premium's own designs, the 4 of Bristle at 260 x 260 ([Whole pixels](../docs/fonts.md#whole-pixels)).
+- **Legibility** (#4). The five designs of both editions are readable on both reference screens, on a mock-up at real size ([Legibility](#legibility)).
+- **Script styles** (#2, #31). None of the five designs uses the strokes of a [script style](#notes-on-the-script-styles), so Lite needs no review of them. Hook, one of Premium's, does, so the review (#16) is needed before Premium is released.
 - **Rendering** (#3). Bitmap fonts made from the mock's geometry, one per design and resolution ([Rendering](rendering.md)).
 
 ## Open questions

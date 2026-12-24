@@ -1,0 +1,14 @@
+info face="TwigLargest" size=95 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=95 base=95 scaleW=444 scaleH=96 pages=1 packed=0
+page id=0 file="TwigLargest.png"
+chars count=10
+char id=48 x=0 y=0 width=27 height=95 xoffset=0 yoffset=0 xadvance=27 page=0 chnl=15
+char id=49 x=28 y=0 width=22 height=95 xoffset=0 yoffset=0 xadvance=22 page=0 chnl=15
+char id=50 x=51 y=0 width=47 height=95 xoffset=0 yoffset=0 xadvance=47 page=0 chnl=15
+char id=51 x=99 y=0 width=48 height=95 xoffset=0 yoffset=0 xadvance=48 page=0 chnl=15
+char id=52 x=148 y=0 width=59 height=95 xoffset=0 yoffset=0 xadvance=59 page=0 chnl=15
+char id=53 x=208 y=0 width=69 height=95 xoffset=0 yoffset=0 xadvance=69 page=0 chnl=15
+char id=54 x=278 y=0 width=44 height=95 xoffset=0 yoffset=0 xadvance=44 page=0 chnl=15
+char id=55 x=323 y=0 width=37 height=95 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=56 x=361 y=0 width=39 height=95 xoffset=0 yoffset=0 xadvance=39 page=0 chnl=15
+char id=57 x=401 y=0 width=42 height=95 xoffset=0 yoffset=0 xadvance=42 page=0 chnl=15

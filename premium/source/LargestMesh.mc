@@ -4,8 +4,8 @@ import Toybox.Lang;
 // Always-on's mesh for the stacked time's largest digits, Premium's alone (#22): they light so many
 // pixels that 1 in 2 of them could be over the limit of 10 % of the screen (Mesh), so 1 in 3 is lit.
 // On a rectangular screen, where the digits fill more of it, 1 in 3 of the densest design's would
-// still be 11 %, so there 1 in 4 is. Every other font of Premium's is one of Lite's, with Lite's
-// mesh, in columns too.
+// still be 11 %, so there 1 in 4 is. Every other font of Premium's, its own designs' among them, has
+// Lite's mesh, in columns too.
 //
 // The pictures are in premium/resources-always-on/, which premium.jungle gives the AMOLED screens, and
 // premium/resources-always-on-rectangle/, for the rectangular ones: a screen that has the second uses

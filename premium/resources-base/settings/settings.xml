@@ -1,9 +1,30 @@
 <settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
 
-    <!-- Premium's own settings on the phone, all three of the stacked time (#22). The build puts them
-         after those both editions have, in resources/settings/settings.xml. tools/check-settings.py
-         holds the two files, in that order, to the list in source/utils/Options.mc. -->
+    <!-- The design, with Premium's own after Lite's (#31): the build puts it in the place of the setting of
+         the same property in resources/settings/settings.xml. Then Premium's own settings, all three of the
+         stacked time (#22), which it puts after those both editions have. tools/check-settings.py holds the
+         two files, in that order, to the list in source/utils/Options.mc. -->
+    <setting propertyKey="@Properties.design" title="@Strings.SettingDesign">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DesignAbacus</listEntry>
+            <listEntry value="1">@Strings.DesignNotation</listEntry>
+            <listEntry value="2">@Strings.DesignBricks</listEntry>
+            <listEntry value="3">@Strings.DesignCushion</listEntry>
+            <listEntry value="4">@Strings.DesignHourglass</listEntry>
+            <listEntry value="5">@Strings.DesignBristle</listEntry>
+            <listEntry value="6">@Strings.DesignBrush</listEntry>
+            <listEntry value="7">@Strings.DesignHook</listEntry>
+            <listEntry value="8">@Strings.DesignNib</listEntry>
+            <listEntry value="9">@Strings.DesignPebble</listEntry>
+            <listEntry value="10">@Strings.DesignPennant</listEntry>
+            <listEntry value="11">@Strings.DesignQuill</listEntry>
+            <listEntry value="12">@Strings.DesignSpanner</listEntry>
+            <listEntry value="13">@Strings.DesignSway</listEntry>
+            <listEntry value="14">@Strings.DesignTempo</listEntry>
+            <listEntry value="15">@Strings.DesignTwig</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.stackedColours" title="@Strings.SettingStackedColours">
         <settingConfig type="list">
             <listEntry value="0">@Strings.StackedColoursByRow</listEntry>

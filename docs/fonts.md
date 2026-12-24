@@ -21,15 +21,15 @@ screen resolution, drawn from the mock's geometry. Why fonts and not shapes draw
 
 1. **The geometry.** `tools/export-geometry.py` runs the [mock](../design/mock/index.html) in headless
    Chrome with `tools/export-geometry.js` added to its script, and writes `design/geometry.json`: for each
-   Lite design, every digit's bar and dots as polygons in design units (a digit is 92 high), placed and
+   design of either edition (`LITE` and `PREMIUM` there), every digit's bar and dots as polygons in design units (a digit is 92 high), placed and
    leaned exactly as the mock draws them, each with its role (the bar, or a dot with its row and side).
    The mock stays the reference; the export is redone when a design or the mock changes. The file
    records the SHA-256 of every file it was exported from (the mock, the exporter and its script, each
    design's saved settings): `make fonts` and `make check-fonts` stop while any of them differs, so a
    changed design cannot pass with fonts drawn from its old export.
 2. **The fonts.** `tools/make-fonts.py` draws the fonts from `design/geometry.json` alone, with Pillow,
-   into `resources-<shape>-<W>x<H>/fonts/` for each screen, and [Premium's](#premiums-largest-digits) into
-   `premium/resources-<shape>-<W>x<H>/fonts/`: the size and the gaps from the [spacing](#spacing) rules, every bar and dot
+   into `resources-<shape>-<W>x<H>/fonts/` for each screen, and Premium's, its own designs' and the [largest
+   digits](#premiums-largest-digits) of every design, into `premium/resources-<shape>-<W>x<H>/fonts/`: the size and the gaps from the [spacing](#spacing) rules, every bar and dot
    placed on whole pixels, the coverage sampled 16 x 16 to a pixel and kept as greys (`monkeyc` takes a
    glyph's coverage from its brightness, not its alpha).
 3. **The check.** `make check-fonts`, part of `make check`, draws them again and compares them with the
@@ -59,13 +59,13 @@ screen resolution, drawn from the mock's geometry. Why fonts and not shapes draw
 ## What a font holds
 
 Each font is named after its design: `Abacus`, `Cushion`, and so on, five in all for Lite
-(issue #17). Both layouts draw the same digits, so a design has one font a screen. It has the ten digits,
+(issue #17), and eleven more for Premium (issue #31), which Lite does not carry. Both layouts draw the same digits, so a design has one font a screen. It has the ten digits,
 `0` to `9`, each glyph as high as the digit and exactly as wide as its ink: every bar and dot is on
 whole pixels ([below](#whole-pixels)), so the ink's box is too. The advance is that width and holds no gap,
 since the face places each digit itself. The watch draws a glyph only from its pen position to its advance
 and cuts ink outside it, a negative `xoffset` included (seen in the simulator), so no ink may be outside.
 
-Beside the fonts, `metrics.json` (resource `FontMetrics`) gives each font's numbers, 35 of them:
+Beside Lite's fonts, `metrics.json` (resource `FontMetrics`) gives each font's numbers, 35 of them:
 
 | Numbers | In | What |
 |:--|:--|:--|
@@ -80,9 +80,11 @@ Beside the fonts, `metrics.json` (resource `FontMetrics`) gives each font's numb
 
 The tool works all of them out, so the watch only adds them up (`source/utils/Layout.mc`).
 
-Premium's `metrics.json` takes the place of Lite's in its build. It has the same rows, and one for each of
-[its own fonts](#premiums-largest-digits), and every row has 11 numbers more, for the [columns](#columns)
-(`premium/source/Columns.mc`):
+Premium has a table for each design, Lite's designs too, `<Design>Metrics.json` (resource `<Design>Metrics`): a
+row for the design's font and one for each of its [largest ones](#premiums-largest-digits), and every row has 11
+numbers more, for the [columns](#columns) (`premium/source/Columns.mc`). A resource is read whole for one row of
+it, so a table of all 33 to 38 fonts would take 20 KB more of memory at that moment, and `monkeyc` warns of
+one over 8 KB ([memory](devices.md#the-weakest-watches)). Lite's table is empty in Premium's build, which does not read it.
 
 | Numbers | In | What |
 |:--|:--|:--|
@@ -95,12 +97,14 @@ Every gap is measured between the digits themselves, ink to ink, and not between
 whose empty sides make the gaps look uneven (issue #21).
 
 **The digit gap** is each design's own, and `DESIGNS` in `tools/make-fonts.py` is the one place that says
-it. It is wider than the space inside a digit, so that a digit holds together and two stand apart:
+it, Lite's in `LITE_DESIGNS` and Premium's own in `PREMIUM_DESIGNS`. It is wider than the space inside a digit, so that a digit holds together and two stand apart:
 
 | Design | Digit gap | Why |
 |:--|:--|:--|
 | Abacus, Bricks, Cushion, Hourglass | 2 × the space inside a digit | on the wrist, 1.5 × left the two digits of 18 a little too close (issue #36); in Abacus and Bricks, whose space inside is small, it left only 6 and 4 px at 280 |
+| Bristle, Brush, Nib, Pebble, Pennant, Quill, Spanner, Sway | 2 × the space inside a digit | the same rule (issue #31) |
 | Notation | 8 units, a digit being 92 high | its dots touch their bars, so there is no space inside to multiply; below 8, the 2 and the 3 of 23:59 start to join |
+| Hook, Tempo, Twig | 8 units | as Notation: their strokes touch |
 
 **The space inside a digit** is the average white between a dot and its bar, level with the dot's centre,
 over all the dots of the ten digits, as drawn on whole pixels. A waisted bar's narrowing counts.
@@ -113,10 +117,11 @@ over all the dots of the ten digits, as drawn on whole pixels. A waisted bar's n
   The rows are 2 digit gaps apart. The whole time is then centred on the screen, by the box around both rows, to
   half a pixel. So 20:50, whose 2 and 5 are wide and whose 0s are a single dot, does not lean to the left.
 
-**A leaning design** (Hourglass, 3°) is measured between leaning boxes: two digits are as far apart
+**A leaning design** (Hourglass, 3°; and of Premium's own all but Spanner, 5 to 11°) is measured between leaning boxes: two digits are as far apart
 as the slanted sides of the boxes around them. Measured upright, the head of one and the
 foot of the other would decide, and the gaps would look uneven. Those sides fall between pixels, hence
-the fractions in the metrics; each digit goes to the nearest pixel, so a gap can be a pixel off.
+the fractions in the metrics; each digit goes to the nearest pixel, so a gap can be a pixel off. In a design
+that leans by 10° the head of one digit can be above the foot of the next, and still a digit gap from it.
 Stacked, the common line is upright, and so are the boxes.
 
 ### Columns
@@ -140,7 +145,10 @@ and the right dots, and the middle ones line up in both rows; the dots of 0 and 
   every screen and at every time, the gaps in one line; the boxes they are measured between, against the pixels
   of the digits as drawn; and the widest time within its share of the width.
 - `make check` again, for Premium: every time fits in both alignments and both sizes on every screen; the middle columns,
-  measured on the pixels of the digits as drawn, line up, symmetric about the middle; and the columns of the
+  measured on the pixels of the digits as drawn, line up. The 1's is as far from the middle of the screen in
+  both columns, and the stem of every other digit is where the 1's is, to the pixel; where a pen or a brush draws
+  each stem anew, that is measured on the outline of the stem drawn alone. The middle of the ink of a 0 and of an 8 is
+  at most half a pixel from that line, but 1 px in Brush and Tempo and 1.5 in Twig. And the columns of the
   two reference screens are where the mock-up has them, or in Cushion and Hourglass where the wider gap puts them.
 - The tool itself, in every mode, stops if two digits side by side touch: for each of the 100 pairs, at least
   one clear pixel between their ink in every row, corners included.
@@ -164,15 +172,16 @@ Were some time to leave the screen at that size, in either layout, the tool woul
 smaller, again, until every time fits (`fits`, which repeats `LayoutTest`'s check). None does, on any of the nine
 screens.
 
-The stacked time uses the same digits, so it takes 42 to 44 % of a round reference screen's width. **A
+The stacked time uses the same digits, so in Lite's designs it takes 42 to 44 % of a round reference screen's
+width, and in Premium's own 39 to 50 %. **A
 rectangular screen follows the same rules**: its width bounds the one line. Stacked, the time is a compact
 block in the middle: 42 to 44 % of the width and, depending on the design, 40 to 54 % of the height
 on the Venu Sq 2 (320 × 360); 43 to 45 % and 41 to 56 % on the Venu X1 (448 × 486). Notation, whose digits
-are the narrowest for their height, is the tallest.
+are the narrowest for their height, is the tallest of Lite's. Of Premium's own, Twig is the tallest, 61 and 63 %.
 
 ## Premium's largest digits
 
-Premium's *Stacked size*, *Largest* (issue #22), has fonts of its own, named `<Design>Largest`: **the digits as
+Premium's *Stacked size*, *Largest* (issue #22), has fonts of its own for every design, named `<Design>Largest`: **the digits as
 large as every time of day fits the screen**, stacked. They are in `premium/resources-<shape>-<W>x<H>/fonts/`,
 on Premium's resource path alone, so Lite carries neither them nor their metrics. The gaps follow the same
 [rules](#spacing) from the digit gap at that size.
@@ -181,15 +190,16 @@ The size comes down from 42 % of the screen's height in steps of half a per cent
 which every time fits. On a round screen the circle is the bound: some digit of some time comes within a
 few pixels of it. **On a rectangular screen the time takes at most 88 % of the width**, as one line does, **and
 of the height**: its corners are round, so digits up to its edges would be cut there. The height bounds
-Abacus and Notation, the narrow designs, and the width the other three, but for Cushion's and Hourglass's columns,
-which can reach the height's bound too.
+Abacus, Notation, Hook, Tempo and Twig, the narrow designs, and the width most of the others; Hourglass, Pebble
+and some designs' columns can reach the height's bound too.
 
 **One font serves both alignments, unless that costs the columns more than 2 % of a digit's height.**
 The centre line needs a little more room than the columns, since the whole time moves to stay centred, so
 its digits are smaller, by up to 5 pixels on a round screen and up to 7 on a rectangular one. Where sharing one
-font would cost the columns more than 2 %, they have a font of their own, `<Design>LargestColumns`: 16 of the 45
+font would cost the columns more than 2 %, they have a font of their own, `<Design>LargestColumns`: 29 of the 144
 pairs of design and screen. Which ones differs from screen to screen, so `Largest` (`premium/source/Largest.mc`)
-asks the build whether it has one; no font is there twice.
+asks the build whether it has one; no font is there twice. In the tables here and [below](#the-fonts-as-drawn) the
+first five designs are both editions', and the others Premium's alone.
 
 **A digit's height**, in pixels; blank where the design's columns share the font above:
 
@@ -205,6 +215,20 @@ asks the build whether it has one; no font is there twice.
 | `CushionLargestColumns` |  | 82 | 105 | 115 |  |  | 138 | 123 | 170 |
 | `HourglassLargest` | 79 | 86 | 110 | 119 | 127 | 139 | 143 | 126 | 178 |
 | `HourglassLargestColumns` | 81 |  | 113 | 122 |  | 142 |  | 133 |  |
+| `BristleLargest` | 74 | 81 | 104 | 113 | 120 | 131 | 135 | 110 | 154 |
+| `BrushLargest` | 80 | 85 | 110 | 119 | 128 | 139 | 143 | 123 | 172 |
+| `BrushLargestColumns` |  |  |  |  |  |  |  | 126 | 177 |
+| `HookLargest` | 97 | 104 | 134 | 145 | 155 | 170 | 174 | 145 | 196 |
+| `NibLargest` | 82 | 88 | 115 | 124 | 132 | 144 | 148 | 131 | 183 |
+| `PebbleLargest` | 83 | 89 | 115 | 124 | 132 | 145 | 148 | 133 | 186 |
+| `PennantLargest` | 80 | 86 | 112 | 121 | 129 | 141 | 145 | 125 | 176 |
+| `QuillLargest` | 81 | 87 | 113 | 121 | 131 | 142 | 145 | 125 | 178 |
+| `SpannerLargest` | 70 | 76 | 98 | 106 | 114 | 123 | 127 | 110 | 155 |
+| `SpannerLargestColumns` | 72 | 78 | 101 | 109 |  | 127 | 130 | 116 | 162 |
+| `SwayLargest` | 78 | 84 | 109 | 118 | 126 | 137 | 140 | 121 | 169 |
+| `SwayLargestColumns` |  |  |  |  |  |  | 143 | 124 | 176 |
+| `TempoLargest` | 91 | 98 | 126 | 136 | 145 | 158 | 163 | 145 | 196 |
+| `TwigLargest` | 95 | 102 | 132 | 143 | 153 | 166 | 171 | 145 | 196 |
 
 **The digit gap:**
 
@@ -220,9 +244,24 @@ asks the build whether it has one; no font is there twice.
 | `CushionLargestColumns` |  | 20 | 25 | 29 |  |  | 34 | 31 | 43 |
 | `HourglassLargest` | 15 | 16 | 20 | 23 | 24 | 26 | 27 | 24 | 33 |
 | `HourglassLargestColumns` | 15 |  | 21 | 23 |  | 26 |  | 25 |  |
+| `BristleLargest` | 11 | 12 | 15 | 16 | 17 | 19 | 20 | 16 | 22 |
+| `BrushLargest` | 12 | 13 | 17 | 18 | 20 | 21 | 22 | 19 | 27 |
+| `BrushLargestColumns` |  |  |  |  |  |  |  | 19 | 28 |
+| `HookLargest` | 8 | 9 | 12 | 13 | 13 | 15 | 15 | 13 | 17 |
+| `NibLargest` | 12 | 13 | 16 | 17 | 18 | 20 | 21 | 19 | 26 |
+| `PebbleLargest` | 11 | 12 | 16 | 17 | 18 | 20 | 20 | 18 | 26 |
+| `PennantLargest` | 12 | 12 | 16 | 17 | 19 | 20 | 21 | 18 | 26 |
+| `QuillLargest` | 11 | 12 | 15 | 16 | 17 | 19 | 20 | 17 | 24 |
+| `SpannerLargest` | 21 | 23 | 30 | 32 | 34 | 37 | 39 | 34 | 47 |
+| `SpannerLargestColumns` | 23 | 24 | 30 | 33 |  | 39 | 40 | 35 | 49 |
+| `SwayLargest` | 13 | 14 | 17 | 19 | 20 | 22 | 23 | 20 | 27 |
+| `SwayLargestColumns` |  |  |  |  |  |  | 23 | 21 | 28 |
+| `TempoLargest` | 8 | 8 | 11 | 12 | 13 | 14 | 14 | 13 | 17 |
+| `TwigLargest` | 8 | 9 | 11 | 12 | 13 | 14 | 15 | 13 | 17 |
 
-Premium's build carries its screen's fonts beside Lite's five: 13 to 32 KB of PNGs more on a round screen, 26 KB
-at 320 × 360 and 30 KB at 448 × 486. One font at a time is loaded, as in Lite.
+Premium's build carries its screen's fonts beside Lite's five. The largest digits of the 16 designs are 72 to 145 KB of
+PNGs on a round screen, 139 KB at 320 × 360 and 195 KB at 448 × 486; its own designs in one line are 38 to 75 KB, 49 KB
+and 72 KB. One font at a time is loaded, as in Lite. The programs' sizes are in [Devices](devices.md#the-size-of-a-build).
 
 ## Whole pixels
 
@@ -233,12 +272,20 @@ dot on whole pixels, as a font's hinting would.
   a fraction of a pixel so that its box starts and ends on pixel edges. The dots of a row share the
   row's pixels, in every digit.
 - Where the design leaves white between two parts (the three dots of an 8, a dot and its stem), at least
-  one whole pixel of it stays clear: the dots shrink a pixel, or move a pixel outward, if rounding
-  closed it. Where parts overlap (Notation's dots on their stems), at least a pixel still overlaps.
-- A leaning stem (Hourglass, 3°) cannot have whole-pixel edges; its box is still snapped.
+  one whole pixel of it stays clear between their boxes: the dots shrink a pixel, or move a pixel outward, if
+  rounding closed it. Where parts overlap (Notation's dots on their stems), at least a pixel still overlaps.
+- A leaning stem (Hourglass, 3°) or one drawn with a pen or a brush cannot have whole-pixel edges; its box is still snapped.
 
-So the white between the dots of an 8, the narrowest feature, is whole pixels too: the second table below.
-It is 2 px or more everywhere.
+So the white between the dots of an 8 is whole pixels too: the [second table below](#the-fonts-as-drawn). It is 2 px or
+more everywhere but in Sway at 260 × 260, where it is 1.
+
+**Between a dot and its stem the boxes do not decide in a design that leans**: they are upright, so by 10° of lean they
+overlap where the dot and the stem do not, and the rule keeps no pixel clear. The white there is what the design
+leaves at that size, counted on the pixels: the third table. In Lite's designs it is 2 px or more, but for Notation, whose
+dots touch their stems. In seven of Premium's own it is the narrowest feature: 1 px in Quill on every screen, in Sway on all but
+two, and in Bristle, Brush, Nib, Pebble and Pennant on the smaller ones. **In Bristle's 4 at 260 × 260 no pixel is wholly
+clear**: the edges of the stem and of the right dot are neighbouring pixels, both very faint (1 and 10 of 255). At the
+[largest size](#premiums-largest-digits) it is 1 px or more in every design whose dots do not touch.
 
 ## The fonts as drawn
 
@@ -254,8 +301,19 @@ nine screens are the products' ([Devices](devices.md)).
 | `Bricks` | 55 | 60 | 75 | 81 | 87 | 96 | 99 | 67 | 94 |
 | `Cushion` | 47 | 50 | 65 | 70 | 75 | 81 | 84 | 57 | 80 |
 | `Hourglass` | 53 | 56 | 72 | 79 | 84 | 92 | 94 | 63 | 91 |
+| `Bristle` | 51 | 54 | 70 | 75 | 80 | 87 | 90 | 62 | 86 |
+| `Brush` | 52 | 56 | 72 | 78 | 83 | 90 | 93 | 65 | 89 |
+| `Hook` | 67 | 72 | 95 | 102 | 107 | 119 | 122 | 83 | 118 |
+| `Nib` | 59 | 64 | 82 | 89 | 94 | 102 | 106 | 72 | 101 |
+| `Pebble` | 59 | 63 | 82 | 88 | 94 | 104 | 105 | 73 | 102 |
+| `Pennant` | 56 | 60 | 78 | 84 | 91 | 98 | 101 | 69 | 97 |
+| `Quill` | 56 | 60 | 76 | 84 | 89 | 96 | 100 | 68 | 95 |
+| `Spanner` | 43 | 48 | 60 | 65 | 70 | 75 | 78 | 53 | 74 |
+| `Sway` | 53 | 57 | 72 | 79 | 84 | 92 | 94 | 66 | 91 |
+| `Tempo` | 70 | 75 | 97 | 104 | 111 | 120 | 125 | 85 | 120 |
+| `Twig` | 81 | 88 | 114 | 122 | 131 | 142 | 146 | 100 | 142 |
 
-**The white between the 8's dot rows**, the narrowest feature:
+**The white between the 8's dot rows:**
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -264,6 +322,39 @@ nine screens are the products' ([Devices](devices.md)).
 | `Bricks` | 2 | 2 | 3 | 3 | 3 | 4 | 4 | 2 | 4 |
 | `Cushion` | 2 | 2 | 3 | 2 | 2 | 3 | 3 | 2 | 3 |
 | `Hourglass` | 5 | 5 | 7 | 8 | 7 | 8 | 8 | 6 | 8 |
+| `Bristle` | 3 | 4 | 5 | 5 | 6 | 6 | 6 | 4 | 6 |
+| `Brush` | 4 | 4 | 5 | 5 | 6 | 6 | 6 | 4 | 6 |
+| `Hook` | 10 | 11 | 14 | 15 | 16 | 17 | 18 | 12 | 18 |
+| `Nib` | 6 | 6 | 8 | 8 | 9 | 10 | 11 | 7 | 10 |
+| `Pebble` | 7 | 7 | 9 | 10 | 11 | 12 | 12 | 8 | 12 |
+| `Pennant` | 2 | 3 | 3 | 3 | 3 | 4 | 4 | 3 | 5 |
+| `Quill` | 2 | 3 | 3 | 4 | 4 | 4 | 5 | 2 | 4 |
+| `Spanner` | 3 | 3 | 4 | 5 | 5 | 6 | 6 | 4 | 5 |
+| `Sway` | 1 | 2 | 2 | 2 | 3 | 3 | 4 | 2 | 3 |
+| `Tempo` | 4 | 4 | 4 | 5 | 5 | 5 | 6 | 4 | 5 |
+| `Twig` | 2 | 2 | 3 | 3 | 3 | 4 | 4 | 2 | 4 |
+
+**The white between a dot and its stem**, at the narrowest, over the ten digits: the clear pixels between the ink of the
+one and of the other, along a row, a column or across a corner. *touch* is for the designs whose dots touch their stems:
+
+| Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| `Abacus` | 3 | 4 | 5 | 5 | 6 | 6 | 6 | 4 | 6 |
+| `Notation` | touch | touch | touch | touch | touch | touch | touch | touch | touch |
+| `Bricks` | 2 | 2 | 4 | 4 | 4 | 4 | 4 | 3 | 5 |
+| `Cushion` | 3 | 4 | 5 | 5 | 5 | 6 | 6 | 4 | 6 |
+| `Hourglass` | 3 | 3 | 4 | 5 | 5 | 5 | 5 | 4 | 5 |
+| `Bristle` | 0 | 1 | 1 | 1 | 1 | 3 | 2 | 1 | 2 |
+| `Brush` | 1 | 1 | 2 | 2 | 2 | 3 | 3 | 2 | 3 |
+| `Hook` | touch | touch | touch | touch | touch | touch | touch | touch | touch |
+| `Nib` | 1 | 2 | 2 | 2 | 3 | 2 | 2 | 2 | 3 |
+| `Pebble` | 1 | 2 | 2 | 2 | 2 | 3 | 3 | 2 | 3 |
+| `Pennant` | 1 | 1 | 1 | 1 | 2 | 2 | 2 | 1 | 2 |
+| `Quill` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `Spanner` | 5 | 5 | 7 | 8 | 8 | 9 | 9 | 6 | 9 |
+| `Sway` | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 1 | 2 |
+| `Tempo` | touch | touch | touch | touch | touch | touch | touch | touch | touch |
+| `Twig` | touch | touch | touch | touch | touch | touch | touch | touch | touch |
 
 **The digit gap:**
 
@@ -274,6 +365,17 @@ nine screens are the products' ([Devices](devices.md)).
 | `Bricks` | 5 | 5 | 8 | 8 | 8 | 9 | 9 | 6 | 10 |
 | `Cushion` | 11 | 12 | 16 | 18 | 17 | 20 | 21 | 15 | 20 |
 | `Hourglass` | 10 | 10 | 14 | 15 | 15 | 17 | 17 | 12 | 16 |
+| `Bristle` | 7 | 8 | 9 | 12 | 11 | 13 | 13 | 9 | 12 |
+| `Brush` | 8 | 8 | 10 | 12 | 13 | 14 | 14 | 10 | 14 |
+| `Hook` | 6 | 6 | 8 | 9 | 9 | 10 | 11 | 7 | 10 |
+| `Nib` | 8 | 9 | 11 | 12 | 14 | 15 | 15 | 10 | 15 |
+| `Pebble` | 7 | 9 | 11 | 12 | 13 | 14 | 14 | 10 | 14 |
+| `Pennant` | 8 | 8 | 10 | 11 | 12 | 14 | 14 | 10 | 14 |
+| `Quill` | 7 | 8 | 10 | 11 | 12 | 13 | 13 | 9 | 13 |
+| `Spanner` | 13 | 13 | 18 | 20 | 21 | 24 | 24 | 17 | 23 |
+| `Sway` | 8 | 9 | 12 | 12 | 14 | 14 | 15 | 10 | 15 |
+| `Tempo` | 6 | 6 | 8 | 9 | 10 | 10 | 11 | 7 | 10 |
+| `Twig` | 7 | 8 | 10 | 11 | 11 | 12 | 13 | 9 | 12 |
 
 **One line, between the hours and the minutes:**
 
@@ -284,6 +386,17 @@ nine screens are the products' ([Devices](devices.md)).
 | `Bricks` | 8 | 8 | 12 | 12 | 12 | 14 | 14 | 9 | 15 |
 | `Cushion` | 17 | 18 | 24 | 27 | 26 | 30 | 32 | 23 | 30 |
 | `Hourglass` | 15 | 15 | 21 | 23 | 23 | 26 | 26 | 18 | 24 |
+| `Bristle` | 11 | 12 | 14 | 18 | 17 | 20 | 20 | 14 | 18 |
+| `Brush` | 12 | 12 | 15 | 18 | 20 | 21 | 21 | 15 | 21 |
+| `Hook` | 9 | 9 | 12 | 14 | 14 | 15 | 17 | 11 | 15 |
+| `Nib` | 12 | 14 | 17 | 18 | 21 | 23 | 23 | 15 | 23 |
+| `Pebble` | 11 | 14 | 17 | 18 | 20 | 21 | 21 | 15 | 21 |
+| `Pennant` | 12 | 12 | 15 | 17 | 18 | 21 | 21 | 15 | 21 |
+| `Quill` | 11 | 12 | 15 | 17 | 18 | 20 | 20 | 14 | 20 |
+| `Spanner` | 20 | 20 | 27 | 30 | 32 | 36 | 36 | 26 | 35 |
+| `Sway` | 12 | 14 | 18 | 18 | 21 | 21 | 23 | 15 | 23 |
+| `Tempo` | 9 | 9 | 12 | 14 | 15 | 15 | 17 | 11 | 15 |
+| `Twig` | 11 | 12 | 15 | 17 | 17 | 18 | 20 | 14 | 18 |
 
 **Stacked, between the tens and the ones:**
 
@@ -294,6 +407,17 @@ nine screens are the products' ([Devices](devices.md)).
 | `Bricks` | 8 | 8 | 12 | 12 | 12 | 14 | 14 | 10 | 16 |
 | `Cushion` | 16 | 18 | 24 | 28 | 26 | 30 | 32 | 22 | 30 |
 | `Hourglass` | 16 | 16 | 22 | 22 | 22 | 26 | 26 | 18 | 24 |
+| `Bristle` | 10 | 12 | 14 | 18 | 16 | 20 | 20 | 14 | 18 |
+| `Brush` | 12 | 12 | 16 | 18 | 20 | 22 | 22 | 16 | 22 |
+| `Hook` | 10 | 10 | 12 | 14 | 14 | 16 | 16 | 10 | 16 |
+| `Nib` | 12 | 14 | 16 | 18 | 22 | 22 | 22 | 16 | 22 |
+| `Pebble` | 10 | 14 | 16 | 18 | 20 | 22 | 22 | 16 | 22 |
+| `Pennant` | 12 | 12 | 16 | 16 | 18 | 22 | 22 | 16 | 22 |
+| `Quill` | 10 | 12 | 16 | 16 | 18 | 20 | 20 | 14 | 20 |
+| `Spanner` | 20 | 20 | 28 | 30 | 32 | 36 | 36 | 26 | 34 |
+| `Sway` | 12 | 14 | 18 | 18 | 22 | 22 | 22 | 16 | 22 |
+| `Tempo` | 10 | 10 | 12 | 14 | 16 | 16 | 16 | 10 | 16 |
+| `Twig` | 10 | 12 | 16 | 16 | 16 | 18 | 20 | 14 | 18 |
 
 **Stacked, between the rows:**
 
@@ -304,8 +428,19 @@ nine screens are the products' ([Devices](devices.md)).
 | `Bricks` | 10 | 10 | 16 | 16 | 16 | 18 | 18 | 12 | 20 |
 | `Cushion` | 22 | 24 | 32 | 36 | 34 | 40 | 42 | 30 | 40 |
 | `Hourglass` | 20 | 20 | 28 | 30 | 30 | 34 | 34 | 24 | 32 |
+| `Bristle` | 14 | 16 | 18 | 24 | 22 | 26 | 26 | 18 | 24 |
+| `Brush` | 16 | 16 | 20 | 24 | 26 | 28 | 28 | 20 | 28 |
+| `Hook` | 12 | 12 | 16 | 18 | 18 | 20 | 22 | 14 | 20 |
+| `Nib` | 16 | 18 | 22 | 24 | 28 | 30 | 30 | 20 | 30 |
+| `Pebble` | 14 | 18 | 22 | 24 | 26 | 28 | 28 | 20 | 28 |
+| `Pennant` | 16 | 16 | 20 | 22 | 24 | 28 | 28 | 20 | 28 |
+| `Quill` | 14 | 16 | 20 | 22 | 24 | 26 | 26 | 18 | 26 |
+| `Spanner` | 26 | 26 | 36 | 40 | 42 | 48 | 48 | 34 | 46 |
+| `Sway` | 16 | 18 | 24 | 24 | 28 | 28 | 30 | 20 | 30 |
+| `Tempo` | 12 | 12 | 16 | 18 | 20 | 20 | 22 | 14 | 20 |
+| `Twig` | 14 | 16 | 20 | 22 | 22 | 24 | 26 | 18 | 24 |
 
-A build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 11 KB at 416, 13 KB at 466 and
+Lite's build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 11 KB at 416, 13 KB at 466 and
 448 × 486.
 
 ## Adding a resolution or a design
@@ -323,13 +458,23 @@ A build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 11 KB 
   screen is missing fails to build, for want of its fonts. CI then builds and tests a product with the new screen
   by itself ([CI](development.md#ci)). To drop a screen, take its line out and run `make fonts`, which
   removes its fonts.
-- **A design:** its slug in `DESIGNS` in `tools/export-geometry.py`, its digit gap in `DESIGNS` in
-  `tools/make-fonts.py`, `make fonts-geometry` and `make fonts`, then its name in `Designs.NAMES` and its font
-  in `Fonts.id` (`source/`), in the same order, its largest ones in `Largest.id` and `Largest.ofColumns` (`premium/source/`), and its value of the *Design* setting ([Settings in the code](development.md#settings-in-the-code)). `FontsTest` measures every font the face names against its metrics, `StackedTest` Premium's.
+- **A design of Premium's:** at the end of each list, since its place is the number that is stored.
+  - Its slug in `PREMIUM` in `tools/export-geometry.py` and its digit gap in `PREMIUM_DESIGNS` in
+    `tools/make-fonts.py`; then `make fonts-geometry` and `make fonts`.
+  - In the code, its name in Premium's `Designs.NAMES`, and `COUNT`; its number, its font and its label in
+    `premium/source/MoreDesigns.mc`; its largest fonts in `Largest.id` and `Largest.ofColumns`, and its table in
+    `Largest.table`.
+  - Its string and its entry on the phone, in `premium/resources-base/` ([Settings in the
+    code](development.md#settings-in-the-code)).
+
+  `make check-always-on` counts what it lights. `FontsTest` measures every font the face names against its metrics,
+  and `StackedTest` the largest. The development build's record of a measurement has room for 16 designs
+  (`Dev.setup`), which `DevTest` checks.
+- **A design of Lite's** would take the number of Premium's first, so not after Premium is released.
 
 ## On the watch
 
-`Fonts` loads the chosen design's font and its row of `FontMetrics`, once. At each update
+`Fonts` loads the chosen design's font and its row of metrics, once. At each update
 the face draws the four digits with one `drawText` each, in the theme's two colours from the one font,
 since `setColor` tints a glyph. Placing and drawing them allocates nothing: the digits'
 strings are a constant table, and `Layout.place` adds whole numbers and writes into an array the face keeps. The design, the

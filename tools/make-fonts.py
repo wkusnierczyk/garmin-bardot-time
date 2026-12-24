@@ -17,12 +17,16 @@ and premium/resources-<shape>-<W>x<H>/fonts/, which only Premium's build has (#2
   <Design>LargestColumns.*     where the columns' digits can be more than SHARED larger than those that
                                fit in both alignments: a font of their own, and the one above is the
                                centre line's
-  metrics.json                 the metrics of every font of Premium's, Lite's among them, each with the
+  <Design>.fnt, .png           the designs that only Premium has, as Lite's above (#31)
+  <Design>Metrics.json         the metrics of each design's fonts, Lite's designs among them, each with the
                                columns' numbers after it (columns_of; premium/source/Columns.mc)
-  fonts.xml                    those fonts, and the metrics as FontMetrics in place of Lite's
+  fonts.xml                    those fonts, and the metrics as jsonData <Design>Metrics; FontMetrics, Lite's
+                               table, is left empty. A table for each design, since the watch reads one whole
+                               to use a row of it: one for all takes 20 KB more of memory (docs/devices.md)
 
 Adding a resolution is a line in SCREENS, and one in premium.jungle; adding a design, a line in
-tools/export-geometry.py's DESIGNS and its export, and its digit gap in DESIGNS here.
+tools/export-geometry.py's PREMIUM (or LITE) and its export, and its digit gap in PREMIUM_DESIGNS
+(or LITE_DESIGNS) here.
 
 How a font is drawn:
 
@@ -38,8 +42,11 @@ How a font is drawn:
    whole pixels, every stem one width, and each is moved and scaled a fraction of a pixel so that
    its box starts and ends on pixel edges; dots of a row share their row's pixels. Where the
    design leaves white between two parts (the dots of an 8, a dot and its stem), at least one
-   whole pixel of it stays white, the dots shrinking or moving a pixel if rounding closed it; where
-   parts overlap (Notation's dots on their stems), at least one pixel still overlaps.
+   whole pixel of it stays white between their boxes, the dots shrinking or moving a pixel if rounding
+   closed it; where parts overlap (Notation's dots on their stems), at least one pixel still overlaps.
+   The boxes are upright. In a design that leans, those of a dot and its stem can overlap where the two
+   do not, and then nothing keeps a pixel white between them: --report counts what there is (clear),
+   and tools/test-graphics.py holds it.
 4. Fit: if some time of day leaves the screen in either layout (the circle, or a rectangle's
    edges, as LayoutTest checks it, on the ink), the font is drawn a hundredth smaller, again,
    until every time fits. The largest digits come down from LARGEST of the screen's height, in steps
@@ -60,7 +67,7 @@ design has no digit gap in DESIGNS.
 
 Fonts under any other resources-<qualifier>/ are refused: a build picks them by the directory's
 name, so those of a screen no longer in SCREENS would still ship. Drawing removes this tool's own.
-So is a font, or a FontMetrics, anywhere else in a resource directory of either edition, resources/
+So is a font, or a table of metrics, anywhere else in a resource directory of either edition, resources/
 among them: a build takes every XML file there, whatever its directory, and Lite would carry it.
 
 design/geometry.json records the SHA-256 of the files it was exported from; every mode stops if
@@ -70,7 +77,8 @@ Usage:
   tools/make-fonts.py            write the fonts
   tools/make-fonts.py --check    compare them with what would be written, pixel by pixel
   tools/make-fonts.py --report   print each font's height, gaps, space inside a digit, widest time,
-                                 the white between the 8's dot rows, and widths; write nothing
+                                 the white between the 8's dot rows and, in one line, between a dot
+                                 and its stem, and widths; write nothing
 
 Needs Pillow, the version the Makefile names (GRAPHICS_PILLOW_VERSION), and nothing else: the
 sampling is this file's own, so the pixels do not depend on Pillow's polygon filling.
@@ -106,14 +114,30 @@ SCREENS = (
 # inside a digit, ('units', n) is n design units, a digit being 92 high. It is wider than the space
 # inside, so that a digit holds together and two stand apart: 2 times it (issue #36).
 # Notation's dots touch their bars, so it has no space inside to multiply; at 8 units the 2 and the 3
-# of 23:59 stay apart on both screens, and below that they start to join.
-DESIGNS = {
+# of 23:59 stay apart on both screens, and below that they start to join. So do those of Hook, Tempo and
+# Twig (issue #31). Lite's designs, which Premium has too; and Premium's own, whose fonts Lite does not
+# carry. Each in the order of the setting's values, as in tools/export-geometry.py.
+LITE_DESIGNS = {
     'abacus': ('inside', 2),
     'notation': ('units', 8),
     'bricks': ('inside', 2),
     'cushion': ('inside', 2),
     'hourglass': ('inside', 2),
 }
+PREMIUM_DESIGNS = {
+    'bristle': ('inside', 2),
+    'brush': ('inside', 2),
+    'hook': ('units', 8),
+    'nib': ('inside', 2),
+    'pebble': ('inside', 2),
+    'pennant': ('inside', 2),
+    'quill': ('inside', 2),
+    'spanner': ('inside', 2),
+    'sway': ('inside', 2),
+    'tempo': ('units', 8),
+    'twig': ('units', 8),
+}
+DESIGNS = {**LITE_DESIGNS, **PREMIUM_DESIGNS}
 # The other gaps, in digit gaps, and the size, for every design (issue #21).
 GROUPS = 1.5     # in one line, between the hours and the minutes: wider, so that they read as two groups
 BESIDE = 0.75    # stacked, from the line both rows share to the tens on its left and the ones on its right
@@ -211,7 +235,9 @@ class Hinted:
             x0, y0, x1, y1 = b = box(e['polygons'])
             left = half_up((x0 + x1) / 2 * k - self.dot_w / 2)
             if bar and e['side']:
-                # The white (or the overlap) between dot and stem, in pixels, as the design has it.
+                # The white (or the overlap) between the upright boxes of dot and stem, in pixels, as the
+                # design has it. Boxes that overlap only because the digit leans are kept overlapping,
+                # and the white between the strokes is not looked at here (clear counts it).
                 bx0, _, bx1, _ = box(bar['polygons'])
                 true = (x0 - bx1 if e['side'] > 0 else bx0 - x1) * k
                 snapped = lambda l: (l - bar_box[2]) if e['side'] > 0 else (bar_box[0] - l - self.dot_w)
@@ -427,19 +453,53 @@ def widest(m):
     return max(width_in_line(m, t) for t in TIMES) / SUBPIXELS
 
 
+def scales(design, rule, screen):
+    """The scales `size` tries, in pixels per design unit, the largest first."""
+    _, across, down = screen
+    highest = TALLEST * down / HIGH
+    k = min(highest, 1.03 * highest * WIDEST * across / widest(measure(design, rule, highest)[2]))
+    while True:
+        yield k
+        k *= 0.995
+
+
 def size(design, rule, screen):
     """The scale a font starts from, in pixels per design unit: the first that fits, coming down in
     steps of half a per cent, so that the widest time in one line takes at most WIDEST of the width,
     and no digit is higher than TALLEST of the height. It comes down from 3 % above what the width at
     the largest digit asks for, since the gaps and the digits' boxes are whole pixels at each scale.
     So a scale between two steps may fit and be a little larger."""
-    _, across, down = screen
-    wide = lambda k: widest(measure(design, rule, k)[2])
-    highest = TALLEST * down / HIGH
-    k = min(highest, 1.03 * highest * WIDEST * across / wide(highest))
-    while wide(k) > WIDEST * across + 1e-9:
-        k *= 0.995
-    return k
+    return next(k for k in scales(design, rule, screen)
+                if widest(measure(design, rule, k)[2]) <= WIDEST * screen[1] + 1e-9)
+
+
+def clear(digits, metrics):
+    """The white between a dot and its stem at the narrowest, over a font's ten digits: how many clear pixels
+    are between the ink of the one and that of the other, each drawn alone, along the row or the column or
+    across a corner. 0 when some of their pixels are neighbours, and None when the two share a pixel, as in
+    the designs whose strokes touch."""
+    def ends(part, digit):
+        glyph = coverage([part], metrics[WIDTHS + digit], metrics[HEIGHT])
+        rows = [glyph.crop((0, y, glyph.width, y + 1)).getbbox() for y in range(glyph.height)]
+        return [(r[0], r[2]) if r else None for r in rows]
+
+    least = None
+    for digit, placed in enumerate(digits):
+        stem = next((ends(part, digit) for part in placed if part[0]['role'] == 'bar'), None)
+        for part in placed if stem else []:
+            side = part[0].get('side')
+            if not side:
+                continue
+            for y, dot in enumerate(ends(part, digit)):
+                for z, bar in enumerate(stem) if dot else []:
+                    if not bar:
+                        continue
+                    across = dot[0] - bar[1] if side > 0 else bar[0] - dot[1]
+                    if z == y and across < 0:
+                        return None
+                    white = max(across, abs(z - y) - 1)
+                    least = white if least is None else min(least, white)
+    return least
 
 
 def touching(glyphs, m):
@@ -463,22 +523,21 @@ def touching(glyphs, m):
 
 
 def draw_font(slug, design, screen):
-    """One font: (its glyphs' coverage, metrics, the columns' numbers, the white between dot rows, how
+    """One font: (the parts of each digit, metrics, the columns' numbers, the white between dot rows, how
     much smaller than its starting size it is drawn, and the space inside a digit).
 
     At its starting size (size) unless that puts some time off the screen; then a hundredth smaller
     at a time until every time fits."""
     if slug not in DESIGNS:
         sys.exit(f"tools/make-fonts.py: {slug} has no digit gap in DESIGNS")
-    name = f'{font_id(slug)} on {directory(screen)}'
     k0 = size(design, DESIGNS[slug], screen)
     for step in range(50):
         hinted, digits, metrics, columns, inside = measure(design, DESIGNS[slug], k0 * (1 - step / 100))
         if fits(screen, metrics):
             break
     else:
-        sys.exit(f'{name}: no scale down to half its size fits the screen')
-    return drawn(name, digits, metrics), metrics, columns, hinted.row_gap, step, inside
+        sys.exit(f'{font_id(slug)} on {directory(screen)}: no scale down to half its size fits the screen')
+    return digits, metrics, columns, hinted.row_gap, step, inside
 
 
 def drawn(name, digits, metrics):
@@ -509,13 +568,18 @@ def bounded(screen, m, layouts):
     return True
 
 
+def largest_scales(screen):
+    """The scales `largest` tries, the largest first."""
+    return (LARGEST * screen[2] / HIGH * (1 - step / 200) for step in range(200))
+
+
 def largest(design, rule, screen, layouts):
     """The largest digits with which every time fits the screen, stacked in each of the layouts:
     (the parts of each digit, Premium's metrics). The first size that does, coming down from LARGEST
     of the height in steps of half a per cent of that. The gaps are whole pixels at each size, so a
     size between two steps may fit and be a pixel larger."""
-    for step in range(200):
-        _, digits, metrics, columns, _ = measure(design, rule, LARGEST * screen[2] / HIGH * (1 - step / 200))
+    for k in largest_scales(screen):
+        _, digits, metrics, columns, _ = measure(design, rule, k)
         metrics = metrics + columns
         if bounded(screen, metrics, layouts) and fits(screen, metrics, layouts):
             return digits, metrics
@@ -555,23 +619,31 @@ def typeset(name, glyphs):
     return {f'{name}.fnt': text, f'{name}.png': sheet}
 
 
-def fonts(geometry, screen):
+def fonts(geometry, screen, count=False):
     """What the screen's fonts directories hold, Lite's and Premium's, each {file name: text or image},
-    and a report of each."""
+    and a report of each, with the white between a dot and its stem if it is to be counted (clear)."""
     lite, premium = {}, {}
     metrics, all_metrics = {}, {}
     report, premium_report = [], []
     for slug, design in geometry['designs'].items():
         name = font_id(slug)
-        glyphs, m, columns, row_gap, smaller, inside = draw_font(slug, design, screen)
-        lite.update(typeset(name, glyphs))
-        metrics[name] = m
+        digits, m, columns, row_gap, smaller, inside = draw_font(slug, design, screen)
+        glyphs = drawn(f'{name} on {directory(screen)}', digits, m)
+        in_lite = slug in LITE_DESIGNS
+        (lite if in_lite else premium).update(typeset(name, glyphs))
+        if in_lite:
+            metrics[name] = m
         shrunk = f', {smaller} % under its starting size to fit' if smaller else ''
-        report.append(f'{name}: {m[HEIGHT]} px high{shrunk}; {inside:.2f} inside a digit, digit gap {m[GAP]},'
-                      f' hours to minutes {m[HOURS_TO_MINUTES]}; stacked, tens to ones {2 * m[TO_LINE]},'
-                      f' rows {m[BETWEEN_ROWS]} apart; the widest time {widest(m):.1f},'
-                      f' {100 * widest(m) / screen[1]:.1f} % of the width; dot rows {row_gap} apart;'
-                      f' ink widths {m[WIDTHS:LEADS]}')
+        white = ''
+        if count:
+            pixels = clear(digits, m)
+            white = ' dots touch their stems;' if pixels is None else f' {pixels} clear between a dot and its stem;'
+        line = (f'{name}: {m[HEIGHT]} px high{shrunk}; {inside:.2f} inside a digit, digit gap {m[GAP]},'
+                f' hours to minutes {m[HOURS_TO_MINUTES]}; stacked, tens to ones {2 * m[TO_LINE]},'
+                f' rows {m[BETWEEN_ROWS]} apart; the widest time {widest(m):.1f},'
+                f' {100 * widest(m) / screen[1]:.1f} % of the width; dot rows {row_gap} apart;{white}'
+                f' ink widths {m[WIDTHS:LEADS]}')
+        (report if in_lite else premium_report).append(line)
         all_metrics[name] = m + columns
         if not fits(screen, m + columns, ('Columns',)):
             sys.exit(f'{name} on {directory(screen)}: not every time fits the screen in columns')
@@ -581,27 +653,54 @@ def fonts(geometry, screen):
             all_metrics[name] = m
             premium_report.append(f'{name}: {m[HEIGHT]} px high; digit gap {m[GAP]}; tens to ones {2 * m[TO_LINE]},'
                                   f' rows {m[BETWEEN_ROWS]} apart; columns {m[APART]} apart')
-    lite.update(tables(metrics, list(metrics),
-                       'FontMetrics: per font the sizes and the spacing the face places its digits by\n'
-                       '         (source/utils/Layout.mc).'))
-    premium.update(tables(all_metrics, [n for n in all_metrics if n not in metrics],
-                          "The stacked time's largest digits, Premium's alone, and FontMetrics in place of Lite's:\n"
-                          "         Lite's fonts and these, each with the columns' numbers (premium/source/Columns.mc)."))
+    lite['metrics.json'] = table(metrics)
+    lite['fonts.xml'] = declarations(
+        list(metrics), ['    <jsonData id="FontMetrics" filename="metrics.json"/>'],
+        'FontMetrics: per font the sizes and the spacing the face places its digits by\n'
+        '         (source/utils/Layout.mc).')
+    names = [font_id(slug) for slug in geometry['designs']]
+    for name in names:
+        premium[f'{name}Metrics.json'] = table({n: m for n, m in all_metrics.items() if design_of(n) == name})
+    premium['fonts.xml'] = declarations(
+        [n for n in all_metrics if n not in metrics],
+        [f'    <jsonData id="{name}Metrics" filename="{name}Metrics.json"/>' for name in names]
+        + ['    <jsonData id="FontMetrics">{}</jsonData>'],
+        "Premium's own designs, and the stacked time's largest digits of every design. For each design, Lite's\n"
+        "         too, its fonts' metrics, with the columns' numbers (premium/source/Columns.mc). Lite's table of\n"
+        "         all its fonts, FontMetrics, is not read in Premium, so it is left empty.")
     return (lite, report), (premium, premium_report)
 
 
-def tables(metrics, names, note):
-    """metrics.json, and the fonts.xml that declares it and the fonts named."""
-    return {
-        'metrics.json': '{\n' + ',\n'.join(
-            f'  {json.dumps(n)}: {json.dumps(m)}' for n, m in metrics.items()) + '\n}\n',
-        'fonts.xml': ('<resources>\n    ' + NOTE + '\n'
-                      f'    <!-- {note} -->\n'
-                      '    <fonts>\n' + ''.join(
-                          f'        <font id="{n}" filename="{n}.fnt" antialias="true"/>\n' for n in names) +
-                      '    </fonts>\n'
-                      '    <jsonData id="FontMetrics" filename="metrics.json"/>\n'
-                      '</resources>\n')}
+def design_of(name):
+    """The design a font is of, by its name: Abacus for AbacusLargestColumns."""
+    return name.split('Largest')[0]
+
+
+def table(metrics):
+    """The metrics of some fonts, as a JSON file: a line for each."""
+    return '{\n' + ',\n'.join(f'  {json.dumps(n)}: {json.dumps(m)}' for n, m in metrics.items()) + '\n}\n'
+
+
+def committed(screen, edition, root=None):
+    """The metrics of every font that an edition's build has for a screen, by its name, as committed: Lite's
+    ('') in one table, Premium's in one for each design. The files are taken from what the edition's fonts.xml
+    declares, as the build does."""
+    home = os.path.join(root or ROOT, edition, directory(screen), 'fonts')
+    out = {}
+    for e in ET.parse(os.path.join(home, 'fonts.xml')).getroot().iter('jsonData'):
+        if e.get('filename'):
+            with open(os.path.join(home, e.get('filename')), encoding='utf-8') as f:
+                out.update(json.load(f))
+    return out
+
+
+def declarations(names, tables, note):
+    """The fonts.xml that declares the fonts named, and the tables of metrics."""
+    return ('<resources>\n    ' + NOTE + '\n'
+            f'    <!-- {note} -->\n'
+            '    <fonts>\n' + ''.join(
+                f'        <font id="{n}" filename="{n}.fnt" antialias="true"/>\n' for n in names) +
+            '    </fonts>\n' + ''.join(line + '\n' for line in tables) + '</resources>\n')
 
 
 # Where each edition's resources are, in the order of what `fonts` returns: Lite's at the top, for both
@@ -624,7 +723,7 @@ def obsolete():
 
 
 def misplaced():
-    """Every font file, and every XML file that declares a font or FontMetrics, in a resource directory
+    """Every font file, and every XML file that declares a font or a table of metrics, in a resource directory
     of either edition but outside the directories this tool writes (which main compares file by file)
     and the obsolete ones: [(path, why)]."""
     ours = [os.path.join(ROOT, edition, directory(screen), 'fonts') for edition in EDITIONS for screen in SCREENS]
@@ -645,9 +744,9 @@ def misplaced():
                         except ET.ParseError:
                             out.append((path, 'cannot be read as XML'))
                             continue
-                        if any(e.tag == 'font' or e.tag == 'jsonData' and (e.get('id') or '').strip() == 'FontMetrics'
+                        if any(e.tag == 'font' or e.tag == 'jsonData' and (e.get('id') or '').strip().endswith('Metrics')
                                for e in elements):
-                            out.append((path, 'declares a font or FontMetrics'))
+                            out.append((path, 'declares a font or its metrics'))
     return out
 
 
@@ -662,7 +761,7 @@ def remove_obsolete(home):
         text = f.read()
     if NOTE not in text:
         return 0
-    own = {'fonts.xml', 'metrics.json'}
+    own = {'fonts.xml'} | set(re.findall(r'filename="(\w+\.json)"', text))
     for name in re.findall(r'filename="(\w+)\.fnt"', text):
         own |= {f'{name}.fnt', f'{name}.png'}
     own &= set(os.listdir(home))
@@ -712,12 +811,15 @@ def main(arguments):
     check = arguments == ['--check']
     with open(GEOMETRY, encoding='utf-8') as f:
         geometry = json.load(f)
+    if list(geometry['designs']) != list(DESIGNS):
+        sys.exit('design/geometry.json has other designs than DESIGNS in tools/make-fonts.py, or in another order: '
+                 + ', '.join(geometry['designs']))
     changed = stale(geometry)
     if changed:
         sys.exit('design/geometry.json is older than what it was exported from: '
                  + ', '.join(changed) + '.\nRun make fonts-geometry, then make fonts.')
     wrong = 0
-    for screen, edition, (files, report) in ((s, e, f) for s in SCREENS for e, f in zip(EDITIONS, fonts(geometry, s))):
+    for screen, edition, (files, report) in ((s, e, f) for s in SCREENS for e, f in zip(EDITIONS, fonts(geometry, s, arguments == ['--report']))):
         where = os.path.join(edition, directory(screen))
         if arguments == ['--report']:
             print(where)

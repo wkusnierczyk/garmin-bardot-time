@@ -26,8 +26,8 @@ base.excludeAnnotations = $(base.excludeAnnotations);lite
 # Then the build stamp, as in lite.jungle.
 base.resourcePath = $(base.resourcePath);premium/resources-base;premium/resources-stamp
 
-# Premium's fonts for each screen, the stacked time's largest digits, and their metrics, which
-# replace Lite's with a table of both editions' fonts (tools/make-fonts.py). After Lite's
+# Premium's fonts for each screen: its own designs, the stacked time's largest digits of every design, and
+# for each design its fonts' metrics, in place of Lite's one table (tools/make-fonts.py). After Lite's
 # resources-<screen>, since the later directory wins. There is no copy without a screen in its name,
 # so a product with another screen fails to build rather than draw with fonts made for this one.
 round-260x260.resourcePath = $(round-260x260.resourcePath);premium/resources-round-260x260

@@ -1,0 +1,14 @@
+info face="Quill" size=96 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=96 base=96 scaleW=630 scaleH=97 pages=1 packed=0
+page id=0 file="Quill.png"
+chars count=10
+char id=48 x=0 y=0 width=29 height=96 xoffset=0 yoffset=0 xadvance=29 page=0 chnl=15
+char id=49 x=30 y=0 width=37 height=96 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=50 x=68 y=0 width=74 height=96 xoffset=0 yoffset=0 xadvance=74 page=0 chnl=15
+char id=51 x=143 y=0 width=69 height=96 xoffset=0 yoffset=0 xadvance=69 page=0 chnl=15
+char id=52 x=213 y=0 width=87 height=96 xoffset=0 yoffset=0 xadvance=87 page=0 chnl=15
+char id=53 x=301 y=0 width=97 height=96 xoffset=0 yoffset=0 xadvance=97 page=0 chnl=15
+char id=54 x=399 y=0 width=68 height=96 xoffset=0 yoffset=0 xadvance=68 page=0 chnl=15
+char id=55 x=468 y=0 width=55 height=96 xoffset=0 yoffset=0 xadvance=55 page=0 chnl=15
+char id=56 x=524 y=0 width=42 height=96 xoffset=0 yoffset=0 xadvance=42 page=0 chnl=15
+char id=57 x=567 y=0 width=62 height=96 xoffset=0 yoffset=0 xadvance=62 page=0 chnl=15

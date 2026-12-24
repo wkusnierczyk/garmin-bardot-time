@@ -1,7 +1,8 @@
 <resources>
     <!-- Written by tools/make-fonts.py (make fonts): do not edit. -->
-    <!-- The stacked time's largest digits, Premium's alone, and FontMetrics in place of Lite's:
-         Lite's fonts and these, each with the columns' numbers (premium/source/Columns.mc). -->
+    <!-- Premium's own designs, and the stacked time's largest digits of every design. For each design, Lite's
+         too, its fonts' metrics, with the columns' numbers (premium/source/Columns.mc). Lite's table of
+         all its fonts, FontMetrics, is not read in Premium, so it is left empty. -->
     <fonts>
         <font id="AbacusLargest" filename="AbacusLargest.fnt" antialias="true"/>
         <font id="NotationLargest" filename="NotationLargest.fnt" antialias="true"/>
@@ -9,6 +10,44 @@
         <font id="BricksLargestColumns" filename="BricksLargestColumns.fnt" antialias="true"/>
         <font id="CushionLargest" filename="CushionLargest.fnt" antialias="true"/>
         <font id="HourglassLargest" filename="HourglassLargest.fnt" antialias="true"/>
+        <font id="Bristle" filename="Bristle.fnt" antialias="true"/>
+        <font id="BristleLargest" filename="BristleLargest.fnt" antialias="true"/>
+        <font id="Brush" filename="Brush.fnt" antialias="true"/>
+        <font id="BrushLargest" filename="BrushLargest.fnt" antialias="true"/>
+        <font id="Hook" filename="Hook.fnt" antialias="true"/>
+        <font id="HookLargest" filename="HookLargest.fnt" antialias="true"/>
+        <font id="Nib" filename="Nib.fnt" antialias="true"/>
+        <font id="NibLargest" filename="NibLargest.fnt" antialias="true"/>
+        <font id="Pebble" filename="Pebble.fnt" antialias="true"/>
+        <font id="PebbleLargest" filename="PebbleLargest.fnt" antialias="true"/>
+        <font id="Pennant" filename="Pennant.fnt" antialias="true"/>
+        <font id="PennantLargest" filename="PennantLargest.fnt" antialias="true"/>
+        <font id="Quill" filename="Quill.fnt" antialias="true"/>
+        <font id="QuillLargest" filename="QuillLargest.fnt" antialias="true"/>
+        <font id="Spanner" filename="Spanner.fnt" antialias="true"/>
+        <font id="SpannerLargest" filename="SpannerLargest.fnt" antialias="true"/>
+        <font id="Sway" filename="Sway.fnt" antialias="true"/>
+        <font id="SwayLargest" filename="SwayLargest.fnt" antialias="true"/>
+        <font id="Tempo" filename="Tempo.fnt" antialias="true"/>
+        <font id="TempoLargest" filename="TempoLargest.fnt" antialias="true"/>
+        <font id="Twig" filename="Twig.fnt" antialias="true"/>
+        <font id="TwigLargest" filename="TwigLargest.fnt" antialias="true"/>
     </fonts>
-    <jsonData id="FontMetrics" filename="metrics.json"/>
+    <jsonData id="AbacusMetrics" filename="AbacusMetrics.json"/>
+    <jsonData id="NotationMetrics" filename="NotationMetrics.json"/>
+    <jsonData id="BricksMetrics" filename="BricksMetrics.json"/>
+    <jsonData id="CushionMetrics" filename="CushionMetrics.json"/>
+    <jsonData id="HourglassMetrics" filename="HourglassMetrics.json"/>
+    <jsonData id="BristleMetrics" filename="BristleMetrics.json"/>
+    <jsonData id="BrushMetrics" filename="BrushMetrics.json"/>
+    <jsonData id="HookMetrics" filename="HookMetrics.json"/>
+    <jsonData id="NibMetrics" filename="NibMetrics.json"/>
+    <jsonData id="PebbleMetrics" filename="PebbleMetrics.json"/>
+    <jsonData id="PennantMetrics" filename="PennantMetrics.json"/>
+    <jsonData id="QuillMetrics" filename="QuillMetrics.json"/>
+    <jsonData id="SpannerMetrics" filename="SpannerMetrics.json"/>
+    <jsonData id="SwayMetrics" filename="SwayMetrics.json"/>
+    <jsonData id="TempoMetrics" filename="TempoMetrics.json"/>
+    <jsonData id="TwigMetrics" filename="TwigMetrics.json"/>
+    <jsonData id="FontMetrics">{}</jsonData>
 </resources>

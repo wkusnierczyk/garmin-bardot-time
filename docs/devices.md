@@ -12,6 +12,7 @@ build](development.md#the-development-build), in `manifest-dev.xml`. The reasons
 - [What is left out](#what-is-left-out)
 - [Adding a product](#adding-a-product)
 - [The weakest watches](#the-weakest-watches)
+- [The size of a build](#the-size-of-a-build)
 - [Launcher icons](#launcher-icons)
 
 ## The watches
@@ -30,8 +31,8 @@ build](development.md#the-development-build), in `manifest-dev.xml`. The reasons
 
 Every screen has fonts of its own, one for each design ([the digits' fonts](fonts.md)). On every screen, round or
 rectangular, the width bounds the one-line time, and the stacked one has the same digits
-([size](fonts.md#the-size-of-a-digit)). Premium's [largest stacked digits](fonts.md#premiums-largest-digits) have
-more fonts for every screen.
+([size](fonts.md#the-size-of-a-digit)). Premium's own designs and its [largest stacked
+digits](fonts.md#premiums-largest-digits) have more fonts for every screen.
 
 ## What is left out
 
@@ -67,12 +68,14 @@ The face's start reads the settings and loads the font, and is one call; an upda
 
 | Product | Lite: start | Lite: update awake | Lite: in always-on | Premium: start | Premium: update awake | Premium: in always-on |
 |:--|--:|--:|--:|--:|--:|--:|
-| `fr255` | 700 | 600 | | 1,400 | 700 | |
-| `fenix7x` | 700 | 600 | | 1,300 | 700 | |
-| `venusq2` | 700 | 600 | 1,000 | 1,400 | 700 | 1,200 |
-| `venu2s` | 700 | 600 | 1,000 | 1,300 | 700 | 1,100 |
+| `fr255` | 700 | 600 | | 1,600 | 700 | |
+| `fenix7x` | 700 | 600 | | 1,600 | 700 | |
+| `venusq2` | 700 | 600 | 1,000 | 1,600 | 700 | 1,200 |
+| `venu2s` | 700 | 600 | 1,000 | | 700 | 1,100 |
 
-So the face alone takes at most 1.2 % of what the Forerunner 255 allows. Opening the settings menu, with a row for each
+Premium's start is that of its 16 designs ([#31](https://github.com/wkusnierczyk/garmin-bardot-time/issues/31)), not
+measured on the `venu2s`; with the first five it took 1,300 to 1,400. Its updates were measured with those five, and
+draw the new ones by the same code. So the face alone takes at most 1.3 % of what the Forerunner 255 allows. Opening the settings menu, with a row for each
 setting, takes more: at most 2,600 in Lite and 3,500 in Premium, 2.2 and 2.9 % there.
 
 **Memory.** Lite, with Notation, its largest font, stacked in Paper, but for the pool, which is the larger of that
@@ -85,26 +88,28 @@ one's and the default settings' (Hourglass in one line):
 | `venusq2` | 5.0.0, rectangular | 18.6 of 123.8 KB (15 %) | about 4 KB of 2,097 (0.2 %), in always-on too |
 | `venu2s` | 5.0.0, round | 18.7 of 123.8 KB (15 %) | about 20 KB of 2,097 (1 %), and 30 KB (1.4 %) in always-on |
 
-Premium is the heavier: it has more settings, and larger fonts. With its heaviest settings, the largest font stacked in
-columns, in Paper by column; the pool is the larger of Notation's and Bricks', whose largest fonts are the
-biggest:
+Premium is the heavier: it has more settings and designs, and larger fonts. With its heaviest settings, the largest font
+stacked in columns, in Paper by column. The heap is with all 16 designs, in Spanner; the pool was measured with the
+first five, and is the larger of Notation's and Bricks', whose largest fonts are the biggest among those:
 
 | Product | Heap at its peak | Smallest graphics pool it runs in |
 |:--|:--|:--|
-| `fr255` | 24.3 of 123.8 KB (20 %) | about 4 KB of 1,049 (0.4 %) |
-| `fenix7x` | 24.4 of 123.8 KB (20 %) | about 21 KB of 1,049 (2 %) |
-| `venusq2` | 26.0 of 123.8 KB (21 %) | about 7 KB of 2,097 (0.3 %), in always-on too |
-| `venu2s` | 24.2 of 123.8 KB (20 %) | about 30 KB of 2,097 (1.4 %), and 40 KB (1.9 %) in always-on |
+| `fr255` | 22.0 of 123.8 KB (18 %) | about 4 KB of 1,049 (0.4 %) |
+| `fenix7x` | 22.1 of 123.8 KB (18 %) | about 21 KB of 1,049 (2 %) |
+| `venusq2` | 23.6 of 123.8 KB (19 %) | about 7 KB of 2,097 (0.3 %), in always-on too |
+| `venu2s` | 23.6 of 123.8 KB (19 %) | about 30 KB of 2,097 (1.4 %), and 40 KB (1.9 %) in always-on |
 
-The heap's peak is over both scenes on the two AMOLED products. It is the moment the fonts' metrics are read, so it
-grows with their number; at most 19.1 KB stay in use after it. In Premium these were tables of 10 to 13 fonts, 12 on
-the `fr255` and the `fenix7x`, 13 on the `venusq2` and 10 on the `venu2s`. Since
-[#36](https://github.com/wkusnierczyk/garmin-bardot-time/issues/36) the `fenix7x` has 11 and the `venu2s` 12, and a
-390 × 390 screen has the most, 14. That was not measured again: by the figures above a font adds about 0.6 KB, so the peak
-would be about 27 KB (22 %) there.
+The heap's peak is over both scenes on the two AMOLED products. At most 22.4 KB stay in use after it.
+
+**Why Premium's metrics are in a table for each design.** The peak is the moment a font's metrics are read, and their
+table is read whole. Premium had one for all its fonts, 10 to 14 of them with five designs, and its peak was 23.7 to
+26.0 KB. With 16 designs that table has 33 to 38 fonts, and the peak on the `venusq2`, which has the most, was 44.2 KB
+(36 %). That is within the bound, but nearly twice the rest of the face, it would grow with every design, and `monkeyc`
+warns of a table over 8 KB. With a table for each design, of two or three fonts, the peak is lower than it was with five
+designs, and does not depend on how many there are; it costs 100 instructions at the start.
 
 With the settings menu opened over the face, settings stepped there and About opened, the heap's peak is 21.8 KB
-(18 %) in Lite, its locked rows selected too, and 29.3 KB (24 %) in Premium. Premium's pool with the menu, measured
+(18 %) in Lite, its locked rows selected too, and 24.3 KB (20 %) in Premium, on the `fr255` and the `fenix7x`. Premium's pool with the menu, measured
 before always-on, was the awake face's. Lite's, 41 KB, was measured with the larger fonts the stacked layout had before
 [#21](https://github.com/wkusnierczyk/garmin-bardot-time/issues/21), and not again since.
 
@@ -125,6 +130,8 @@ the one CI builds with, and the menu's, the heap and the pool with SDK 9.3.0):
   time replaced, to draw all ten digits in turn, with an update asked for at once after the last. For always-on, it
   drew that scene at every update, with the minute moving on. The pool was measured with such builds too, their start
   included; its figures are approximate: they depend on the digits drawn and differ by 1 KB or so from run to run.
+- **Premium with 16 designs** (2026-12-24, SDK 9.3.1): its start and its heap in the same way, on the products the
+  tables name; the start with the default settings and the heaviest, in Spanner.
 - **The settings** were opened as the watch opens them, by the simulator's *Trigger App Settings*, and driven by
   its buttons, on the first two products, or its touch screen; then back to the face, which had to go on drawing.
   With the buttons every setting was stepped, and Lite's locked rows selected; on the touch screens the design, the
@@ -154,6 +161,26 @@ instructions (SDK 9.3.0).
 - **Two products' pool**: the definitions of `fenix7pronowifi` and `fenix7xpronowifi` give none.
 - **How long an update takes**, and what it costs the battery: the simulator runs at the computer's speed.
 - **How the face looks** on a real 64-colour MIP screen.
+
+## The size of a build
+
+The program a watch gets has the fonts of its own screen. In KB of 1,000 bytes, as `make export`
+builds it, for one product of each screen, Premium with its first five designs and with all 16:
+
+| Product | Screen | Lite | Premium, 5 designs | Premium, 16 designs |
+|:--|:--|--:|--:|--:|
+| `fr255` | 260 | 27 | 56 | 146 |
+| `fenix7x` | 280 | 19 | 31 | 89 |
+| `venu2s` | 360 | 31 | 52 | 129 |
+| `epix2pro42mm` | 390 | 32 | 58 | 142 |
+| `epix2pro47mm` | 416 | 32 | 50 | 138 |
+| `fr965` | 454 | 35 | 58 | 159 |
+| `fenix9pro51mm` | 466 | 35 | 57 | 166 |
+| `venusq2` | 320 × 360 | 35 | 95 | 243 |
+| `venux1` | 448 × 486 | 35 | 65 | 197 |
+
+The store's bundle, with the programs of all 68 products, is 1.8 MB for Lite, and for Premium it went from 3.1 to
+10.0 MB. The size takes room in the watch's storage alone: a font, like a table, is read only when it is used.
 
 ## Launcher icons
 
