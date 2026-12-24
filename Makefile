@@ -503,7 +503,7 @@ export: check-manifests
 	@mkdir -p $(dir $(EXPORT)) && mv "$(EXPORT_STAGE)/$(APP).iq" $(EXPORT)
 	@echo "Export complete: $(EXPORT)"
 
-## Run the consistency checks, which need no SDK: the manifests, the fonts, always-on's picture and the pixels it lights, the launcher icons, what those checks refuse, the fonts' spacing, the icon's drawing, the pictures of the store and the page, the store's description, what those two checks refuse, the settings, the development build kept out of the store ones, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
+## Run the consistency checks, which need no SDK: the manifests, the fonts, always-on's picture and the pixels it lights, the launcher icons, what those checks refuse, the fonts' spacing, the icons' drawing, the pictures of the store and the page, the store's description, what those two checks refuse, the settings, the development build kept out of the store ones, sideload's device log step, the release check's refusals, CI's device set, no tracked build output, and the help
 check: check-manifests check-fonts check-always-on check-icons test-graphics test-always-on check-graphics check-description test-listing check-settings test-check-settings check-dev test-check-dev test-sideload test-release test-ci-devices check-tracked check-help
 
 # The time's digits are bitmap fonts of our own, one per design and resolution, in
@@ -569,8 +569,12 @@ fonts-geometry:
 # by garmin-graphics-generator's icons command, from the sizes in the SDK's device definitions and
 # the drawing in tools/launcher_icon.py: the icons, the fallback resources/drawables/launcher_icon.png
 # (the largest size), the block between the markers in monkey.jungle, and the table in
-# docs/devices.md after the sentence in ICONS_TABLE. Both editions share them: monkey.jungle is in
-# both builds.
+# docs/devices.md after the sentence in ICONS_TABLE.
+#
+# Those are Lite's. Premium's have a star, and the same command draws them too, with the renderer in
+# premium/tools/launcher_icon.py: into premium/resources-icon-<size>/, mapped in premium.jungle, whose
+# line for a product comes after monkey.jungle's and wins. There is no fallback of Premium's: a product
+# without a line fails the check. The development build has Lite's icons, by monkey.jungle's lines.
 #
 # Its check needs no SDK: it compares the mapping with the device definitions where they are, and
 # skips that where they are not (CI). It looks at sizes, not pixels, so the renderer's own check
@@ -583,6 +587,7 @@ ICONS_TOOL = "$(GRAPHICS_PYTHON)" -c 'import sys; from garmin_graphics_generator
 # Where the definitions are, so that CIQ_HOME serves here too. The tool leaves it out of the
 # command it records in monkey.jungle, so no machine's path is ever written there.
 ICONS_DEVICES = -d "$(CIQ_HOME)/Devices"
+PREMIUM_ICONS := --manifest manifest-premium.xml --jungle premium.jungle --icon-root premium --no-fallback-icon
 ICONS_TABLE := --readme docs/devices.md --readme-anchor 'Each product gets the launcher icon its device asks for'
 
 define require_icons_tool
@@ -594,29 +599,34 @@ define require_icons_tool
   echo "or name another Python with GRAPHICS_PYTHON."; exit 1; }
 endef
 
-## Draw the launcher icons, and write their mapping and docs/devices.md's table, from the SDK's device definitions [GRAPHICS_PYTHON CIQ_HOME]
+## Draw both editions' launcher icons, and write their mappings and docs/devices.md's table, from the SDK's device definitions [GRAPHICS_PYTHON CIQ_HOME]
 icons:
 	$(require_pillow)
 	$(require_icons_tool)
 	@echo "Drawing the launcher icons..."
 	@$(ICONS_TOOL) icons $(ICONS_DEVICES) -R tools/launcher_icon.py $(ICONS_TABLE)
+	@echo "Drawing Premium's..."
+	@$(ICONS_TOOL) icons $(ICONS_DEVICES) -R premium/tools/launcher_icon.py $(PREMIUM_ICONS)
 
-## Check the launcher icons, their mapping and docs/devices.md's table [GRAPHICS_PYTHON CIQ_HOME]
+## Check both editions' launcher icons, their mappings and docs/devices.md's table [GRAPHICS_PYTHON CIQ_HOME]
 check-icons:
 	$(require_pillow)
 	$(require_icons_tool)
 	@echo "Checking the launcher icons..."
 	@$(ICONS_TOOL) icons $(ICONS_DEVICES) $(ICONS_TABLE) --check
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
+	@echo "Checking Premium's..."
+	@$(ICONS_TOOL) icons $(ICONS_DEVICES) $(PREMIUM_ICONS) --check
+	@"$(GRAPHICS_PYTHON)" premium/tools/launcher_icon.py check
 
 # check-fonts and check-icons pass on the repository, so nothing there shows that they would
 # fail: this runs them on made-up trees with fonts left over from a dropped screen, and with
 # icons that are transparent. It also tests the fonts' spacing, and the
-# icon's drawing: its colours, shapes and spacing at every size. Needs Pillow; no SDK.
-## Test what check-fonts and check-icons refuse, on made-up trees, the fonts' spacing and the icon's drawing [GRAPHICS_PYTHON]
+# drawing of the two editions' icons: colours, shapes and spacing at every size. Needs Pillow; no SDK.
+## Test what check-fonts and check-icons refuse, on made-up trees, the fonts' spacing and the icons' drawing [GRAPHICS_PYTHON]
 test-graphics:
 	$(require_pillow)
-	@echo "Testing the checks of the fonts and the icons, the fonts' spacing and the icon's drawing..."
+	@echo "Testing the checks of the fonts and the icons, the fonts' spacing and the icons' drawing..."
 	@"$(GRAPHICS_PYTHON)" tools/test-graphics.py
 
 # The pictures of the store's listing, the README and the product page (#13), and docs/digits.js, which
