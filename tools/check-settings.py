@@ -28,7 +28,7 @@ Lite lists Premium's designs too, on the watch alone (#39, source/DesignList.mc)
 pictures, and no more. Lite has the first Designs.LITE of them (Options.designs), and select on another
 stores nothing (Options.choose). The list must have each design's own picture, in the same order.
 
-And more themes (#46), after Lite's: their enum and the labels of all of them are in
+And more themes (#46, #52), after Lite's: their enum and the labels of all of them are in
 premium/source/MoreThemes.mc, and their colours in Premium's Themes.COLOURS. The menu steps through the
 themes, so Lite names none of these anywhere, by a string's id or in a text, and has none of their colours.
 
@@ -88,9 +88,9 @@ LOCKED = '$1$ · Premium'
 ROWS = {'RowInUse': 'In use', 'RowLocked': 'Premium'}
 CONTRAST = 4.5
 APART = 2.0
-# The themes whose two digit colours are closer than that in brightness, white with amber and red with light
-# grey, and how far apart they are: it is their hue that tells them apart (#46).
-CLOSER = {'SUN': '1.9', 'EMBER': '1.7'}
+# The themes whose two digit colours are closer than that in brightness, white with amber, red with light grey
+# and lavender with violet, and how far apart they are: their hue tells them apart too (#46, #52).
+CLOSER = {'SUN': '1.9', 'EMBER': '1.7', 'LAVENDER': '1.8'}
 
 if len(sys.argv) > 2:
     sys.exit(f"usage: {sys.argv[0]} [ROOT]")
