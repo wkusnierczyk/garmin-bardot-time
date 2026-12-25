@@ -311,7 +311,7 @@ class StackedTest {
             return true;
         }
         var names = ["Orange", "Ice", "Meadow", "Dusk", "Paper", "Sun", "Leaf", "Ember"];
-        var own = [[0xFFFFFF, 0xFFFF00], [0xFFFFFF, 0x00AA00], [0xFF0000, 0xAAAAAA]];
+        var own = [[0xFFFFFF, 0xFFAA00], [0xFFFFFF, 0x00AA00], [0xFF0000, 0xAAAAAA]];
         var labels = Options.labels(Options.THEME);
         Test.assertEqual(labels.size(), names.size());
         Test.assertEqual(Themes.COLOURS.size(), names.size());

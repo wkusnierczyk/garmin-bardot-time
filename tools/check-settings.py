@@ -88,9 +88,9 @@ LOCKED = '$1$ · Premium'
 ROWS = {'RowInUse': 'In use', 'RowLocked': 'Premium'}
 CONTRAST = 4.5
 APART = 2.0
-# The themes whose two digit colours are closer than that in brightness, white with yellow and red with light
+# The themes whose two digit colours are closer than that in brightness, white with amber and red with light
 # grey, and how far apart they are: it is their hue that tells them apart (#46).
-CLOSER = {'SUN': '1.1', 'EMBER': '1.7'}
+CLOSER = {'SUN': '1.9', 'EMBER': '1.7'}
 
 if len(sys.argv) > 2:
     sys.exit(f"usage: {sys.argv[0]} [ROOT]")

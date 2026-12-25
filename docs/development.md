@@ -246,7 +246,7 @@ differs from Premium's first value. So is a design of Premium's that Lite could 
 names, a theme of Premium's among Lite's colours or named anywhere in Lite, and a list whose pictures are not in the designs' order. The check also holds each theme to
 colours that every screen can show: every channel `00`, `55`, `AA` or `FF`, the levels of a 64-colour MIP
 screen; each digit colour at a contrast of at least 4.5 to 1 with the background; and the two digit colours
-at least 2 to 1 apart, but for the two of Premium's own that are named in `CLOSER`, with how far apart they are: Sun, 1.1, and
+at least 2 to 1 apart, but for the two of Premium's own that are named in `CLOSER`, with how far apart they are: Sun, 1.9, and
 Ember, 1.7. The same goes for the colours in always-on, on black (`Themes.onBlack`). `make test-check-settings` makes one mistake at a time in a copy and expects each to be
 refused.
 
@@ -354,7 +354,7 @@ it would still get the safe scene.
 *File*, *View Screen Heat Map*, *Start*. Its *Time Display* setting picks the 12- or 24-hour clock. On the
 epix Pro (Gen 2) 47 mm it found no burn-in in Bricks, the design that lights the most, in either
 layout: at most 3.3 % of a white screen's light in the Orange theme, and 3.5 % in Paper, the brightest of Lite's. Of
-Premium's own, Leaf takes at most 3.1 %, and Sun, the brightest of all, 4.2 %, and 6.7 % in Bricks' largest digits. It
+Premium's own, Leaf takes at most 3.1 %, and Sun, the brightest of all, 3.7 %, and 6.0 % in Bricks' largest digits. It
 checks the light alone on such a watch: with the pattern made to stand still, so that the same pixels stay
 lit, it found nothing either, and reported a burn-in only once the screen was all but white. So how long a
 pixel stays lit rests on the count above.

@@ -468,7 +468,7 @@ class CheckSettings(unittest.TestCase):
                 self.refused("no theme's name")
 
     def test_a_premium_theme_s_colours_in_lite(self):
-        self.change(THEMES, r'(\[0x000000, 0x0055FF, 0xFFFFFF\])', r'\1,\n        [0xFFFFFF, 0xFFFF00, 0x000000]')
+        self.change(THEMES, r'(\[0x000000, 0x0055FF, 0xFFFFFF\])', r'\1,\n        [0xFFFFFF, 0xFFAA00, 0x000000]')
         self.refused("Lite's Themes.COLOURS must have")
 
     def test_a_development_build_that_offers_every_theme_as_lite(self):
@@ -603,13 +603,13 @@ class CheckSettings(unittest.TestCase):
         self.refused('Meadow: the two digit colours')
 
     def test_the_colours_of_premium_s_own_themes(self):
-        sun, leaf, ember = '0xFFFFFF, 0xFFFF00', '0xFFFFFF, 0x00AA00', '0xFF0000, 0xAAAAAA'
+        sun, leaf, ember = '0xFFFFFF, 0xFFAA00', '0xFFFFFF, 0x00AA00', '0xFF0000, 0xAAAAAA'
         for old, new, said in ((sun, '0xFFFFFF, 0xFFF000', 'Sun: every channel'), (leaf, '0xFFFFFF, 0x00A800', 'Leaf: every channel'),
                                (ember, '0xFF0000, 0xABABAB', 'Ember: every channel'),
                                (leaf, '0xFFFFFF, 0x005500', 'Leaf: the digits must stand out'),
                                (ember, '0xFF0000, 0x555555', 'Ember: the digits must stand out'),
                                (leaf, '0xFFFFFF, 0x00FF00', 'Leaf: the two digit colours'),
-                               (sun, '0xFFFFFF, 0xFFAA00', 'Sun: the two digit colours'),
+                               (sun, '0xFFFFFF, 0xFFFF00', 'Sun: the two digit colours'),
                                (ember, '0xFF0000, 0xFFFFFF', 'Ember: the two digit colours')):
             with self.subTest(new=new):
                 self.setUp()
@@ -617,7 +617,7 @@ class CheckSettings(unittest.TestCase):
                 self.refused(said)
 
     def test_a_premium_colour_changed_in_always_on(self):
-        for colour, theme in (('0xFFFF00', 'Sun'), ('0x00AA00', 'Leaf'), ('0xAAAAAA', 'Ember')):
+        for colour, theme in (('0xFFAA00', 'Sun'), ('0x00AA00', 'Leaf'), ('0xAAAAAA', 'Ember')):
             with self.subTest(theme=theme):
                 self.setUp()
                 self.change(THEMES, r'(case 0x000000: return 0xFFFFFF;)', rf'\1 case {colour}: return 0x55AAFF;')

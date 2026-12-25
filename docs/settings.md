@@ -120,20 +120,20 @@ Premium has three more, after these five:
 
 | Theme | First colour | Second colour | Background | Notes |
 |:--|:--|:--|:--|:--|
-| Sun | white `#FFFFFF` | yellow `#FFFF00` | black `#000000` | the brightest of all in always-on |
+| Sun | white `#FFFFFF` | amber `#FFAA00` | black `#000000` | the brightest of all in always-on |
 | Leaf | white `#FFFFFF` | green `#00AA00` | black `#000000` | |
 | Ember | red `#FF0000` | light grey `#AAAAAA` | black `#000000` | dim, for the dark |
 
 | Sun | Leaf | Ember |
 |:-:|:-:|:-:|
-| ![12:34, white and yellow on black](img/screen-theme-sun.png) | ![12:34, white and green on black](img/screen-theme-leaf.png) | ![12:34, red and light grey on black](img/screen-theme-ember.png) |
+| ![12:34, white and amber on black](img/screen-theme-sun.png) | ![12:34, white and green on black](img/screen-theme-leaf.png) | ![12:34, red and light grey on black](img/screen-theme-ember.png) |
 
 Lite does not list these three, neither on the phone nor on the watch.
 
 The colours are the same on every watch: they are chosen from the 64 that a memory-in-pixel (MIP) screen,
 such as the fēnix 7X's, can show, so nothing shifts there. In each theme but two one colour is at least twice as
-bright as the other, so the two can be told apart by brightness alone. The two are Sun, whose white and yellow are
-almost equally bright, and Ember, whose grey is 1.7 times as bright as its red: there it is the hue that tells them apart.
+bright as the other, so the two can be told apart by brightness alone. The two are Sun, whose white is
+1.9 times as bright as its amber, and Ember, whose grey is 1.7 times as bright as its red: there the hue tells them apart too.
 
 ## Stacked colours
 
