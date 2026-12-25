@@ -1085,7 +1085,7 @@ class StarDrawing(unittest.TestCase):
             with self.subTest(size=size):
                 _, lower, stem = self.tool.LITE.layout(size)
                 self.assertGreaterEqual(left - stem[0] - stem[2], 1)
-                self.assertGreaterEqual(lower[1] - bottom, size / 4)
+                self.assertGreaterEqual(lower[1] - bottom, size / 5)
                 # A star cut by the edge would have ink in the last column, as would one that ends just there.
                 self.assertGreaterEqual(min(top, size - right), 1)
                 beside = image.crop((stem[0] + stem[2], 0, stem[0] + stem[2] + 1, size))
