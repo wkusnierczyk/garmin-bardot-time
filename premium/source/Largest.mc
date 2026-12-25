@@ -14,7 +14,7 @@ import Toybox.Lang;
 // And, for every font Premium has, a design's own among them, what Fonts asks: the font of a number, its
 // name and its metrics.
 //
-// A 12-hour watch has largest digits of its own (#51), a little smaller, so that the am and pm bars (Marks) fit
+// A 12-hour watch has largest digits of its own (#51), smaller, so that the am and pm bars (Marks) fit
 // with them at every time of day: one font a design, for both alignments and the three places of the bars.
 //
 // Their numbers, as Fonts and Settings.font take them, follow the designs' own: a design's largest

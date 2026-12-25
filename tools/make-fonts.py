@@ -18,8 +18,8 @@ and premium/resources-<shape>-<W>x<H>/fonts/, which only Premium's build has (#2
   <Design>LargestColumns.*     where the columns' digits can be more than SHARED larger than those that
                                fit in both alignments: a font of their own, and the one above is the
                                centre line's
-  <Design>Largest12.*          the largest digits of a 12-hour watch, a little smaller, so that the small bars
-                               fit beside them or under them; these alone of the largest fonts have the bar
+  <Design>Largest12.*          the largest digits of a 12-hour watch, smaller and with closer rows, so that the
+                               small bars fit beside them or under them; these alone of the largest fonts have the bar
   <Design>.fnt, .png           the designs that only Premium has, as Lite's above (#31)
   <Design>Metrics.json         the metrics of each design's fonts, Lite's designs among them, each with the
                                columns' numbers after it (columns_of; premium/source/Columns.mc)
@@ -65,8 +65,9 @@ The two small bars that say am or pm on a 12-hour watch (#51) are the design's o
 of a digit's height on whole pixels as a digit is. Where they go is worked out here for each of the PLACINGS
 and layouts, as numbers for the watch to add (marks_of): the time and the bars are centred together, but for
 the one line with the bars under it, where the time stays in the middle. Where that would put some of the 720
-times off the screen, the bars come closer, and then the whole goes as few pixels off the centre as fits. The
-largest digits leave the bars no room, so a 12-hour watch has largest digits of its own (largest_with_marks).
+times off the screen, or the bars nearer than MARGIN to its edge, the bars come closer, and then the whole goes as few
+pixels off the centre as fits. The largest digits leave the bars no room, so a 12-hour watch has largest digits of its
+own, whose rows are closer (CLOSE_ROWS; largest_with_marks).
 
 A leaning design's digits (Hourglass) stand in leaning boxes: two of them side by side are as
 far apart as their boxes' slanted sides, not as their furthest ink, which may be the one's top and
@@ -182,6 +183,15 @@ BAR = 0.45
 # line and stacked, and between two side by side. And the least each may be: those of the largest digits.
 AFTER, UNDER, NEXT = {'Line': 1.65, 'Stacked': 1.8}, {'Line': 2, 'Stacked': 1.8}, 0.9
 LEAST, LEAST_NEXT = 1, 0.6
+# But two of those side by side are never closer than this share of a digit's height, which counts where the digit gap
+# is small: the thin strokes of Twig's and Notation's would else read as one bar.
+LEAST_WHITE = 0.1
+# The gap between the two rows of a 12-hour watch's largest digits, in digit gaps: that between the tens and the ones
+# (2 * BESIDE), so that the rows are no closer than those, and less than ROWS, so that the digits can be larger.
+CLOSE_ROWS = 1.5
+# How near the bars may come to the edge of the screen, in shares of its width: so small a thing would be lost against
+# the rim. At the size of one line the digits keep it too; the largest go up to the edge, as a 24-hour watch's do.
+MARGIN = 0.02
 # In place of the tens of an hour from 1 to 9 on a 12-hour watch (source/utils/TimeText.mc's NONE).
 NO_DIGIT = -1
 NOTE = '<!-- Written by tools/make-fonts.py (make fonts): do not edit. -->'
@@ -457,13 +467,14 @@ def width_in_line(m, digits):
     return sum(m[SPANS + d] for d in digits) + (2 * m[GAP] + m[HOURS_TO_MINUTES]) * SUBPIXELS
 
 
-def on_screen(screen, x0, y0, x1, y1):
+def on_screen(screen, x0, y0, x1, y1, margin=0):
     """source/utils/Layout.mc's onScreen, repeated: whether the box, pixel edges, is on the
-    screen: a round one's circle holds all four corners, a rectangle's edges the box."""
+    screen: a round one's circle holds all four corners, a rectangle's edges the box. With a margin, in pixels,
+    it is that far from the circle, or from each edge."""
     shape, width, height = screen
     if shape == 'rectangle':
-        return x0 >= 0 and y0 >= 0 and x1 <= width and y1 <= height
-    return all((2 * x - width) ** 2 + (2 * y - width) ** 2 <= width * width for x in (x0, x1) for y in (y0, y1))
+        return x0 >= margin and y0 >= margin and x1 <= width - margin and y1 <= height - margin
+    return all((2 * x - width) ** 2 + (2 * y - width) ** 2 <= (width - 2 * margin) ** 2 for x in (x0, x1) for y in (y0, y1))
 
 
 def fits(screen, m, layouts=LAYOUTS):
@@ -612,26 +623,29 @@ def after(layout, screen, m, digits, at):
     return max(at[i][0] + m[WIDTHS + digits[i]] for i in (1, 3))
 
 
-def within(screen, boxes, margins):
-    """Whether each (x0, y0, x1, y1) is on the screen with the pixel below it (fits); with `margins`, on a rectangle
-    within the share of it that `bounded` leaves the largest digits."""
+def within(screen, rows, bars, large):
+    """Whether each (x0, y0, x1, y1) of the rows of digits and of the bars is on the screen with the pixel below it
+    (fits), MARGIN from its edge. `large`: for the largest digits, which go up to a round glass, the bars keeping
+    their margin; and on a rectangle all of them stay within the share of it that `bounded` leaves the digits."""
     shape, across, down = screen
-    if margins and shape == 'rectangle':
+    if large and shape == 'rectangle':
         side, top = (1 - WIDEST) / 2 * across, (1 - WIDEST) / 2 * down
-        return all(x0 >= side and x1 <= across - side and y0 >= top and y1 <= down - top for x0, y0, x1, y1 in boxes)
-    return all(on_screen(screen, x0, y0, x1, y1 + 1) for x0, y0, x1, y1 in boxes)
+        return all(x0 >= side and x1 <= across - side and y0 >= top and y1 <= down - top for x0, y0, x1, y1 in rows + bars)
+    return all(on_screen(screen, x0, y0, x1, y1 + 1, margin)
+               for boxes, margin in ((rows, 0 if large else MARGIN * across), (bars, MARGIN * across)) for x0, y0, x1, y1 in boxes)
 
 
 def settled(screen, large, spaces, centred, arranged):
-    """Where the bars and the time go: the first (space, shift) with which all of arranged(space, shift), boxes, are
-    on the screen (within), or None. `spaces` are the gaps to the bars, the widest first; centred(space) is the shift
-    that centres the time and the bars together. A narrower gap is tried before a shift a pixel off that."""
+    """Where the bars and the time go: the first (space, shift) with which arranged(space, shift), the boxes of
+    the digits' rows and of the bars, are on the screen (within), or None. `spaces` are the gaps to the bars, the
+    widest first; centred(space) is the shift that centres the time and the bars together. A narrower gap
+    is tried before a shift a pixel off that."""
     tries = [(space, sorted(range(2 * centred(space) + 1), key=lambda n: (abs(n - centred(space)), n))) for space in spaces]
     least, shifts = tries[-1]
-    if not any(within(screen, arranged(least, shift), large) for shift in shifts):
+    if not any(within(screen, *arranged(least, shift), large) for shift in shifts):
         return None
     return next((space, shifts[off]) for off in range(max(len(shifts) for _, shifts in tries)) for space, shifts in tries
-                if off < len(shifts) and within(screen, arranged(space, shifts[off]), large))
+                if off < len(shifts) and within(screen, *arranged(space, shifts[off]), large))
 
 
 def marks_of(design, screen, m, large=False):
@@ -652,7 +666,7 @@ def marks_of(design, screen, m, large=False):
     # left at one at its foot.
     slant = tangent * (high - h) / 2
     # From one bar to the other, side by side.
-    step = half_up(span + (LEAST_NEXT if large else NEXT) * gap)
+    step = half_up(span + (max(LEAST_NEXT * gap, LEAST_WHITE * high) if large else NEXT * gap))
     layouts = STACKS if large else ('Line',) + STACKS
     reach = {}
 
@@ -681,7 +695,7 @@ def marks_of(design, screen, m, large=False):
         def arranged(space, shift):
             foot = rows[0][0] + high - h
             tops = foot if placing == SIDE_BY_SIDE else rows[0][0], foot
-            return [(a - shift, y, b - shift, y + high) for y, a, b in rows] + [
+            return [(a - shift, y, b - shift, y + high) for y, a, b in rows], [
                 (furthest - shift + x, y, furthest - shift + x + w, y + h) for x, y in zip(edges(space), tops)]
 
         found = settled(screen, large, spaces(AFTER['Line' if layout == 'Line' else 'Stacked']),
@@ -696,8 +710,8 @@ def marks_of(design, screen, m, large=False):
         x = screen[1] // 2 + first
         found = settled(screen, large, spaces(UNDER['Line' if line else 'Stacked']),
                         lambda space: 0 if line else (space + h) // 2,
-                        lambda space, shift: [(a, y - shift, b, y - shift + high) for y, a, b in rows]
-                        + [(x, foot + space - shift, x + step + w, foot + space - shift + h)])
+                        lambda space, shift: ([(a, y - shift, b, y - shift + high) for y, a, b in rows],
+                                              [(x, foot + space - shift, x + step + w, foot + space - shift + h)]))
         return found and [foot - top + found[0], found[1]]
 
     out = [w, h]
@@ -731,10 +745,11 @@ def place_with_marks(layout, placing, screen, m, digits, marks):
 
 def largest_with_marks(design, rule, screen):
     """The largest digits of a 12-hour watch: as `largest`, for the 720 times with the small bars, in each of the
-    three places and in both alignments, so that no change of those changes the digits. (The parts of each digit,
-    Premium's metrics, the bars' numbers.)"""
+    three places and in both alignments, so that no change of those changes the digits, and with rows CLOSE_ROWS apart.
+    (The parts of each digit, Premium's metrics, the bars' numbers.)"""
     for k in largest_scales(screen):
         _, digits, metrics, columns, _ = measure(design, rule, k)
+        metrics[BETWEEN_ROWS] = half_up(CLOSE_ROWS * metrics[GAP])
         marks = marks_of(design, screen, metrics + columns, large=True)
         if marks:
             return digits, metrics + columns, marks

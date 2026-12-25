@@ -170,7 +170,9 @@ Premium only. How large the stacked digits are:
   designs the digits in columns are a little larger than those on the centre line.
 
 A watch set to 12 hours needs room for the bars that say am or pm, so there the largest digits are smaller:
-by 3 to 11 % on a round screen, and by 17 to 27 % on a rectangular one, depending on the design.
+by 5 to 11 % on a round screen, and by 17 to 27 % on a rectangular one, depending on the design. That is 1.05 to 1.5
+times as high as in one line on a round screen, and 1.1 to 1.7 times on a rectangular one. Their two rows are a little
+closer too.
 
 ## 12 or 24 hours
 
@@ -200,8 +202,10 @@ Premium only: where the bars are. Lite has them side by side.
 | ![7:05 pm: after the digits two small bars, the first grey and the second white](img/screen-bars-side-by-side.png) | ![7:05 pm: the two small bars above each other, the lower one white](img/screen-bars-one-above-the-other.png) | ![7:05 pm: the two small bars under the time, the second white](img/screen-bars-under-the-time.png) |
 
 The time and the bars are centred together, but in one line with the bars under it: there the time stays in the middle. On a round
-screen the largest digits are a few pixels off that, by which they can be larger. In columns the bars stand still, as the
-digits' own do.
+screen the largest digits are off that, by which they can be larger: by up to 10 px to the side and 17 px down. So is Twig, stacked in the
+size of one line with the bars under it, by up to 8 px. In columns the bars stand still, as the digits' own do.
+
+The bars never come nearer to the edge of the screen than 2 % of its width, 8 px on a 416 px screen.
 
 ## Always-on
 

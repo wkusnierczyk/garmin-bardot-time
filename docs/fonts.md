@@ -267,7 +267,7 @@ first five designs are both editions', and the others Premium's alone.
 
 Premium's build carries its screen's fonts beside Lite's five. The largest digits of the 16 designs are 72 to 145 KB of
 PNGs on a round screen, 139 KB at 320 × 360 and 195 KB at 448 × 486; those of a [12-hour watch](#the-bars-of-am-and-pm)
-64 to 126 KB, 90 KB and 132 KB; and its own designs in one line 40 to 78 KB, 51 KB and 75 KB. One font at a time is loaded, as in Lite. The programs' sizes are in [Devices](devices.md#the-size-of-a-build).
+63 to 125 KB, 91 KB and 133 KB; and its own designs in one line 40 to 78 KB, 51 KB and 75 KB. One font at a time is loaded, as in Lite. The programs' sizes are in [Devices](devices.md#the-size-of-a-build).
 
 ## The bars of am and pm
 
@@ -285,59 +285,69 @@ after the font's other numbers, so the watch only adds (`source/utils/Marks.mc`,
   In columns the time goes to the left by the same number of pixels at every time, so nothing moves there.
 - **A leaning design's bars lean too.** In one line they are as far from the last digit as its slanted side is, at the height
   they are at. One above the other they are one leaning bar, cut in two.
-- **All 720 times fit**, each digit's and each bar's ink, on every screen. Where they would not, the bars come closer, down to one digit
-  gap: only in Twig, stacked with the bars under it, on five of the round screens.
+- **All 720 times fit**, each digit's and each bar's ink, on every screen, and at this size **nothing is nearer to its edge than
+  2 % of its width** (`MARGIN`), 8 px of 416: so small a thing as a bar would be lost against the rim of the glass. Where that
+  would not hold, the bars come closer, down to one digit gap, and then the whole goes off the centre: only in Twig, stacked
+  with the bars under it, on the round screens, where it is up to 8 px lower than centred.
 - With the bars beside it, the widest time in one line takes at most 91 % of the width, against 88 % on a 24-hour watch.
 
 **The largest digits of a 12-hour watch** are fonts of their own, `<Design>Largest12`. A 24-hour watch's fill the screen, and
 leave the bars no room: centred with them, some times would be up to 50 px off a round glass. So here the digits come down to
 the first size at which all 720 times fit with the bars in each of their three places and in both alignments: one font a
-design, so that moving the bars changes no digit. The gaps are the least: one digit gap to the bars, and 0.6 between them. On a
-round screen the time may also go off the centre to fit, by up to 17 px to one side and 23 px down, on 466 px; on a rectangular
-one all of it is within 88 % of the width and of the height, and centred. The digits are 3 to 11 % smaller than a 24-hour
-watch's on a round screen, 17 to 27 % on a rectangular one, and 1.06 to 1.7 times as high as in one line.
+design, so that moving the bars changes no digit. What makes room, before the digits get smaller:
+
+- **The rows are closer**: 1.5 digit gaps apart (`CLOSE_ROWS`) and not 2, which is as far as the tens are from the ones.
+- **The gaps to the bars are the least**: one digit gap, so that they stay clear of the digits. Between two bars side by side it
+  is 0.6 of one, but at least a tenth of a digit's height (`LEAST_WHITE`), since thin strokes such as Twig's and Notation's
+  would else read as one.
+- **On a round screen the time and the bars go off the centre** together, by up to 10 px to one side and 17 px down. On a
+  rectangular one all of it is centred, and within 88 % of the width and of the height.
+
+The bars keep their margin of 2 % here too. The digits do not: some digit of some time comes up to the glass, as a 24-hour watch's
+largest do. They are 5 to 11 % smaller than a 24-hour watch's on a round screen and 17 to 27 % on a rectangular one: 1.05 to 1.5 times as
+high as in one line, and 1.1 to 1.7 times.
 
 **A digit's height**, in pixels:
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `AbacusLargest12` | 81 | 88 | 113 | 124 | 129 | 142 | 147 | 111 | 150 |
-| `NotationLargest12` | 87 | 95 | 121 | 132 | 141 | 154 | 158 | 116 | 156 |
-| `BricksLargest12` | 81 | 88 | 114 | 123 | 132 | 142 | 146 | 114 | 155 |
-| `CushionLargest12` | 69 | 75 | 96 | 103 | 111 | 121 | 125 | 92 | 131 |
-| `HourglassLargest12` | 74 | 79 | 103 | 111 | 118 | 129 | 133 | 102 | 141 |
-| `BristleLargest12` | 69 | 74 | 94 | 102 | 110 | 120 | 122 | 89 | 126 |
-| `BrushLargest12` | 75 | 81 | 104 | 112 | 120 | 130 | 134 | 99 | 140 |
-| `HookLargest12` | 87 | 95 | 121 | 132 | 141 | 154 | 157 | 116 | 156 |
-| `NibLargest12` | 76 | 82 | 107 | 115 | 122 | 134 | 139 | 108 | 148 |
-| `PebbleLargest12` | 75 | 82 | 105 | 114 | 121 | 133 | 136 | 108 | 148 |
-| `PennantLargest12` | 74 | 79 | 103 | 111 | 119 | 130 | 132 | 104 | 144 |
-| `QuillLargest12` | 74 | 79 | 102 | 111 | 119 | 131 | 134 | 102 | 144 |
-| `SpannerLargest12` | 65 | 70 | 91 | 98 | 105 | 113 | 116 | 85 | 119 |
-| `SwayLargest12` | 71 | 77 | 99 | 107 | 114 | 124 | 128 | 97 | 137 |
-| `TempoLargest12` | 85 | 91 | 118 | 128 | 136 | 149 | 153 | 116 | 156 |
-| `TwigLargest12` | 87 | 94 | 121 | 132 | 141 | 154 | 157 | 116 | 156 |
+| `AbacusLargest12` | 81 | 88 | 113 | 123 | 129 | 142 | 146 | 113 | 153 |
+| `NotationLargest12` | 87 | 95 | 121 | 132 | 141 | 153 | 156 | 118 | 159 |
+| `BricksLargest12` | 80 | 87 | 112 | 121 | 128 | 142 | 145 | 112 | 157 |
+| `CushionLargest12` | 69 | 75 | 96 | 105 | 111 | 121 | 125 | 92 | 131 |
+| `HourglassLargest12` | 74 | 79 | 102 | 111 | 118 | 129 | 133 | 102 | 143 |
+| `BristleLargest12` | 67 | 73 | 94 | 102 | 109 | 119 | 122 | 89 | 125 |
+| `BrushLargest12` | 74 | 81 | 103 | 111 | 119 | 130 | 133 | 99 | 140 |
+| `HookLargest12` | 87 | 94 | 120 | 132 | 140 | 153 | 156 | 118 | 159 |
+| `NibLargest12` | 76 | 82 | 106 | 115 | 122 | 134 | 138 | 108 | 152 |
+| `PebbleLargest12` | 75 | 81 | 105 | 114 | 120 | 132 | 135 | 107 | 150 |
+| `PennantLargest12` | 74 | 79 | 102 | 111 | 118 | 129 | 132 | 102 | 144 |
+| `QuillLargest12` | 74 | 79 | 102 | 111 | 118 | 129 | 132 | 102 | 144 |
+| `SpannerLargest12` | 65 | 70 | 91 | 98 | 106 | 115 | 117 | 85 | 119 |
+| `SwayLargest12` | 71 | 77 | 97 | 106 | 114 | 123 | 127 | 97 | 137 |
+| `TempoLargest12` | 85 | 91 | 117 | 126 | 135 | 147 | 151 | 118 | 159 |
+| `TwigLargest12` | 87 | 94 | 120 | 131 | 139 | 153 | 156 | 118 | 159 |
 
 **The digit gap:**
 
 | Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| `AbacusLargest12` | 11 | 11 | 14 | 15 | 17 | 18 | 19 | 14 | 19 |
+| `AbacusLargest12` | 11 | 11 | 14 | 16 | 17 | 18 | 18 | 14 | 20 |
 | `NotationLargest12` | 8 | 8 | 11 | 11 | 12 | 13 | 14 | 10 | 14 |
-| `BricksLargest12` | 8 | 8 | 10 | 12 | 12 | 13 | 14 | 10 | 15 |
+| `BricksLargest12` | 7 | 8 | 11 | 11 | 12 | 13 | 14 | 11 | 15 |
 | `CushionLargest12` | 17 | 17 | 24 | 26 | 28 | 31 | 31 | 22 | 32 |
 | `HourglassLargest12` | 14 | 15 | 19 | 21 | 22 | 24 | 25 | 19 | 27 |
-| `BristleLargest12` | 9 | 10 | 14 | 14 | 16 | 17 | 18 | 12 | 19 |
-| `BrushLargest12` | 11 | 12 | 16 | 17 | 18 | 20 | 21 | 15 | 22 |
-| `HookLargest12` | 8 | 8 | 11 | 11 | 12 | 13 | 14 | 10 | 14 |
+| `BristleLargest12` | 10 | 10 | 14 | 14 | 15 | 17 | 18 | 12 | 19 |
+| `BrushLargest12` | 11 | 12 | 16 | 18 | 18 | 20 | 21 | 15 | 22 |
+| `HookLargest12` | 8 | 8 | 10 | 11 | 12 | 13 | 14 | 10 | 14 |
 | `NibLargest12` | 11 | 12 | 15 | 16 | 17 | 19 | 19 | 15 | 21 |
-| `PebbleLargest12` | 10 | 11 | 14 | 15 | 17 | 18 | 18 | 14 | 21 |
-| `PennantLargest12` | 11 | 12 | 15 | 15 | 17 | 19 | 19 | 14 | 20 |
-| `QuillLargest12` | 10 | 11 | 14 | 15 | 16 | 17 | 17 | 14 | 19 |
-| `SpannerLargest12` | 20 | 22 | 27 | 30 | 32 | 35 | 37 | 27 | 37 |
-| `SwayLargest12` | 12 | 12 | 16 | 18 | 19 | 21 | 21 | 15 | 22 |
+| `PebbleLargest12` | 10 | 11 | 14 | 15 | 16 | 18 | 18 | 15 | 21 |
+| `PennantLargest12` | 11 | 11 | 14 | 15 | 17 | 18 | 19 | 14 | 20 |
+| `QuillLargest12` | 10 | 11 | 14 | 15 | 15 | 17 | 18 | 14 | 19 |
+| `SpannerLargest12` | 20 | 22 | 28 | 30 | 32 | 35 | 37 | 27 | 37 |
+| `SwayLargest12` | 12 | 12 | 15 | 17 | 19 | 20 | 21 | 15 | 22 |
 | `TempoLargest12` | 7 | 8 | 10 | 11 | 12 | 13 | 13 | 10 | 14 |
-| `TwigLargest12` | 8 | 8 | 11 | 11 | 12 | 13 | 14 | 10 | 14 |
+| `TwigLargest12` | 8 | 8 | 10 | 11 | 12 | 13 | 14 | 10 | 14 |
 
 **The small bar, width × height**, at the size of one line:
 
@@ -360,7 +370,7 @@ watch's on a round screen, 17 to 27 % on a rectangular one, and 1.06 to 1.7 time
 | `Tempo` | 7 × 32 | 8 × 34 | 10 × 44 | 11 × 47 | 12 × 50 | 12 × 54 | 13 × 56 | 9 × 38 | 12 × 54 |
 | `Twig` | 8 × 36 | 9 × 40 | 12 × 51 | 13 × 55 | 14 × 59 | 15 × 64 | 15 × 66 | 10 × 45 | 15 × 64 |
 
-`make test-graphics` holds the committed fonts and numbers to these rules at all 720 times, `make check-always-on` covers
+`make test-graphics` holds the committed fonts and numbers to these rules at all 720 times, the margin among them, `make check-always-on` covers
 and counts the bars in always-on, and `MarksTest` and `MoreMarksTest` check them on the product's own screen.
 
 ## Whole pixels

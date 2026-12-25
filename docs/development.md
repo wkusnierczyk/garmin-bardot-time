@@ -346,7 +346,7 @@ pictures ([below](#premiums-largest-digits-in-always-on)), in the alignment that
 | Twig | 4.8 | 4.8 | 4.8 | 4.7 | 4.8 | 5.2 | 4.9 |
 
 **A 12-hour watch** lights less, though the grey bar counts as much as the white one: its hours have a 1 or nothing for tens, and
-its largest digits are smaller. The most is Lite's 5.4 % of the pixels, and in Premium's largest digits 8.1 %, both in Bricks,
+its largest digits are smaller. The most is Lite's 5.4 % of the pixels, and in Premium's largest digits 7.9 %, both in Bricks,
 against 5.9 % and 9.7 % on a 24-hour watch. All 720 times are counted, with the bars in each of their places.
 
 No pixel is lit two minutes in a row: not in the day, on a 24- or a 12-hour clock, nor over midnight, nor if

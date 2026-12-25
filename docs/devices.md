@@ -204,13 +204,13 @@ designs](#the-pictures-of-the-designs), for Premium with its first five designs 
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|
 | `fr255` | 260 | 27 | 33 | 34 | 56 | 146 | 152 | 224 |
 | `fenix7x` | 280 | 19 | 26 | 28 | 31 | 89 | 95 | 142 |
-| `venu2s` | 360 | 31 | 44 | 46 | 52 | 129 | 141 | 199 |
+| `venu2s` | 360 | 31 | 44 | 46 | 52 | 129 | 141 | 200 |
 | `epix2pro42mm` | 390 | 32 | 45 | 46 | 58 | 142 | 154 | 216 |
-| `epix2pro47mm` | 416 | 32 | 45 | 47 | 50 | 138 | 151 | 217 |
-| `fr965` | 454 | 35 | 49 | 51 | 58 | 159 | 173 | 246 |
+| `epix2pro47mm` | 416 | 32 | 45 | 47 | 50 | 138 | 151 | 216 |
+| `fr965` | 454 | 35 | 49 | 51 | 58 | 159 | 173 | 244 |
 | `fenix9pro51mm` | 466 | 35 | 51 | 52 | 57 | 166 | 181 | 256 |
 | `venusq2` | 320 × 360 | 35 | 47 | 49 | 95 | 243 | 255 | 356 |
-| `venux1` | 448 × 486 | 35 | 51 | 53 | 65 | 197 | 213 | 291 |
+| `venux1` | 448 × 486 | 35 | 51 | 53 | 65 | 197 | 213 | 293 |
 
 The store's bundle, with the programs of all 68 products, went from 1.8 to 2.7 MB for Lite with the pictures, and for
 Premium from 3.1 to 10.0 MB with the designs, and to 10.9 MB with the pictures; with the bars of am and pm they are 2.8 and 15.6 MB. The size takes room in the watch's
