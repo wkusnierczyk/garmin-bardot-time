@@ -62,12 +62,16 @@ class SettingsMenu extends WatchUi.Menu2 {
 
 class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
 
+    // Set by the first back. One that follows quickly still comes here, and with no view left to close the
+    // watch would end the app (seen in the simulator, SDK 9.3.0).
+    private var _closed as Boolean = false;
+
     function initialize() {
         Menu2InputDelegate.initialize();
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
-        if (SettingsMenu.covered) {
+        if (_closed || SettingsMenu.covered) {
             return;
         }
         var id = item.getId() as String;
@@ -85,12 +89,17 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onBack() as Void {
-        if (!SettingsMenu.covered) {
-            WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        if (!_closed && !SettingsMenu.covered) {
+            _closed = true;
+            pop();
         }
     }
 
-    // Apart from onSelect, so that a test can stand in for it.
+    // Apart from onBack and onSelect, so that a test can stand in for the two.
+    function pop() as Void {
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+    }
+
     function push(page as [WatchUi.Views, WatchUi.InputDelegates]) as Void {
         WatchUi.pushView(page[0], page[1], WatchUi.SLIDE_LEFT);
     }

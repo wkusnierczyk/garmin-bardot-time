@@ -6,6 +6,28 @@ using Toybox.WatchUi;
 import Toybox.Lang;
 
 
+// The settings menu's delegate, counting the views that it would open and close.
+(:test)
+class PoppingDelegate extends SettingsMenuDelegate {
+
+    var popped as Number = 0;
+    var pushed as Number = 0;
+
+    function initialize() {
+        SettingsMenuDelegate.initialize();
+    }
+
+    function pop() as Void {
+        popped++;
+    }
+
+    function push(page as [WatchUi.Views, WatchUi.InputDelegates]) as Void {
+        pushed++;
+    }
+
+}
+
+
 // The watch's menu. A watch face's tests may not push a view, so the pages are checked through
 // SettingsMenu.pageFor (and in AboutTest and DesignListTest).
 (:test)
@@ -147,6 +169,34 @@ class SettingsMenuTest {
         for (var i = 1; i < Options.KEYS.size(); i++) {
             Test.assertMessage(SettingsMenu.pageFor(Options.KEYS[i]) == null, Options.KEYS[i] + " opens none");
         }
+        return true;
+    }
+
+    // However many presses follow the back that closes the menu, it is closed once, and nothing else happens. A
+    // press on a page over it comes first: that closes nothing here.
+    (:test)
+    static function theMenuIsClosedOnce(logger as Test.Logger) as Boolean {
+        var stored = new StoredSettings();
+        var app = Application.getApp() as App;
+        Properties.setValue(Options.LAYOUT, Layout.LINE);
+        var menu = (app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates])[0] as SettingsMenu;
+        var delegate = new PoppingDelegate();
+        SettingsMenu.covered = true;
+        delegate.onBack();
+        var under = delegate.popped;
+        SettingsMenu.covered = false;
+        for (var press = 0; press < 3; press++) {
+            delegate.onBack();
+            delegate.onSelect(rowOf(menu, Options.LAYOUT));
+            delegate.onSelect(rowOf(menu, About.ID));
+        }
+        var layout = Options.value(Options.LAYOUT);
+        stored.restore();
+        app.onSettingsChanged();
+        Test.assertEqualMessage(under, 0, "not from under a page");
+        Test.assertEqual(delegate.popped, 1);
+        Test.assertEqualMessage(delegate.pushed, 0, "nothing opens over a closed menu");
+        Test.assertEqual(layout, Layout.LINE);
         return true;
     }
 

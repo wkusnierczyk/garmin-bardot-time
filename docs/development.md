@@ -31,7 +31,7 @@ How to build, test and install BarDot Time, and how the work on it is tracked.
   directory holding `Devices/`, for `make sideload`, `make graphics`, `make icons` and `make check-icons`).
 - A developer key, which every local build signs with: name yours in each `make` command that builds, with
   `DEV_KEY=/path/to/developer_key`. Without one the build stops.
-- `make` and Python 3. For the fonts, always-on's picture the designs' pictures and the launcher icons (`make fonts`, `make always-on`, `make design-pictures`, `make icons`, and their
+- `make` and Python 3. For the fonts, always-on's picture, the designs' pictures and the launcher icons (`make fonts`, `make always-on`, `make design-pictures`, `make icons`, and their
   checks in `make check`), Pillow 11.3.0 and
   [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1, in the
   Python `GRAPHICS_PYTHON` names: by default the one in
@@ -205,7 +205,7 @@ first `Options.LITE`. The watch's menu (`source/SettingsMenu.mc`) is made from i
 setting (`Options.step`), but on the design it opens a list (`source/DesignList.mc`), whose rows store the design chosen
 (`Options.choose`). An open list follows a change on the phone, as the menu does. Presses in quick succession still
 reach the view that is going, or the one just covered: so the menu opens one page at a time (`SettingsMenu.covered`), and the
-list and *About* go back once.
+menu, the list and *About* go back once. The development build's own pages are not held to one at a time.
 
 **In Lite, Premium's settings are locked** (`Options.locked`): the menu marks each one's value (`LockedValue`,
 *By row · Premium*), select on it does nothing (`Options.step` writes nothing), and it reads as its default whatever is
