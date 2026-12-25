@@ -24,7 +24,7 @@ BarDot Time is free. It asks for no permissions, and collects nothing.
 
 PREMIUM
 
-BarDot Time Premium is a paid app of its own. It has everything above, eleven more designs, and three more settings for the hours above the minutes. Whatever the menu on the watch marks Premium belongs to that edition, and cannot be chosen in this one.
+BarDot Time Premium is a paid app of its own. It has everything above, eleven more designs, three more themes, and three more settings for the hours above the minutes. Whatever the menu on the watch marks Premium belongs to that edition, and cannot be chosen in this one.
 
 How to read the digits, with a clock to try: https://wkusnierczyk.github.io/garmin-bardot-time/
 The source code, under the MIT licence: https://github.com/wkusnierczyk/garmin-bardot-time

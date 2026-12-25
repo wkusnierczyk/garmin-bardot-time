@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BarDot Time</title>
-<meta name="description" content="BarDot Time, a free watch face for Garmin watches: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes, and eleven more designs in Premium.">
+<meta name="description" content="BarDot Time, a free watch face for Garmin watches: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes; in Premium, 16 designs and 8 themes.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://wkusnierczyk.github.io/garmin-bardot-time/">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BarDot Time">
 <meta property="og:title" content="BarDot Time">
-<meta property="og:description" content="BarDot Time, a free watch face for Garmin watches: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes, and eleven more designs in Premium.">
+<meta property="og:description" content="BarDot Time, a free watch face for Garmin watches: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes; in Premium, 16 designs and 8 themes.">
 <meta property="og:url" content="https://wkusnierczyk.github.io/garmin-bardot-time/">
 <meta property="og:image" content="https://wkusnierczyk.github.io/garmin-bardot-time/img/og-preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -74,8 +74,9 @@ nav.toc a { display: inline-block; padding: 13px 0; color: var(--ink-muted); tex
 nav.toc a:hover { color: var(--accent); text-decoration: underline; }
 
 /* ---- Sections ---- */
-section { padding: 64px 0; scroll-margin-top: 84px; }
-@media (min-width: 640px) { section { scroll-margin-top: 42px; } }
+section { padding: 64px 0; }
+section, section h3 { scroll-margin-top: 84px; }
+@media (min-width: 640px) { section, section h3 { scroll-margin-top: 42px; } }
 section + section { border-top: 1px solid var(--line); }
 h2 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.15; margin: 0 0 10px; }
 .section-lede { color: var(--ink-muted); max-width: 42em; margin: 0 0 32px; }
@@ -305,6 +306,13 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
       <li><figure><img class="round" src="img/screen-design-tempo.png" width="416" height="416" loading="lazy" alt="12:34 in Tempo"><figcaption><b>Tempo</b>thin bars and brushed dots</figcaption></figure></li>
       <li><figure><img class="round" src="img/screen-design-twig.png" width="416" height="416" loading="lazy" alt="12:34 in Twig"><figcaption><b>Twig</b>thin bars, with leaves in place of dots</figcaption></figure></li>
     </ul>
+    <h3 id="themes-h">Three more themes</h3>
+    <p class="section-lede">Premium has the five themes above and these three, all on black.</p>
+    <ul class="gallery three">
+      <li><figure><img class="round" src="img/screen-theme-sun.png" width="416" height="416" loading="lazy" alt="12:34, the hours white and the minutes yellow"><figcaption><b>Sun</b>white and yellow</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-theme-leaf.png" width="416" height="416" loading="lazy" alt="12:34, the hours white and the minutes green"><figcaption><b>Leaf</b>white and green</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-theme-ember.png" width="416" height="416" loading="lazy" alt="12:34, the hours red and the minutes light grey"><figcaption><b>Ember</b>red and light grey</figcaption></figure></li>
+    </ul>
     <h3 id="stacked-h">And the stacked time, set your way</h3>
     <p class="section-lede">Premium has three more settings for the hours above the minutes. They go together, and with every design.</p>
     <ul class="gallery three">
@@ -323,7 +331,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     <div class="editions">
       <article class="edition" aria-labelledby="lite-h">
         <h3 id="lite-h">BarDot Time, free</h3>
-        <p>Hourglass, Abacus, Notation, Bricks and Cushion, both layouts, all five themes, and always-on. It is open source, asks for no permissions and collects nothing.</p>
+        <p>Hourglass, Abacus, Notation, Bricks and Cushion, both layouts, five themes, and always-on. It is open source, asks for no permissions and collects nothing.</p>
         <span class="soon">Coming soon to Connect IQ</span>
       </article>
       <article class="edition" aria-labelledby="premium-h">
@@ -331,6 +339,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
         <p>An app of its own, installed beside the free one, with everything that one has and:</p>
         <ul>
           <li><a href="#premium">eleven more designs</a>, 16 in all</li>
+          <li><a href="#themes-h">three more themes</a>, 8 in all</li>
           <li>the stacked time coloured by row or by column</li>
           <li>its digits on a centre line, or in columns</li>
           <li>its digits as large as the screen allows</li>

@@ -391,7 +391,7 @@ the pictures. `make check-graphics`, part of `make check`, fails until then.
   in `tools/graphics-pictures.json`: of the pixels in the file, and of what it was made from, which it puts together
   again. Without the definitions, a picture with a watch in it is not drawn again as well. It also holds the store's pictures to
   the store's sizes and weight, and what the page says by hand to the face: the settings it offers and their
-  defaults, the number of watches, the captions, Premium's designs, that each edition is either *Coming soon* or linked to
+  defaults, the number of watches, the captions, Premium's designs and themes, that each edition is either *Coming soon* or linked to
   the store, and that every picture shown is one of these.
 - **The proof.** `make prove-graphics` runs the face in the simulator, in CI's container image, with its clock stopped
   and its settings set, and compares 28 screens with the drawn ones: in Lite every design, layout and theme and always-on,

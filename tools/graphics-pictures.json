@@ -36,7 +36,7 @@
     "made of": "935bdc38d31d9b9038ea4cb35a4cfb9354ccde00947c25fefd3b755edaf68651"
   },
   "store/premium/graphics/BarDotTimePremiumHero.png": {
-    "pixels": "064e875c2bce72b5e5c4b13194ca1ae26fa1cb9ee73a534f877a159049462c5e",
+    "pixels": "018e303fde00af74abc683f37323050101e29e74a8554d9ca375da6c1d7f3236",
     "made of": {
       "generator": [
         "garmin-hero-generator==0.2.1",
@@ -45,17 +45,17 @@
       ],
       "layout": "5d-black",
       "screens": [
-        "f85751da6cb704bfb9a71dac909f8f6e8589e2eef6d4459f72cfddfeef42e8d9",
-        "2794ecbd9d107fed42b489f15fd06c117ce33221e79818aa38f04e0749927719",
-        "a56a8e8a8a151fea8cb7d715ef2a2a23cf95c482bde1bb349ebe20666f2a3fe3",
-        "f3ccd3d37a77e47f497b41a48e1060e5baaa598fa201f606487ceb7d68823dc7",
-        "7ef3e92b59f35e7bd8d40cdf7ade706700fe4077546a7cc2402d477cf1e7185e"
+        "099e91014e65512dd79d5f12726c0cf3cd3747a0c92564ec89f0e021953eb727",
+        "b7c27222d784d3ba98a78dfad7c13c601b3764e776e88b55db8f008a53b5144f",
+        "0fa6d4420b12f78ed366e9c49757f3b1cbba6e51ca57fe1e374a7087e1bfda3e",
+        "ae305cfa27f73720bcafc33514bfffc10979760d36cf41f746c0a9267a78780c",
+        "4dacfc32ab33b54d0b6ae41c9565e2227bd26261f0f8c9773b087c95fbca008e"
       ]
     }
   },
   "store/premium/graphics/BarDotTimePremiumHero-small.png": {
-    "pixels": "10fe353bf9b55e3d35810b42415151567a3582edd7f010bf196568423638ef4f",
-    "made of": "10fe353bf9b55e3d35810b42415151567a3582edd7f010bf196568423638ef4f"
+    "pixels": "8a11fe5f9e2156cd75bc26636b36c2db16a9145db12e8b5845745d33a551857a",
+    "made of": "8a11fe5f9e2156cd75bc26636b36c2db16a9145db12e8b5845745d33a551857a"
   },
   "store/premium/graphics/BarDotTimePremium1.png": {
     "pixels": "0f4d7e0d6e42a4984ec798d6ba0593445cdb7347df3f342e704bdbc589a705ca",

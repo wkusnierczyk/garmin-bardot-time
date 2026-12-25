@@ -1,6 +1,6 @@
 BarDot Time Premium shows the hours and the minutes in digits made of bars and dots, in 16 designs.
 
-It is the paid edition of BarDot Time. It has everything the free one has, eleven more designs, and three more settings for the stacked layout, the hours above the minutes.
+It is the paid edition of BarDot Time. It has everything the free one has, eleven more designs, three more themes, and three more settings for the stacked layout, the hours above the minutes.
 
 THE DESIGNS
 
@@ -23,7 +23,7 @@ These lean to the right, all but Brush, which leans to the left, and Spanner, wh
 
 In both editions: Hourglass, Abacus, Notation, Bricks and Cushion.
 
-The picture at the top shows five watches: four with the time, each in another design, and one with the list to choose the design from.
+The picture at the top shows five watches: four with the time, each in another design and theme, and one with the list to choose the design from.
 
 On your watch the whole time is in one design and two colours, as you choose them. The hours have one colour and the minutes the other; stacked, the tens and the ones can have them instead.
 
@@ -35,7 +35,7 @@ WHAT YOU CAN CHOOSE
 
 - Design: any of the 16.
 - Layout: one line, or stacked.
-- Theme: the two colours of the digits, and the background. Orange, Ice, Meadow and Dusk are on black, Paper on white.
+- Theme: the two colours of the digits, and the background. Orange, Ice, Meadow and Dusk are on black, Paper on white. Only in Premium, all three on black: Sun, white and yellow; Leaf, white and green; and Ember, red and light grey.
 - Stacked colours: by row, one colour for the hours and one for the minutes, or by column, one for the tens and one for the ones.
 - Stacked alignment: on a centre line, or in columns, where the bars stand above each other and never move.
 - Stacked size: as in one line, or the largest that fits the screen at every time of day. That is 1.2 to 1.7 times as high on a round watch, and up to 2.2 times on a rectangular one, depending on the design.

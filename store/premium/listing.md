@@ -30,10 +30,11 @@ The pictures are in [`graphics/`](graphics), all drawn by `make graphics` and ch
 
 The cover is the launcher icon, with the gold star that Lite's has not.
 
-The hero shows five watches, four with the time at 12:34 and one with the list of the designs. From left to right: Quill,
-one line, Orange; Hook, stacked at the largest size, Dusk; Twig, stacked at the largest size, Orange; the list; and Tempo,
-one line, Meadow. [How it is made](../../docs/development.md#premiums-hero) says where that is set. The description's
-paragraph that starts with *The picture at the top* says what the hero shows, and changes with it.
+The hero shows five watches, four with the time at 12:34 and one with the list of the designs. From left to right:
+Bristle, one line, Ice; Pennant, one line, Sun; Twig, one line, Leaf; Spanner, stacked at the largest size, Ember; and the
+list. Sun, Leaf and Ember are the three themes that only Premium has.
+[How it is made](../../docs/development.md#premiums-hero) says where that is set. The description's paragraph that starts
+with *The picture at the top* says what the hero shows, and changes with it.
 
 The screenshots show, on an epix Pro (Gen 2) 47 mm, five of those eleven designs, and between them the three settings
 that only Premium has:

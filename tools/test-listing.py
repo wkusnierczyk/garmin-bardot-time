@@ -360,9 +360,11 @@ class GeneratedHero(unittest.TestCase):
         screens = list(graphics.HERO_SCREENS)
         with mock.patch.object(graphics, 'HERO_SCREENS', ({**screens[0], 'time': '12:35'}, *screens[1:])):
             self.refused('as it is now: watch 1')
-        orange = [i for i, shown in enumerate(screens, 1) if isinstance(shown, dict) and 'theme' not in shown]
-        with mock.patch.dict(graphics.watch.ALL_THEMES, {'Orange': (0x55AA00, 0xAA0055, 0)}):
-            self.refused('as it is now: ' + ', '.join(f'watch {i}' for i in orange))
+        for theme in {shown.get('theme', graphics.watch.INSTALLED['theme']) for shown in screens if isinstance(shown, dict)}:
+            wear = [i for i, shown in enumerate(screens, 1) if isinstance(shown, dict)
+                    and shown.get('theme', graphics.watch.INSTALLED['theme']) == theme]
+            with self.subTest(theme), mock.patch.dict(graphics.watch.ALL_THEMES, {theme: (0x55AA00, 0xAA0055, 0)}):
+                self.refused('as it is now: ' + ', '.join(f'watch {i}' for i in wear))
         with mock.patch.object(graphics, 'HERO_SCREENS', (screens[1], screens[0], *screens[2:])):
             self.refused('as it is now: watch 1, watch 2')
         with mock.patch.object(graphics, 'HERO_SCREENS', tuple(screens[1:])):
@@ -619,9 +621,16 @@ class Page(unittest.TestCase):
 
     def test_another_number_of_designs(self):
         self.wrong('Five designs, two layouts', 'Four designs, two layouts', 'must say "Five designs', 2)
-        self.wrong('and eleven more designs in Premium', 'and ten more designs in Premium', 'must say "Five designs', 2)
+        self.wrong('in Premium, 16 designs and 8 themes', 'in Premium, 15 designs and 8 themes', 'must say "Five designs', 2)
         self.wrong('Eleven more designs, in', 'Twelve more designs, in', 'must say "<h2 id="more-h">Eleven more designs"')
         self.wrong('</a>, 16 in all', '</a>, 15 in all', 'more designs</a>, 16 in all"')
+
+    def test_premium_s_themes(self):
+        self.wrong('16 designs and 8 themes', '16 designs and 7 themes', 'must say "Five designs', 2)
+        self.wrong('Three more themes<', 'Two more themes<', 'must say "<h3 id="themes-h">Three more themes"')
+        self.wrong('three more themes</a>', 'two more themes</a>', 'must say "three more themes</a>"')
+        self.wrong('<b>Leaf</b>', '<b>Leaves</b>', "the themes shown as Premium's")
+        self.wrong('src="img/screen-theme-sun.png"', 'src="img/screen-theme-ice.png"', "the themes shown as Premium's")
 
     def test_premium_s_designs(self):
         self.wrong('<b>Twig</b>', '<b>Twigs</b>', "the designs shown as Premium's")

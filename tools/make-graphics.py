@@ -395,11 +395,11 @@ DESIGN_LIST, LISTED = 'store/premium/captures/design-list.png', ('Brush', 'Hook'
 # one: here, make graphics, and what store/premium/description.txt, its listing.md and the README's text for it say.
 HERO_LAYOUT = '5d-black'
 HERO_SCREENS = (
-    {'design': 'Quill'},
-    {'design': 'Hook', 'layout': 'Stacked', 'theme': 'Dusk', 'largest': True},
-    {'design': 'Twig', 'layout': 'Stacked', 'largest': True},
+    {'design': 'Bristle', 'theme': 'Ice'},
+    {'design': 'Pennant', 'theme': 'Sun'},
+    {'design': 'Twig', 'theme': 'Leaf'},
+    {'design': 'Spanner', 'layout': 'Stacked', 'theme': 'Ember', 'largest': True},
     DESIGN_LIST,
-    {'design': 'Tempo', 'theme': 'Meadow'},
 )
 
 
@@ -583,18 +583,20 @@ def facts(text):
         if checked != [watch.INSTALLED[setting]]:
             out.append(f'the {setting} chosen at first is {checked}, not {watch.INSTALLED[setting]}')
     numbers = ('no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve')
-    more = numbers[len(watch.MORE_DESIGNS)]
-    said = '{} designs, {} layouts, {} colour themes, and {} more designs in Premium'.format(
-        *(numbers[len(v)] for v in offered.values()), more).capitalize().replace('premium', 'Premium')
+    more, themes = numbers[len(watch.MORE_DESIGNS)], [name for name in watch.ALL_THEMES if name not in watch.THEMES]
+    said = '{} designs, {} layouts, {} colour themes'.format(*(numbers[len(v)] for v in offered.values())).capitalize()
+    said += f'; in Premium, {len(watch.ALL_DESIGNS)} designs and {len(watch.ALL_THEMES)} themes'
     if text.count(said) != 2:
         out.append(f'its two descriptions must say "{said}"')
-    for phrase in (f'<h2 id="more-h">{more.capitalize()} more designs', f'{more} more designs</a>, {len(watch.ALL_DESIGNS)} in all'):
+    for phrase in (f'<h2 id="more-h">{more.capitalize()} more designs', f'{more} more designs</a>, {len(watch.ALL_DESIGNS)} in all',
+                   f'<h3 id="themes-h">{numbers[len(themes)].capitalize()} more themes', f'{numbers[len(themes)]} more themes</a>'):
         if phrase not in text:
-            out.append(f'of Premium\'s designs it must say "{phrase}"')
-    shown = re.findall(r'src="img/screen-design-(\w+)\.png"[^>]*><figcaption><b>([^<]*)</b>', text)
-    there = [(name.lower(), strings.get(f'Design{name}')) for name in watch.MORE_DESIGNS]
-    if shown != there:
-        out.append(f'the designs shown as Premium\'s are {shown}, not {there}')
+            out.append(f'of Premium it must say "{phrase}"')
+    for setting, own in (('design', watch.MORE_DESIGNS), ('theme', themes)):
+        shown = re.findall(rf'src="img/screen-{setting}-(\w+)\.png"[^>]*><figcaption><b>([^<]*)</b>', text)
+        there = [(name.lower(), strings.get(setting.capitalize() + name)) for name in own]
+        if shown != there:
+            out.append(f'the {setting}s shown as Premium\'s are {shown}, not {there}')
     # Each edition is in the store, or is not yet: one label or one link for each.
     for name in ('lite', 'premium'):
         article = re.search(rf'<article class="edition" aria-labelledby="{name}-h">(.*?)</article>', text, re.S)
