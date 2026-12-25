@@ -478,10 +478,8 @@ gh api -X POST repos/wkusnierczyk/garmin-bardot-time/pages -f 'source[branch]=ma
 
 Then open the page as a reader would, and check that its link preview shows.
 
-Until the store has the editions, the page says *Coming soon* in three places: once in the header, and under *Editions* once
-for each. They are two listings, each public once its own review has passed, so replace an edition's label by the link to its
-listing when that link opens, and the header's by the links to those that are there. The README says that the face is not in
-the store yet in one paragraph, for both; and what Premium costs is entered in its `listing.md`.
+The page links to the two listings in the store twice, in the header and under *Editions*, and the README in its badges and
+in one paragraph. They are two apps, each with an address of its own, which its `listing.md` has.
 
 ## Unit tests
 

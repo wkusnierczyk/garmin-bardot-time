@@ -3,6 +3,13 @@
 ![SOURCE](.github/badges/source.svg)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Garmin build](https://img.shields.io/github/actions/workflow/status/wkusnierczyk/garmin-bardot-time/build.yml?branch=main&label=Garmin%20build&logo=github)](https://github.com/wkusnierczyk/garmin-bardot-time/actions/workflows/build.yml)
+[![GitHub release](https://img.shields.io/github/v/release/wkusnierczyk/garmin-bardot-time?label=GitHub%20release&logo=github&color=orange)](https://github.com/wkusnierczyk/garmin-bardot-time/releases/latest)<br/>
+![LITE](.github/badges/lite.svg)
+[![Connect IQ Lite](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fapps.garmin.com%2Fapi%2FappsLibraryExternalServices%2Fapi%2Fasw%2Fapps%2F9f9a0395-f8e0-4438-b004-5dbf953db8ad&search=%22latestExternalVersion%22%3A%22v%3F%28%5B0-9.%5D%2B%29&replace=v%241&label=Connect%20IQ%20Lite&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZD0iTTggMS41IDE1IDE0LjVIMXoiIGZpbGw9IiNjMGMwYzAiIHN0cm9rZT0iI2MwYzBjMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B&color=007CC3)](https://apps.garmin.com/apps/9f9a0395-f8e0-4438-b004-5dbf953db8ad)
+[![Lite downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapps.garmin.com%2Fapi%2FappsLibraryExternalServices%2Fapi%2Fasw%2Fapps%2F9f9a0395-f8e0-4438-b004-5dbf953db8ad&query=%24.downloadCount&label=Lite%20downloads&suffix=%2B&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZD0iTTggMS41IDE1IDE0LjVIMXoiIGZpbGw9IiNjMGMwYzAiIHN0cm9rZT0iI2MwYzBjMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B&color=007CC3)](https://apps.garmin.com/apps/9f9a0395-f8e0-4438-b004-5dbf953db8ad)<br/>
+![PREMIUM](.github/badges/premium.svg)
+[![Connect IQ Premium](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fapps.garmin.com%2Fapi%2FappsLibraryExternalServices%2Fapi%2Fasw%2Fapps%2F00be6d57-155a-4b91-951f-512f4f413db3&search=%22latestExternalVersion%22%3A%22v%3F%28%5B0-9.%5D%2B%29&replace=v%241&label=Connect%20IQ%20Premium&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZD0iTTggMS41IDE1IDE0LjVIMXoiIGZpbGw9IiNjMGMwYzAiIHN0cm9rZT0iI2MwYzBjMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B&color=007CC3)](https://apps.garmin.com/apps/00be6d57-155a-4b91-951f-512f4f413db3)
+[![Premium downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapps.garmin.com%2Fapi%2FappsLibraryExternalServices%2Fapi%2Fasw%2Fapps%2F00be6d57-155a-4b91-951f-512f4f413db3&query=%24.downloadCount&label=Premium%20downloads&suffix=%2B&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZD0iTTggMS41IDE1IDE0LjVIMXoiIGZpbGw9IiNjMGMwYzAiIHN0cm9rZT0iI2MwYzBjMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B&color=007CC3)](https://apps.garmin.com/apps/00be6d57-155a-4b91-951f-512f4f413db3)
 
 A designer face for Garmin watches, with digits built from bars and dots.
 
@@ -14,7 +21,7 @@ Each digit is a bar, with a dot wherever the strokes of the familiar digit stick
 
 The face shows the hours and the minutes, 12- or 24-hour as the watch is set. On a 24-hour watch both always have two digits: 07:05. On a 12-hour one the hours have no leading 0, and two small bars beside the time say am or pm: the first is am, the second pm, and the one that holds is lit ([12 or 24 hours](docs/settings.md#12-or-24-hours)).
 
-**It is not in the Connect IQ store yet.** The first release is [0.1.0](CHANGELOG.md), of both [editions](#editions), the free Lite and the paid Premium, which the store will show once it has reviewed them. Until then, the face can be [built](#build) and copied to a watch over USB.
+It is in the Connect IQ store in two [editions](#editions): [BarDot Time](https://apps.garmin.com/apps/9f9a0395-f8e0-4438-b004-5dbf953db8ad), Lite, which is free, and [BarDot Time Premium](https://apps.garmin.com/apps/00be6d57-155a-4b91-951f-512f4f413db3), which is paid. What each release changes is in the [changelog](CHANGELOG.md). The face can also be [built](#build) and copied to a watch over USB.
 
 ## What you can choose
 

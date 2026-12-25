@@ -62,9 +62,11 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.015em; }
 .hero h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.05; margin: 0 0 12px; }
 .hero p { margin: 0 auto; max-width: 36em; font-size: 19px; color: #d6d6d6; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: center; margin-top: 22px; }
-.soon { display: inline-block; border: 1px solid #ff5500; border-radius: 999px; padding: 9px 18px; font-weight: 600; color: #fff; }
-.edition .soon { color: var(--ink); align-self: flex-start; margin-top: auto; }
+.store { display: inline-block; border: 1px solid #ff5500; border-radius: 999px; padding: 9px 18px; font-weight: 600; text-decoration: none; }
+.store:hover { text-decoration: underline; }
+.edition .store { color: var(--ink); align-self: flex-start; margin-top: auto; }
 .hero a { color: #ff7a33; }
+.hero .store { color: #fff; }
 /* The switch between 12 and 24 hours: in the banner's corner, and where there is room, level with the row of links */
 .chip { position: absolute; right: var(--gutter); bottom: 16px; min-height: 32px; padding: 6px 13px; border: 1px solid #8a8a8a; border-radius: 999px; background: #000; color: #c2c2c2; font: inherit; font-size: 14px; line-height: 1.2; cursor: pointer; }
 .chip:hover { border-color: #fff; color: #fff; }
@@ -193,8 +195,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     <svg id="now" viewBox="20 156 376 104" role="img" aria-label="12:34, in bars and dots"><image href="img/screen-design-hourglass.png" width="416" height="416"/></svg>
     <h1>BarDot Time</h1>
     <p>A designer face for Garmin watches that shows the time in stylized digits made of bars and dots.</p>
-    <!-- Until the store has the editions: then the links to them. Each has a label of its own under Editions. -->
-    <div class="cta"><span class="soon">Coming soon to Connect IQ</span> <a href="#digits">How to read it</a>
+    <div class="cta"><a class="store" href="https://apps.garmin.com/apps/9f9a0395-f8e0-4438-b004-5dbf953db8ad">Get it free</a> <a class="store" href="https://apps.garmin.com/apps/00be6d57-155a-4b91-951f-512f4f413db3">Get Premium</a> <a href="#digits">How to read it</a>
       <button class="chip" id="hours" type="button" hidden></button></div>
   </div>
 </header>
@@ -361,7 +362,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
       <article class="edition" aria-labelledby="lite-h">
         <h3 id="lite-h">BarDot Time, free</h3>
         <p>Hourglass, Abacus, Notation, Bricks and Cushion, both layouts, five themes, and always-on. It is open source, asks for no permissions and collects nothing.</p>
-        <span class="soon">Coming soon to Connect IQ</span>
+        <a class="store" href="https://apps.garmin.com/apps/9f9a0395-f8e0-4438-b004-5dbf953db8ad">In the Connect IQ store</a>
       </article>
       <article class="edition" aria-labelledby="premium-h">
         <h3 id="premium-h">BarDot Time Premium, paid</h3>
@@ -375,7 +376,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
           <li><a href="#bars-h">the bars of am and pm</a> beside the time, above each other or under it</li>
         </ul>
         <p>It asks for no permissions and collects nothing either. What the free edition’s menu on the watch marks <i>Premium</i> is this edition’s, and cannot be chosen there.</p>
-        <span class="soon">Coming soon to Connect IQ</span>
+        <a class="store" href="https://apps.garmin.com/apps/00be6d57-155a-4b91-951f-512f4f413db3">In the Connect IQ store</a>
       </article>
     </div>
   </div>

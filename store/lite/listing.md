@@ -5,8 +5,9 @@ What to enter in the Connect IQ store's upload form for Lite, beside the bundle,
 
 | Field | Value |
 |:--|:--|
+| Address | [https://apps.garmin.com/apps/9f9a0395-f8e0-4438-b004-5dbf953db8ad](https://apps.garmin.com/apps/9f9a0395-f8e0-4438-b004-5dbf953db8ad), assigned by the store at the first upload |
 | Type | Watch face |
-| Title | BarDot Time |
+| Title | BarDot, as the titles of the collection's other faces, without *Time* |
 | Language | English |
 | Description | [`description.txt`](description.txt), as it is |
 | Category | *Geek*. Of the others the store has for watch faces, *Simple*, *Digital* and *Stylish* would fit too |
