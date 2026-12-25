@@ -23,7 +23,7 @@ These lean to the right, all but Brush, which leans to the left, and Spanner, wh
 
 In both editions: Hourglass, Abacus, Notation, Bricks and Cushion.
 
-The picture at the top shows the eleven: ten of them write one digit each, 0 to 9, and Twig is on the watch.
+The picture at the top shows five watches: four with the time, each in another design, and one with the list to choose the design from.
 
 On your watch the whole time is in one design and two colours, as you choose them. The hours have one colour and the minutes the other; stacked, the tens and the ones can have them instead.
 

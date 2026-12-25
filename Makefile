@@ -633,7 +633,8 @@ test-graphics:
 # the page's clock is drawn from. tools/make-graphics.py draws the watch's screen from the committed fonts,
 # as source/Face.mc and Layout.mc do (tools/watch_screen.py), so run graphics after a change of the face, and
 # look at them; check-graphics says when it is due. Drawing needs the SDK's pictures of the watches, from
-# its device definitions; the check does without where there are none (CI).
+# its device definitions; the check does without where there are none (CI). It needs uv's uvx too, and the
+# network the first time, for Premium's hero, which garmin-hero-generator makes; the check never does.
 ## Draw the pictures of the store, the README and the product page, from the committed fonts [GRAPHICS_PYTHON CIQ_HOME]
 graphics:
 	$(require_pillow)

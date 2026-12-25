@@ -261,11 +261,6 @@ class Premium(unittest.TestCase):
         for setting in graphics.watch.STACKED:
             self.assertTrue(any(s.get(setting) and s.get('layout') == 'Stacked' for s in gallery), setting)
 
-    def test_the_mixed_hero_has_each_of_premium_s_designs_once(self):
-        """Whether or not it is the one in place."""
-        shown = [design for design, _ in graphics.MIXED] + [graphics.PREMIUM_GALLERY[0]['design']]
-        self.assertEqual(sorted(shown), sorted(graphics.watch.MORE_DESIGNS))
-
     def test_the_cover_has_the_star(self):
         lite, premium = (listing.cover(graphics.COVER) for listing in graphics.LISTINGS)
         gold = [i for i, pixel in enumerate(premium.getdata()) if pixel == (0xFF, 0xAA, 0x00)]
@@ -291,6 +286,131 @@ class Premium(unittest.TestCase):
             line = re.search(r'char id=49 .*', graphics.watch.source(f'{fonts}/{name}.fnt')).group(0)
             moved = self.spoilt(f'{fonts}/{name}.fnt', line, re.sub(r'yoffset=0', 'yoffset=3', line))
             self.assertEqual(moved, [i == which for i in range(5)], name)
+
+
+class GeneratedHero(unittest.TestCase):
+    """Premium's hero, which another tool makes: the check holds it by what it was made from, and never runs that tool."""
+
+    HERO, SMALL = (f'{graphics.PREMIUM_STORE}/BarDotTimePremiumHero{end}.png' for end in ('', '-small'))
+
+    def setUp(self):
+        self.root = os.path.join(ROOT, 'gen', 'test-listing', self._testMethodName)
+        shutil.rmtree(self.root, ignore_errors=True)
+        for path in (self.HERO, self.SMALL, graphics.DESIGN_LIST, graphics.PICTURES):
+            os.makedirs(os.path.join(self.root, os.path.dirname(path)), exist_ok=True)
+            shutil.copy(os.path.join(ROOT, path), os.path.join(self.root, path))
+        self.forbidden = mock.Mock(side_effect=AssertionError('the check must run nothing'))
+        self.patch(graphics, 'ROOT', self.root)
+        self.patch(graphics.subprocess, 'run', self.forbidden)
+        self.patch(graphics.shutil, 'which', lambda name: None)
+
+    def patch(self, owner, name, value):
+        patch = mock.patch.object(owner, name, value)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def said(self):
+        """What the check says of the two, with the devices' definitions where they are, so nothing is left out for want of them."""
+        few, out = {path: graphics.pictures()[path] for path in (self.HERO, self.SMALL)}, io.StringIO()
+        page = {'digits_js': lambda: graphics.watch.source(graphics.DIGITS_JS), 'page': lambda text: text,
+                'facts': lambda text: [], 'unshown': lambda files: [], 'pictures': lambda: few}
+        with contextlib.ExitStack() as stack:
+            for name, value in page.items():
+                stack.enter_context(mock.patch.object(graphics, name, value))
+            stack.enter_context(mock.patch.object(graphics.watch, 'unproved', list))
+            stack.enter_context(contextlib.redirect_stdout(out))
+            with contextlib.suppress(SystemExit):
+                graphics.check(graphics.DEVICES)
+        self.forbidden.assert_not_called()
+        return [line.strip() for line in out.getvalue().splitlines() if 'PremiumHero' in line]
+
+    def refused(self, reason, small='OK  '):
+        hero, other = self.said()
+        self.assertTrue(hero.startswith('FAIL'), hero)
+        self.assertIn(reason, hero)
+        self.assertTrue(other.startswith(small.strip()), other)
+
+    def save(self, path, change):
+        with graphics.Image.open(os.path.join(self.root, path)) as held:
+            image = change(held.convert('RGB'))
+        with open(os.path.join(self.root, path), 'wb') as f:
+            f.write(graphics.encoded(path, image))
+
+    @staticmethod
+    def paint(image, at=(208, 208)):
+        image.putpixel(at, (1, 2, 3))
+        return image
+
+    def test_as_it_is(self):
+        self.assertEqual([line[:4] for line in self.said()], ['OK  ', 'OK  '])
+
+    def test_another_layout(self):
+        self.patch(graphics, 'HERO_LAYOUT', '5a-black')
+        self.refused('not of the face as it is now: the layout')
+
+    def test_another_version(self):
+        self.patch(graphics, 'GENERATOR', (*graphics.GENERATOR[:2], 'numpy==2.5.6'))
+        self.refused('not of the face as it is now: the generator')
+
+    def test_another_screen(self):
+        """By its settings; by the face, whose colours change on every watch that shows them; and in another order."""
+        screens = list(graphics.HERO_SCREENS)
+        with mock.patch.object(graphics, 'HERO_SCREENS', ({**screens[0], 'time': '12:35'}, *screens[1:])):
+            self.refused('as it is now: watch 1')
+        orange = [i for i, shown in enumerate(screens, 1) if isinstance(shown, dict) and 'theme' not in shown]
+        with mock.patch.dict(graphics.watch.THEMES, {'Orange': (0x55AA00, 0xAA0055, 0)}):
+            self.refused('as it is now: ' + ', '.join(f'watch {i}' for i in orange))
+        with mock.patch.object(graphics, 'HERO_SCREENS', (screens[1], screens[0], *screens[2:])):
+            self.refused('as it is now: watch 1, watch 2')
+        with mock.patch.object(graphics, 'HERO_SCREENS', tuple(screens[1:])):
+            self.refused('as it is now: the screens')
+
+    def test_another_capture(self):
+        self.save(graphics.DESIGN_LIST, self.paint)
+        self.refused(f'as it is now: watch {graphics.HERO_SCREENS.index(graphics.DESIGN_LIST) + 1}')
+
+    def test_a_capture_of_another_size_or_with_the_case_around_it(self):
+        self.save(graphics.DESIGN_LIST, lambda image: self.paint(image, (2, 2)))
+        self.refused('is not black outside the round glass')
+        self.save(graphics.DESIGN_LIST, lambda image: image.resize((390, 390)))
+        self.refused('is 390 x 390, not 416 x 416')
+
+    def test_a_pixel_painted_over(self):
+        self.save(self.HERO, self.paint)
+        self.refused('its pixels are not those that were drawn', small='FAIL')
+
+    def test_the_store_s_size(self):
+        self.save(self.HERO, lambda image: image.resize((1400, 700)))
+        self.refused('it is 1400 x 700, not 1440 x 720', small='FAIL')
+
+    def test_a_small_one_that_is_not_the_large_one_s(self):
+        self.save(self.SMALL, self.paint)
+        record = graphics.recorded()
+        with graphics.Image.open(os.path.join(self.root, self.SMALL)) as held:
+            record[self.SMALL]['pixels'] = graphics.digest(held)
+        with mock.patch.object(graphics, 'recorded', lambda: record):
+            hero, small = self.said()
+        self.assertTrue(hero.startswith('OK'), hero)
+        self.assertIn('its pixels are not what would be drawn', small)
+
+    def test_drawing_without_uvx_changes_nothing(self):
+        with mock.patch.object(graphics.Watches, 'there', lambda self: True), \
+                mock.patch.object(graphics, 'encoded', self.forbidden), self.assertRaises(SystemExit) as stopped:
+            graphics.draw('/nowhere')
+        self.assertIn('No uvx', str(stopped.exception))
+        self.forbidden.assert_not_called()
+
+    def test_a_generator_that_fails(self):
+        self.patch(graphics.subprocess, 'run', lambda *_, **__: subprocess.CompletedProcess([], 2, '', 'no layout 5d-black'))
+        with self.assertRaises(SystemExit) as stopped:
+            graphics.hero_generated(None)
+        self.assertIn('no layout 5d-black', str(stopped.exception))
+
+    def test_the_designs_in_the_capture(self):
+        """Neighbours in the list, in its order: with another design between them the capture is out of date."""
+        names = graphics.watch.ALL_DESIGNS
+        first = names.index(graphics.LISTED[0])
+        self.assertEqual(names[first:first + len(graphics.LISTED)], graphics.LISTED)
 
 
 class Proof(unittest.TestCase):

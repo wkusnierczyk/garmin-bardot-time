@@ -28,8 +28,12 @@ The pictures are in [`graphics/`](graphics), all drawn by `make graphics` and ch
 | Hero | `BarDotTimePremiumHero.png` | 1440 × 720, and no other size |
 | Screenshots, in this order | `BarDotTimePremium1.png` to `BarDotTimePremium5.png` | 200 × 275, as the screenshots of the other faces of the [collection](https://github.com/wkusnierczyk/garmin-apps) |
 
-The cover is the launcher icon, with the gold star that Lite's has not. The description's paragraph that starts with *The
-picture at the top* says what the hero shows, and changes with it.
+The cover is the launcher icon, with the gold star that Lite's has not.
+
+The hero shows five watches, four with the time at 12:34 and one with the list of the designs. From left to right: Quill,
+one line, Orange; Hook, stacked at the largest size, Dusk; Twig, stacked at the largest size, Orange; the list; and Tempo,
+one line, Meadow. [How it is made](../../docs/development.md#premiums-hero) says where that is set. The description's
+paragraph that starts with *The picture at the top* says what the hero shows, and changes with it.
 
 The screenshots show, on an epix Pro (Gen 2) 47 mm, five of those eleven designs, and between them the three settings
 that only Premium has:

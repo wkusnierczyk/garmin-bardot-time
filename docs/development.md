@@ -375,8 +375,8 @@ in always-on through its picture; in Premium's own designs and settings of the s
 After a change of the fonts, the spacing or the colours, run it again, and look at
 the pictures. `make check-graphics`, part of `make check`, fails until then.
 
-- **What it needs:** Pillow, and the SDK's device definitions of `epix2pro47mm`, for the watch around the screens, and
-  `venux1`.
+- **What it needs:** Pillow; the SDK's device definitions of `epix2pro47mm`, for the watch around the screens, and
+  `venux1`; and `uvx` for [Premium's hero](#premiums-hero).
 - **The check** needs neither the SDK nor the definitions. It holds each picture to two digests recorded when it was drawn,
   in `tools/graphics-pictures.json`: of the pixels in the file, and of what it was made from, which it puts together
   again. Without the definitions, a picture with a watch in it is not drawn again as well. It also holds the store's pictures to
@@ -393,9 +393,37 @@ the pictures. `make check-graphics`, part of `make check`, fails until then.
   defaults, which the tool reads itself. `MIRRORED` in `tools/watch_screen.py` lists the watch's files. If the watch
   draws otherwise now, change `tools/watch_screen.py` with it, and the page's `place()`, then run `make prove-graphics` and
   `make graphics`. The comparison needs Docker and access to that image, which is private.
-- **Another hero or cover.** `make graphics` draws the ones named in `HERO_IN_PLACE` and `COVER_IN_PLACE` in
-  `tools/make-graphics.py`, and for Premium in `PREMIUM_HERO_IN_PLACE`, whose cover is its launcher icon;
-  `tools/make-graphics.py --proposals FILE` draws them all on one sheet. Each edition's description says what its hero shows.
+- **Another hero or cover for Lite.** `make graphics` draws the ones named in `HERO_IN_PLACE` and `COVER_IN_PLACE` in
+  `tools/make-graphics.py`; `tools/make-graphics.py --proposals FILE` draws them all on one sheet. Premium's cover is its
+  launcher icon.
+
+### Premium's hero
+
+Five watches side by side, made by
+[`garmin-hero-generator`](https://github.com/wkusnierczyk/garmin-hero-generator), which has the pictures of the watches.
+`tools/make-graphics.py` gives it their screens. `HERO_LAYOUT` is its layout, and `HERO_SCREENS` what is on the watches
+from left to right: four screens drawn from Premium's fonts as all the others are, and one capture. The small one, for the
+README, is made from the large one, as Lite's is.
+
+- **What it needs:** `make graphics` runs the generator with [uv](https://docs.astral.sh/uv/)'s `uvx`, which gets it from
+  PyPI the first time, and stops at once if there is no `uvx`. The generator and the two packages its pixels depend on are
+  pinned in `GENERATOR`: the same screens give the same picture. Look at the hero after changing one.
+- **The check** does not make it again, so it needs neither `uvx` nor the network. `tools/graphics-pictures.json` has what
+  the hero was made from, the digest of each screen, the layout and the pinned versions, and the digest of its pixels.
+  `make check-graphics` fails when one of them is another now, and names it.
+- **The capture**, `store/premium/captures/design-list.png`, is the list of the designs that select on *Design* opens on
+  the watch, at Brush, Hook and Nib. It is the one screen that is not drawn here. To take it again:
+
+  1. `make run EDITION=premium DEVICE=epix2pro47mm`, with the simulator's window at its full size;
+  2. *Settings*, *Trigger App Settings*; select *Design*, and go to Hook in the list;
+  3. save a picture of the window, and cut out the screen, 416 x 416 pixels without scaling;
+  4. make all that is outside the round glass black, save it over the old one, and run `make graphics`.
+
+  The check refuses one of another size, or that is not black outside the glass. **It cannot tell that the capture is out
+  of date.** That is so when the list looks otherwise on the watch: other designs around Hook or another order, another name
+  or picture for one of the three, or another look of the watch's menu. `make test-listing` fails for the first alone.
+
+### The store's texts
 
 The store's descriptions are [`store/lite/description.txt`](../store/lite/description.txt) and
 [`store/premium/description.txt`](../store/premium/description.txt), which `make check-description` holds to the store's
@@ -403,7 +431,9 @@ length, to the names of the edition's designs and settings, and to how many desi
 are in [`store/lite/listing.md`](../store/lite/listing.md) and [`store/premium/listing.md`](../store/premium/listing.md).
 Premium's price is left open there, until it is chosen at the upload.
 
-**The product page** is [`index.html`](index.html), with `digits.js` and `img/`, for GitHub Pages, served from
+### The product page
+
+It is [`index.html`](index.html), with `digits.js` and `img/`, for GitHub Pages, served from
 `main`'s `/docs`. `_config.yml` keeps the Markdown pages here out of the site: they are read on GitHub. It asks for
 nothing from anywhere else. Its clock is drawn from `digits.js`, which `make graphics` writes: the outlines the
 416 px fonts are drawn from, their metrics and the themes; the placing is `Layout.mc`'s, repeated in the page, which

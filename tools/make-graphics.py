@@ -12,7 +12,8 @@ a change of the face, running this again is all there is to do, and the check sa
     BarDotTime1.png to 5.png    200 x 275, the listing's screenshots, in the order of GALLERY
     BarDotTimeCapture.png       416 x 416, the screen alone, as installed
   store/premium/graphics/       the same for Premium, without the last one: BarDotTimePremiumCover.png with the star of
-                                Premium's icon, a hero of its own, and the screenshots of PREMIUM_GALLERY
+                                Premium's icon, the screenshots of PREMIUM_GALLERY, and a hero of five watches, which
+                                garmin-hero-generator makes of screens drawn here and of a capture (HERO_SCREENS)
   docs/img/                     not in Git LFS, whose files GitHub Pages does not serve
     screen-*.png                the screens alone, clear outside the glass: every design, Premium's own too, every
                                 layout and theme, Premium's settings of the stacked time, always-on, and a
@@ -33,7 +34,8 @@ needs those. The check does without where they are missing (CI). It holds four t
   - the pictures are of the face as it is: each is put together again with plain bodies for the watches, and that
     has the digest recorded when it was drawn;
   - nobody has changed them since: the pixels in each file have the digest recorded then. And where nothing is
-    missing to draw a picture, it is drawn again and compared;
+    missing to draw a picture, it is drawn again and compared, but for Premium's hero: that is held to the digest of
+    each screen it was made from, the generator's layout and the pinned versions, so the check never runs the generator;
   - what the page says by hand agrees with the face: the settings it offers, the number of watches, the captions;
   - the screens in them are what the watch draws: the code that draws, there and here, is what it was when the
     two were last compared in the simulator (tools/watch_screen.py, and make prove-graphics).
@@ -48,7 +50,8 @@ Usage:
                                             compare samples of the screens with the simulator's, in a container
   tools/make-graphics.py --devices DIR ...  where the SDK's device definitions are
 
-Needs Pillow, the version tools/requirements.txt pins; --prove Docker and garmin-graphics-generator.
+Needs Pillow, the version tools/requirements.txt pins; drawing also uv's uvx, which gets the hero generator from PyPI the
+first time; --prove Docker and garmin-graphics-generator.
 """
 import argparse
 import hashlib
@@ -57,7 +60,10 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from typing import NamedTuple
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -314,73 +320,6 @@ def hero_designs(watches, size):
     return image
 
 
-# ---- Premium's heroes
-
-# The themes' colours on black, for pictures of many designs side by side.
-SKY, YELLOW, GREEN, AMBER, RED = (watch.rgb(watch.THEMES[theme][i]) for theme, i in (
-    ('Ice', 1), ('Meadow', 0), ('Meadow', 1), ('Dusk', 0), ('Dusk', 1)))
-# 0 to 9, each in another of Premium's own designs, the one best told by that digit, and a colour. The eleventh, Twig,
-# is on the watch beside them.
-MIXED = (('Pebble', WHITE), ('Pennant', ORANGE), ('Hook', SKY), ('Bristle', YELLOW), ('Quill', GREEN),
-         ('Tempo', AMBER), ('Nib', RED), ('Brush', SKY), ('Spanner', WHITE), ('Sway', ORANGE))
-
-
-def hero_mixed(watches, size):
-    """The ten digits with their numerals, as in Lite's hero, but each in a design and a colour of its own; and the watch in
-    the design left over. So every design that Premium adds is there once."""
-    w, h = size
-    image = Image.new('RGB', size, BLACK)
-    worn = watches.wearing(BLACK, round(0.94 * h), **PREMIUM_GALLERY[0])
-    image.paste(worn, (round(0.05 * w), (h - worn.height) // 2))
-    for digit, (design, colour) in enumerate(MIXED):
-        digits = Digits(design, round(0.215 * h))
-        x = round(w * (0.43 + 0.054 * (2 * (digit % 5) + 1)))
-        y = round(h * (0.15 + 0.38 * (digit // 5)))
-        digits.draw(image, digit, (x - digits.width(digit) // 2, y), colour, colour)
-        write(image, str(digit), (x, y + round(0.29 * h)), round(0.056 * h), GREY)
-    return image
-
-
-def times(size, names, columns, themes):
-    """12:34 in many designs, in rows, each with its name. They keep the sizes they have beside one another on the watch,
-    where each is as wide as the screen lets it be, and are as large as the rows and the columns take."""
-    image = Image.new('RGB', size, BLACK)
-    left, top = round(0.02 * size[0]), round(0.02 * size[1])
-    across, down = (size[0] - 2 * left) / columns, (size[1] - 2 * top) / -(-len(names) // columns)
-    metrics = [watch.committed(watch.ROUND, watch.PREMIUM)[name].m for name in names]
-    shown = watch.digits('12:34')
-    widest = max(fonts.width_in_line(m, shown) / fonts.SUBPIXELS for m in metrics)
-    tallest = max(m[fonts.HEIGHT] for m in metrics)
-    share = min(0.88 * across / widest, 0.70 * down / tallest)
-    for i, (name, m) in enumerate(zip(names, metrics)):
-        x, y = round(left + across * (i % columns + 0.5)), top + down * (i // columns)
-        first, second, _ = (watch.rgb(c) for c in watch.THEMES[themes[i % len(themes)]])
-        Digits(name, round(share * m[fonts.HEIGHT])).time(image, '12:34', 'Line', (x, round(y + 0.40 * down)), first, second)
-        write(image, name, (x, round(y + 0.87 * down)), round(0.14 * down), GREY)
-    return image
-
-
-def hero_times(watches, size):
-    """12:34 in all 16 designs, in the themes on black: each row starts with another, so that none has a column of its own."""
-    themes = [('Orange', 'Ice', 'Meadow', 'Dusk')[(i + i // 4) % 4] for i in range(len(watch.ALL_DESIGNS))]
-    return times(size, watch.ALL_DESIGNS, 4, themes)
-
-
-def hero_watches(watches, size):
-    """Seven watches, each in another design and as large as Premium draws the time: the straps run out of the picture."""
-    w, h = size
-    image = Image.new('RGB', size, BLACK)
-    # The lower ones first: their straps go behind the upper ones.
-    worn = (('Brush', 'Dusk', '12:45', 0, 1), ('Spanner', 'Ice', '16:08', 1, 1), ('Bristle', 'Meadow', '09:27', 2, 1),
-            ('Sway', 'Orange', '08:53', 3, 1),
-            ('Hook', 'Ice', '07:29', 0.5, 0), ('Twig', 'Meadow', '10:24', 1.5, 0), ('Quill', 'Orange', '13:56', 2.5, 0))
-    for design, theme, time, column, row in worn:
-        one = watches.wearing(BLACK, round(0.84 * h), design=design, theme=theme, time=time, layout='Stacked', largest=True)
-        at = round(w / 3 * column) - one.width // 2, round(h * (0.24 + 0.53 * row)) - one.height // 2
-        image.paste(one, at, watches.mask(one.height))
-    return image
-
-
 # The covers' colours: the ground, the bars (or the hours) and the dots (or the minutes). Garmin's guidelines for the
 # store advise against a black ground (https://developer.garmin.com/brand-guidelines/connect-iq/, 2026-12-24).
 ON_BLACK, ON_ORANGE, ON_WHITE = (BLACK, WHITE, ORANGE), (ORANGE, WHITE, BLACK), (WHITE, BLACK, ORANGE)
@@ -429,10 +368,9 @@ def preview(watches, size):
     return image
 
 
-# The heroes and the covers to choose from (--proposals), and the ones in place. To change one: its name here,
-# make graphics, and for a hero what the texts say of it: for Lite's the README's text for it and the sentence in
-# store/lite/description.txt that says the picture shows all ten digits, for Premium's the paragraph in
-# store/premium/description.txt that starts with "The picture at the top", and nothing else.
+# Lite's heroes and the covers to choose from (--proposals), and the ones in place. To change one: its name here,
+# make graphics, and for the hero the README's text for it and the sentence in store/lite/description.txt that
+# says the picture shows all ten digits.
 HEROES = {
     'The digits': hero_reading,
     'The digits, bars and dots apart': lambda w, size: hero_reading(w, size, ((WHITE, ORANGE),) * 2),
@@ -443,16 +381,69 @@ COVERS = {f'{name}, on {ground}': lambda size, d=drawn, c=colours: d(size, *c)
           for name, drawn in (('The icon', cover_icon), ('The time', cover_time), ('The digits', cover_keypad))
           for ground, colours in (('black', ON_BLACK), ('orange', ON_ORANGE), ('white', ON_WHITE))}
 HERO_IN_PLACE, COVER_IN_PLACE = 'The digits', 'The icon, on black'
-PREMIUM_HEROES = {
-    'The digits, each in another design': hero_mixed,
-    'The time in 16 designs': hero_times,
-    'Seven watches': hero_watches,
-}
-PREMIUM_HERO_IN_PLACE = 'The digits, each in another design'
+
+
+# ------------------------------------------------------------------ Premium's hero
+
+# Watches side by side, by garmin-hero-generator, which has the pictures of the watches and the light on them. It is
+# run by uv's uvx, pinned with the two packages its pixels depend on, so that the same screens give the same picture.
+# Another version is a change of the picture: look at it.
+GENERATOR = ('garmin-hero-generator==0.2.1', 'pillow==13.0.0', 'numpy==2.5.5')
+# The capture of the list of the designs on the watch, the one screen that is not drawn here (docs/development.md says
+# how it is taken), and the designs it shows.
+DESIGN_LIST, LISTED = 'store/premium/captures/design-list.png', ('Brush', 'Hook', 'Nib')
+# The generator's layout, and what is on its watches from left to right: a screen's settings, or that capture. To change
+# one: here, make graphics, and what store/premium/description.txt, its listing.md and the README's text for it say.
+HERO_LAYOUT = '5d-black'
+HERO_SCREENS = (
+    {'design': 'Quill'},
+    {'design': 'Hook', 'layout': 'Stacked', 'theme': 'Dusk', 'largest': True},
+    {'design': 'Twig', 'layout': 'Stacked', 'largest': True},
+    DESIGN_LIST,
+    {'design': 'Tempo', 'theme': 'Meadow'},
+)
+
+
+def capture(path):
+    """A capture of the watch's screen: refused unless it is of the pictures' watch, and black outside its glass."""
+    with Image.open(os.path.join(ROOT, path)) as held:
+        image = held.convert('RGB')
+    if image.size != watch.ROUND[1:]:
+        raise ValueError(f'{path} is {image.width} x {image.height}, not {watch.ROUND[1]} x {watch.ROUND[2]}')
+    if ImageChops.multiply(image, Image.merge('RGB', (ImageChops.invert(watch.glass(watch.ROUND)),) * 3)).getbbox():
+        raise ValueError(f'{path} is not black outside the round glass')
+    return image
+
+
+def hero_screens():
+    return [capture(shown) if isinstance(shown, str) else screen(**shown) for shown in HERO_SCREENS]
+
+
+def hero_inputs():
+    """All that the hero is made from, for the check, which does not make it again."""
+    return {'generator': list(GENERATOR), 'layout': HERO_LAYOUT, 'screens': [digest(shown) for shown in hero_screens()]}
+
+
+def hero_generated(watches):
+    """The hero, by the generator. Needs uvx, and the network the first time."""
+    with tempfile.TemporaryDirectory() as work:
+        faces, out = [], os.path.join(work, 'hero.png')
+        for i, shown in enumerate(hero_screens(), 1):
+            faces.append(os.path.join(work, f'{i}.png'))
+            shown.save(faces[-1])
+        tool, *needs = GENERATOR
+        run = subprocess.run(['uvx', '--from', tool, *(word for need in needs for word in ('--with', need)), 'ghg', 'generate',
+                              '--layout', HERO_LAYOUT, '--size', '{}x{}'.format(*HERO), '--faces', *faces, '-o', out],
+                             capture_output=True, text=True, check=False)
+        if run.returncode:
+            sys.exit(f'{tool} failed:\n{run.stderr.strip()}')
+        with Image.open(out) as image:
+            return image.convert('RGB')
 
 
 class Listing(NamedTuple):
-    """An edition's pictures in the store: what their files' names start with, and what they show."""
+    """An edition's pictures in the store: what their files' names start with, and what they show. No hero if the
+    generator makes it."""
     name: str
     cover: object
     hero: object
@@ -462,8 +453,7 @@ class Listing(NamedTuple):
 LISTINGS = (
     Listing(f'{STORE}/BarDotTime', COVERS[COVER_IN_PLACE], HEROES[HERO_IN_PLACE], GALLERY),
     # Its launcher icon, star and all.
-    Listing(f'{PREMIUM_STORE}/BarDotTimePremium', lambda size: load_premium_icon().render(size[0]),
-            PREMIUM_HEROES[PREMIUM_HERO_IN_PLACE], PREMIUM_GALLERY),
+    Listing(f'{PREMIUM_STORE}/BarDotTimePremium', lambda size: load_premium_icon().render(size[0]), None, PREMIUM_GALLERY),
 )
 
 
@@ -495,9 +485,20 @@ def alike(a, b):
         max(abs(ax - bx), abs(ay - by)) < 0.05 for p, q in zip(a, b) for (ax, ay), (bx, by) in zip(p, q))
 
 
-def sheet(size):
-    """The time in each of Premium's own designs."""
-    return times(size, watch.MORE_DESIGNS, 4, ('Orange',))
+def sheet(size, columns=4):
+    """12:34 in each of Premium's own designs, in rows, with their names. They keep the sizes they have beside one another
+    on the watch, where each is as wide as the screen lets it be, and are as large as the rows and the columns take."""
+    image, names = Image.new('RGB', size, BLACK), watch.MORE_DESIGNS
+    left, top = round(0.02 * size[0]), round(0.02 * size[1])
+    across, down = (size[0] - 2 * left) / columns, (size[1] - 2 * top) / -(-len(names) // columns)
+    metrics = [watch.committed(watch.ROUND, watch.PREMIUM)[name].m for name in names]
+    widest = max(fonts.width_in_line(m, watch.digits('12:34')) / fonts.SUBPIXELS for m in metrics)
+    share = min(0.88 * across / widest, 0.70 * down / max(m[fonts.HEIGHT] for m in metrics))
+    for i, (name, m) in enumerate(zip(names, metrics)):
+        x, y = round(left + across * (i % columns + 0.5)), top + down * (i // columns)
+        Digits(name, round(share * m[fonts.HEIGHT])).time(image, '12:34', 'Line', (x, round(y + 0.40 * down)))
+        write(image, name, (x, round(y + 0.87 * down)), round(0.14 * down), GREY)
+    return image
 
 
 def outlines(names=watch.DESIGNS):
@@ -631,13 +632,36 @@ def unshown(files):
 
 # ------------------------------------------------------------------ the files
 
+class Picture(NamedTuple):
+    """How to draw a picture, given the watches; its size; whether it has a watch; and if another tool makes it, what it is
+    made from, which is then compared in its place."""
+    make: object
+    size: tuple
+    worn: bool
+    inputs: object = None
+
+    def made_of(self):
+        """What is recorded beside the picture's own digest: another as soon as the picture would be."""
+        return self.inputs() if self.inputs else digest(self.make(Bodies()))
+
+
+def committed_hero(name):
+    """The hero as it is in its file, so that the small one can be compared without making the large one."""
+    with Image.open(os.path.join(ROOT, f'{name}Hero.png')) as held:
+        return held.convert('RGB')
+
+
 def pictures():
-    """Every picture: {its path: (how to draw it, given the watches; its size; whether it has a watch)}."""
+    """Every picture: {its path: a Picture}, in the order they are drawn."""
     out = {}
     for name, cover, hero, gallery in LISTINGS:
         out[f'{name}Cover.png'] = (lambda w, c=cover: c(COVER), COVER, False)
-        out[f'{name}Hero.png'] = (lambda w, d=hero: d(w, HERO), HERO, True)
-        out[f'{name}Hero-small.png'] = (lambda w, d=hero: shrink(d(w, HERO), HERO_SMALL), HERO_SMALL, True)
+        if hero:
+            out[f'{name}Hero.png'] = (lambda w, d=hero: d(w, HERO), HERO, True)
+            out[f'{name}Hero-small.png'] = (lambda w, d=hero: shrink(d(w, HERO), HERO_SMALL), HERO_SMALL, True)
+        else:
+            out[f'{name}Hero.png'] = (hero_generated, HERO, True, hero_inputs)
+            out[f'{name}Hero-small.png'] = (lambda w, n=name: shrink(committed_hero(n), HERO_SMALL), HERO_SMALL, False)
         for i, settings in enumerate(gallery, 1):
             out[f'{name}{i}.png'] = (lambda w, s=settings: shot(w, s), SHOT, True)
     out[f'{STORE}/BarDotTimeCapture.png'] = (lambda w: screen(), watch.ROUND[1:], False)
@@ -650,7 +674,7 @@ def pictures():
                                            settings.get('size', watch.ROUND)[1:], False)
     for size in (32, 180):
         out[f'{IMG}/favicon-{size}.png'] = (lambda w, n=size: launcher_icon.render(n), (size, size), False)
-    return out
+    return {path: Picture(*how) for path, how in out.items()}
 
 
 def digest(image):
@@ -685,6 +709,19 @@ def differs(path, held, image):
     return None if max(high for _, high in difference.getextrema()) <= 8 else 'it is not what would be drawn'
 
 
+def changed_inputs(picture, before):
+    """For a picture that another tool makes, which of the things it is made from are others now."""
+    if picture.inputs is None or not isinstance(before, dict):
+        return ''
+    names = []
+    for name, value in picture.made_of().items():
+        if name == 'screens' and len(value) == len(before.get(name, ())):
+            names += [f'watch {i}' for i, (a, b) in enumerate(zip(value, before[name]), 1) if a != b]
+        elif value != before.get(name):
+            names.append(f'the {name}')
+    return f": {', '.join(names)}"
+
+
 def limits(path):
     """What the store, or a site that shows the link preview, would refuse; None if nothing."""
     weight = os.path.getsize(os.path.join(ROOT, path))
@@ -707,9 +744,11 @@ def draw(devices):
     if not watches.there():
         sys.exit(f'No definitions of {" and ".join(watch.PRODUCTS.values())} in "{devices}":\n'
                  'download them in the SDK manager, or name their directory with CIQ_HOME.')
+    if not shutil.which('uvx'):
+        sys.exit(f"No uvx: Premium's hero is made by {GENERATOR[0]}, which uv's uvx runs. Install uv.")
     record = {}
-    for path, (make, size, _) in files.items():
-        image = make(watches)
+    for path, picture in files.items():
+        image, size = picture.make(watches), picture.size
         if image.size != size:
             sys.exit(f'{path} came out {image.size[0]} x {image.size[1]}, not {size[0]} x {size[1]}')
         full = os.path.join(ROOT, path)
@@ -717,7 +756,7 @@ def draw(devices):
         with open(full, 'wb') as f:
             f.write(encoded(path, image))
         with Image.open(full) as held:
-            record[path] = {'pixels': digest(held), 'made of': digest(make(Bodies()))}
+            record[path] = {'pixels': digest(held), 'made of': picture.made_of()}
         print(f'  {path}, {os.path.getsize(full) / 1000:.0f} KB')
     for path, text in ((DIGITS_JS, digits_js()), (PAGE, page(watch.source(PAGE))),
                        (PICTURES, json.dumps(record, indent=2) + '\n')):
@@ -731,8 +770,8 @@ def draw(devices):
 def check(devices):
     watches, files, record, wrong = Watches(devices), pictures(), recorded(), 0
     there = watches.there()
-    for path, (make, size, worn) in files.items():
-        problem = None
+    for path, picture in files.items():
+        problem, size = None, picture.size
         try:
             with Image.open(os.path.join(ROOT, path)) as held:
                 held.load()
@@ -740,13 +779,13 @@ def check(devices):
                 problem = f'it is {held.width} x {held.height}, not {size[0]} x {size[1]}'
             elif digest(held) != record.get(path, {}).get('pixels'):
                 problem = f'its pixels are not those that were drawn, by {PICTURES}'
-            elif digest(make(Bodies())) != record[path]['made of']:
-                problem = 'it is not of the face as it is now'
-            elif there or not worn:
-                problem = differs(path, held, make(watches))
+            elif picture.made_of() != record[path]['made of']:
+                problem = 'it is not of the face as it is now' + changed_inputs(picture, record[path]['made of'])
+            elif picture.inputs is None and (there or not picture.worn):
+                problem = differs(path, held, picture.make(watches))
             problem = problem or limits(path)
         except (OSError, ValueError) as error:          # missing, or a Git LFS pointer
-            problem = f'it cannot be read ({type(error).__name__})'
+            problem = f'it cannot be read ({type(error).__name__})' + f': {error}' * (type(error) is ValueError)
         print(f"  {'FAIL' if problem else 'OK  '}  {path}" + (f': {problem}' if problem else ''))
         wrong += bool(problem)
     for path in unknown(files):
@@ -780,20 +819,16 @@ def check(devices):
 
 
 def proposals(watches, out):
-    """The heroes of both editions and the covers to choose from, on one sheet, the covers as a list shows them too, on a
-    light and on a dark page. Premium's cover is its launcher icon, and no choice."""
+    """Lite's heroes and the covers to choose from, on one sheet, the covers as a list shows them too, on a light
+    and on a dark page."""
     named = lambda name, chosen: name + ', in place' * (name == chosen)
-    heroes = [(f'{edition} {i}: {named(name, chosen)}', hero)
-              for edition, those, chosen in (('Lite', HEROES, HERO_IN_PLACE), ('Premium', PREMIUM_HEROES, PREMIUM_HERO_IN_PLACE))
-              for i, (name, hero) in enumerate(those.items(), 1)]
-    below = 530 * -(-len(heroes) // 2)
-    sheet = Image.new('RGB', (1880, below + 30 + 3 * 400), (0x50, 0x50, 0x50))
-    for i, (name, hero) in enumerate(heroes):
+    sheet = Image.new('RGB', (1880, 1090 + 3 * 400), (0x50, 0x50, 0x50))
+    for i, (name, hero) in enumerate(HEROES.items()):
         x, y = 20 + 920 * (i % 2), 60 + 530 * (i // 2)
-        write(sheet, name, (x + 450, y - 25), 30, WHITE)
+        write(sheet, f'Hero {i + 1}: {named(name, HERO_IN_PLACE)}', (x + 450, y - 25), 30, WHITE)
         sheet.paste(shrink(hero(watches, HERO), HERO_SMALL), (x, y))
     for i, (name, cover) in enumerate(COVERS.items()):
-        x, y = 20 + 613 * (i % 3), below + 80 + 400 * (i // 3)
+        x, y = 20 + 613 * (i % 3), 1140 + 400 * (i // 3)
         write(sheet, f'Cover {i + 1}: {named(name, COVER_IN_PLACE)}', (x + 303, y - 25), 30, WHITE)
         drawn = cover(COVER)
         sheet.paste(shrink(drawn, (320, 320)), (x, y))
@@ -811,7 +846,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--check', action='store_true', help='compare, and draw nothing')
     mode.add_argument('--prove', nargs='+', metavar=('IMAGE', 'PLATFORM'), help='compare with the simulator')
-    mode.add_argument('--proposals', metavar='FILE', help='the heroes and covers to choose from, on one sheet')
+    mode.add_argument('--proposals', metavar='FILE', help="Lite's heroes and covers to choose from, on one sheet")
     arguments = parser.parse_args()
     if arguments.prove:
         sys.exit(0 if watch.prove(*arguments.prove[:2]) else 1)

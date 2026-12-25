@@ -41,6 +41,10 @@ These are the settings of both editions. You change them on the watch, from the 
 - **BarDot Time**, Lite, is free, and has everything above.
 - **BarDot Time Premium** is a paid app of its own, installed beside Lite. It has all of Lite, eleven more [designs](docs/settings.md#design), 16 in all, and three [settings](docs/settings.md#stacked-colours) for the stacked time: colours by row or by column, digits on a centre line or in columns, and digits as large as the screen allows.
 
+![Five watches with BarDot Time Premium: four show 12:34, each in another design, and one the list to choose the design from](store/premium/graphics/BarDotTimePremiumHero-small.png)
+
+The eleven designs that only Premium has:
+
 ![12:34 in the eleven designs that only Premium has: Bristle, Brush, Hook, Nib, Pebble, Pennant, Quill, Spanner, Sway, Tempo and Twig](docs/img/designs-premium.png)
 
 What Lite's menu on the watch marks *Premium* belongs to that edition, and cannot be chosen there.
