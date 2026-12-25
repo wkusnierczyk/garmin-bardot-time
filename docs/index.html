@@ -84,6 +84,7 @@ h2 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.15; margin: 0 0 10px; }
 /* The ten digits: the drawing, in one colour as on the watch, its numeral, and what it is made of */
 .digits { list-style: none; margin: 0 0 40px; padding: 0; display: grid; gap: 26px 8px; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; }
 .digits svg { width: 100%; max-width: 104px; margin: 0 auto 8px; aspect-ratio: 96 / 88; overflow: visible; }
+@media (hover: hover) and (forced-colors: none) { .digits li:hover svg * { fill: #ff5500; } }
 .digits b { display: block; font-size: 22px; line-height: 1.2; }
 .digits span { display: block; font-size: 14px; line-height: 1.35; color: var(--ink-muted); max-width: 11em; margin: 4px auto 0; }
 @media (max-width: 639px) {
