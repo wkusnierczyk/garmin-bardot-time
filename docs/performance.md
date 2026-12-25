@@ -5,12 +5,13 @@ display set. The [development build](development.md#the-development-build), at `
 installed: Hourglass, one line, Orange. It measured for 19 h 32 min, from 14:09 on 24 December 2026 to 09:41 the next
 morning, the night included and without a charge.
 
-In short: an update takes about a hundredth of a second. While the always-on display is on, all of them together take about 40
-seconds in an hour, and the whole watch uses about 1 % of its battery an hour.
+In short: an update takes about a hundredth of a second. While the always-on display is on, all of them together take an
+estimated 40 seconds in an hour, and the whole watch uses about 1 % of its battery an hour.
 
 ## The updates
 
 Times are in ms, of the face's own code in an update; [development.md](development.md#the-development-build) says how they are taken.
+The first update after each start of the face is apart, below the table, and in none of its figures.
 
 | | Updates | Median | 95th percentile | Longest |
 |:--|--:|--:|--:|--:|
@@ -22,22 +23,23 @@ Times are in ms, of the face's own code in an update; [development.md](developme
 - **The watch decides how often.** The face asks for an update only when it goes to sleep, wakes, or a setting changes. The
   always-on picture changes once a minute, but from 14:09 to 22:00 the watch asked for 23,324, about 3,000 an hour or one
   every 1.2 seconds. It also asked for 2,089 awake, about 270 an hour.
-- **In all**, at the medians, that was about 40 seconds of work in an hour, 1.1 % of the time. Over the whole 19 and a half hours it
-  was about 19 seconds in an hour, 0.5 %.
+- **In all** that is about 40 seconds of work in an hour, 1.1 % of the time, and over the whole 19 and a half hours about 19 seconds
+  in an hour, 0.5 %. These are estimates, the number of updates times their median: the sum of the times was not recorded.
 - **The first update after a start**, which in always-on also loads the pattern of lit pixels, took at most 13 ms awake (12
   starts) and 16 ms in always-on (2). So the longest, 212 and 272 ms, are not from loading. They are rare; what they are from
   was not measured.
 
 ## Memory
 
-33.9 KB in use at the most, of the 124 KB this watch gives a face. That is the development build, which has the code of both
-editions and its own; a store build uses less. [The weakest watches](devices.md#the-weakest-watches) has the figures for them, from the
-simulator.
+The largest reading was 33.9 KB in use, of the 124 KB this watch gives a face. The memory is read once a minute, so a short peak
+inside an update is not seen. The reading is of the development build, which has the code of both editions and its own; a store
+build uses less. [The weakest watches](devices.md#the-weakest-watches) has the figures for those, from the simulator.
 
 ## Background work
 
-None. The face has no background service and no timer, asks for no permissions, and sends nothing. It stores a setting when it is
-changed, and nothing else.
+None. The face has no background service and no timer, asks for no permissions, and sends nothing. The store builds
+store a setting when it is changed, and nothing else. The development build also keeps its figures and a log, which is part of the
+cost of measuring.
 
 ## Battery
 
