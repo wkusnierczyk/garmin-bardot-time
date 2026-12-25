@@ -4,7 +4,7 @@ It is the paid edition of BarDot Time. It has everything the free one has, eleve
 
 THE DESIGNS
 
-The digits are the same in all 16; the shapes of the bars and dots differ.
+The digits are the same in all; the shapes of the bars and dots differ.
 
 Only in Premium:
 - Bristle: broad strokes of a brush running dry
@@ -23,7 +23,7 @@ These lean to the right, all but Brush, which leans to the left, and Spanner, wh
 
 In both editions: Hourglass, Abacus, Notation, Bricks and Cushion.
 
-The picture at the top shows five watches: four with the time, each in another design and theme, and one with the list to choose the design from.
+The picture at the top shows four designs, each in another theme, and the list to choose the design from.
 
 On your watch the time is in one design and two colours: one for the hours and one for the minutes, or stacked, if you like, one for the tens and one for the ones.
 
@@ -31,19 +31,19 @@ HOW TO READ IT
 
 The bar is the spine of a digit. A dot stands wherever a stroke of the ordinary digit sticks out from it: at the top, in the middle or at the bottom, on the left or on the right. So a bar with one dot at the top left is 7, and a bar with three dots on the right is 6. A bar alone is 1. Two digits have no bar: 0 is one dot, and 8 is three.
 
-On a 24-hour watch the hours always have two digits: 07:05. On a 12-hour one it is 7:05, and of two small bars the first says am and the second pm: the one that holds has the hours' colour, and the other is grey.
+24 or 12 hours is the watch's own setting. With 24 the hours always have two digits: 07:05. With 12 it is 7:05, and of two small bars the first says am and the second pm: the one that holds has the hours' colour, and the other is grey.
 
 WHAT YOU CAN CHOOSE
 
 - Design: any of the 16.
 - Layout: one line, or stacked.
 - Theme: the two colours of the digits, and the background. Orange, Ice, Meadow and Dusk are on black, Paper on white. Only in Premium, all four on black: Sun, white and amber; Leaf, white and green; Ember, red and light grey; and Lavender, lavender and violet.
-- Stacked colours: by row, one colour for the hours and one for the minutes, or by column, one for the tens and one for the ones.
+- Stacked colours: by row, one for the hours and one for the minutes, or by column, one for the tens and one for the ones.
 - Stacked alignment: on a centre line, or in columns, where the bars stand above each other and never move.
-- Stacked size: as in one line, or the largest that fits the screen at every time of day. That is 1.2 to 1.7 times as high on a round watch, and up to 2.2 times on a rectangular one, depending on the design. On a 12-hour watch it is smaller, for the bars to fit.
+- Stacked size: as in one line, or the largest that fits the screen at every time of day. That is 1.2 to 1.7 times as high on a round watch, and up to 2.2 times on a rectangular one, depending on the design; with 12 hours, for the bars to fit, 1.05 to 1.5 times, and 1.1 to 1.7.
 - AM/PM bars, on a 12-hour watch: side by side, one above the other, or under the time.
 
-Change them on the watch, in the face's Customize menu, or in the Connect IQ app on your phone.
+Change them in the face's Customize menu on the watch, or in the Connect IQ app on your phone.
 
 ALWAYS-ON
 
@@ -55,4 +55,4 @@ Premium is installed beside the free BarDot Time, not over it, and has its own s
 
 How to read the digits, with a clock to try: https://wkusnierczyk.github.io/garmin-bardot-time/
 The source code, under the MIT licence: https://github.com/wkusnierczyk/garmin-bardot-time
-Something wrong, or missing? Please report it: https://github.com/wkusnierczyk/garmin-bardot-time/issues
+Something wrong or missing? Please report it: https://github.com/wkusnierczyk/garmin-bardot-time/issues

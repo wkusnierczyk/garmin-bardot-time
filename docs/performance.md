@@ -3,7 +3,8 @@
 What the face costs, measured on a watch: an epix Pro (Gen 2) 47 mm (AMOLED, 416 × 416 px), worn, with its always-on
 display set. The [development build](development.md#the-development-build), at `618a8af`, ran as Lite with the settings as
 installed: Hourglass, one line, Orange. It measured for 19 h 32 min in December 2026: an afternoon and evening, the night and
-the morning after, without a charge.
+the morning after, without a charge. The update has grown since, by the bars of am and pm that a watch set to 12 hours shows:
+[The weakest watches](devices.md#the-weakest-watches) says how many instructions it takes now.
 
 In short: an update takes about a hundredth of a second. While the always-on display is on, all of them together take an
 estimated 40 seconds in an hour, and the whole watch uses about 1 % of its battery an hour.

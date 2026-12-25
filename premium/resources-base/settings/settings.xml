@@ -3,8 +3,9 @@
 
     <!-- The design and the theme, with Premium's own after Lite's (#31, #46): the build puts each in the place of
          the setting of the same property in resources/settings/settings.xml. Then Premium's own settings, three of the
-         stacked time (#22) and the place of a 12-hour watch's am and pm bars (#51), which it puts after those both editions have. tools/check-settings.py holds the
-         two files, in that order, to the list in source/utils/Options.mc. -->
+         stacked time (#22) and the place of a 12-hour watch's am and pm bars (#51), which it puts after those both
+         editions have. tools/check-settings.py holds the two files, in that order, to the list in
+         source/utils/Options.mc. -->
     <setting propertyKey="@Properties.design" title="@Strings.SettingDesign">
         <settingConfig type="list">
             <listEntry value="0">@Strings.DesignAbacus</listEntry>
