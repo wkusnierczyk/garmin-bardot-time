@@ -4,7 +4,7 @@
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Garmin build](https://img.shields.io/github/actions/workflow/status/wkusnierczyk/garmin-bardot-time/build.yml?branch=main&label=Garmin%20build&logo=github)](https://github.com/wkusnierczyk/garmin-bardot-time/actions/workflows/build.yml)
 
-A watch face for Garmin watches, with digits built from bars and dots.
+A designer face for Garmin watches, with digits built from bars and dots.
 
 ![BarDot Time on a watch at 12:34, white hours and orange minutes, and beside it the ten digits, 0 to 9, each with its numeral](store/lite/graphics/BarDotTimeHero-small.png)
 
