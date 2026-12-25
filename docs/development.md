@@ -96,7 +96,7 @@ into Premium alone, and one annotated `(:lite)` into Lite alone.
 - The edition tests (`source/tests/EditionTest.mc`, `premium/source/tests/EditionTest.mc`) fail when
   either jungle's exclusion is dropped, or when `premium/source` reaches Lite. What each edition draws from the
   same stored settings is written out in numbers in `source/tests/EditionDrawingTest.mc`, for a 416 px AMOLED
-  screen and a 280 px MIP one.
+  screen and a 280 px MIP one; and what a 12-hour watch shows, in `MarksTest` and Premium's `MoreMarksTest`.
 
 ## The development build
 
@@ -166,12 +166,12 @@ and `new` at the start of one. The watch starts a new file at about 5 KB and kee
 with a hundred starts fits in the two. A line, and what it says:
 
 ```
-BTD 12-24 13:05 1410100 1a2b3c4 m300 n12 aw 1234/12/19/31+12/45 ao 4321/9/10/14+9/112 of 3 own 0.4/74 kb 28/95/35 b 97.0>71.0@11:40>95.5c
+BTD 12-24 13:05 14101000 1a2b3c4 m300 n12 aw 1234/12/19/31+12/45 ao 4321/9/10/14+9/112 of 3 own 0.4/74 kb 28/95/35 b 97.0>71.0@11:40>95.5c
 ```
 
 | Part | Is |
 |:--|:--|
-| `1410100` | the edition, 0 for Lite or 1 for Premium, then each setting's value in the menu's order, counted from 0, as a hexadecimal digit: `f` is the 16th design |
+| `14101000` | the edition, 0 for Lite or 1 for Premium, then each setting's value in the menu's order, counted from 0, as a hexadecimal digit: `f` is the 16th design |
 | `1a2b3c4` | the build, with `d` after it for uncommitted work |
 | `m`, `n` | the minutes since the start, and the starts of the face |
 | `aw`, `ao` | awake and in always-on: how many updates, the median, the 95th percentile and the longest, in ms; after the `+`, the first updates after a start, how many and the longest |
@@ -222,16 +222,23 @@ place in its list, and anything else that is found there, or nothing, reads as t
 have the numbers after Lite's five (`premium/source/MoreDesigns.mc`), so the same number is the same design in both
 editions, and in Lite the number of one of Premium's reads as the default. So have its own themes, 5 to 7
 (`premium/source/MoreThemes.mc`), whose colours are the last rows of Premium's `Themes.COLOURS`. `Settings` is
-what a scene draws by: the font, the layout, the four digits' colours and the background, read when
+what a scene draws by: the fonts, the layout, the four digits' colours, the background and the place of the am and pm bars, read when
 the face starts and when a setting changes. The colours come from the theme alone, never from the design. The
 face loads another font only when `Settings.font` changes, and lets the old one go first: in Lite that is the
 design, since both layouts draw the same digits.
 
-Where a digit goes and which font it is in are decided in one place, for any scene: `Layout.place(settings.layout, ...)`
-with `Fonts.metrics(settings.font)`, drawn in `Fonts.load(settings.font)`. Premium's own settings act through the same
-fields and nowhere else (`StackedOptions.settings`): *Columns* is one more layout (`premium/source/Columns.mc`),
-*Largest* a font with a number after the 16 designs' (`premium/source/Largest.mc`), and *By column* another order of
-the colours.
+**12 or 24 hours** is the watch's setting and may change while the face runs, so `Face` asks at each update
+(`Face.is24Hour`) and it is not in `Settings`. `TimeText.digits` gives four digits on a 24-hour watch. On a 12-hour one it gives a
+fifth number, 0 for am and 1 for pm, and `NONE` for the tens of an hour from 1 to 9; five numbers are what makes `Face` draw
+the [two small bars](fonts.md#the-bars-of-am-and-pm), and take `Settings.font12` in place of `Settings.font`. The two fonts
+differ for Premium's largest digits alone.
+
+Where a digit goes and which font it is in are decided in one place, for any scene: `Marks.place(settings.layout, settings.marks, ...)`
+with `Fonts.metrics(settings.font)`, drawn in `Fonts.load(settings.font)`. It places the digits by `Layout.place`, and the
+bars of a 12-hour watch after them. Premium's own settings act through the same
+fields and nowhere else (`StackedOptions.settings`, `Settings.read`): *Columns* is one more layout (`premium/source/Columns.mc`),
+*Largest* a font with a number after the 16 designs' (`premium/source/Largest.mc`), *By column* another order of
+the colours, and *AM/PM bars* the place in `Settings.marks` (`premium/source/MoreMarks.mc`).
 
 The phone's screen (`resources/settings/settings.xml`), the properties with their defaults
 (`resources/properties/properties.xml`) and the names (`resources/strings/strings.xml`) repeat the list, since
@@ -247,7 +254,8 @@ names, a theme of Premium's among Lite's colours or named anywhere in Lite, and 
 colours that every screen can show: every channel `00`, `55`, `AA` or `FF`, the levels of a 64-colour MIP
 screen; each digit colour at a contrast of at least 4.5 to 1 with the background; and the two digit colours
 at least 2 to 1 apart, but for the two of Premium's own that are named in `CLOSER`, with how far apart they are: Sun, 1.9, and
-Ember, 1.7. The same goes for the colours in always-on, on black (`Themes.onBlack`). `make test-check-settings` makes one mistake at a time in a copy and expects each to be
+Ember, 1.7. The grey of the am or pm bar that does not hold (`Themes.unlit`) must be such a colour too, at 2 to 1 at least with
+the background but less than a digit, and at 1.8 to 1 at least with the bar that holds. The same goes for the colours in always-on, on black (`Themes.onBlack`). `make test-check-settings` makes one mistake at a time in a copy and expects each to be
 refused.
 
 - **A default:** `Options.DEFAULTS`, and the same number in `properties.xml`. For a setting of Premium's it is the
@@ -263,8 +271,8 @@ refused.
   default, name and labels there; its property, its phone entry and its strings; its field in `Settings`; and its
   line in `SETTINGS` in `tools/check-settings.py`.
 - **A setting of Premium's:** its key at the end of `Options.KEYS`, its default and name there, and its first label in
-  Lite's `Options.stackedLabels`; these two strings in `resources/strings/`. The rest is Premium's: its enum and labels in
-  `premium/source/StackedOptions.mc`, its property, its phone entry and its other strings in
+  Lite's `Options.premiumLabels`; these two strings in `resources/strings/`. The rest is Premium's: its enum and labels in
+  `premium/source/StackedOptions.mc` (but the enum of the AM/PM bars, whose first value Lite draws by, is in `Marks`), its property, its phone entry and its other strings in
   `premium/resources-base/`; and its line in `PREMIUM_SETTINGS`.
 
 The About page's version and commit are written by `make` before every build, test build and export, into
@@ -337,6 +345,10 @@ pictures ([below](#premiums-largest-digits-in-always-on)), in the alignment that
 | Tempo | 5.9 | 5.9 | 5.9 | 5.8 | 5.9 | 7.0 | 6.6 |
 | Twig | 4.8 | 4.8 | 4.8 | 4.7 | 4.8 | 5.2 | 4.9 |
 
+**A 12-hour watch** lights less, though the grey bar counts as much as the white one: its hours have a 1 or nothing for tens, and
+its largest digits are smaller. The most is Lite's 5.4 % of the pixels, and in Premium's largest digits 8.1 %, both in Bricks,
+against 5.9 % and 9.7 % on a 24-hour watch. All 720 times are counted, with the bars in each of their places.
+
 No pixel is lit two minutes in a row: not in the day, on a 24- or a 12-hour clock, nor over midnight, nor if
 the digits stayed the same while the minutes went on. The pattern goes by the clock's minute, so after a clock
 change by a number of minutes that brings the same pattern round again, two real minutes in a row can have the same
@@ -394,8 +406,9 @@ the pictures. `make check-graphics`, part of `make check`, fails until then.
   defaults, the number of watches, the captions, Premium's designs and themes, that each edition is either *Coming soon* or linked to
   the store, and that every picture shown is one of these.
 - **The proof.** `make prove-graphics` runs the face in the simulator, in CI's container image, with its clock stopped
-  and its settings set, and compares 28 screens with the drawn ones: in Lite every design, layout and theme and always-on,
-  in Premium each of its own designs, themes and settings, on a round and on a rectangular screen. Every pixel that the watch's
+  and its settings set, and compares 40 screens with the drawn ones: in Lite every design, layout and theme and always-on,
+  in Premium each of its own designs, themes and settings, and 12 of them on a 12-hour watch, on a round and on a rectangular screen. Whether the watch
+  has 12 hours or 24 is written into each build, as the time is. Every pixel that the watch's
   case leaves clear must be the same, within the 16-bit colours of the simulator's screen (5 levels of 255). It
   then records digests of the code that draws, the watch's and the tool's, in
   `tools/graphics-proof.json`. `make check-graphics` fails once that code is not what was recorded, and names
@@ -446,8 +459,8 @@ Premium's price is left open there, until it is chosen at the upload.
 It is [`index.html`](index.html), with `digits.js` and `img/`, for GitHub Pages, served from
 `main`'s `/docs`. `_config.yml` keeps the Markdown pages here out of the site: they are read on GitHub. It asks for
 nothing from anywhere else. Its clock is drawn from `digits.js`, which `make graphics` writes: the outlines the
-416 px fonts are drawn from, their metrics and the themes; the placing is `Layout.mc`'s, repeated in the page, which
-`make test-listing` compares with the tool's at every time of day, where there is Node.js. `make graphics` also writes
+416 px fonts are drawn from, their metrics and the themes; the placing is `Layout.mc`'s and, for a visitor whose clock has 12 hours,
+`Marks.mc`'s, repeated in the page, which `make test-listing` compares with the tool's at every time of day, where there is Node.js. `make graphics` also writes
 the drawings of the ten digits into the page itself, so that they are there without JavaScript. To look at it:
 
 ```sh

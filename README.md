@@ -12,7 +12,7 @@ A watch face for Garmin watches, with digits built from bars and dots.
 
 Each digit is a bar, with a dot wherever the strokes of the familiar digit stick out from it: a 7 has one at the top left, a 6 has three on the right. Without a bar, 0 is a single dot and 8 is three. So the digits can be worked out, not only memorised ([how they work](design/README.md)).
 
-The face shows the hours and the minutes, and nothing else: the hours always with two digits, 12- or 24-hour as the watch is set.
+The face shows the hours and the minutes, 12- or 24-hour as the watch is set. On a 24-hour watch both always have two digits: 07:05. On a 12-hour one the hours have no leading 0, and two small bars beside the time say am or pm: the first is am, the second pm, and the one that holds is lit ([12 or 24 hours](docs/settings.md#12-or-24-hours)).
 
 **It is not in the Connect IQ store yet.** The first release will be 0.1.0, of both [editions](#editions), the free [Lite](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3) and the paid [Premium](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/4). Until then, it can be [built](#build) and copied to a watch over USB.
 
@@ -39,7 +39,7 @@ These are the settings of both editions. You change them on the watch, from the 
 ## Editions
 
 - **BarDot Time**, Lite, is free, and has everything above.
-- **BarDot Time Premium** is a paid app of its own, installed beside Lite. It has all of Lite, eleven more [designs](docs/settings.md#design), 16 in all, three more [themes](docs/settings.md#theme), and three [settings](docs/settings.md#stacked-colours) for the stacked time: colours by row or by column, digits on a centre line or in columns, and digits as large as the screen allows.
+- **BarDot Time Premium** is a paid app of its own, installed beside Lite. It has all of Lite, eleven more [designs](docs/settings.md#design), 16 in all, three more [themes](docs/settings.md#theme), and four more settings. Three are for the [stacked time](docs/settings.md#stacked-colours): colours by row or by column, digits on a centre line or in columns, and digits as large as the screen allows. The fourth is for a 12-hour watch: where its [am and pm bars](docs/settings.md#ampm-bars) are.
 
 ![Five watches with BarDot Time Premium: four show 12:34, each in another design and theme, and one the list to choose the design from](store/premium/graphics/BarDotTimePremiumHero-small.png)
 
