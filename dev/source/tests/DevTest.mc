@@ -258,7 +258,7 @@ class DevTest {
     }
 
     // A set-up has a hexadecimal digit for each setting (Dev.setup), so a setting has room for 16 values:
-    // Premium's designs are as many (#31), its themes 8 (#46), and one design more would be read as another edition's.
+    // Premium's designs are as many (#31), its themes 9 (#46, #52), and one design more would be read as another edition's.
     (:test)
     static function everyValueHasRoomInTheSetUp(logger as Test.Logger) as Boolean {
         var before = DevEditionTest.turn(true);
@@ -268,14 +268,14 @@ class DevTest {
             var count = Options.labels(Options.KEYS[i]).size();
             most = count > most ? count : most;
         }
-        StoredSettings.write([MoreDesigns.TWIG, Layout.STACKED, MoreThemes.EMBER, 0, 1, 1]);
+        StoredSettings.write([MoreDesigns.TWIG, Layout.STACKED, MoreThemes.LAVENDER, 0, 1, 1]);
         var set = Dev.setup();
         stored.restore();
         DevEditionTest.turn(before);
         Test.assertMessage(most <= 16, "a setting has " + most + " values");
-        Test.assertEqual(set.format("%07x"), "1f17011");
+        Test.assertEqual(set.format("%07x"), "1f18011");
         Test.assertEqual(Dev.valueIn(set, 0), MoreDesigns.TWIG);
-        Test.assertEqual(Dev.valueIn(set, 2), MoreThemes.EMBER);
+        Test.assertEqual(Dev.valueIn(set, 2), MoreThemes.LAVENDER);
         return true;
     }
 
@@ -407,7 +407,7 @@ class DevTest {
             pages.add(recorder);
         }
         // The first page in every set-up's longest words.
-        var setups = [0x0000000, 0x1000000, 0x1410000, 0x1210100, 0x1214111, 0x1c14111, 0x1c17111] as Array<Number>;
+        var setups = [0x0000000, 0x1000000, 0x1410000, 0x1210100, 0x1214111, 0x1c14111, 0x1c18111] as Array<Number>;
         for (var i = 0; i < setups.size() * 2; i++) {
             Dev.figures[Dev.SETUP] = setups[i / 2];
             Dev._other = i % 2 == 1;
@@ -419,7 +419,7 @@ class DevTest {
         kept.restore();
         Test.assertEqual(count, 6);
         // Of the last set-up, whichever edition the switch is on now.
-        Test.assertEqual(theme, "Ember");
+        Test.assertEqual(theme, "Lavender");
         for (var page = 0; page < pages.size(); page++) {
             assertFits(pages[page], screen);
         }

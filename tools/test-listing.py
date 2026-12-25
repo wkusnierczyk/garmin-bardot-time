@@ -64,7 +64,7 @@ class Description(unittest.TestCase):
 
     def test_each_name_left_out(self):
         """Ice among them, which "licence" ends with but for a letter; and Brush, which has "a brush running dry" beside it."""
-        for edition, designs, others in (('lite', 5, 10), ('premium', 16, 22)):
+        for edition, designs, others in (('lite', 5, 10), ('premium', 16, 23)):
             text, strings, _ = self.files[edition]
             named, settings = store.names(edition, strings, DESIGNS)
             self.assertEqual((len(named), len(settings)), (designs, others), (named, settings))
@@ -473,7 +473,7 @@ class Proof(unittest.TestCase):
 
     def test_the_samples_are_run_in_the_edition_that_has_them(self):
         editions = [self.watch.edition_of(**sample) for samples in self.watch.SAMPLES.values() for sample in samples]
-        self.assertEqual((editions.count('Lite'), editions.count('Premium')), (11, 17))
+        self.assertEqual((editions.count('Lite'), editions.count('Premium')), (11, 18))
         shown = {sample.get('design', self.watch.INSTALLED['design']) for samples in self.watch.SAMPLES.values() for sample in samples}
         self.assertEqual(shown, set(self.watch.ALL_DESIGNS))
         files = self.watch.capture_files(design='Twig', layout='Stacked', largest=True)
@@ -621,14 +621,14 @@ class Page(unittest.TestCase):
 
     def test_another_number_of_designs(self):
         self.wrong('Five designs, two layouts', 'Four designs, two layouts', 'must say "Five designs', 2)
-        self.wrong('in Premium, 16 designs and 8 themes', 'in Premium, 15 designs and 8 themes', 'must say "Five designs', 2)
+        self.wrong('in Premium, 16 designs and 9 themes', 'in Premium, 15 designs and 9 themes', 'must say "Five designs', 2)
         self.wrong('Eleven more designs, in', 'Twelve more designs, in', 'must say "<h2 id="more-h">Eleven more designs"')
         self.wrong('</a>, 16 in all', '</a>, 15 in all', 'more designs</a>, 16 in all"')
 
     def test_premium_s_themes(self):
-        self.wrong('16 designs and 8 themes', '16 designs and 7 themes', 'must say "Five designs', 2)
-        self.wrong('Three more themes<', 'Two more themes<', 'must say "<h3 id="themes-h">Three more themes"')
-        self.wrong('three more themes</a>', 'two more themes</a>', 'must say "three more themes</a>"')
+        self.wrong('16 designs and 9 themes', '16 designs and 8 themes', 'must say "Five designs', 2)
+        self.wrong('Four more themes<', 'Three more themes<', 'must say "<h3 id="themes-h">Four more themes"')
+        self.wrong('four more themes</a>', 'three more themes</a>', 'must say "four more themes</a>"')
         self.wrong('<b>Leaf</b>', '<b>Leaves</b>', "the themes shown as Premium's")
         self.wrong('src="img/screen-theme-sun.png"', 'src="img/screen-theme-ice.png"', "the themes shown as Premium's")
 
@@ -676,7 +676,7 @@ class Page(unittest.TestCase):
     def test_premium_s_themes_are_drawn_and_run_as_premium(self):
         watch = graphics.watch
         own = [name for name in watch.ALL_THEMES if name not in watch.THEMES]
-        self.assertEqual(own, ['Sun', 'Leaf', 'Ember'])
+        self.assertEqual(own, ['Sun', 'Leaf', 'Ember', 'Lavender'])
         self.assertEqual(list(watch.ALL_THEMES), [*watch.THEMES, *own])
         drawn = graphics.pictures()
         proved = {sample.get('theme'): sample for samples in watch.SAMPLES.values() for sample in samples}

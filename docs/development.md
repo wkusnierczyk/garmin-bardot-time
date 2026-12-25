@@ -220,7 +220,7 @@ since the menu steps through the themes and has no list of them. Which edition i
 A setting is stored as a number, its value's
 place in its list, and anything else that is found there, or nothing, reads as the default. Premium's own designs
 have the numbers after Lite's five (`premium/source/MoreDesigns.mc`), so the same number is the same design in both
-editions, and in Lite the number of one of Premium's reads as the default. So have its own themes, 5 to 7
+editions, and in Lite the number of one of Premium's reads as the default. So have its own themes, 5 to 8
 (`premium/source/MoreThemes.mc`), whose colours are the last rows of Premium's `Themes.COLOURS`. `Settings` is
 what a scene draws by: the font, the layout, the four digits' colours and the background, read when
 the face starts and when a setting changes. The colours come from the theme alone, never from the design. The
@@ -246,8 +246,8 @@ differs from Premium's first value. So is a design of Premium's that Lite could 
 names, a theme of Premium's among Lite's colours or named anywhere in Lite, and a list whose pictures are not in the designs' order. The check also holds each theme to
 colours that every screen can show: every channel `00`, `55`, `AA` or `FF`, the levels of a 64-colour MIP
 screen; each digit colour at a contrast of at least 4.5 to 1 with the background; and the two digit colours
-at least 2 to 1 apart, but for the two of Premium's own that are named in `CLOSER`, with how far apart they are: Sun, 1.9, and
-Ember, 1.7. The same goes for the colours in always-on, on black (`Themes.onBlack`). `make test-check-settings` makes one mistake at a time in a copy and expects each to be
+at least 2 to 1 apart, but for the three of Premium's own that are named in `CLOSER`, with how far apart they are: Sun, 1.9,
+Ember, 1.7, and Lavender, 1.8. The same goes for the colours in always-on, on black (`Themes.onBlack`). `make test-check-settings` makes one mistake at a time in a copy and expects each to be
 refused.
 
 - **A default:** `Options.DEFAULTS`, and the same number in `properties.xml`. For a setting of Premium's it is the
@@ -354,7 +354,8 @@ it would still get the safe scene.
 *File*, *View Screen Heat Map*, *Start*. Its *Time Display* setting picks the 12- or 24-hour clock. On the
 epix Pro (Gen 2) 47 mm it found no burn-in in Bricks, the design that lights the most, in either
 layout: at most 3.3 % of a white screen's light in the Orange theme, and 3.5 % in Paper, the brightest of Lite's. Of
-Premium's own, Leaf takes at most 3.1 %, and Sun, the brightest of all, 3.7 %, and 6.0 % in Bricks' largest digits. It
+Premium's own, Leaf takes at most 3.1 %, Lavender 2.7 %, and 4.3 % in Bricks' largest digits, and Sun, the brightest of all,
+3.7 and 6.0 %. It
 checks the light alone on such a watch: with the pattern made to stand still, so that the same pixels stay
 lit, it found nothing either, and reported a burn-in only once the screen was all but white. So how long a
 pixel stays lit rests on the count above.
@@ -394,7 +395,7 @@ the pictures. `make check-graphics`, part of `make check`, fails until then.
   defaults, the number of watches, the captions, Premium's designs and themes, that each edition is either *Coming soon* or linked to
   the store, and that every picture shown is one of these.
 - **The proof.** `make prove-graphics` runs the face in the simulator, in CI's container image, with its clock stopped
-  and its settings set, and compares 28 screens with the drawn ones: in Lite every design, layout and theme and always-on,
+  and its settings set, and compares 29 screens with the drawn ones: in Lite every design, layout and theme and always-on,
   in Premium each of its own designs, themes and settings, on a round and on a rectangular screen. Every pixel that the watch's
   case leaves clear must be the same, within the 16-bit colours of the simulator's screen (5 levels of 255). It
   then records digests of the code that draws, the watch's and the tool's, in
