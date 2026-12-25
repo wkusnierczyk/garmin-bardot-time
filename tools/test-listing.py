@@ -127,7 +127,7 @@ class Pictures(unittest.TestCase):
 
     def test_a_changed_theme(self):
         self.copy(self.SHOT)
-        with mock.patch.dict(graphics.watch.THEMES, {graphics.watch.INSTALLED['theme']: (0x55AA00, 0xAA0055, 0)}):
+        with mock.patch.dict(graphics.watch.ALL_THEMES, {graphics.watch.INSTALLED['theme']: (0x55AA00, 0xAA0055, 0)}):
             _, said = self.result()
         self.assertEqual(said.count('not of the face as it is now'), 2)
 
@@ -340,6 +340,20 @@ class Page(unittest.TestCase):
 
     def test_a_wrong_caption(self):
         self.wrong('</b>Stacked, Ice<', '</b>Stacked, Dusk<', 'the caption of watch-2.webp must say Ice')
+
+    def test_premium_s_themes_are_drawn_and_run_as_premium(self):
+        watch = graphics.watch
+        own = [name for name in watch.ALL_THEMES if name not in watch.THEMES]
+        self.assertEqual(own, ['Sun', 'Leaf', 'Ember'])
+        self.assertEqual(list(watch.ALL_THEMES), [*watch.THEMES, *own])
+        drawn = graphics.pictures()
+        proved = {sample.get('theme'): sample for samples in watch.SAMPLES.values() for sample in samples}
+        for place, name in enumerate(own, len(watch.THEMES)):
+            self.assertIn(f'docs/img/screen-theme-{name.lower()}.png', drawn)
+            files = watch.capture_files(**proved[name])
+            self.assertIn(f'<property id="theme" type="number">{place}<', files['resources/properties/properties.xml'])
+            self.assertIn('premium/resources-stamp/strings/stamp.xml', files)
+        self.assertIn('lite/resources-stamp/strings/stamp.xml', watch.capture_files(theme='Paper'))
 
     def test_a_picture_that_nothing_draws(self):
         files = graphics.pictures()

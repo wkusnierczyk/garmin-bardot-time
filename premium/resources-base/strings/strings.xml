@@ -13,4 +13,9 @@
     <string id="StackedAlignmentColumns">Columns</string>
     <string id="StackedSizeLargest">Largest</string>
 
+    <!-- The themes that Lite does not have, nor names (#46). -->
+    <string id="ThemeSun">Sun</string>
+    <string id="ThemeLeaf">Leaf</string>
+    <string id="ThemeEmber">Ember</string>
+
 </resources>

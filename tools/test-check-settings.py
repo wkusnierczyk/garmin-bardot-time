@@ -30,11 +30,12 @@ STRINGS = 'resources/strings/strings.xml'
 # Premium's own (#22).
 STACKED = 'premium/source/StackedOptions.mc'
 MORE_DESIGNS = 'premium/source/MoreDesigns.mc'     # and its designs (#31)
+MORE_THEMES = 'premium/source/MoreThemes.mc'       # and its themes (#46)
 PREMIUM = 'premium/resources-base/'
 PREMIUM_PROPERTIES, PREMIUM_PHONE = PREMIUM + 'properties/properties.xml', PREMIUM + 'settings/settings.xml'
 PREMIUM_STRINGS = PREMIUM + 'strings/strings.xml'
 FILES = (OPTIONS, THEMES, DESIGNS, MENU, DESIGN_LIST, EDITION, PROPERTIES, PHONE, STRINGS, 'source/utils/Layout.mc',
-         STACKED, MORE_DESIGNS, PREMIUM_PROPERTIES, PREMIUM_PHONE, PREMIUM_STRINGS)
+         STACKED, MORE_DESIGNS, MORE_THEMES, PREMIUM_PROPERTIES, PREMIUM_PHONE, PREMIUM_STRINGS)
 
 
 class CheckSettings(unittest.TestCase):
@@ -392,10 +393,69 @@ class CheckSettings(unittest.TestCase):
                 self.change(STRINGS, rf'(<string id="{name}">)[^<]*', r'\1Plus')
                 self.refused('the list of the designs must say')
 
-    def test_a_layout_or_a_theme_of_premium_s_alone(self):
+    def test_a_layout_of_premium_s_alone(self):
         # Premium's list of labels says them again (Options.labels).
-        self.change(OPTIONS, r'(\(:premium\) function labels.*?)Rez\.Strings\.ThemeIce, ', r'\1')
+        self.change(OPTIONS, r'(\(:premium\) function labels.*?)Rez\.Strings\.LayoutLine, ', r'\1')
+        self.refused('layout: the labels')
+
+    # Premium's own themes, after Lite's (#46): the same numbers on the phone and in the code, and nothing in Lite.
+
+    def test_a_premium_theme_left_out_of_the_phone(self):
+        self.change(PREMIUM_PHONE, r'\s*<listEntry value="7">@Strings\.ThemeEmber</listEntry>', '')
+        self.refused("theme: the phone's name and values")
+
+    def test_premium_s_phone_without_its_list_of_themes(self):
+        # Then Lite's list shows there, with the first five alone.
+        self.change(PREMIUM_PHONE, r'    <setting propertyKey="@Properties\.theme".*?</setting>\n', '')
+        self.refused("theme: the phone's name and values")
+
+    def test_a_premium_theme_with_another_number(self):
+        for number in ('4', '6', '8'):
+            with self.subTest(number=number):
+                self.setUp()
+                self.change(MORE_THEMES, r'SUN = 5', f'SUN = {number}')
+                self.refused('theme: the values')
+
+    def test_a_premium_theme_without_its_label(self):
+        self.change(MORE_THEMES, r', Rez\.Strings\.ThemeEmber\]', ']')
         self.refused('theme: the labels')
+
+    def test_two_themes_swapped_in_premium_alone(self):
+        # Another theme for a number that both editions have.
+        self.change(MORE_THEMES, r'Rez\.Strings\.ThemeOrange, Rez\.Strings\.ThemeIce', 'Rez.Strings.ThemeIce, Rez.Strings.ThemeOrange')
+        self.refused('theme: the labels')
+
+    def test_a_missing_or_empty_string_of_a_premium_theme(self):
+        self.change(PREMIUM_STRINGS, r'    <string id="ThemeLeaf">.*?</string>\n', '')
+        self.refused('must be a string, once')
+        self.setUp()
+        self.change(PREMIUM_STRINGS, r'(<string id="ThemeLeaf">)[^<]*', r'\1')
+        self.refused('must be a string, once')
+
+    def test_a_premium_theme_on_lite_s_phone(self):
+        self.change(PHONE, r'(>@Strings\.ThemePaper</listEntry>)', r'\1<listEntry value="5">@Strings.ThemeSun</listEntry>')
+        self.refused("theme: the phone's name and values")
+
+    def test_a_premium_theme_s_name_in_lite(self):
+        self.move('<string id="ThemeSun"', '</string>', PREMIUM_STRINGS, STRINGS)
+        self.refused("no theme's name")
+        for path, module in ((THEMES, 'Themes'), (DESIGNS, 'Designs')):
+            with self.subTest(path=path):
+                self.setUp()
+                self.change(path, rf'(module {module} \{{\n)', r'\1    const MORE = Rez.Strings.ThemeSun;\n')
+                self.refused("no theme's name")
+
+    def test_a_premium_theme_s_colours_in_lite(self):
+        self.change(THEMES, r'(\[0x000000, 0x0055FF, 0xFFFFFF\])', r'\1,\n        [0xFFFFFF, 0xFFFF00, 0x000000]')
+        self.refused("Lite's Themes.COLOURS must have")
+
+    def test_a_development_build_that_offers_every_theme_as_lite(self):
+        for pattern, instead in ((r'\? labels : labels\.slice\(0, MoreThemes\.SUN\)', '? labels : labels'),
+                                 (r'case THEME: return themes\(\);', 'case THEME: return MoreThemes.labels();')):
+            with self.subTest(instead=instead):
+                self.setUp()
+                self.change(OPTIONS, pattern, instead)
+                self.refused('Premium must have all the themes')
 
     # The rows Lite has of them: the same names, the one value it uses, and the mark.
 
@@ -492,21 +552,54 @@ class CheckSettings(unittest.TestCase):
         self.change(MENU, r'(as String, About\.ID, null\)\);\n)', r'\1        addItem(new WatchUi.MenuItem("More", null, "more", null));\n')
         self.refused('then About')
 
+    def recolour(self, old, new):
+        """Change a row of colours of both editions, in both."""
+        for _ in range(2):
+            self.change(THEMES, rf'\[{old}\]', f'[{new}]')
+
     def test_a_theme_without_colours(self):
-        self.change(THEMES, r',\n        \[0x000000, 0x0055FF, 0xFFFFFF\]', '')
-        self.refused('Themes.COLOURS')
+        for edition, last in (('Lite', '0x000000, 0x0055FF, 0xFFFFFF'), ('Premium', '0xFF0000, 0xAAAAAA, 0x000000')):
+            with self.subTest(edition=edition):
+                self.setUp()
+                self.change(THEMES, rf',\n        \[{last}\]', '')
+                self.refused(f"{edition}'s Themes.COLOURS")
+
+    def test_other_colours_in_one_edition(self):
+        self.change(THEMES, r'0x00AAFF', '0x55AAFF')
+        self.refused('the same colours in both')
 
     def test_a_colour_a_mip_screen_lacks(self):
-        self.change(THEMES, r'0xFF5500', '0xFE6A48')
+        self.recolour('0xFFFFFF, 0xFF5500, 0x000000', '0xFFFFFF, 0xFE6A48, 0x000000')
         self.refused('Orange: every channel')
 
     def test_a_colour_too_close_to_the_background(self):
-        self.change(THEMES, r'0xFF0000', '0x550000')
+        self.recolour('0xFFAA00, 0xFF0000, 0x000000', '0xFFAA00, 0x550000, 0x000000')
         self.refused('Dusk: the digits must stand out')
 
     def test_two_colours_too_much_alike(self):
-        self.change(THEMES, r'0x00AA00', '0x00FF00')
+        self.recolour('0xFFFF00, 0x00AA00, 0x000000', '0xFFFF00, 0x00FF00, 0x000000')
         self.refused('Meadow: the two digit colours')
+
+    def test_the_colours_of_premium_s_own_themes(self):
+        sun, leaf, ember = '0xFFFFFF, 0xFFFF00', '0xFFFFFF, 0x00AA00', '0xFF0000, 0xAAAAAA'
+        for old, new, said in ((sun, '0xFFFFFF, 0xFFF000', 'Sun: every channel'), (leaf, '0xFFFFFF, 0x00A800', 'Leaf: every channel'),
+                               (ember, '0xFF0000, 0xABABAB', 'Ember: every channel'),
+                               (leaf, '0xFFFFFF, 0x005500', 'Leaf: the digits must stand out'),
+                               (ember, '0xFF0000, 0x555555', 'Ember: the digits must stand out'),
+                               (leaf, '0xFFFFFF, 0x00FF00', 'Leaf: the two digit colours'),
+                               (sun, '0xFFFFFF, 0xFFAA00', 'Sun: the two digit colours'),
+                               (ember, '0xFF0000, 0xFFFFFF', 'Ember: the two digit colours')):
+            with self.subTest(new=new):
+                self.setUp()
+                self.change(THEMES, rf'\[{old}, 0x000000\]', f'[{new}, 0x000000]')
+                self.refused(said)
+
+    def test_a_premium_colour_changed_in_always_on(self):
+        for colour, theme in (('0xFFFF00', 'Sun'), ('0x00AA00', 'Leaf'), ('0xAAAAAA', 'Ember')):
+            with self.subTest(theme=theme):
+                self.setUp()
+                self.change(THEMES, r'(case 0x000000: return 0xFFFFFF;)', rf'\1 case {colour}: return 0x55AAFF;')
+                self.refused(f'{theme}: on black already')
 
     def test_a_dark_colour_kept_in_always_on(self):
         self.change(THEMES, r'\n *case 0x000000: return 0xFFFFFF;', '')

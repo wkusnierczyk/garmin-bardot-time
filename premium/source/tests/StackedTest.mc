@@ -303,6 +303,40 @@ class StackedTest {
         return true;
     }
 
+    // Premium's own themes have the numbers after Lite's (#46), each with its name and its colours. The numbers
+    // are what is stored, so they are written out.
+    (:test)
+    static function premiumsOwnThemesFollowLites(logger as Test.Logger) as Boolean {
+        if (switchedToLite(logger)) {
+            return true;
+        }
+        var names = ["Orange", "Ice", "Meadow", "Dusk", "Paper", "Sun", "Leaf", "Ember"];
+        var own = [[0xFFFFFF, 0xFFFF00], [0xFFFFFF, 0x00AA00], [0xFF0000, 0xAAAAAA]];
+        var labels = Options.labels(Options.THEME);
+        Test.assertEqual(labels.size(), names.size());
+        Test.assertEqual(Themes.COLOURS.size(), names.size());
+        var stored = new StoredSettings();
+        var got = [] as Array<Settings>;
+        for (var theme = 5; theme < names.size(); theme++) {
+            StoredSettings.write([Designs.HOURGLASS, Layout.LINE, theme]);
+            got.add(Settings.read());
+            StoredSettings.write([Designs.HOURGLASS, Layout.STACKED, theme, StackedOptions.BY_COLUMN]);
+            got.add(Settings.read());
+        }
+        stored.restore();
+        for (var theme = 0; theme < names.size(); theme++) {
+            Test.assertEqual(Application.loadResource(labels[theme]) as String, names[theme]);
+        }
+        for (var i = 0; i < own.size(); i++) {
+            var a = own[i][0];
+            var b = own[i][1];
+            SettingsTest.assertSame(got[2 * i].colours, [a, a, b, b]);
+            SettingsTest.assertSame(got[2 * i + 1].colours, [a, b, a, b]);
+            Test.assertEqual(got[2 * i].background, 0x000000);
+        }
+        return true;
+    }
+
     // Premium's own rows in the watch's menu, after Lite's: a select on each shows its second value.
     (:test)
     static function theMenuStepsPremiumsOwnSettings(logger as Test.Logger) as Boolean {

@@ -213,13 +213,15 @@ stored. Of these settings Lite carries their rows' texts, each setting's name an
 property, no entry on the phone, no other value's name, and none of the code or fonts behind them, which are
 in `premium/`. Of Premium's own designs Lite has the names and the pictures, for its list on the watch, which marks them
 (`RowLocked`, *Premium*), and nothing more: no font, no number and no entry on the phone. `Designs.labels` names all of
-them, and `Options.designs` those that the edition has. Which edition it is, the menu and the list ask while the face runs, from `Edition.isPremium()`
+them, and `Options.designs` those that the edition has. Of Premium's own themes Lite has nothing, neither names nor colours,
+since the menu steps through the themes and has no list of them. Which edition it is, the menu and the list ask while the face runs, from `Edition.isPremium()`
 (`source/Edition.mc`), rather than being compiled for one.
 
 A setting is stored as a number, its value's
 place in its list, and anything else that is found there, or nothing, reads as the default. Premium's own designs
 have the numbers after Lite's five (`premium/source/MoreDesigns.mc`), so the same number is the same design in both
-editions, and in Lite the number of one of Premium's reads as the default. `Settings` is
+editions, and in Lite the number of one of Premium's reads as the default. So have its own themes, 5 to 7
+(`premium/source/MoreThemes.mc`), whose colours are the last rows of Premium's `Themes.COLOURS`. `Settings` is
 what a scene draws by: the font, the layout, the four digits' colours and the background, read when
 the face starts and when a setting changes. The colours come from the theme alone, never from the design. The
 face loads another font only when `Settings.font` changes, and lets the old one go first: in Lite that is the
@@ -234,26 +236,28 @@ the colours.
 The phone's screen (`resources/settings/settings.xml`), the properties with their defaults
 (`resources/properties/properties.xml`) and the names (`resources/strings/strings.xml`) repeat the list, since
 the phone reads only those. Premium's own are in three files of the same names in `premium/resources-base/`; its
-build reads both, Lite's first, so its phone screen has them in that order. The design is there too, with all of
-Premium's: a setting declared again for the same property takes the place of Lite's, and is still the first. One left out of any of them fails
+build reads both, Lite's first, so its phone screen has them in that order. The design and the theme are there too, with all of
+Premium's: a setting declared again for the same property takes the place of Lite's, and is still where that was. One left out of any of them fails
 without a word, so `make check-settings` (`tools/check-settings.py`, part of `make check`) holds each edition's to
 its part of the list: the same settings, names, values and defaults, in one order, and the values in the order
 of the code's enums. A setting of Premium's that Lite could change is refused: one that is not locked, or a
 property or a phone entry of Lite's for it; and so is any text of theirs in Lite but its locked rows', and a row that
 differs from Premium's first value. So is a design of Premium's that Lite could choose, or that anything of Lite's but its list
-names, and a list whose pictures are not in the designs' order. The check also holds each theme to
+names, a theme of Premium's among Lite's colours or named anywhere in Lite, and a list whose pictures are not in the designs' order. The check also holds each theme to
 colours that every screen can show: every channel `00`, `55`, `AA` or `FF`, the levels of a 64-colour MIP
 screen; each digit colour at a contrast of at least 4.5 to 1 with the background; and the two digit colours
-at least 2 to 1 apart. The same goes for the colours in always-on, on black (`Themes.onBlack`). `make test-check-settings` makes one mistake at a time in a copy and expects each to be
+at least 2 to 1 apart, but for the two of Premium's own that are named in `CLOSER`, with how far apart they are: Sun, 1.1, and
+Ember, 1.7. The same goes for the colours in always-on, on black (`Themes.onBlack`). `make test-check-settings` makes one mistake at a time in a copy and expects each to be
 refused.
 
 - **A default:** `Options.DEFAULTS`, and the same number in `properties.xml`. For a setting of Premium's it is the
   first value, 0, the one Lite uses.
 - **A design's name, as the wearer sees it:** its string in `resources/strings/strings.xml`, one of Premium's own too, which the phone, the watch's menu and the tests read, and the tables in the README and in `docs/settings.md`. The code, the fonts and
   the [saved design](../design/README.md#saved-designs) go by the same name.
-- **A theme:** its name and its row of colours in `source/utils/Themes.mc`, with its colours on black in `onBlack`
+- **A theme:** its name and its row of colours, Lite's and Premium's, in `source/utils/Themes.mc`, with its colours on black in `onBlack`
   if its background is not black, its string, its label in
-  `Options.labels` and its `listEntry` on the phone. A value's place is what is stored, so add new ones at the
+  Lite's `Options.labels` and in `MoreThemes.labels`, and its `listEntry` on both editions' phone screens. One of Premium's own has its
+  name in `MoreThemes`, its row in Premium's colours alone, and its string in `premium/resources-base/`. A value's place is what is stored, so add new ones at the
   end once the face is released.
 - **A setting of both editions:** its key in `Options.KEYS`, before Premium's, and `Options.LITE` one more; its
   default, name and labels there; its property, its phone entry and its strings; its field in `Settings`; and its
@@ -349,7 +353,8 @@ it would still get the safe scene.
 **The simulator's burn-in view** runs a day in about a minute: *Settings*, *Display Mode*, *Always-On*; then
 *File*, *View Screen Heat Map*, *Start*. Its *Time Display* setting picks the 12- or 24-hour clock. On the
 epix Pro (Gen 2) 47 mm it found no burn-in in Bricks, the design that lights the most, in either
-layout: at most 3.3 % of a white screen's light in the Orange theme, and 3.5 % in Paper, the brightest. It
+layout: at most 3.3 % of a white screen's light in the Orange theme, and 3.5 % in Paper, the brightest of Lite's. Of
+Premium's own, Leaf takes at most 3.1 %, and Sun, the brightest of all, 4.2 %, and 6.7 % in Bricks' largest digits. It
 checks the light alone on such a watch: with the pattern made to stand still, so that the same pixels stay
 lit, it found nothing either, and reported a burn-in only once the screen was all but white. So how long a
 pixel stays lit rests on the count above.
@@ -385,8 +390,8 @@ the pictures. `make check-graphics`, part of `make check`, fails until then.
   again. Without the definitions, a picture with a watch in it is not drawn again as well. It also holds the store's pictures to
   the store's sizes and weight, and what the page says by hand to the face: the settings it offers and their
   defaults, the number of watches, the captions, and that every picture shown is one of these.
-- **The proof.** `make prove-graphics` runs the face, always Lite, in the simulator, in CI's container image, with its clock stopped
-  and its settings set, and compares 11 screens with the drawn ones: every design, layout and theme, always-on, on
+- **The proof.** `make prove-graphics` runs the face, Lite, and Premium for its own themes, in the simulator, in CI's container image, with its clock stopped
+  and its settings set, and compares 14 screens with the drawn ones: every design of Lite's, layout and theme, always-on, on
   a round and on a rectangular screen. Every pixel that the watch's case leaves clear must be the same, within the 16-bit colours of the simulator's screen
   (5 levels of 255). It then records digests of the code that draws, the watch's and the tool's, in
   `tools/graphics-proof.json`. `make check-graphics` fails once that code is not what was recorded, and names

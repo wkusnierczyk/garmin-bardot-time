@@ -50,7 +50,8 @@ class DevEditionTest {
             && StackedTest.theChoicesAreKeptWhileInOneLine(logger)
             && StackedTest.aChangeOfAnySettingShowsAtOnce(logger)
             && StackedTest.theMenuStepsPremiumsOwnSettings(logger)
-            && StackedTest.premiumsOwnDesignsFollowLites(logger);
+            && StackedTest.premiumsOwnDesignsFollowLites(logger)
+            && StackedTest.premiumsOwnThemesFollowLites(logger);
         turn(before);
         return passed;
     }
@@ -58,6 +59,7 @@ class DevEditionTest {
     static function shared(logger as Test.Logger) as Boolean {
         return SettingsTest.everyStoredValueIsRead(logger)
             && SettingsTest.aValueOutsideItsListReadsAsTheDefault(logger)
+            && SettingsTest.premiumsThemesAreTheDefaultInLiteAndKept(logger)
             && SettingsTest.aStepGoesToTheNextValueAndRoundToTheFirst(logger)
             && SettingsTest.aChangeOnThePhoneReachesTheFace(logger)
             && SettingsMenuTest.theMenuHasEverySettingThenAbout(logger)
@@ -141,6 +143,34 @@ class DevEditionTest {
         stored.restore();
         turn(before);
         Test.assertMessage(wrong == null, "" + wrong);
+        return true;
+    }
+
+    // Premium's own themes in Lite (#46): each of their numbers draws in the default theme and shows its name on
+    // the menu's row, and is still stored, and drawn again, once the switch is back on Premium.
+    (:test)
+    static function aPremiumThemeIsTheDefaultInLiteAndKept(logger as Test.Logger) as Boolean {
+        var before = turn(true);
+        var stored = new StoredSettings();
+        var face = (Application.getApp() as App).getInitialView()[0] as Face;
+        var got = [] as Array<String>;
+        for (var theme = 5; theme < 8; theme++) {
+            StoredSettings.write([Designs.HOURGLASS, Layout.LINE, theme]);
+            for (var i = 0; i < 3; i++) {
+                turn(i != 1);
+                got.add(SettingsMenuTest.rowOf(new SettingsMenu(), Options.THEME).getSubLabel() + " "
+                    + new DrawingRow().of(face).slice(2, 4) + " " + Properties.getValue(Options.THEME));
+            }
+        }
+        turn(true);
+        stored.restore();
+        turn(before);
+        var names = ["Sun", "Leaf", "Ember"];
+        var colours = [[0xFFFFFF, 0xFFFF00], [0xFFFFFF, 0x00AA00], [0xFF0000, 0xAAAAAA]];
+        for (var i = 0; i < got.size(); i++) {
+            var want = i % 3 == 1 ? "Orange " + [0xFFFFFF, 0xFF5500] : names[i / 3] + " " + colours[i / 3];
+            Test.assertEqual(got[i], want + " " + (5 + i / 3));
+        }
         return true;
     }
 

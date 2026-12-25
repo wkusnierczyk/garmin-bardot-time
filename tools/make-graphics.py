@@ -13,12 +13,12 @@ a change of the face, running this again is all there is to do, and the check sa
     BarDotTimeCapture.png       416 x 416, the screen alone, as installed
   docs/img/                     not in Git LFS, whose files GitHub Pages does not serve
     screen-*.png                the screens alone, clear outside the glass: every design, layout and theme,
-                                always-on, and a rectangular watch
+                                Premium's own themes too, always-on, and a rectangular watch
     watch-1.webp to 5.webp      the listing's screenshots at twice their size, on a clear ground
     og-preview.jpg              1200 x 630, the page's link preview
     favicon-32.png, -180.png    Lite's launcher icon's drawing
   docs/digits.js                the digits' outlines as the 416 px fonts are drawn from them, with those fonts'
-                                metrics, and the themes: the page's clock is drawn from it
+                                metrics, and Lite's themes: the page's clock is drawn from it
   docs/index.html               its drawings of the ten digits, and nothing else of it
   tools/graphics-pictures.json  two digests of each picture, for the check: of the pixels in the file, and of what
                                 it was made from
@@ -87,7 +87,7 @@ GALLERY = (
 SCREENS = {
     **{f'design-{name.lower()}': {'design': name} for name in watch.DESIGNS},
     'layout-stacked': {'layout': 'Stacked'},
-    **{f'theme-{name.lower()}': {'theme': name} for name in watch.THEMES if name != watch.INSTALLED['theme']},
+    **{f'theme-{name.lower()}': {'theme': name} for name in watch.ALL_THEMES if name != watch.INSTALLED['theme']},
     'always-on': {'asleep': True},
     'rectangle': {'size': watch.RECTANGLE},
     'rectangle-stacked': {'size': watch.RECTANGLE, 'design': 'Bricks', 'layout': 'Stacked', 'theme': 'Ice'},
