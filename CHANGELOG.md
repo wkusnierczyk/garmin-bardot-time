@@ -13,4 +13,4 @@ each change is recorded.
 ## 0.1.0 -- 2026-12-25
 
 Initial release, of both editions: BarDot Time and BarDot Time Premium. What each has is in the
-[README](README.md).
+[README](https://github.com/wkusnierczyk/garmin-bardot-time/blob/v0.1.0/README.md).
