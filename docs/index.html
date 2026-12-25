@@ -58,7 +58,7 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.015em; }
 /* ---- The header: the time now, in the face's digits, on the face's black ---- */
 .hero { background: #000; color: #fff; border-bottom: 1px solid var(--line); }
 .hero-inner { padding-block: 40px 56px; text-align: center; }
-#now { width: 100%; max-width: 860px; margin: 0 auto 28px; aspect-ratio: 376 / 140; }
+#now { width: 100%; max-width: 860px; margin: 0 auto 28px; aspect-ratio: 376 / 104; }
 .hero h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.05; margin: 0 0 12px; }
 .hero p { margin: 0 auto; max-width: 36em; font-size: 19px; color: #d6d6d6; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: center; margin-top: 22px; }
@@ -172,9 +172,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
 
 <header class="hero">
   <div class="wrap hero-inner">
-    <svg id="now" viewBox="20 160 376 140" role="img" aria-label="12:34, in bars and dots"><image href="img/screen-design-hourglass.png" width="416" height="416"/></svg>
+    <svg id="now" viewBox="20 156 376 104" role="img" aria-label="12:34, in bars and dots"><image href="img/screen-design-hourglass.png" width="416" height="416"/></svg>
     <h1>BarDot Time</h1>
-    <p>A watch face for Garmin watches that shows the hours and the minutes in digits made of bars and dots, and nothing else.</p>
+    <p>A designed face for Garmin watches that shows the time in stylized digits made of bars and dots.</p>
     <!-- Until the store has the editions: then the links to them. Each has a label of its own under Editions. -->
     <div class="cta"><span class="soon">Coming soon to Connect IQ</span> <a href="#digits">How to read it</a></div>
   </div>
@@ -471,7 +471,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     const key = JSON.stringify([time, digits, settings]);
     if (key === shown) return;
     shown = key;
-    draw(now, time, { numerals: true });
+    draw(now, time);
     now.setAttribute("aria-label", `The time now, ${words(time)}, in bars and dots`);
     draw(watch, digits, settings);
     // A change of the minute leaves the caption as it is, so that it is not read out each time.
