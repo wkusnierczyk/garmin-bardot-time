@@ -257,7 +257,8 @@ every product's where the definitions are.
 ## Launcher icons
 
 The icon is the Geometric style's digit 2, upright: a white stem between two orange dots (`#FF5500`), the
-upper left and the lower right one, on black. It is drawn for each size, not scaled: the dots, the stem and
+upper left and the lower right one, on black. The digit is 63 % of the icon's height, so that a margin is
+left around it, as in the icons of the other faces of the collection. It is drawn for each size, not scaled: the dots, the stem and
 the gaps between them are whole pixels, so that at 40 px the parts stay apart and their straight edges
 sharp. The stem is exactly in the icon's middle.
 
