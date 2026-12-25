@@ -47,7 +47,7 @@ The eleven designs that only Premium has:
 
 ![12:34 in the eleven designs that only Premium has: Bristle, Brush, Hook, Nib, Pebble, Pennant, Quill, Spanner, Sway, Tempo and Twig](docs/img/designs-premium.png)
 
-The three themes that only Premium has are all on black: Sun is white and yellow, Leaf white and green, and Ember red and light grey ([pictures](docs/settings.md#theme)).
+The three themes that only Premium has are all on black: Sun is white and amber, Leaf white and green, and Ember red and light grey ([pictures](docs/settings.md#theme)).
 
 What Lite's menu on the watch marks *Premium* belongs to that edition, and cannot be chosen there.
 

@@ -166,7 +166,7 @@ class DevEditionTest {
         stored.restore();
         turn(before);
         var names = ["Sun", "Leaf", "Ember"];
-        var colours = [[0xFFFFFF, 0xFFFF00], [0xFFFFFF, 0x00AA00], [0xFF0000, 0xAAAAAA]];
+        var colours = [[0xFFFFFF, 0xFFAA00], [0xFFFFFF, 0x00AA00], [0xFF0000, 0xAAAAAA]];
         for (var i = 0; i < got.size(); i++) {
             var want = i % 3 == 1 ? "Orange " + [0xFFFFFF, 0xFF5500] : names[i / 3] + " " + colours[i / 3];
             Test.assertEqual(got[i], want + " " + (5 + i / 3));
