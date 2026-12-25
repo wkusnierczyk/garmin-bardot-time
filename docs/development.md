@@ -462,7 +462,7 @@ It is [`index.html`](index.html), with `digits.js` and `img/`, for GitHub Pages,
 nothing from anywhere else. Its clock is drawn from `digits.js`, which `make graphics` writes: the outlines the
 416 px fonts are drawn from, their metrics and the themes; the placing is `Layout.mc`'s and, with 12 hours,
 `Marks.mc`'s, repeated in the page, which `make test-listing` compares with the tool's at every time of day, where there is Node.js.
-It starts with 12 or 24 hours, as the visitor's own clocks have, and the button in the banner's corner shows the other.
+It starts with 12 or 24 hours, as the visitor's own clocks have, and the button in the banner shows the other.
 `make graphics` also writes the drawings of the ten digits into the page itself, so that they are there without JavaScript. To look at it:
 
 ```sh

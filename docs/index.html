@@ -65,9 +65,14 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.015em; }
 .soon { display: inline-block; border: 1px solid #ff5500; border-radius: 999px; padding: 9px 18px; font-weight: 600; color: #fff; }
 .edition .soon { color: var(--ink); align-self: flex-start; margin-top: auto; }
 .hero a { color: #ff7a33; }
-/* The switch between 12 and 24 hours, in the banner's corner */
+/* The switch between 12 and 24 hours: in the banner's corner, and where there is room, level with the row of links */
 .chip { position: absolute; right: var(--gutter); bottom: 16px; min-height: 32px; padding: 6px 13px; border: 1px solid #8a8a8a; border-radius: 999px; background: #000; color: #c2c2c2; font: inherit; font-size: 14px; line-height: 1.2; cursor: pointer; }
 .chip:hover { border-color: #fff; color: #fff; }
+@media (min-width: 760px) {
+  .hero-inner { padding-bottom: 56px; }
+  .cta { position: relative; }
+  .chip { right: 0; bottom: auto; top: 50%; transform: translateY(-50%); }
+}
 .hero :focus-visible { outline-color: #55aaff; }
 
 /* ---- Navigation ---- */
@@ -189,9 +194,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     <h1>BarDot Time</h1>
     <p>A designer face for Garmin watches that shows the time in stylized digits made of bars and dots.</p>
     <!-- Until the store has the editions: then the links to them. Each has a label of its own under Editions. -->
-    <div class="cta"><span class="soon">Coming soon to Connect IQ</span> <a href="#digits">How to read it</a></div>
+    <div class="cta"><span class="soon">Coming soon to Connect IQ</span> <a href="#digits">How to read it</a>
+      <button class="chip" id="hours" type="button" hidden></button></div>
   </div>
-  <button class="chip" id="hours" type="button" hidden></button>
 </header>
 
 <nav class="toc" aria-label="On this page">
