@@ -1,7 +1,7 @@
 {
   "store/lite/graphics/BarDotTimeCover.png": {
-    "pixels": "14fd12e50cb5dcb3a9f888449e15b11f264b2e93c1f17c3947f5999222ef51fc",
-    "made of": "14fd12e50cb5dcb3a9f888449e15b11f264b2e93c1f17c3947f5999222ef51fc"
+    "pixels": "a102864e58437f4a980f10474538ad5307ad7387103597e42be7fa13fde3d184",
+    "made of": "a102864e58437f4a980f10474538ad5307ad7387103597e42be7fa13fde3d184"
   },
   "store/lite/graphics/BarDotTimeHero.png": {
     "pixels": "ec9a012d0fe5ebfa1f1717e2a638b3d8475b7bae47f4077caad87a0a5cc9601b",
@@ -32,8 +32,8 @@
     "made of": "5e1ee2d3ec6920481cbad0220c0e043c4aa915d70d6c81ecb5a000719c3096d0"
   },
   "store/premium/graphics/BarDotTimePremiumCover.png": {
-    "pixels": "935bdc38d31d9b9038ea4cb35a4cfb9354ccde00947c25fefd3b755edaf68651",
-    "made of": "935bdc38d31d9b9038ea4cb35a4cfb9354ccde00947c25fefd3b755edaf68651"
+    "pixels": "cd59c2ca3bdcaa14282aa509e5a92c204c4473cbe86fde05fdbe3d294365cb79",
+    "made of": "cd59c2ca3bdcaa14282aa509e5a92c204c4473cbe86fde05fdbe3d294365cb79"
   },
   "store/premium/graphics/BarDotTimePremiumHero.png": {
     "pixels": "df97e2a5e031524ff55cb921249927ed34958828c2fcfb03e97379a78943d558",
@@ -246,11 +246,11 @@
     "made of": "7ca01529fc9b513d48eac9eca37b233e80f6364bc58406c0ea50166bc08ae16c"
   },
   "docs/img/favicon-32.png": {
-    "pixels": "5458ceeaf9a3651c8a8a28d7886f5732dfc8b23a53ef5fedc79fe71b8c464441",
-    "made of": "5458ceeaf9a3651c8a8a28d7886f5732dfc8b23a53ef5fedc79fe71b8c464441"
+    "pixels": "246b6bd54496b47a6ecbca7df37377332268383f2480838d85e175e2e34ba209",
+    "made of": "246b6bd54496b47a6ecbca7df37377332268383f2480838d85e175e2e34ba209"
   },
   "docs/img/favicon-180.png": {
-    "pixels": "54732ac6bf88a2710ec7e140557e1d197dac2b7629d64c2364c15b70968d073c",
-    "made of": "54732ac6bf88a2710ec7e140557e1d197dac2b7629d64c2364c15b70968d073c"
+    "pixels": "c262f3030091fc94efa141ff74fbb7844abaffa3f82176461defc3a37e1c5d8f",
+    "made of": "c262f3030091fc94efa141ff74fbb7844abaffa3f82176461defc3a37e1c5d8f"
   }
 }

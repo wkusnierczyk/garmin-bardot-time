@@ -983,8 +983,8 @@ class IconDrawing(unittest.TestCase):
         self.assertIn(40, self.sizes)
 
     def test_the_parts_are_the_chosen_drawing_s(self):
-        for size, chosen in ((40, (9, 6, 2, 32)), (60, (13, 10, 3, 50)), (65, (14, 9, 3, 53)),
-                             (70, (16, 10, 4, 58))):
+        for size, chosen in ((40, (7, 4, 2, 26)), (60, (10, 6, 2, 38)), (65, (11, 7, 3, 41)),
+                             (70, (12, 8, 3, 44))):
             upper, _, stem = self.tool.layout(size)
             self.assertEqual((upper[2], stem[2], stem[0] - upper[0] - upper[2], stem[3]), chosen)
 
@@ -1002,13 +1002,14 @@ class IconDrawing(unittest.TestCase):
                 # The stem exactly in the icon's middle, and the digit's margins alike on both sides.
                 self.assertEqual((2 * stem[0] + stem[2], 2 * stem[1] + stem[3]), (size, size))
                 self.assertEqual(upper[0], size - lower[0] - lower[2])
-                self.assertGreaterEqual(upper[0], size / 8)
+                self.assertGreaterEqual(upper[0], size / 5)
+                self.assertGreaterEqual(stem[1], size / 6)
 
     def test_the_proportions_are_the_style_s_to_the_pixel(self):
         for size in self.sizes:
             with self.subTest(size=size):
                 upper, lower, stem = self.tool.layout(size)
-                scale = size * 0.82 / 92
+                scale = size * 0.63 / 92
                 self.assertEqual(upper[2:4], lower[2:4])
                 self.assertEqual(upper[2], upper[3])
                 self.assertAlmostEqual(upper[2], 25 * scale, delta=0.5)
@@ -1084,7 +1085,7 @@ class StarDrawing(unittest.TestCase):
             with self.subTest(size=size):
                 _, lower, stem = self.tool.LITE.layout(size)
                 self.assertGreaterEqual(left - stem[0] - stem[2], 1)
-                self.assertGreaterEqual(lower[1] - bottom, size / 4)
+                self.assertGreaterEqual(lower[1] - bottom, size / 5)
                 # A star cut by the edge would have ink in the last column, as would one that ends just there.
                 self.assertGreaterEqual(min(top, size - right), 1)
                 beside = image.crop((stem[0] + stem[2], 0, stem[0] + stem[2] + 1, size))
