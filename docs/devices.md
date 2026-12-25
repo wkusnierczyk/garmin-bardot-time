@@ -82,8 +82,8 @@ draw the new ones by the same code. Lite's start was measured again with the lis
 the designs ([#39](https://github.com/wkusnierczyk/garmin-bardot-time/issues/39)) on the `fr255` and the `venusq2`, where it was
 700 before. So the face alone takes at most 1.3 % of what the Forerunner 255 allows. Opening the settings menu, with a row for each
 setting, takes more: at most 2,600 in Lite and 3,500 in Premium, 2.2 and 2.9 % there. Most of all takes [the list of the
-designs](settings.md#the-list-on-the-watch), opened and a design selected: 10,000 in both editions, 8.3 % there, on the `fr255`,
-the `fenix7x`, the `epix2pro47mm` and the `venusq2` alike.
+designs](settings.md#the-list-on-the-watch), opened and a design selected: at most 10,200, 8.5 % there, on the `fr255`,
+the `fenix7x`, the `epix2pro47mm` and the `venusq2`, in both editions.
 
 **Memory.** Lite, with Notation, its largest font, stacked in Paper, but for the pool, which is the larger of that
 one's and the default settings' (Hourglass in one line):
@@ -127,8 +127,8 @@ in which it opened and a design was selected:
 | Product | Lite: heap | Premium: heap | Lite: pool | Premium: pool |
 |:--|:--|:--|:--|:--|
 | `fr255` | 35.1 of 123.8 KB (28 %) | 39.6 KB (32 %) | about 5 KB of 1,049 (0.5 %) | about 5 KB (0.5 %) |
-| `fenix7x` | 35.1 of 123.8 KB (28 %) | 39.6 KB (32 %) | about 55 KB of 1,049 (5 %) | about 15 KB (1.4 %) |
-| `epix2pro47mm` | 36.0 of 123.8 KB (29 %) | 40.6 KB (33 %) | about 95 KB of 3,146 (3 %) | about 95 KB (3 %) |
+| `fenix7x` | 35.2 of 123.8 KB (28 %) | 39.6 KB (32 %) | about 55 KB of 1,049 (5 %) | about 15 KB (1.4 %) |
+| `epix2pro47mm` | 36.0 of 123.8 KB (29 %) | 40.7 KB (33 %) | about 90 KB of 3,146 (3 %) | about 90 KB (3 %) |
 | `venusq2` | 36.0 of 123.8 KB (29 %) | 40.8 KB (33 %) | about 5 KB of 2,097 (0.2 %) | about 10 KB (0.5 %) |
 
 The pictures are in the pool, not in the heap, so a font for each design, or one sheet of all the digits, would save
