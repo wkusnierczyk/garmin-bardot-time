@@ -670,7 +670,8 @@ check-graphics:
 # Not part of check: it needs Docker, and the image CI builds and tests in, which is private and for amd64
 # alone, so an arm64 machine runs it emulated, in some minutes. When all is the same it records the code it
 # was so for, in tools/graphics-proof.json, and check-graphics asks for it again once that code changes. A new
-# font needs graphics alone. It builds Lite, whatever EDITION says: tools/watch_screen.py names the edition.
+# font needs graphics alone. It builds Lite, and Premium for its own themes, whatever EDITION says:
+# tools/watch_screen.py names the edition.
 ## Compare samples of the drawn screens with the simulator's, in CI's image, and record it for check-graphics [GRAPHICS_PYTHON]
 prove-graphics:
 	$(require_pillow)

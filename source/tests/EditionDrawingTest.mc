@@ -20,7 +20,8 @@ class EditionDrawingTest {
 
     // The stored values, in Options' order. Premium's three are stored too where there is a property
     // for them, and Lite must not mind them. The four after Lite's designs are of Premium's own (#31):
-    // Spanner, Brush, Twig and Hook, which Lite draws as the default one. The last row is none of any
+    // Spanner, Brush, Twig and Hook, which Lite draws as the default one; the first three in its own themes
+    // (#46), Ember, Sun and Leaf, for which Lite takes the default one. The last row is none of any
     // setting's values, which reads as the defaults.
     static const STORED = [
         [0, 1, 3, 1, 1, 1],
@@ -28,9 +29,9 @@ class EditionDrawingTest {
         [2, 1, 4, 0, 0, 1],
         [3, 1, 1, 1, 0, 0],
         [4, 1, 2, 0, 1, 1],
-        [12, 0, 1, 1, 1, 1],
-        [6, 1, 0, 0, 1, 1],
-        [15, 1, 2, 1, 0, 1],
+        [12, 0, 7, 1, 1, 1],
+        [6, 1, 5, 0, 1, 1],
+        [15, 1, 6, 1, 0, 1],
         [7, 1, 4, 0, 1, 0],
         [1000, 1000, 1000, 1000, 1000, 1000]
     ] as Array<Array<Number>>;
@@ -97,12 +98,12 @@ class EditionDrawingTest {
          2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0x00AAFF, 0x00AAFF, 131, 114, 275, 114, 131, 258, 275, 258],
         [0x000000, 0xFFFF00, 0xFFFF00, 0x00AA00, 0x00AA00, 136, 109, 232, 109, 134, 223, 232, 223, 84,
          2, 0x000000, 0xFFFF00, 0xFFFF00, 0x00AA00, 0x00AA00, 132, 107, 276, 107, 132, 251, 276, 251],
-        [0x000000, 0xFFFFFF, 0xFFFFFF, 0x00AAFF, 0x00AAFF, 71, 166, 161, 166, 207, 166, 300, 166, 84,
-         2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0x00AAFF, 0x00AAFF, 69, 164, 213, 164],
+        [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 71, 166, 161, 166, 207, 166, 300, 166, 84,
+         2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 69, 164, 213, 164],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 136, 109, 232, 109, 134, 223, 232, 223, 84,
          2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 132, 107, 276, 107, 132, 251, 276, 251],
-        [0x000000, 0xFFFF00, 0xFFFF00, 0x00AA00, 0x00AA00, 136, 109, 232, 109, 134, 223, 232, 223, 84,
-         2, 0x000000, 0xFFFF00, 0xFFFF00, 0x00AA00, 0x00AA00, 132, 107, 276, 107, 132, 251, 276, 251],
+        [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 136, 109, 232, 109, 134, 223, 232, 223, 84,
+         2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 132, 107, 276, 107, 132, 251, 276, 251],
         [0xFFFFFF, 0x000000, 0x000000, 0x0055FF, 0x0055FF, 136, 109, 232, 109, 134, 223, 232, 223, 84,
          2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0x55AAFF, 0x55AAFF, 132, 107, 276, 107, 132, 251, 276, 251],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 71, 166, 161, 166, 207, 166, 300, 166, 84,
@@ -119,12 +120,12 @@ class EditionDrawingTest {
          2, 0x000000, 0xFFFFFF, 0x00AAFF, 0xFFFFFF, 0x00AAFF, 131, 114, 275, 114, 131, 258, 275, 258],
         [0x000000, 0xFFFF00, 0xFFFF00, 0x00AA00, 0x00AA00, 79, 57, 264, 57, 76, 232, 225, 232, 127,
          3, 0x000000, 0xFFFF00, 0xFFFF00, 0x00AA00, 0x00AA00, 72, 55, 216, 55, 72, 199, 216, 199, 72, 343, 216, 343],
-        [0x000000, 0xFFFFFF, 0xFFFFFF, 0x00AAFF, 0x00AAFF, 66, 173, 160, 173, 212, 173, 306, 173, 70,
-         2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0x00AAFF, 0x00AAFF, 64, 171, 208, 171],
-        [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 67, 60, 264, 60, 66, 228, 218, 228, 128,
-         3, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 63, 58, 207, 58, 63, 202, 207, 202, 63, 346, 207, 346],
-        [0x000000, 0xFFFF00, 0x00AA00, 0xFFFF00, 0x00AA00, 139, 42, 235, 42, 121, 221, 235, 221, 153,
-         3, 0x000000, 0xFFFF00, 0x00AA00, 0xFFFF00, 0x00AA00, 117, 40, 261, 40, 117, 184, 261, 184, 117, 328, 261, 328],
+        [0x000000, 0xFF0000, 0xFF0000, 0xAAAAAA, 0xAAAAAA, 66, 173, 160, 173, 212, 173, 306, 173, 70,
+         2, 0x000000, 0xFF0000, 0xFF0000, 0xAAAAAA, 0xAAAAAA, 64, 171, 208, 171],
+        [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFF00, 0xFFFF00, 67, 60, 264, 60, 66, 228, 218, 228, 128,
+         3, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFF00, 0xFFFF00, 63, 58, 207, 58, 63, 202, 207, 202, 63, 346, 207, 346],
+        [0x000000, 0xFFFFFF, 0x00AA00, 0xFFFFFF, 0x00AA00, 139, 42, 235, 42, 121, 221, 235, 221, 153,
+         3, 0x000000, 0xFFFFFF, 0x00AA00, 0xFFFFFF, 0x00AA00, 117, 40, 261, 40, 117, 184, 261, 184, 117, 328, 261, 328],
         [0xFFFFFF, 0x000000, 0x000000, 0x0055FF, 0x0055FF, 127, 92, 237, 92, 127, 217, 212, 217, 107,
          2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0x55AAFF, 0x55AAFF, 125, 90, 125, 234],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 71, 166, 161, 166, 207, 166, 300, 166, 84,
@@ -136,9 +137,9 @@ class EditionDrawingTest {
         [0xFFFFFF, 0x000000, 0x000000, 0x0055FF, 0x0055FF, 89, 75, 154, 75, 89, 145, 154, 145, 60],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0x00AAFF, 0x00AAFF, 90, 78, 158, 78, 90, 152, 158, 152, 50],
         [0x000000, 0xFFFF00, 0xFFFF00, 0x00AA00, 0x00AA00, 92, 74, 157, 74, 90, 150, 157, 150, 56],
-        [0x000000, 0xFFFFFF, 0xFFFFFF, 0x00AAFF, 0x00AAFF, 49, 112, 109, 112, 139, 112, 201, 112, 56],
+        [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 49, 112, 109, 112, 139, 112, 201, 112, 56],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 92, 74, 157, 74, 90, 150, 157, 150, 56],
-        [0x000000, 0xFFFF00, 0xFFFF00, 0x00AA00, 0x00AA00, 92, 74, 157, 74, 90, 150, 157, 150, 56],
+        [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 92, 74, 157, 74, 90, 150, 157, 150, 56],
         [0xFFFFFF, 0x000000, 0x000000, 0x0055FF, 0x0055FF, 92, 74, 157, 74, 90, 150, 157, 150, 56],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 49, 112, 109, 112, 139, 112, 201, 112, 56]
     ] as Array<Array<Number>>;
@@ -148,9 +149,9 @@ class EditionDrawingTest {
         [0xFFFFFF, 0x000000, 0x000000, 0x0055FF, 0x0055FF, 61, 39, 163, 39, 61, 149, 163, 149, 92],
         [0x000000, 0xFFFFFF, 0x00AAFF, 0xFFFFFF, 0x00AAFF, 90, 78, 158, 78, 90, 152, 158, 152, 50],
         [0x000000, 0xFFFF00, 0xFFFF00, 0x00AA00, 0x00AA00, 53, 38, 177, 38, 51, 156, 151, 156, 86],
-        [0x000000, 0xFFFFFF, 0xFFFFFF, 0x00AAFF, 0x00AAFF, 45, 116, 108, 116, 142, 116, 205, 116, 48],
-        [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 45, 42, 178, 42, 45, 153, 147, 153, 85],
-        [0x000000, 0xFFFF00, 0x00AA00, 0xFFFF00, 0x00AA00, 93, 29, 158, 29, 81, 149, 158, 149, 102],
+        [0x000000, 0xFF0000, 0xFF0000, 0xAAAAAA, 0xAAAAAA, 45, 116, 108, 116, 142, 116, 205, 116, 48],
+        [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFF00, 0xFFFF00, 45, 42, 178, 42, 45, 153, 147, 153, 85],
+        [0x000000, 0xFFFFFF, 0x00AA00, 0xFFFFFF, 0x00AA00, 93, 29, 158, 29, 81, 149, 158, 149, 102],
         [0xFFFFFF, 0x000000, 0x000000, 0x0055FF, 0x0055FF, 85, 62, 159, 62, 85, 146, 142, 146, 72],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 49, 112, 109, 112, 139, 112, 201, 112, 56]
     ] as Array<Array<Number>>;

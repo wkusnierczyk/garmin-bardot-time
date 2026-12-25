@@ -60,13 +60,12 @@ module Options {
         return stackedLabels(key);
     }
 
-    // Premium has all the values of its own settings. The others' are Lite's.
+    // Premium has all the values of its own settings, and more designs and themes.
     (:premium) function labels(key as String) as Array<ResourceId> {
         switch (key) {
             case DESIGN: return designs();
             case LAYOUT: return [Rez.Strings.LayoutLine, Rez.Strings.LayoutStacked] as Array<ResourceId>;
-            case THEME: return [Rez.Strings.ThemeOrange, Rez.Strings.ThemeIce, Rez.Strings.ThemeMeadow,
-                Rez.Strings.ThemeDusk, Rez.Strings.ThemePaper] as Array<ResourceId>;
+            case THEME: return themes();
         }
         return StackedOptions.labels(key);
     }
@@ -76,6 +75,12 @@ module Options {
     function designs() as Array<ResourceId> {
         var labels = Designs.labels();
         return Edition.isPremium() ? labels : labels.slice(0, Designs.LITE);
+    }
+
+    // As the designs, for the themes; but Lite's program names none of Premium's own.
+    (:premium) function themes() as Array<ResourceId> {
+        var labels = MoreThemes.labels();
+        return Edition.isPremium() ? labels : labels.slice(0, MoreThemes.SUN);
     }
 
     // Premium's own settings' values: in Lite the one each is fixed at.

@@ -44,7 +44,7 @@ ROUND, RECTANGLE = ('round', 416, 416), ('rectangle', 448, 486)
 PRODUCTS = {ROUND: 'epix2pro47mm', RECTANGLE: 'venux1'}
 LAYOUTS = fonts.LAYOUTS
 PROOF = 'tools/graphics-proof.json'
-EDITION = 'lite'        # what the simulator runs, and the pictures show; make alone builds the development build
+LITE, PREMIUM = always_on.LITE, always_on.PREMIUM
 
 
 def source(path):
@@ -56,13 +56,16 @@ def rgb(colour):
     return colour >> 16, colour >> 8 & 0xFF, colour & 0xFF
 
 
-def themes():
-    """source/utils/Themes.mc's: {name: (the hours' colour, the minutes', the background)}."""
+def themes(edition=LITE):
+    """source/utils/Themes.mc's for an edition: {name: (the hours' colour, the minutes', the background)}. Premium's are
+    Lite's, then its own, whose names are in premium/source/MoreThemes.mc."""
     text = source('source/utils/Themes.mc')
-    names = re.findall(r'\b([A-Z]+)\b', re.sub(r'//.*', '', re.search(r'enum \{(.*?)\}', text, re.S).group(1)))
-    rows = re.findall(r'\[(0x\w{6}), (0x\w{6}), (0x\w{6})\]', text)
+    names = [name for path in ('source/utils/Themes.mc', 'premium/source/MoreThemes.mc')[:1 if edition == LITE else 2]
+             for name in re.findall(r'\b([A-Z]+)\b', re.sub(r'//.*', '', re.search(r'enum \{(.*?)\}', source(path), re.S).group(1)))]
+    table = re.search(rf'\(:{edition.lower()}\) const COLOURS = \[(.*?)\n    \]', text, re.S)
+    rows = re.findall(r'\[(0x\w{6}), (0x\w{6}), (0x\w{6})\]', table.group(1) if table else '')
     if not names or len(names) != len(rows):
-        sys.exit(f'source/utils/Themes.mc: {len(names)} themes, but {len(rows)} rows of colours')
+        sys.exit(f'source/utils/Themes.mc: {len(names)} themes in {edition}, but {len(rows)} rows of colours')
     return {name.capitalize(): tuple(int(c, 16) for c in row) for name, row in zip(names, rows)}
 
 
@@ -77,7 +80,7 @@ def designs():
     return tuple(re.findall(r'"(\w+)"', re.search(r'NAMES = \[(.*?)\]', source('source/utils/Designs.mc'), re.S).group(1)))
 
 
-THEMES = themes()
+THEMES, ALL_THEMES = themes(), themes(PREMIUM)      # Lite's, and Premium's own after them
 ON_BLACK = on_black()
 DESIGNS = designs()
 
@@ -115,7 +118,7 @@ def screen(size=ROUND, design=INSTALLED['design'], layout=INSTALLED['layout'], t
            time='12:34', asleep=False):
     """The screen at a time of day on a 24-hour watch, as an RGB image of the screen's own pixels."""
     font = next(f for f in always_on.committed(size) if f.name == design)
-    hours, minutes, background = THEMES[theme]
+    hours, minutes, background = ALL_THEMES[theme]
     colours = [hours, hours, minutes, minutes]
     if asleep:
         colours, background = [ON_BLACK.get(c, c) for c in colours], 0
@@ -152,16 +155,25 @@ def glass(size):
 # ------------------------------------------------------------------ the proof, against the simulator
 
 # What is run in the simulator: every design, both layouts, every theme and always-on on the round screen,
-# and some of them on the rectangular one. Not at one time alone, so that every digit is compared.
+# and some of them on the rectangular one. Not at one time alone, so that every digit is compared. It is Lite that
+# runs, but Premium for its own themes.
 SAMPLES = {
     ROUND: ({}, {'design': 'Abacus', 'time': '10:56'}, {'design': 'Notation', 'time': '07:38', 'theme': 'Ice'},
             {'design': 'Bricks', 'layout': 'Stacked', 'theme': 'Meadow', 'time': '09:27'},
             {'design': 'Cushion', 'theme': 'Paper', 'time': '08:45'},
             {'layout': 'Stacked', 'theme': 'Dusk', 'time': '12:34'},
-            {'asleep': True}, {'design': 'Cushion', 'layout': 'Stacked', 'theme': 'Paper', 'time': '10:59', 'asleep': True}),
+            {'asleep': True}, {'design': 'Cushion', 'layout': 'Stacked', 'theme': 'Paper', 'time': '10:59', 'asleep': True},
+            {'design': 'Abacus', 'theme': 'Sun', 'time': '12:34', 'asleep': True},
+            {'design': 'Bricks', 'layout': 'Stacked', 'theme': 'Leaf', 'time': '09:58'},
+            {'theme': 'Ember', 'time': '07:26'}),
     RECTANGLE: ({}, {'design': 'Notation', 'layout': 'Stacked', 'theme': 'Ice', 'time': '10:26'},
                 {'design': 'Bricks', 'time': '07:49', 'asleep': True}),
 }
+
+
+def edition_of(theme=INSTALLED['theme'], **_):
+    """The edition a sample is run in: Lite, unless its theme is Premium's alone."""
+    return LITE if theme in THEMES else PREMIUM
 
 
 def replaced(text, old, new, path):
@@ -182,13 +194,13 @@ def capture_files(design=INSTALLED['design'], layout=INSTALLED['layout'], theme=
     path = 'resources/properties/properties.xml'
     properties = source(path)
     for name, value in (('design', DESIGNS.index(design)), ('layout', LAYOUTS.index(layout)),
-                        ('theme', list(THEMES).index(theme))):
+                        ('theme', list(ALL_THEMES).index(theme))):
         properties, n = re.subn(rf'(<property id="{name}" type="number">)\d+(<)', rf'\g<1>{value}\g<2>', properties)
         if n != 1:
             sys.exit(f'{path} must have one property {name}: update tools/watch_screen.py with it')
     stamp = ('<resources>\n    <string id="AppVersion">0.0.0</string>\n'
              '    <string id="AppCommit">0000000</string>\n</resources>\n')
-    return {'source/Face.mc': face, path: properties, f'{EDITION}/resources-stamp/strings/stamp.xml': stamp}
+    return {'source/Face.mc': face, path: properties, f'{edition_of(theme).lower()}/resources-stamp/strings/stamp.xml': stamp}
 
 
 # The watch's code that decides what is drawn for given settings and a given time, which screen() repeats, and
@@ -198,7 +210,11 @@ def capture_files(design=INSTALLED['design'], layout=INSTALLED['layout'], theme=
 MIRRORED = ('source/Face.mc', 'source/Fonts.mc', 'source/Mesh.mc', 'source/utils/Designs.mc',
             'source/utils/Layout.mc', 'source/utils/Settings.mc', 'source/utils/Themes.mc',
             'source/utils/TimeText.mc', 'resources-always-on/drawables/drawables.xml',
-            *(f'{fonts.directory(size)}/fonts/fonts.xml' for size in PRODUCTS))
+            *(f'{fonts.directory(size)}/fonts/fonts.xml' for size in PRODUCTS),
+            'premium/source/Largest.mc', 'premium/source/LargestMesh.mc',
+            f'premium/{fonts.directory(ROUND)}/fonts/fonts.xml')     # Premium's samples are on the round screen alone
+# Of these files one function alone: the rest carries the settings, or names them for the menu.
+MIRRORED_FUNCTIONS = {'premium/source/StackedOptions.mc': 'settings'}
 # What repeats it here.
 MIRROR = {f.__name__: f for f in (digits, glyphs, screen, fonts.place, fonts.width_in_line, always_on.left, always_on.covered)}
 
@@ -209,6 +225,14 @@ def bare(path, text):
         return re.sub(r'\s+', ' ', re.sub(r'<!--.*?-->', '', text, flags=re.S)).replace('> <', '><').strip()
     words = re.findall(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/|\w+|[^\s\w]', text, re.S)
     return '\n'.join(w for w in words if not w.startswith(('//', '/*')))
+
+
+def function_in(path, name):
+    """The text of one of a Monkey C module's functions, by the module's indentation."""
+    found = re.findall(rf'^    function {name}\(.*?^    }}$', source(path), re.M | re.S)
+    if len(found) != 1:
+        sys.exit(f'{path} must have one function {name}: update tools/watch_screen.py with it')
+    return found[0]
 
 
 def bare_python(function):
@@ -241,6 +265,7 @@ def typesetting():
 def digests():
     """What the proof is of: {a source, or a function here: the digest of its code}."""
     words = {path: bare(path, source(path)) for path in MIRRORED}
+    words.update({f'{name} in {path}': bare(path, function_in(path, name)) for path, name in MIRRORED_FUNCTIONS.items()})
     words.update({f'{name}() in tools/': bare_python(function) for name, function in MIRROR.items()})
     words["the fonts' .fnt files, beside their glyphs' places and sizes"] = typesetting()
     words['DROP and SHADES in tools/watch_screen.py'] = f'{DROP} {SHADES}'
@@ -290,7 +315,7 @@ def compare(image, platform, keep):
     shots.DeviceRender = Render
     wrong = 0
     for size, samples in SAMPLES.items():
-        builds = [shots.Build(str(i), f'monkey.jungle;{EDITION}.jungle', capture_files(**s)) for i, s in enumerate(samples, 1)]
+        builds = [shots.Build(str(i), f'monkey.jungle;{edition_of(**s).lower()}.jungle', capture_files(**s)) for i, s in enumerate(samples, 1)]
         with tempfile.TemporaryDirectory() as work:
             taken = shots.take_builds(ROOT, PRODUCTS[size], keep or os.path.join(work, 'shots'), os.path.join(work, 'run'),
                                       builds, prefix=f'{PRODUCTS[size]}-', count=1, image=image, platform=platform)
