@@ -6,8 +6,9 @@ import Toybox.Lang;
 
 
 // The face: the time in BarDot digits, in the design, the layout and the colours of the wearer's
-// settings (Settings), and on a 12-hour watch the two small bars that say am or pm (Marks). In always-on, on an AMOLED screen, the same digits in the same places, on
-// black and through the mesh (Mesh), which lights only some of their pixels.
+// settings (Settings), and on a 12-hour watch the two small bars that say am or pm (Marks). In always-on,
+// on an AMOLED screen, the same digits in the same places, on black and through the mesh (Mesh), which lights
+// only some of their pixels.
 //
 // Named after its role rather than View: a class extending an app's own View overflows the
 // stack in its initialiser (wkusnierczyk/garmin-heartrate-time#33).
