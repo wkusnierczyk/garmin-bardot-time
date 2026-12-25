@@ -1,7 +1,7 @@
 # Settings
 
 What you can change about BarDot Time, where, and what each choice looks like. Premium has Lite's
-settings, with eleven more designs, and three of its own, all of the stacked time.
+settings, with eleven more designs and three more themes, and three of its own, all of the stacked time.
 
 ## Contents
 
@@ -20,7 +20,7 @@ settings, with eleven more designs, and three of its own, all of the stacked tim
 - **On the phone:** in the Connect IQ app, on the watch face's page, *Settings*.
 - **On the watch:** in the face's *Customize* menu, where you pick the watch face. Each row is a
   setting with its value under it; selecting it goes to the next value, and after the last, back to the
-  first.
+  first. *Design* opens [a list](#the-list-on-the-watch) instead.
 
 Both change the same settings, so a change made on one shows on the other, and on the face at once. A
 face installed over USB rather than from the store has its settings on the watch alone.
@@ -29,7 +29,7 @@ face installed over USB rather than from the store has its settings on the watch
 |:--|:--|:--|:--|
 | Design | Lite, Premium | Abacus, Notation, Bricks, Cushion, Hourglass; in Premium also Bristle, Brush, Hook, Nib, Pebble, Pennant, Quill, Spanner, Sway, Tempo, Twig | Hourglass |
 | Layout | Lite, Premium | One line, Stacked | One line |
-| Theme | Lite, Premium | Orange, Ice, Meadow, Dusk, Paper | Orange |
+| Theme | Lite, Premium | Orange, Ice, Meadow, Dusk, Paper; in Premium also Sun, Leaf, Ember | Orange |
 | Stacked colours | Premium | By row, By column | By row |
 | Stacked alignment | Premium | Centre line, Columns | Centre line |
 | Stacked size | Premium | As in one line, Largest | As in one line |
@@ -38,7 +38,7 @@ Premium is an app of its own, beside Lite: it starts at these defaults, whatever
 
 Lite always draws the stacked time by Premium's defaults. Its menu on the watch lists Premium's three settings
 too, in the same places, with the value Lite uses marked as Premium's, such as *By row · Premium*: selecting
-one does nothing. The phone lists only what can be changed there. Premium's own settings matter only while the
+one does nothing. Its list of the designs has Premium's too, marked in the same way. The phone lists only what can be changed there. Premium's own settings matter only while the
 layout is stacked; in one line they change nothing, but are kept, and show again when you go back to stacked.
 
 ## Design
@@ -75,6 +75,15 @@ Premium has eleven more, after these five:
 | Tempo | thin bars and brushed dots that touch them, leaning to the right |
 | Twig | thin bars with leaves in place of dots, leaning to the right |
 
+### The list on the watch
+
+Select on *Design* opens a list of the designs, each with its name and a picture of its 9. The one in use says
+*In use*, and the list opens on it. Select on another uses it at once and goes back to the settings; back leaves
+the design as it was.
+
+Lite's list has its own five first, then Premium's eleven, with *Premium* under their names: selecting one of
+those does nothing.
+
 ## Layout
 
 - **One line:** the hours and the minutes side by side, across the middle of the screen, with a wider gap
@@ -107,9 +116,24 @@ other as it is. In one line, the hours take the first colour and the minutes the
 |:-:|:-:|:-:|:-:|:-:|
 | ![12:34, white and orange on black](img/screen-design-hourglass.png) | ![12:34, white and sky blue on black](img/screen-theme-ice.png) | ![12:34, yellow and green on black](img/screen-theme-meadow.png) | ![12:34, amber and red on black](img/screen-theme-dusk.png) | ![12:34, black and blue on white](img/screen-theme-paper.png) |
 
+Premium has three more, after these five:
+
+| Theme | First colour | Second colour | Background | Notes |
+|:--|:--|:--|:--|:--|
+| Sun | white `#FFFFFF` | yellow `#FFFF00` | black `#000000` | the brightest of all in always-on |
+| Leaf | white `#FFFFFF` | green `#00AA00` | black `#000000` | |
+| Ember | red `#FF0000` | light grey `#AAAAAA` | black `#000000` | dim, for the dark |
+
+| Sun | Leaf | Ember |
+|:-:|:-:|:-:|
+| ![12:34, white and yellow on black](img/screen-theme-sun.png) | ![12:34, white and green on black](img/screen-theme-leaf.png) | ![12:34, red and light grey on black](img/screen-theme-ember.png) |
+
+Lite does not list these three, neither on the phone nor on the watch.
+
 The colours are the same on every watch: they are chosen from the 64 that a memory-in-pixel (MIP) screen,
-such as the fēnix 7X's, can show, so nothing shifts there. In each theme one colour is at least twice as
-bright as the other, so the two can be told apart by brightness alone.
+such as the fēnix 7X's, can show, so nothing shifts there. In each theme but two one colour is at least twice as
+bright as the other, so the two can be told apart by brightness alone. The two are Sun, whose white and yellow are
+almost equally bright, and Ember, whose grey is 1.7 times as bright as its red: there it is the hue that tells them apart.
 
 ## Stacked colours
 

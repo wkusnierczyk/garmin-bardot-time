@@ -59,13 +59,16 @@ def rgb(colour):
     return colour >> 16, colour >> 8 & 0xFF, colour & 0xFF
 
 
-def themes():
-    """source/utils/Themes.mc's: {name: (the hours' colour, the minutes', the background)}."""
+def themes(edition=LITE):
+    """source/utils/Themes.mc's for an edition: {name: (the hours' colour, the minutes', the background)}. Premium's are
+    Lite's, then its own, whose names are in premium/source/MoreThemes.mc."""
     text = source('source/utils/Themes.mc')
-    names = re.findall(r'\b([A-Z]+)\b', re.sub(r'//.*', '', re.search(r'enum \{(.*?)\}', text, re.S).group(1)))
-    rows = re.findall(r'\[(0x\w{6}), (0x\w{6}), (0x\w{6})\]', text)
+    names = [name for path in ('source/utils/Themes.mc', 'premium/source/MoreThemes.mc')[:1 if edition == LITE else 2]
+             for name in re.findall(r'\b([A-Z]+)\b', re.sub(r'//.*', '', re.search(r'enum \{(.*?)\}', source(path), re.S).group(1)))]
+    table = re.search(rf'\(:{edition.lower()}\) const COLOURS = \[(.*?)\n    \]', text, re.S)
+    rows = re.findall(r'\[(0x\w{6}), (0x\w{6}), (0x\w{6})\]', table.group(1) if table else '')
     if not names or len(names) != len(rows):
-        sys.exit(f'source/utils/Themes.mc: {len(names)} themes, but {len(rows)} rows of colours')
+        sys.exit(f'source/utils/Themes.mc: {len(names)} themes in {edition}, but {len(rows)} rows of colours')
     return {name.capitalize(): tuple(int(c, 16) for c in row) for name, row in zip(names, rows)}
 
 
@@ -81,7 +84,7 @@ def designs(edition=LITE):
                                                   source('source/utils/Designs.mc'), re.S).group(1)))
 
 
-THEMES = themes()
+THEMES, ALL_THEMES = themes(), themes(PREMIUM)      # Lite's, and Premium's own after them
 ON_BLACK = on_black()
 DESIGNS, ALL_DESIGNS = designs(), designs(PREMIUM)
 MORE_DESIGNS = ALL_DESIGNS[len(DESIGNS):]       # Premium's own
@@ -149,7 +152,7 @@ def screen(size=ROUND, design=INSTALLED['design'], layout=INSTALLED['layout'], t
     if layout != 'Stacked':
         by_column = columns = largest = False
     font = font_of(size, design, columns, largest)
-    hours, minutes, background = THEMES[theme]
+    hours, minutes, background = ALL_THEMES[theme]
     colours = [hours, minutes, hours, minutes] if by_column else [hours, hours, minutes, minutes]
     if asleep:
         colours, background = [ON_BLACK.get(c, c) for c in colours], 0
@@ -187,7 +190,7 @@ def glass(size):
 
 # What is run in the simulator: every design, both layouts, every theme and always-on on the round screen,
 # and some of them on the rectangular one. Not at one time alone, so that every digit is compared. Lite runs what
-# it can show (edition_of), and Premium the rest: its own designs, and its settings of the stacked time.
+# it can show (edition_of), and Premium the rest: its own designs and themes, and its settings of the stacked time.
 # Each time is one that a 12-hour and a 24-hour watch show alike, 01:00 to 12:59: the simulator's has 12.
 SAMPLES = {
     ROUND: ({}, {'design': 'Abacus', 'time': '10:56'}, {'design': 'Notation', 'time': '07:38', 'theme': 'Ice'},
@@ -207,7 +210,10 @@ SAMPLES = {
             {'design': 'Sway', 'theme': 'Meadow', 'time': '09:50'},
             {'design': 'Tempo', 'theme': 'Dusk', 'time': '11:43', 'asleep': True},
             {'design': 'Twig', 'layout': 'Stacked', 'theme': 'Meadow', 'time': '10:24', 'largest': True},
-            {'design': 'Bricks', 'layout': 'Stacked', 'time': '07:36', 'columns': True, 'largest': True}),
+            {'design': 'Bricks', 'layout': 'Stacked', 'time': '07:36', 'columns': True, 'largest': True},
+            {'design': 'Abacus', 'theme': 'Sun', 'time': '12:34', 'asleep': True},
+            {'design': 'Bricks', 'layout': 'Stacked', 'theme': 'Leaf', 'time': '09:58'},
+            {'theme': 'Ember', 'time': '07:26'}),
     RECTANGLE: ({}, {'design': 'Notation', 'layout': 'Stacked', 'theme': 'Ice', 'time': '10:26'},
                 {'design': 'Bricks', 'time': '07:49', 'asleep': True},
                 {'design': 'Bricks', 'layout': 'Stacked', 'time': '10:38', 'largest': True, 'asleep': True},
@@ -217,9 +223,10 @@ SAMPLES = {
 STACKED = {'by_column': 'stackedColours', 'columns': 'stackedAlignment', 'largest': 'stackedSize'}
 
 
-def edition_of(design=INSTALLED['design'], **settings):
+def edition_of(design=INSTALLED['design'], theme=INSTALLED['theme'], **settings):
     """The edition a sample is run in: Lite, unless something of it is Premium's alone."""
-    return PREMIUM if design not in DESIGNS or any(settings.get(name) for name in STACKED) else LITE
+    premium = design not in DESIGNS or theme not in THEMES or any(settings.get(name) for name in STACKED)
+    return PREMIUM if premium else LITE
 
 
 def replaced(text, old, new, path):
@@ -232,14 +239,14 @@ def capture_files(design=INSTALLED['design'], layout=INSTALLED['layout'], theme=
                   time='12:34', asleep=False, **stacked):
     """The files that differ from the repository's in the build that shows one sample: the settings'
     defaults, a clock that stands still and, for always-on, the scene. The drawing is the face's own."""
-    edition = edition_of(design, **stacked)
+    edition = edition_of(design, theme, **stacked)
     face = replaced(source('source/Face.mc'), 'return System.getClockTime();',
                     'var clock = System.getClockTime();\n        clock.hour = {};\n        clock.min = {};\n'
                     '        return clock;'.format(*(int(part) for part in time.split(':'))), 'source/Face.mc')
     scene = 'LOW_POWER' if asleep else 'WOKEN'
     files = {'source/Face.mc': replaced(face, 'Scene.choose(mode, _asleep)', f'Scene.{scene}', 'source/Face.mc')}
     values = {'resources/properties/properties.xml': {
-        'design': ALL_DESIGNS.index(design), 'layout': LAYOUTS.index(layout), 'theme': list(THEMES).index(theme)}}
+        'design': ALL_DESIGNS.index(design), 'layout': LAYOUTS.index(layout), 'theme': list(ALL_THEMES).index(theme)}}
     if edition == PREMIUM:
         values['premium/resources-base/properties/properties.xml'] = {
             name: int(stacked.get(setting, False)) for setting, name in STACKED.items()}

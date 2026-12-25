@@ -64,7 +64,7 @@ class Description(unittest.TestCase):
 
     def test_each_name_left_out(self):
         """Ice among them, which "licence" ends with but for a letter; and Brush, which has "a brush running dry" beside it."""
-        for edition, designs, others in (('lite', 5, 10), ('premium', 16, 19)):
+        for edition, designs, others in (('lite', 5, 10), ('premium', 16, 22)):
             text, strings, _ = self.files[edition]
             named, settings = store.names(edition, strings, DESIGNS)
             self.assertEqual((len(named), len(settings)), (designs, others), (named, settings))
@@ -87,8 +87,11 @@ class Description(unittest.TestCase):
                 self.assertIn(f'it has no line "- {name}: ..."', self.problems('premium', without))
 
     def test_lite_need_not_name_premium_s_designs(self):
-        """Even once Lite's strings have their names, as a list of them on the watch would need."""
-        self.assertEqual(self.problems('lite', strings=self.files['premium'][1]), [])
+        """Though Lite's strings have their names, for its list of them on the watch."""
+        text, strings, _ = self.files['lite']
+        self.assertIn('<string id="DesignBristle">Bristle<', strings)
+        self.assertNotIn('Bristle', text)
+        self.assertEqual(self.problems('lite'), [])
 
     def test_another_number_of_designs(self):
         self.refused('must say "eleven more designs"', lambda text: text.replace('eleven', 'ten'))
@@ -185,7 +188,7 @@ class Pictures(unittest.TestCase):
 
     def test_a_changed_theme(self):
         self.copy(self.SHOT)
-        with mock.patch.dict(graphics.watch.THEMES, {graphics.watch.INSTALLED['theme']: (0x55AA00, 0xAA0055, 0)}):
+        with mock.patch.dict(graphics.watch.ALL_THEMES, {graphics.watch.INSTALLED['theme']: (0x55AA00, 0xAA0055, 0)}):
             _, said = self.result()
         self.assertEqual(said.count('not of the face as it is now'), 2)
 
@@ -358,7 +361,7 @@ class GeneratedHero(unittest.TestCase):
         with mock.patch.object(graphics, 'HERO_SCREENS', ({**screens[0], 'time': '12:35'}, *screens[1:])):
             self.refused('as it is now: watch 1')
         orange = [i for i, shown in enumerate(screens, 1) if isinstance(shown, dict) and 'theme' not in shown]
-        with mock.patch.dict(graphics.watch.THEMES, {'Orange': (0x55AA00, 0xAA0055, 0)}):
+        with mock.patch.dict(graphics.watch.ALL_THEMES, {'Orange': (0x55AA00, 0xAA0055, 0)}):
             self.refused('as it is now: ' + ', '.join(f'watch {i}' for i in orange))
         with mock.patch.object(graphics, 'HERO_SCREENS', (screens[1], screens[0], *screens[2:])):
             self.refused('as it is now: watch 1, watch 2')
@@ -468,7 +471,7 @@ class Proof(unittest.TestCase):
 
     def test_the_samples_are_run_in_the_edition_that_has_them(self):
         editions = [self.watch.edition_of(**sample) for samples in self.watch.SAMPLES.values() for sample in samples]
-        self.assertEqual((editions.count('Lite'), editions.count('Premium')), (11, 14))
+        self.assertEqual((editions.count('Lite'), editions.count('Premium')), (11, 17))
         shown = {sample.get('design', self.watch.INSTALLED['design']) for samples in self.watch.SAMPLES.values() for sample in samples}
         self.assertEqual(shown, set(self.watch.ALL_DESIGNS))
         files = self.watch.capture_files(design='Twig', layout='Stacked', largest=True)
@@ -660,6 +663,20 @@ class Page(unittest.TestCase):
 
     def test_a_wrong_caption(self):
         self.wrong('</b>Stacked, Ice<', '</b>Stacked, Dusk<', 'the caption of watch-2.webp must say Ice')
+
+    def test_premium_s_themes_are_drawn_and_run_as_premium(self):
+        watch = graphics.watch
+        own = [name for name in watch.ALL_THEMES if name not in watch.THEMES]
+        self.assertEqual(own, ['Sun', 'Leaf', 'Ember'])
+        self.assertEqual(list(watch.ALL_THEMES), [*watch.THEMES, *own])
+        drawn = graphics.pictures()
+        proved = {sample.get('theme'): sample for samples in watch.SAMPLES.values() for sample in samples}
+        for place, name in enumerate(own, len(watch.THEMES)):
+            self.assertIn(f'docs/img/screen-theme-{name.lower()}.png', drawn)
+            files = watch.capture_files(**proved[name])
+            self.assertIn(f'<property id="theme" type="number">{place}<', files['resources/properties/properties.xml'])
+            self.assertIn('premium/resources-stamp/strings/stamp.xml', files)
+        self.assertIn('lite/resources-stamp/strings/stamp.xml', watch.capture_files(theme='Paper'))
 
     def test_a_picture_that_nothing_draws(self):
         files = graphics.pictures()

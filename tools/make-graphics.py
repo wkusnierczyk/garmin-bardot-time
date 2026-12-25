@@ -15,15 +15,14 @@ a change of the face, running this again is all there is to do, and the check sa
                                 Premium's icon, the screenshots of PREMIUM_GALLERY, and a hero of five watches, which
                                 garmin-hero-generator makes of screens drawn here and of a capture (HERO_SCREENS)
   docs/img/                     not in Git LFS, whose files GitHub Pages does not serve
-    screen-*.png                the screens alone, clear outside the glass: every design, Premium's own too, every
-                                layout and theme, Premium's settings of the stacked time, always-on, and a
-                                rectangular watch
+    screen-*.png                the screens alone, clear outside the glass: every design, layout and theme, Premium's own
+                                too, Premium's settings of the stacked time, always-on, and a rectangular watch
     designs-premium.png         900 x 480, the time in each of Premium's own designs, with their names: the README's
     watch-1.webp to 5.webp      the listing's screenshots at twice their size, on a clear ground
     og-preview.jpg              1200 x 630, the page's link preview
     favicon-32.png, -180.png    Lite's launcher icon's drawing
   docs/digits.js                the digits' outlines as the 416 px fonts are drawn from them, with those fonts'
-                                metrics, and the themes: the page's clock is drawn from it
+                                metrics, and Lite's themes: the page's clock is drawn from it
   docs/index.html               its drawings of the ten digits, and nothing else of it
   tools/graphics-pictures.json  two digests of each picture, for the check: of the pixels in the file, and of what
                                 it was made from
@@ -112,7 +111,7 @@ SCREENS = {
     'stacked-by-column': {'layout': 'Stacked', 'by_column': True},
     'stacked-columns': {'layout': 'Stacked', 'columns': True},
     'stacked-largest': {'layout': 'Stacked', 'largest': True},
-    **{f'theme-{name.lower()}': {'theme': name} for name in watch.THEMES if name != watch.INSTALLED['theme']},
+    **{f'theme-{name.lower()}': {'theme': name} for name in watch.ALL_THEMES if name != watch.INSTALLED['theme']},
     'always-on': {'asleep': True},
     'rectangle': {'size': watch.RECTANGLE},
     'rectangle-stacked': {'size': watch.RECTANGLE, 'design': 'Bricks', 'layout': 'Stacked', 'theme': 'Ice'},

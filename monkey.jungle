@@ -39,6 +39,13 @@ round-466x466.resourcePath = $(round-466x466.resourcePath);resources-always-on
 rectangle-320x360.resourcePath = $(rectangle-320x360.resourcePath);resources-always-on
 rectangle-448x486.resourcePath = $(rectangle-448x486.resourcePath);resources-always-on
 
+# The pictures of the designs, in the list on the watch, are among each screen's resources
+# (resources-<screen>/drawables/). These two products' menus have a box 30 px high for them, less than half
+# of what the others of their screens have, and so pictures of their own. make check-design-pictures
+# compares the sizes with the boxes.
+instinct3amoled45mm.resourcePath = $(instinct3amoled45mm.resourcePath);resources-design-pictures-small
+instinct3amoled50mm.resourcePath = $(instinct3amoled50mm.resourcePath);resources-design-pictures-small
+
 # The launcher icons, one resource path per product: the size is the product's, not its screen's.
 # These are Lite's, which the development build has too; premium.jungle maps Premium's after them.
 # Written by make icons; never edit the block by hand.

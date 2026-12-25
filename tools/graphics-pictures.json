@@ -205,6 +205,18 @@
     "pixels": "077be1b1332e66cf6311288d12c926af7b2aa6788685267900f03a82953fe6b4",
     "made of": "077be1b1332e66cf6311288d12c926af7b2aa6788685267900f03a82953fe6b4"
   },
+  "docs/img/screen-theme-sun.png": {
+    "pixels": "f0ddbdf0b83c254e131301b182e619e964d883e5fba2b22ac5c86980bf31e973",
+    "made of": "f0ddbdf0b83c254e131301b182e619e964d883e5fba2b22ac5c86980bf31e973"
+  },
+  "docs/img/screen-theme-leaf.png": {
+    "pixels": "fd7b32ea64e43edf7ffffdb10d437a0d4b480347abfbdbfb0a85525d134587ab",
+    "made of": "fd7b32ea64e43edf7ffffdb10d437a0d4b480347abfbdbfb0a85525d134587ab"
+  },
+  "docs/img/screen-theme-ember.png": {
+    "pixels": "55da4c90c67d4b63c7b32c13975cac4cf7ff65638bb14d94b1a4407e5a6e5e64",
+    "made of": "55da4c90c67d4b63c7b32c13975cac4cf7ff65638bb14d94b1a4407e5a6e5e64"
+  },
   "docs/img/screen-always-on.png": {
     "pixels": "7e216f9a924ab8793ea9f68a9ca22144e016ea43fdd6b60502990eb16b9486c6",
     "made of": "7e216f9a924ab8793ea9f68a9ca22144e016ea43fdd6b60502990eb16b9486c6"

@@ -22,25 +22,33 @@ premium/resources-base/, so there each file is the two, one after the other; but
 that is in both is Premium's, in the place of Lite's. The labels of Premium's settings are in
 premium/source/StackedOptions.mc.
 
-Premium has more designs (#31), after Lite's: their enum and the labels of all of them are in
-premium/source/MoreDesigns.mc. So the same number is the same design in both editions, and Lite may
-name none of them.
+Premium has more designs (#31), after Lite's: their enum is in premium/source/MoreDesigns.mc, so the same
+number is the same design in both editions. The labels of all of them are in source/utils/Designs.mc, since
+Lite lists Premium's designs too, on the watch alone (#39, source/DesignList.mc): their names and their
+pictures, and no more. Lite has the first Designs.LITE of them (Options.designs), and select on another
+stores nothing (Options.choose). The list must have each design's own picture, in the same order.
+
+And more themes (#46), after Lite's: their enum and the labels of all of them are in
+premium/source/MoreThemes.mc, and their colours in Premium's Themes.COLOURS. The menu steps through the
+themes, so Lite names none of these anywhere, by a string's id or in a text, and has none of their colours.
 
 And between the editions:
 
   - a setting of Premium's cannot be changed in Lite: it is not among the first LITE, Options.locked
-    says so by the edition, Options.step refuses a locked one and Options.value ignores what is stored
+    says so by the edition, Options.choose, which alone writes one, refuses a locked one and Options.value ignores what is stored
     for it; and neither the properties nor the phone's screen of Lite have it;
   - Lite has its row's texts and no more: its name, the one value Lite uses, which is Premium's first
     and the default, and LockedValue, which marks it. Its other values are in none of Lite's resources,
     nor in source/;
   - no other resource file declares a property or a phone setting, or a string of a setting's.
 
-And the themes (source/utils/Themes.mc), so that each reads on every screen:
+And the themes of each edition (source/utils/Themes.mc), so that each reads on every screen. Those of both
+must have the same colours in both.
 
   - each channel of a colour is 00, 55, AA or FF, the only levels a 64-colour MIP screen has;
   - each digit colour has a contrast of 4.5 to 1 at least against the background (WCAG's ratio);
-  - the two digit colours are 2 to 1 at least apart, so that brightness alone tells them apart;
+  - the two digit colours are 2 to 1 at least apart, so that brightness alone tells them apart, but for
+    the themes in CLOSER, whose colours were chosen closer: each must be as far apart as is said there;
   - all three hold too for its colours in always-on (Themes.onBlack), where the background is black,
     and a theme whose background is black anyway keeps its own there.
 
@@ -54,16 +62,17 @@ import xml.etree.ElementTree as ET
 
 MARKER = 'settingsSchema'
 SHARED, OWN = 'source/utils/Options.mc', 'premium/source/StackedOptions.mc'
-MORE_DESIGNS = 'premium/source/MoreDesigns.mc'
+DESIGNS, MORE_DESIGNS, DESIGN_LIST = 'source/utils/Designs.mc', 'premium/source/MoreDesigns.mc', 'source/DesignList.mc'
+THEMES, MORE_THEMES = 'source/utils/Themes.mc', 'premium/source/MoreThemes.mc'
 LITE, PREMIUM = 'Lite', 'Premium'
 # Each edition's resources, in the order its build reads them.
 RESOURCES = {LITE: ['resources'], PREMIUM: ['resources', 'premium/resources-base']}
 # Each setting, by its constant in Options: its labels' prefix, and the file and the first name of its
 # enum. Lite's, and Premium's own.
 SETTINGS = {
-    'DESIGN': ('Design', 'source/utils/Designs.mc', 'ABACUS'),
+    'DESIGN': ('Design', DESIGNS, 'ABACUS'),
     'LAYOUT': ('Layout', 'source/utils/Layout.mc', 'LINE'),
-    'THEME': ('Theme', 'source/utils/Themes.mc', 'ORANGE'),
+    'THEME': ('Theme', THEMES, 'ORANGE'),
 }
 PREMIUM_SETTINGS = {
     'STACKED_COLOURS': ('StackedColours', OWN, 'BY_ROW'),
@@ -72,11 +81,16 @@ PREMIUM_SETTINGS = {
 }
 # The values that Premium adds to a setting of both editions, after Lite's: the file and the first name of
 # their enum.
-MORE_VALUES = {'DESIGN': (MORE_DESIGNS, 'BRISTLE')}
+MORE_VALUES = {'DESIGN': (MORE_DESIGNS, 'BRISTLE'), 'THEME': (MORE_THEMES, 'SUN')}
 # How Lite marks the value it fixes one of Premium's settings at.
 LOCKED = '$1$ · Premium'
+# The second lines in the list of the designs: the one in use, and one of Premium's in Lite.
+ROWS = {'RowInUse': 'In use', 'RowLocked': 'Premium'}
 CONTRAST = 4.5
 APART = 2.0
+# The themes whose two digit colours are closer than that in brightness, white with yellow and red with light
+# grey, and how far apart they are: it is their hue that tells them apart (#46).
+CLOSER = {'SUN': '1.1', 'EMBER': '1.7'}
 
 if len(sys.argv) > 2:
     sys.exit(f"usage: {sys.argv[0]} [ROOT]")
@@ -104,11 +118,16 @@ def find(pattern, text, what):
 
 
 def members(path, first):
-    """The enum in `path` that has the name `first`, as (name, what is assigned to it or None)."""
+    """The enum in `path` that has the name `first`, as (name, its value): the number given it, or one more than
+    the name before it has, from 0; None if what is given is no number."""
     for body in re.findall(r'\benum\s*\{(.*?)\}', code(path), re.S):
         got = [tuple(part.strip() for part in member.split('=', 1)) for member in body.split(',') if member.strip()]
         if first in [m[0] for m in got]:
-            return [(m[0], m[1] if len(m) == 2 else None) for m in got]
+            out, value = [], -1
+            for name, *given in got:
+                value = value + 1 if not given and value is not None else int(given[0]) if given and given[0].isdecimal() else None
+                out.append((name, value))
+            return out
     sys.exit(f"  FAIL  {path} has no enum with {first}; update tools/check-settings.py with it")
 
 
@@ -136,7 +155,7 @@ def rez(text):
     return re.findall(r'Rez\.Strings\.(\w+)', text)
 
 
-options, own, more_designs = code(SHARED), code(OWN), code(MORE_DESIGNS)
+options, own, designs = code(SHARED), code(OWN), code(DESIGNS)
 ids = dict(re.findall(r'const (\w+) = "(\w+)";', options))
 
 
@@ -155,11 +174,15 @@ def branches(source, function, last, annotation=''):
     return got
 
 
+# The names of all the designs, and how many of them Lite has.
+all_designs = rez(find(r'function labels\(\).*?return \[(.*?)\]', designs, 'Designs.labels'))
+all_themes = rez(find(r'function labels\(\).*?return \[(.*?)\]', code(MORE_THEMES), 'MoreThemes.labels'))
+lites_designs = int(find(r'\bconst LITE = (\d+);', designs, 'Designs.LITE'))
 # The names of every setting, by its constant; its labels in each edition; and those Lite has of Premium's.
 names = branches(options, 'name', 'STACKED_SIZE')
-labels = {LITE: branches(options, 'labels', None, r'\(:lite\)'),
+labels = {LITE: {**branches(options, 'labels', None, r'\(:lite\)'), 'DESIGN': all_designs[:lites_designs]},
           PREMIUM: {**branches(options, 'labels', None, r'\(:premium\)'), **branches(own, 'labels', 'STACKED_SIZE'),
-                    'DESIGN': rez(find(r'function labels\(\).*?return \[(.*?)\]', more_designs, 'MoreDesigns.labels'))}}
+                    'DESIGN': all_designs, 'THEME': all_themes}}
 fixed = branches(options, 'stackedLabels', 'STACKED_SIZE', r'\(:lite\)')
 
 everything, all_defaults = listed('KEYS'), listed('DEFAULTS')
@@ -207,7 +230,7 @@ def check(edition):
         values = [name for name, _ in values_of(edition, key)]
         want.append((ids[key], names.get(key), labels[edition].get(key)))
         # What is stored is a value's place in its list, so the enum must count as the list does.
-        misplaced = [f'{name} = {given}' for i, (name, given) in enumerate(values_of(edition, key)) if given not in (None, str(i))]
+        misplaced = [f'{name} = {value}' for i, (name, value) in enumerate(values_of(edition, key)) if value != i]
         ok(not misplaced, f"{ids[key]}: the values in {path} must count from 0, one by one", f"{misplaced}")
         ok(labels[edition].get(key) == [prefix + camel(v) for v in values],
            f"{ids[key]}: the labels must be {path}'s, in its order", f"{labels[edition].get(key)} against {values}")
@@ -245,12 +268,16 @@ def check(edition):
     strings = [((s.get('id') or '').strip(), (s.text or '').strip())
                for e in merged(edition, 'strings/strings.xml') for s in e.iter('string')]
     used[edition] = [i for _, title, entries in want for i in (title or []) + (entries or [])]
-    if edition == LITE:     # the locked rows' too
+    if edition == LITE:     # the locked rows' too, and the list's of the designs
         used[edition] += [i for key in PREMIUM_SETTINGS for i in (names.get(key) or []) + (fixed.get(key) or [])]
+        used[edition] += all_designs[lites_designs:]
+    used[edition] += ROWS
     missing = [i for i in used[edition] if [bool(text) for name, text in strings if name == i] != [True]]
     ok(not missing, "every name and label must be a string, once, and not empty", f"{missing}")
     marks = [text for name, text in strings if name == 'LockedValue']
     ok(marks == [LOCKED], f"LockedValue must be '{LOCKED}', once", f"{marks}")
+    second = {i: [text for name, text in strings if name == i] for i in ROWS}
+    ok(second == {i: [text] for i, text in ROWS.items()}, f"the list of the designs must say {', '.join(ROWS.values())}", f"{second}")
     empty = [name for name, text in strings if not text]
     ok(not empty, "no other string may be empty either", f"{empty}")
 
@@ -272,21 +299,52 @@ edition = re.sub(r'\s+', ' ', code('source/Edition.mc'))
 ok(all(f'(:{e}) function isPremium() as Boolean {{ return {v}; }}' in edition for e, v in (('lite', 'false'), ('premium', 'true')))
    and 'function locked(key as String) as Boolean { return !Edition.isPremium() && KEYS.indexOf(key) >= LITE; }' in flat,
    "Lite must lock every setting after its own: Options.locked, by Edition.isPremium")
-ok('function step(key as String) as Boolean { if (locked(key)) { return false; } ' in flat
+ok('function offers(key as String, value as Number) as Boolean { return !locked(key) && value >= 0 && value < labels(key).size(); }' in flat
+   and 'function choose(key as String, value as Number) as Boolean { if (!offers(key, value)) { return false; } Properties.setValue(' in flat
+   and re.search(r'function step\(key as String\) as Boolean \{ return choose\(', flat)
    and flat.count('Properties.setValue(') == 1,
-   "a locked setting must not be changed: Options.step must refuse it first, and nothing else write one")
+   "a locked setting must not be changed: Options.choose must refuse it first, and nothing else write one")
+ok('function designs() as Array<ResourceId> { var labels = Designs.labels(); '
+   'return Edition.isPremium() ? labels : labels.slice(0, Designs.LITE); }' in flat
+   and flat.count('case DESIGN: return designs();') == 2,
+   "Lite must have the first Designs.LITE designs, and Premium all of them: Options.designs")
+ok('(:premium) function themes() as Array<ResourceId> { var labels = MoreThemes.labels(); '
+   'return Edition.isPremium() ? labels : labels.slice(0, MoreThemes.SUN); }' in flat
+   and flat.count('case THEME: return themes();') == 1,
+   "Premium must have all the themes, and the development build as Lite those before Premium's: Options.themes")
 ok('return locked(key) ? fixed : ' in flat, "a locked setting must read as its default: Options.value")
 menu = re.sub(r'\s+', ' ', code('source/SettingsMenu.mc'))
 ok('setValue(' not in menu and 'if (Options.step(id)) {' in menu and 'return Options.locked(key) ? Lang.format(' in menu
    and 'Rez.Strings.LockedValue' in menu, "the watch's menu must mark a locked row, and change a setting by Options.step alone")
+
+listing = re.sub(r'\s+', ' ', code(DESIGN_LIST))
+ok('setValue(' not in listing and '(design < own ? null : locked)' in listing and 'var own = Options.designs().size();' in listing
+   and 'if (!_closed && Options.choose(Options.DESIGN, item.getId() as Number)) {' in listing,
+   "the list of the designs must mark those that Lite does not have, and change the design by Options.choose alone")
+ok('function pop() as Void { WatchUi.popView(WatchUi.SLIDE_RIGHT); }' in listing and listing.count('popView(') == 1
+   and 'function leave() as Void { SettingsMenu.covered = false; pop(); }' in listing,
+   "the list of the designs must go back by WatchUi.popView, in one place, which the unit tests cannot show")
+nines = re.findall(r'Rez\.Drawables\.(\w+)', listing)
+ok(nines == ['Nine' + i.removeprefix('Design') for i in all_designs],
+   "the list of the designs must have each one's picture, in the order of Designs.labels", f"{nines}")
 
 # What of Premium's settings Lite would carry besides those rows: their property, their phone setting,
 # or another of their strings, which start with their labels' prefix.
 stray = []
 keys = {ids[key] for key in PREMIUM_SETTINGS if key in ids}
 rows_texts = [i for prefix, _, first in PREMIUM_SETTINGS.values() for i in (f'Setting{prefix}', prefix + camel(first))]
-# And the names of the values that Premium adds to a setting of both.
+# And the names of the values that Premium adds to a setting of both: the designs', which Lite has for its list
+# alone, and the themes', which it does not have at all.
 theirs_alone = [SETTINGS[key][0] + camel(v) for key, more in MORE_VALUES.items() for v in enum(*more)]
+unnamed = [i for i in theirs_alone if i in all_themes]
+texts = [s.text.strip() for s in merged(PREMIUM, 'strings/strings.xml') if s.get('id') in unnamed and (s.text or '').strip()]
+
+
+def naming(text):
+    """Whether a text has the name of a theme of Premium's in it, as a word."""
+    return any(re.search(rf'\b{re.escape(name)}\b', text) for name in texts)
+
+
 strings_of = tuple(prefix for prefix, _, _ in PREMIUM_SETTINGS.values()) + tuple(
     f'Setting{prefix}' for prefix, _, _ in PREMIUM_SETTINGS.values())
 for path in (p for d in ('resources*', 'lite') for p in sorted(glob.glob(f'{d}/**/*.xml', recursive=True))):
@@ -295,17 +353,17 @@ for path in (p for d in ('resources*', 'lite') for p in sorted(glob.glob(f'{d}/*
                 'string': e.get('id')}.get(e.tag) or ''
         name = name.strip()
         if e.tag != 'string' and name in keys or e.tag == 'string' and (
-                name.startswith(strings_of) and name not in rows_texts or name in theirs_alone):
+                name.startswith(strings_of) and name not in rows_texts or name in unnamed or naming(e.text or '')):
             stray.append(f'{name} in {path}')
 for path in sorted(glob.glob('source/**/*.mc', recursive=True)):
     if os.path.dirname(path) != 'source/tests':
         stray += [f'{i} in {path}' for i in rez(code(path))
-                  if i.startswith(strings_of) and i not in rows_texts or i in theirs_alone]
+                  if i.startswith(strings_of) and i not in rows_texts or i in theirs_alone and (path != DESIGNS or i in unnamed)]
+        stray += [f'"{text}" in {path}' for text in re.findall(r'"([^"\n]*)"', code(path)) if naming(text)]
         if path != SHARED:
             stray += [f'"{i}" in {path}' for i in re.findall(r'"(\w+)"', code(path)) if i in keys]
-ok(not stray, "Lite must have no more of Premium's settings than their rows, and none of its designs' names", f"{stray}")
+ok(not stray, "Lite must have no more of Premium's settings than their rows, of its designs' names than its list's, and no theme's name", f"{stray}")
 
-designs = code('source/utils/Designs.mc')
 for edition in RESOURCES:
     only = rf'\(:{edition.lower()}\) const'
     fonts = re.findall(r'"(\w+)"', find(rf'{only} NAMES = \[(.*?)\]', designs, f"{edition}'s Designs.NAMES"))
@@ -343,13 +401,22 @@ def contrast(a, b):
     return (light + 0.05) / (dark + 0.05)
 
 
-themes = enum(*SETTINGS['THEME'][1:])
-table = [re.findall(r'0x([0-9A-F]{6})\b', row) for row in
-         re.findall(r'\[([^\[\]]*)\]', find(r'const COLOURS = \[(.*?)\n    \]', code('source/utils/Themes.mc'), 'Themes.COLOURS'))]
-ok(len(table) == len(themes) and all(len(row) == 3 for row in table),
-   "Themes.COLOURS must have two digit colours and a background for each theme", f"{len(table)} rows for {len(themes)} themes")
+def colours_of(edition):
+    """The rows of the edition's Themes.COLOURS, and the names of its themes, which must be as many."""
+    names_of = [name for name, _ in values_of(edition, 'THEME')]
+    rows_of = [re.findall(r'0x([0-9A-F]{6})\b', row) for row in re.findall(r'\[([^\[\]]*)\]', find(
+        rf'\(:{edition.lower()}\) const COLOURS = \[(.*?)\n    \]', code(THEMES), f"{edition}'s Themes.COLOURS"))]
+    ok(len(rows_of) == len(names_of) and all(len(row) == 3 for row in rows_of),
+       f"{edition}'s Themes.COLOURS must have two digit colours and a background for each theme",
+       f"{len(rows_of)} rows for {len(names_of)} themes")
+    return names_of, rows_of
+
+
+lites = colours_of(LITE)[1]
+themes, table = colours_of(PREMIUM)     # Lite's, then its own
+ok(table[:len(lites)] == lites, "the themes of both editions must have the same colours in both", f"{lites}, {table[:len(lites)]}")
 others_on_black = dict(re.findall(r'case 0x([0-9A-F]{6}): return 0x([0-9A-F]{6});', find(
-    r'function onBlack\(.*?\{(.*?)\n    \}', code('source/utils/Themes.mc'), 'Themes.onBlack')))
+    r'function onBlack\(.*?\{(.*?)\n    \}', code(THEMES), 'Themes.onBlack')))
 for theme, row in zip(themes, table):
     if len(row) != 3:
         continue
@@ -364,8 +431,12 @@ for theme, row in zip(themes, table):
         against = [contrast(c, back) for c in colours]
         ok(min(against) >= CONTRAST, f"{where}: the digits must stand out from the background, {CONTRAST} to 1"
            f" ({against[0]:.1f} and {against[1]:.1f})")
-        ok(contrast(*colours) >= APART, f"{where}: the two digit colours must differ in brightness, {APART:.0f} to 1"
-           f" ({contrast(*colours):.1f})")
+        apart = contrast(*colours)
+        if theme in CLOSER:
+            ok(f'{apart:.1f}' == CLOSER[theme], f"{where}: the two digit colours must differ in brightness as CLOSER says,"
+               f" {CLOSER[theme]} to 1 ({apart:.1f})")
+        else:
+            ok(apart >= APART, f"{where}: the two digit colours must differ in brightness, {APART:.0f} to 1 ({apart:.1f})")
 
 print(f"\n{'ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'}\n")
 sys.exit(1 if fail else 0)

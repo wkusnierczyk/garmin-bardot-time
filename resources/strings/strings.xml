@@ -13,6 +13,21 @@
     <string id="DesignBricks">Bricks</string>
     <string id="DesignCushion">Cushion</string>
     <string id="DesignHourglass">Hourglass</string>
+    <!-- Premium's own designs, which Lite's list of them on the watch names too (source/DesignList.mc). -->
+    <string id="DesignBristle">Bristle</string>
+    <string id="DesignBrush">Brush</string>
+    <string id="DesignHook">Hook</string>
+    <string id="DesignNib">Nib</string>
+    <string id="DesignPebble">Pebble</string>
+    <string id="DesignPennant">Pennant</string>
+    <string id="DesignQuill">Quill</string>
+    <string id="DesignSpanner">Spanner</string>
+    <string id="DesignSway">Sway</string>
+    <string id="DesignTempo">Tempo</string>
+    <string id="DesignTwig">Twig</string>
+    <!-- A row's second line in that list: the design in use, and in Lite a design of Premium's. -->
+    <string id="RowInUse">In use</string>
+    <string id="RowLocked">Premium</string>
 
     <string id="SettingLayout">Layout</string>
     <string id="LayoutLine">One line</string>
