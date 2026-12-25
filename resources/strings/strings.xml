@@ -49,6 +49,8 @@
     <string id="StackedAlignmentCentreLine">Centre line</string>
     <string id="SettingStackedSize">Stacked size</string>
     <string id="StackedSizeAsInOneLine">As in one line</string>
+    <string id="SettingAmPmBars">AM/PM bars</string>
+    <string id="AmPmBarsSideBySide">Side by side</string>
     <string id="LockedValue">$1$ · Premium</string>
 
     <!-- The About page. The last two are fallbacks: make writes the real ones before every build

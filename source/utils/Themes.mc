@@ -56,6 +56,12 @@ module Themes {
         return COLOURS[theme][2];
     }
 
+    // The grey of the am or pm bar that does not hold (Marks): dark on a black background, always-on's too, and
+    // light on a white one.
+    function unlit(background as Number) as Number {
+        return background == 0x000000 ? 0x555555 : 0xAAAAAA;
+    }
+
     // A digit's colour in always-on, where the background is always black: its own, but for the
     // colours of a theme with a light background, too dark there. make check holds every theme's to
     // the same contrast on black as on its own background.

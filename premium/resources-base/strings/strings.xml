@@ -12,6 +12,8 @@
     <string id="StackedColoursByColumn">By column</string>
     <string id="StackedAlignmentColumns">Columns</string>
     <string id="StackedSizeLargest">Largest</string>
+    <string id="AmPmBarsOneAboveTheOther">One above the other</string>
+    <string id="AmPmBarsUnderTheTime">Under the time</string>
 
     <!-- The themes that Lite does not have, nor names (#46). -->
     <string id="ThemeSun">Sun</string>

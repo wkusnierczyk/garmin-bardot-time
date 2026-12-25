@@ -242,18 +242,18 @@ class DevTest {
         var before = DevEditionTest.turn(true);
         var stored = new StoredSettings();
         var kept = new DevKept(1000, 900);
-        StoredSettings.write([2, Layout.STACKED, Themes.DUSK, 1, 0, 1]);
+        StoredSettings.write([2, Layout.STACKED, Themes.DUSK, 1, 0, 1, 2]);
         Dev.changed();
         var set = Dev.setup();
-        StoredSettings.write([0, 0, 0, 0, 0, 0]);
+        StoredSettings.write([0, 0, 0, 0, 0, 0, 0]);
         Properties.setValue(Edition.SWITCH, false);
         Dev.start();
         var back = Dev.setup();
         stored.restore();
         DevEditionTest.turn(before);
         kept.restore();
-        Test.assertEqual(set.format("%07x"), "1213101");
-        Test.assertEqual(back.format("%07x"), "1213101");
+        Test.assertEqual(set.format("%08x"), "12131012");
+        Test.assertEqual(back.format("%08x"), "12131012");
         return true;
     }
 
@@ -268,12 +268,12 @@ class DevTest {
             var count = Options.labels(Options.KEYS[i]).size();
             most = count > most ? count : most;
         }
-        StoredSettings.write([MoreDesigns.TWIG, Layout.STACKED, MoreThemes.EMBER, 0, 1, 1]);
+        StoredSettings.write([MoreDesigns.TWIG, Layout.STACKED, MoreThemes.EMBER, 0, 1, 1, 2]);
         var set = Dev.setup();
         stored.restore();
         DevEditionTest.turn(before);
         Test.assertMessage(most <= 16, "a setting has " + most + " values");
-        Test.assertEqual(set.format("%07x"), "1f17011");
+        Test.assertEqual(set.format("%08x"), "1f170112");
         Test.assertEqual(Dev.valueIn(set, 0), MoreDesigns.TWIG);
         Test.assertEqual(Dev.valueIn(set, 2), MoreThemes.EMBER);
         return true;
@@ -407,7 +407,7 @@ class DevTest {
             pages.add(recorder);
         }
         // The first page in every set-up's longest words.
-        var setups = [0x0000000, 0x1000000, 0x1410000, 0x1210100, 0x1214111, 0x1c14111, 0x1c17111] as Array<Number>;
+        var setups = [0x00000000, 0x10000000, 0x14100000, 0x12101000, 0x12141110, 0x1c141112, 0x1c141001, 0x1c171111] as Array<Number>;
         for (var i = 0; i < setups.size() * 2; i++) {
             Dev.figures[Dev.SETUP] = setups[i / 2];
             Dev._other = i % 2 == 1;

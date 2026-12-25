@@ -1,7 +1,7 @@
 info face="Notation" size=126 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
-common lineHeight=126 base=126 scaleW=556 scaleH=127 pages=1 packed=0
+common lineHeight=126 base=126 scaleW=561 scaleH=127 pages=1 packed=0
 page id=0 file="Notation.png"
-chars count=10
+chars count=11
 char id=48 x=0 y=0 width=41 height=126 xoffset=0 yoffset=0 xadvance=41 page=0 chnl=15
 char id=49 x=42 y=0 width=8 height=126 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
 char id=50 x=51 y=0 width=88 height=126 xoffset=0 yoffset=0 xadvance=88 page=0 chnl=15
@@ -12,3 +12,4 @@ char id=54 x=367 y=0 width=48 height=126 xoffset=0 yoffset=0 xadvance=48 page=0 
 char id=55 x=416 y=0 width=48 height=126 xoffset=0 yoffset=0 xadvance=48 page=0 chnl=15
 char id=56 x=465 y=0 width=41 height=126 xoffset=0 yoffset=0 xadvance=41 page=0 chnl=15
 char id=57 x=507 y=0 width=48 height=126 xoffset=0 yoffset=0 xadvance=48 page=0 chnl=15
+char id=58 x=556 y=0 width=4 height=57 xoffset=0 yoffset=0 xadvance=4 page=0 chnl=15

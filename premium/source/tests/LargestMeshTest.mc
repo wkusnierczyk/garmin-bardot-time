@@ -24,7 +24,6 @@ class LargestMeshTest {
     // a row, so that no other period agrees with them all.
     (:test)
     static function onUpdateUsesTheRightPeriodForEachSize(logger as Test.Logger) as Boolean {
-        var screen = System.getDeviceSettings();
         var face = new ClockedFace(new Settings(Designs.ABACUS, Layout.LINE, Themes.ORANGE));
         for (var design = 0; design < Designs.COUNT; design++) {
             for (var layout = Layout.LINE; layout <= Layout.STACKED; layout++) {
@@ -41,7 +40,7 @@ class LargestMeshTest {
                             face.onEnterSleep();
                             var drawn = FaceTest.update(face);
                             face.onExitSleep();
-                            var digits = TimeText.digits(23, face.minute, screen.is24Hour);
+                            var digits = TimeText.digits(23, face.minute, true);
                             Test.assertEqualMessage(awake.pictures.size(), 0, name + ": no picture awake");
                             SettingsTest.assertSame(drawn.places, awake.places);
                             Test.assertMessage(drawn.fonts[0] == awake.fonts[0], name + ": the font");

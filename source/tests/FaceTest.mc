@@ -5,11 +5,13 @@ using Toybox.Test;
 import Toybox.Lang;
 
 
-// The face with a clock of the test's own.
+// The face with a clock of the test's own, on a 24-hour watch until the test says otherwise.
 (:test)
 class ClockedFace extends Face {
 
+    var hour as Number = 23;
     var minute as Number = 0;
+    var twentyFour as Boolean = true;
 
     function initialize(settings as Settings) {
         Face.initialize(settings);
@@ -17,9 +19,13 @@ class ClockedFace extends Face {
 
     function clock() as System.ClockTime {
         var clock = System.getClockTime();
-        clock.hour = 23;
+        clock.hour = hour;
         clock.min = minute;
         return clock;
+    }
+
+    function is24Hour() as Boolean {
+        return twentyFour;
     }
 
 }
@@ -87,7 +93,7 @@ class FaceTest {
     }
 
     static function assertTime(drawn as FaceRecorder, minute as Number, name as String) as Void {
-        var digits = TimeText.digits(23, minute, System.getDeviceSettings().is24Hour);
+        var digits = TimeText.digits(23, minute, true);
         Test.assertEqualMessage(drawn.texts.size(), 4, name + ": four digits");
         for (var i = 0; i < 4; i++) {
             Test.assertEqualMessage(drawn.texts[i], digits[i].toString(), name + ": digit " + i);

@@ -59,8 +59,9 @@ module Mesh {
         return x - (x + y + minute) % period;
     }
 
-    // Lays the picture over the four digits, as Layout.place put them and wrote in `at`: side by
-    // side from the top left of the box around them all until they are covered.
+    // Lays the picture over the digits and a 12-hour watch's am and pm bars, as Marks.place put them and wrote in
+    // `at`: side by side from the top left of the box around them all until they are covered. The bars are to the
+    // right of the digits or under them, never further left or higher.
     function lay(dc as Graphics.Dc, picture as Graphics.BitmapType, period as Number, minute as Number,
                  at as Array<Number>, metrics as Array<Number>, digits as Array<Number>) as Void {
         var x0 = (at[0] < at[4] ? at[0] : at[4]) - MARGIN;
@@ -69,6 +70,12 @@ module Mesh {
         var x3 = at[6] + Layout.width(metrics, digits[3]);
         var right = (x1 > x3 ? x1 : x3) + MARGIN;
         var bottom = at[7] + metrics[Layout.HEIGHT] + MARGIN;
+        if (Marks.with(digits)) {
+            var past = (at[8] > at[10] ? at[8] : at[10]) + metrics[Marks.START + Marks.WIDTH] + MARGIN;
+            var under = at[11] + metrics[Marks.START + Marks.HEIGHT] + MARGIN;
+            right = past > right ? past : right;
+            bottom = under > bottom ? under : bottom;
+        }
         x0 = left(x0, y0, minute, period);
         for (var y = y0; y < bottom; y += SIDE) {
             for (var x = x0; x < right; x += SIDE) {

@@ -6,7 +6,7 @@ import Toybox.Lang;
 
 
 // The face: the time in BarDot digits, in the design, the layout and the colours of the wearer's
-// settings (Settings). In always-on, on an AMOLED screen, the same digits in the same places, on
+// settings (Settings), and on a 12-hour watch the two small bars that say am or pm (Marks). In always-on, on an AMOLED screen, the same digits in the same places, on
 // black and through the mesh (Mesh), which lights only some of their pixels.
 //
 // Named after its role rather than View: a class extending an app's own View overflows the
@@ -18,13 +18,16 @@ class Face extends WatchUi.WatchFace {
     // behind the display.
     private var _asleep as Boolean = false;
 
-    // What the face draws by, and the font it asks for with its metrics (Layout): the one font
-    // loaded.
+    // What the face draws by, and the one font loaded, its number (Settings.font or font12) and its metrics
+    // (Layout, Marks).
     private var _settings as Settings;
+    private var _loaded as Number;
     private var _font as Graphics.FontType;
     private var _metrics as Array<Number>;
-    // Where Layout.place writes the digits' places: one array for every update.
-    private var _at as Array<Number> = new [8] as Array<Number>;
+    // Whether the last time drawn was a 12-hour watch's, which may have another font.
+    private var _twelve as Boolean;
+    // Where Marks.place writes the places of the digits and of the bars: one array for every update.
+    private var _at as Array<Number> = new [12] as Array<Number>;
 
     // Always-on's: the mesh's picture, loaded when always-on is first drawn, and the period it is
     // for; and the four digits' colours on black, one array for every update.
@@ -32,25 +35,35 @@ class Face extends WatchUi.WatchFace {
     (:amoled) private var _meshPeriod as Number = 0;
     (:amoled) private var _onBlack as Array<Number> = new [4] as Array<Number>;
 
-    // The digits as drawText takes them, made once rather than at every update.
+    // The digits as drawText takes them, made once rather than at every update, and what the fonts have the am
+    // and pm bars' glyph as.
     private static const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    private static const MARK = ":";
 
     function initialize(settings as Settings) {
         WatchFace.initialize();
         _settings = settings;
-        _font = Fonts.load(settings.font);
-        _metrics = Fonts.metrics(settings.font);
+        _twelve = !System.getDeviceSettings().is24Hour;
+        _loaded = _twelve ? settings.font12 : settings.font;
+        _font = Fonts.load(_loaded);
+        _metrics = Fonts.metrics(_loaded);
     }
 
     // Draws by other settings from the next update on. A font is loaded only when the settings ask
     // for another, and the old one is let go first, so that the two are never held at once.
     function use(settings as Settings) as Void {
-        var same = settings.font == _settings.font;
         _settings = settings;
-        if (!same) {
+        load();
+    }
+
+    // The font the settings ask for, if it is not the one loaded.
+    private function load() as Void {
+        var font = _twelve ? _settings.font12 : _settings.font;
+        if (font != _loaded) {
+            _loaded = font;
             _font = Graphics.FONT_XTINY;
-            _font = Fonts.load(settings.font);
-            _metrics = Fonts.metrics(settings.font);
+            _font = Fonts.load(font);
+            _metrics = Fonts.metrics(font);
         }
     }
 
@@ -66,7 +79,7 @@ class Face extends WatchUi.WatchFace {
         }
 
         var clock = clock();
-        var digits = TimeText.digits(clock.hour, clock.min, System.getDeviceSettings().is24Hour);
+        var digits = TimeText.digits(clock.hour, clock.min, is24Hour());
         if (scene == Scene.WOKEN) {
             drawTime(dc, dc.getWidth(), dc.getHeight(), digits);
         } else if (self has :drawAlwaysOn) {
@@ -77,6 +90,11 @@ class Face extends WatchUi.WatchFace {
     // The time onUpdate draws. Apart from it so that a test can set the clock.
     function clock() as System.ClockTime {
         return System.getClockTime();
+    }
+
+    // Whether the watch is set to 24 hours, which may change while the face runs. Apart from onUpdate as clock is.
+    function is24Hour() as Boolean {
+        return System.getDeviceSettings().is24Hour;
     }
 
     // The woken scene, for TimeText's digits on a width x height screen. Apart from onUpdate, as
@@ -105,16 +123,27 @@ class Face extends WatchUi.WatchFace {
         Mesh.lay(dc, mesh, period, minute, _at, _metrics, digits);
     }
 
-    // The digits where Layout puts them, on the background: both scenes' one way of drawing them, so
-    // that they stay in place when the watch goes to always-on and back.
+    // The digits and the am and pm bars where Marks puts them, on the background: both scenes' one way of drawing
+    // them, so that they stay in place when the watch goes to always-on and back.
     private function drawDigits(dc as Graphics.Dc, width as Number, height as Number, digits as Array<Number>,
                                 colours as Array<Number>, background as Number) as Void {
+        var twelve = Marks.with(digits);
+        if (twelve != _twelve) {
+            _twelve = twelve;
+            load();
+        }
         dc.setColor(background, background);
         dc.clear();
-        var at = Layout.place(_settings.layout, width, height, _metrics, digits, _at);
-        for (var i = 0; i < 4; i++) {
+        var at = Marks.place(_settings.layout, _settings.marks, width, height, _metrics, digits, _at);
+        for (var i = digits[0] == TimeText.NONE ? 1 : 0; i < 4; i++) {
             dc.setColor(colours[i], Graphics.COLOR_TRANSPARENT);
             dc.drawText(at[2 * i], at[2 * i + 1], _font, DIGITS[digits[i]], Graphics.TEXT_JUSTIFY_LEFT);
+        }
+        if (twelve) {
+            for (var half = 0; half < 2; half++) {
+                dc.setColor(half == digits[4] ? colours[0] : Themes.unlit(background), Graphics.COLOR_TRANSPARENT);
+                dc.drawText(at[8 + 2 * half], at[9 + 2 * half], _font, MARK, Graphics.TEXT_JUSTIFY_LEFT);
+            }
         }
     }
 

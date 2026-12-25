@@ -15,15 +15,17 @@ screens premium.jungle gives that picture. Each period must have a line in PICTU
 
 The count is of the committed fonts and the committed pictures, not of what they should be: for each
 AMOLED screen, design and layout, and in Premium both alignments of the stacked time in both sizes,
-every minute of a day is put together as the watch does it, the
-digits by Layout.place (repeated in tools/make-fonts.py) and the picture by Mesh.left and Mesh.lay
+every minute of a day is put together as the watch does it, on a 24-hour watch and on a 12-hour one with its
+am and pm bars, in Premium in each of their three places (#51), the
+digits by Layout.place and the bars by Marks.place (both repeated in tools/make-fonts.py) and the picture by Mesh.left and Mesh.lay
 (repeated here). It finds
 
   - the most pixels lit in one minute, as a share of the screen: of a round one's glass, not of the
-    square around it. A pixel counts as lit unless it is black, so a digit's grey edges count whole.
+    square around it. A pixel counts as lit unless it is black, so a digit's grey edges count whole, and so
+    does the grey bar, the one of am and pm that does not hold.
     The simulator draws a glyph a pixel lower than asked; the count is the worse of the two;
   - the most minutes in a row any pixel is lit, from the last minutes of the day before to the end
-    of the day, on a 24-hour and on a 12-hour clock; and the same if the digits stayed as they are at
+    of the day; and the same if the digits stayed as they are at
     any time of day while the minutes went on. The pattern goes by the clock's minute, so a clock
     change by a number of minutes that brings the same pattern round again, which is not counted, can
     make it 2 minutes, once.
@@ -68,6 +70,10 @@ LITE, PREMIUM = 'Lite', 'Premium'
 LIMIT = 10.0    # per cent of the screen's pixels
 IN_A_ROW = 1    # minutes
 DAY = 1440
+# How the time is shown: on a 24-hour watch, or on a 12-hour one with the am and pm bars in one of their places,
+# which are numbered as the setting has them (tools/make-fonts.py's PLACINGS).
+FULL_DAY = None
+SHOWN = {FULL_DAY: '24 hours', 0: 'am and pm side by side', 1: 'am above pm', 2: 'am and pm under the time'}
 # Runs are followed up to this many minutes, enough to tell what is over any limit.
 LONGEST = 10
 
@@ -178,12 +184,16 @@ def left(x, y, minute, period):
     return x - (x + y + minute) % period
 
 
-def covered(at, m, digits, minute, period, side, margin):
-    """source/Mesh.mc's lay: the box its pictures cover, and where the first is."""
+def covered(at, m, digits, minute, period, side, margin, bar=None):
+    """source/Mesh.mc's lay: the box its pictures cover, and where the first is. On a 12-hour watch `at` has the
+    places of the am and pm bars too, and `bar` is their width and height."""
     x0 = min(at[0][0], at[2][0]) - margin
     y0 = at[0][1] - margin
     right = max(at[1][0] + m[fonts.WIDTHS + digits[1]], at[3][0] + m[fonts.WIDTHS + digits[3]]) + margin
     bottom = at[3][1] + m[fonts.HEIGHT] + margin
+    if bar:
+        right = max(right, max(at[4][0], at[5][0]) + bar[0] + margin)
+        bottom = max(bottom, at[5][1] + bar[1] + margin)
     x0 = left(x0, y0, minute, period)
     return x0, y0, x0 + math.ceil((right - x0) / side) * side, y0 + math.ceil((bottom - y0) / side) * side
 
@@ -191,22 +201,39 @@ def covered(at, m, digits, minute, period, side, margin):
 # ------------------------------------------------------------------ the count
 
 class Font:
-    """A committed font: its metrics, the file of its glyphs, and each digit's lit pixels."""
+    """A committed font: its metrics, the file of its glyphs, and each digit's lit pixels; and last, as if an 11th
+    digit, those of the small bar of am and pm, if the font has it: then `marks` are the bars' own numbers."""
 
-    def __init__(self, screen, name, metrics, path):
+    def __init__(self, screen, name, metrics, path, start):
         self.screen, self.name, self.m, self.path = screen, name, metrics, path
+        self.marks = metrics[start:]
         with Image.open(path) as image:
             sheet = image.convert('L')
         width = screen[1]
         self.glyphs = []    # per digit, its lit pixels as one number: bit y * width + x
         self.lit = []       # per digit, the same as (x, y)
+        self.boxes = [(w, metrics[fonts.HEIGHT]) for w in metrics[fonts.WIDTHS:fonts.LEADS]]
+        self.boxes += [(self.marks[fonts.MARK_WIDTH], self.marks[fonts.MARK_HEIGHT])] if self.marks else []
         x = 0
-        for w in metrics[fonts.WIDTHS:fonts.LEADS]:
-            data = sheet.crop((x, 0, x + w, metrics[fonts.HEIGHT])).tobytes()
+        for w, h in self.boxes:
+            data = sheet.crop((x, 0, x + w, h)).tobytes()
             lit = [(i % w, i // w) for i, value in enumerate(data) if value]
             self.lit.append(lit)
             self.glyphs.append(sum(1 << (y * width + x) for x, y in lit))
             x += w + 1
+
+    def times(self, shown):
+        """The digits at each time of a day: 1,440, or the 720 of a 12-hour watch from 1:00 on."""
+        return fonts.TIMES if shown is FULL_DAY else fonts.TIMES_12
+
+    def place(self, layout, shown, digits):
+        """The top left of each of the four digits, and of the two bars on a 12-hour watch."""
+        if shown is FULL_DAY:
+            return fonts.place(layout, self.screen, self.m, digits)
+        return fonts.place_with_marks(layout, shown, self.screen, self.m, digits, self.marks)
+
+    def bar(self, shown):
+        return None if shown is FULL_DAY else self.boxes[10]
 
     def tallies(self, period):
         """Per digit, how many of its lit pixels have each remainder of x + y."""
@@ -226,18 +253,20 @@ def committed(screen, edition=LITE):
     table = fonts.committed(screen, premium if edition == PREMIUM else lite, ROOT)
     shared = table if edition == LITE else {fonts.font_id(slug) for slug in fonts.LITE_DESIGNS}
     return [Font(screen, name, metrics, os.path.join(
-        ROOT, lite if name in shared else premium, fonts.directory(screen), 'fonts', f'{name}.png'))
+        ROOT, lite if name in shared else premium, fonts.directory(screen), 'fonts', f'{name}.png'), fonts.MARKS[edition])
             for name, metrics in table.items()]
 
 
 def scenes(screen, edition, mesh_for):
-    """Every (font, layout, mesh) an edition can draw always-on with, by the rule of Settings in Lite
-    and of StackedOptions, Largest and LargestMesh in Premium; mesh_for gives a period's mesh. What
+    """Every (font, layout, mesh, how the time is shown) an edition can draw always-on with, by the rule of Settings
+    in Lite and of StackedOptions, Largest and LargestMesh in Premium; mesh_for gives a period's mesh. What
     Premium shares with Lite is counted as Lite's alone."""
+    every = (FULL_DAY, *fonts.PLACINGS)
+    lites = (FULL_DAY, fonts.SIDE_BY_SIDE)
     table = {font.name: font for font in committed(screen, edition)}
     mesh = mesh_for(constant('PERIOD'))
     if edition == LITE:
-        return [(font, layout, mesh) for font in table.values() for layout in fonts.LAYOUTS]
+        return [(font, layout, mesh, shown) for font in table.values() for layout in fonts.LAYOUTS for shown in lites]
     longer = constant('LONGER_PERIOD', LARGEST_MESH)
     dense = densest() if given('premium.jungle', screen, longer) else None
     lite = {fonts.font_id(slug) for slug in fonts.LITE_DESIGNS}
@@ -245,12 +274,15 @@ def scenes(screen, edition, mesh_for):
     for name, font in table.items():
         largest = mesh_for(longer if fonts.design_of(name) == dense else constant('PERIOD', LARGEST_MESH))
         if 'Largest' not in name:
-            out += [(font, layout, mesh) for layout in (() if name in lite else fonts.LAYOUTS) + ('Columns',)]
+            out += [(font, layout, mesh, shown) for layout in fonts.LAYOUTS + ('Columns',) for shown in every
+                    if name not in lite or layout == 'Columns' or shown not in lites]
+        elif name.endswith('Largest12'):
+            out += [(font, layout, largest, shown) for layout in fonts.STACKS for shown in fonts.PLACINGS]
         elif name.endswith('Columns'):
-            out.append((font, 'Columns', largest))
+            out.append((font, 'Columns', largest, FULL_DAY))
         else:       # the columns' too, unless they have one of their own
             layouts = ('Stacked',) if f'{name}Columns' in table else fonts.STACKS
-            out += [(font, layout, largest) for layout in layouts]
+            out += [(font, layout, largest, FULL_DAY) for layout in layouts]
     return out
 
 
@@ -296,49 +328,59 @@ class Mesh:
         self.period, self.places, self.side, self.margin = period, places, side, margin
 
 
-def lit_at(font, layout, time, lower, mesh, tallies):
+def drawn(digits, at):
+    """The glyphs of a time and their places, [(a digit, or 10 for the small bar, (x, y))]: without the tens that
+    some hours of a 12-hour watch lack, and with its two bars."""
+    return [(d, place) for d, place in zip((*digits, 10, 10), at) if d != fonts.NO_DIGIT]
+
+
+def lit_at(font, layout, time, lower, mesh, tallies, shown=FULL_DAY):
     """How many pixels a time of day lights, each digit drawn `lower` pixels below its place."""
-    m, digits, period = font.m, fonts.TIMES[time], mesh.period
-    at = fonts.place(layout, font.screen, m, digits)
-    x0, y0, x1, y1 = covered(at, m, digits, time % 60, period, mesh.side, mesh.margin)
+    m, digits, period = font.m, font.times(shown)[time], mesh.period
+    at = font.place(layout, shown, digits)
+    x0, y0, x1, y1 = covered(at, m, digits, time % 60, period, mesh.side, mesh.margin, font.bar(shown))
     lit = 0
-    for d, (x, y) in zip(digits, at):
+    for d, (x, y) in drawn(digits, at):
         y += lower
-        if x < x0 or y < y0 or x + m[fonts.WIDTHS + d] > x1 or y + m[fonts.HEIGHT] > y1:
-            raise Wrong(f'{font.name}, {layout}: the mesh does not cover the digits at {clock(time)}')
+        if x < x0 or y < y0 or x + font.boxes[d][0] > x1 or y + font.boxes[d][1] > y1:
+            raise Wrong(f'{font.name}, {layout}, {SHOWN[shown]}: the mesh does not cover the digits at {clock(time, shown)}')
         lit += sum(tallies[d][(place - (x + y - x0 - y0)) % period] for place in mesh.places)
     return lit
 
 
 class Count:
-    """One font in one layout over a day: the most pixels lit in a minute, as a share, and when;
+    """One font in one layout, as a 24-hour or a 12-hour watch shows it, over a day: the most pixels lit in a minute, as a share, and when;
     the longest a pixel stays lit; and the longest with the digits unchanged as the minutes go on."""
 
-    def __init__(self, font, layout, mesh):
+    def __init__(self, font, layout, mesh, shown=FULL_DAY):
         m, width, period = font.m, font.screen[1], mesh.period
+        times = font.times(shown)
         tallies = font.tallies(period)
         self.period = period
-        most, time = max((max(lit_at(font, layout, t, lower, mesh, tallies) for lower in (0, 1)), -t)
-                         for t in range(DAY))
-        self.share, self.at = 100 * most / area(font.screen), clock(-time)
+        most, time = max((max(lit_at(font, layout, t, lower, mesh, tallies, shown) for lower in (0, 1)), -t)
+                         for t in range(len(times)))
+        self.share, self.at = 100 * most / area(font.screen), clock(-time, shown)
 
         placed = []     # per time of day, the digits' pixels, the rows counted from the top digit's
-        for time, digits in enumerate(fonts.TIMES):
-            at = fonts.place(layout, font.screen, m, digits)
+        for time, digits in enumerate(times):
+            at = font.place(layout, shown, digits)
             top = at[0][1]      # the same at every time
-            glyphs = [font.glyphs[d] << ((y - top) * width + x) for d, (x, y) in zip(digits, at)]
-            union = glyphs[0] | glyphs[1] | glyphs[2] | glyphs[3]
+            glyphs = [font.glyphs[d] << ((y - top) * width + x) for d, (x, y) in drawn(digits, at)]
+            union = 0
+            for glyph in glyphs:
+                union |= glyph
             if sum(glyphs) != union:
-                raise Wrong(f'{font.name}, {layout}: digits overlap at {clock(time)}')
+                raise Wrong(f'{font.name}, {layout}, {SHOWN[shown]}: digits overlap at {clock(time, shown)}')
             placed.append(union)
-        meshes = mesh_bits(width, 2 * m[fonts.HEIGHT] + m[fonts.BETWEEN_ROWS], mesh.places, period)
+        # The rows of both digits, and of the bars under them.
+        meshes = mesh_bits(width, 3 * (m[fonts.HEIGHT] + m[fonts.BETWEEN_ROWS]), mesh.places, period)
 
         def frame(minute, bits):
             # A picture is clear by its own x + y: the screen's, less its corner's.
             return bits & meshes[(top - left(0, 0, minute, period)) % period]
 
-        days = [placed, [placed[(t // 60 % 12 or 12) * 60 + t % 60] for t in range(DAY)]]
-        self.run = max(longest_run(frame(t % 60, day[t % DAY]) for t in range(-LONGEST, DAY)) for day in days)
+        # A 12-hour watch's times come twice a day: it goes from 12:59 to 1:00, the first of them.
+        self.run = longest_run(frame(t % 60, placed[t % len(placed)]) for t in range(-LONGEST, DAY))
         # Every pixel any time of day lights, lit all along: no unchanged digits can be lit for longer.
         every = 0
         for bits in placed:
@@ -346,8 +388,8 @@ class Count:
         self.still = longest_run(frame(t % 60, every) for t in range(60 + LONGEST))
 
 
-def clock(time):
-    return f'{time // 60:02d}:{time % 60:02d}'
+def clock(time, shown=FULL_DAY):
+    return f'{time // 60:02d}:{time % 60:02d}' if shown is FULL_DAY else f'{time // 60 + 1}:{time % 60:02d}'
 
 
 def amoled():
@@ -412,7 +454,8 @@ def run(mode):
     meshes = {p: Mesh(p, clear_places(picture_of(p), p, side), side, margin) for p in periods}
     for screen, edition in ((s, e) for s in amoled()[0] for e in (LITE, PREMIUM)):
         family = f"{fonts.directory(screen)[len('resources-'):]}, {edition}"
-        counts = [(Count(font, layout, mesh), font.name, layout) for font, layout, mesh in scenes(screen, edition, meshes.get)]
+        counts = [(Count(font, layout, mesh, shown), font.name, f'{layout}, {SHOWN[shown]}')
+                  for font, layout, mesh, shown in scenes(screen, edition, meshes.get)]
         if mode == '--report':
             print(family)
             for count, name, layout in counts:

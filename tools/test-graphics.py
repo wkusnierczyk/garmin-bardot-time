@@ -497,10 +497,15 @@ class Largest(unittest.TestCase):
             with self.subTest(screen=screen):
                 self.assertEqual(sorted(table), sorted(designs + self.names[screen]))
                 self.assertLessEqual({f'{d}Largest' for d in designs}, set(self.names[screen]))
+                self.assertLessEqual({f'{d}Largest12' for d in designs}, set(self.names[screen]))
                 for name, m in table.items():
-                    self.assertEqual(len(m), self.tool.STARTS + 10, name)
+                    # After the columns' numbers those of the small bars, but in a 24-hour watch's largest digits.
+                    bars = 0 if 'Largest' in name and not name.endswith('12') else 25
+                    self.assertEqual(len(m), self.tool.STARTS + 10 + bars, name)
                     if name in self.lite[screen]:
-                        self.assertEqual(m[:self.tool.APART], self.lite[screen][name], name)
+                        t, lite = self.tool, self.lite[screen][name]
+                        self.assertEqual((lite[:t.APART], lite[t.MARKS['Lite']:]),
+                                         (m[:t.APART], m[t.MARKS['Premium']:][:t.LITE_MARKS]), name)
                 self.assertEqual(sorted(self.lite[screen]), sorted(self.tool.font_id(d) for d in self.tool.LITE_DESIGNS))
 
     def alignments(self, screen, name):
@@ -521,6 +526,8 @@ class Largest(unittest.TestCase):
         # on a rectangle the time takes 88 % of the width or of the height, and not 2 % less.
         t = self.tool
         for screen, name, m, _ in self.fonts():
+            if name.endswith('12'):     # SmallBars'
+                continue
             with self.subTest(font=name, screen=screen):
                 shape, across, down = screen
                 self.assertGreater(m[t.HEIGHT], 1.15 * self.premium[screen][name.split('Largest')[0]][t.HEIGHT])
@@ -679,6 +686,142 @@ class Largest(unittest.TestCase):
             at = t.place('Columns', ('round', width, width), m, (2, 3, 5, 9))
             with self.subTest(font=name, width=width):
                 self.assertEqual((m[t.HEIGHT], m[t.APART]) + tuple(x for x, _ in at) + (at[0][1], at[2][1]), decided)
+
+
+class SmallBars(unittest.TestCase):
+    """A 12-hour watch's am and pm bars (#51): their glyph and their places, as committed, on every screen."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = t = load('make_fonts', 'make-fonts.py')
+        cls.fonts = []      # (screen, name, metrics, the bars' numbers, the ten digits' glyphs and the bar's)
+        for screen in t.SCREENS:
+            lite = t.committed(screen, '')
+            for name, m in t.committed(screen, 'premium').items():
+                marks = m[t.MARKS['Premium']:]
+                if not marks:
+                    continue
+                home = os.path.join(t.ROOT, '' if name in lite else 'premium', t.directory(screen), 'fonts')
+                with Image.open(os.path.join(home, f'{name}.png')) as sheet:
+                    glyphs, x = [], 0
+                    for w, h in [(w, m[t.HEIGHT]) for w in m[t.WIDTHS:t.LEADS]] + [marks[:2]]:
+                        glyphs.append(sheet.crop((x, 0, x + w, h)))
+                        x += w + 1
+                cls.fonts.append((screen, name, m, marks, glyphs))
+
+    def layouts(self, name):
+        return self.tool.STACKS if 'Largest' in name else ('Line',) + self.tool.STACKS
+
+    def test_every_design_has_them_at_both_sizes(self):
+        t = self.tool
+        self.assertEqual(len(self.fonts), len(t.SCREENS) * 2 * len(t.DESIGNS))
+
+    def test_the_bar_is_the_design_s_own_at_under_half_a_digit(self):
+        # Of whole pixels, its ink from edge to edge; and two of them have white between them on a digit's height.
+        for screen, name, m, marks, glyphs in self.fonts:
+            with self.subTest(font=name, screen=screen):
+                bar, high = glyphs[10], m[self.tool.HEIGHT]
+                self.assertEqual(bar.getbbox(), (0, 0, *marks[:2]))
+                self.assertAlmostEqual(marks[1] / high, 0.45, delta=0.5 / high + 1e-9)
+                self.assertGreaterEqual(high - 2 * marks[1], 4)
+                self.assertAlmostEqual(marks[0], 0.45 * m[self.tool.WIDTHS + 1], delta=1.25)
+                self.assertGreaterEqual(marks[0], 2)
+
+    def scenes(self):
+        """(screen, name, layout, the bars' place, metrics, the bars' numbers, [(the digits, all six places)]), at the
+        720 times."""
+        t = self.tool
+        for screen, name, m, marks, _ in self.fonts:
+            for layout in self.layouts(name):
+                for placing in t.PLACINGS:
+                    yield screen, name, layout, placing, m, marks, [
+                        (d, t.place_with_marks(layout, placing, screen, m, d, marks)) for d in t.TIMES_12]
+
+    def boxes(self, m, marks, digits, at):
+        t = self.tool
+        return [(x, y, x + m[t.WIDTHS + d], y + m[t.HEIGHT]) for (x, y), d in zip(at, digits) if d >= 0] + [
+            (x, y, x + marks[0], y + marks[1]) for x, y in at[4:]]
+
+    def test_everything_is_on_the_screen_at_every_time(self):
+        # Each digit's and each bar's ink, and the pixel below it. The time and the bars are centred together, to a
+        # pixel; but on a round screen the largest are off it by what lets them be so large.
+        t = self.tool
+        for screen, name, layout, placing, m, marks, times in self.scenes():
+            with self.subTest(font=name, screen=screen, layout=layout, placing=placing):
+                shape, across, down = screen
+                reach, off, wide, high = 0, 0, 0, 0
+                for digits, at in times:
+                    boxes = self.boxes(m, marks, digits, at)
+                    self.assertTrue(all(t.on_screen(screen, x0, y0, x1, y1 + 1) for x0, y0, x1, y1 in boxes), digits)
+                    x0, y0 = (min(b[i] for b in boxes) for i in (0, 1))
+                    x1, y1 = (max(b[i] for b in boxes) for i in (2, 3))
+                    if placing == t.UNDER_THE_TIME:
+                        off = max(off, 0 if layout == 'Line' else abs(y0 + y1 - down) / 2)
+                    elif layout == 'Columns':
+                        # The bars and the slots stand still: only the widest digits reach to both ends.
+                        off = max(off, abs(across - 2 * marks[2 + 9 * placing + 6] - 2 * (at[1][0] - m[t.STARTS + digits[1]] - m[t.APART])))
+                    else:
+                        off = max(off, abs(x0 + x1 - across) / 2)
+                    wide, high = max(wide, x1 - x0), max(high, y1 - y0)
+                    reach = max(reach, *(math.hypot(x - across / 2, y - down / 2) for b in boxes for x in b[::2] for y in b[1::2]))
+                lean = 0 if layout != 'Line' else abs(math.tan(math.radians(Spacing.LEANING.get(name, 0)))) * m[t.HEIGHT] / 2
+                if 'Largest' in name and shape == 'round':
+                    self.assertLessEqual(off, 0.055 * across)
+                    self.assertGreater(2 * reach, 0.9 * across)
+                else:
+                    self.assertLessEqual(off, 1 + lean)
+                if 'Largest' in name and shape == 'rectangle':
+                    self.assertLessEqual((wide <= 0.88 * across, high <= 0.88 * down), (True, True))
+                if 'Largest' not in name:
+                    self.assertLessEqual(wide, 0.95 * across)
+
+    def test_in_one_line_with_the_bars_under_it_the_time_stays_in_the_middle(self):
+        t = self.tool
+        for screen, name, layout, placing, m, marks, times in self.scenes():
+            if layout == 'Line' and placing == t.UNDER_THE_TIME:
+                for digits, at in times:
+                    self.assertEqual(at[:4], t.place('Line', screen, m, digits), (name, screen, digits))
+
+    def test_the_largest_of_a_12_hour_watch_are_between_the_two_sizes(self):
+        # A digit is 90 to 97 % as high as a 24-hour watch's largest on a round screen, and 77 to 84 % on a rectangle,
+        # where the time takes 88 % of the height or of the width with the bars.
+        t = self.tool
+        by_name = {(screen, name): m for screen in t.SCREENS for name, m in t.committed(screen, 'premium').items()}
+        for (screen, name), m in by_name.items():
+            if name.endswith('12'):
+                with self.subTest(font=name, screen=screen):
+                    share = m[t.HEIGHT] / by_name[screen, name[:-2]][t.HEIGHT]
+                    low, high = (0.895, 0.975) if screen[0] == 'round' else (0.76, 0.845)
+                    self.assertTrue(low <= share <= high, share)
+                    self.assertGreater(m[t.HEIGHT], 1.05 * by_name[screen, t.design_of(name)][t.HEIGHT])
+
+    def test_the_bars_are_clear_of_the_digits_and_of_each_other(self):
+        # On the pixels, in every row: a digit gap from the last digit in one line, less the pixel of its rounding, and
+        # from the wider of the ones stacked; and half of one between the two bars.
+        t = self.tool
+        ends = lambda glyph: [glyph.crop((0, y, glyph.width, y + 1)).getbbox() for y in range(glyph.height)]
+        for screen, name, m, marks, glyphs in self.fonts:
+            edges = [ends(glyph) for glyph in glyphs]
+            for layout in self.layouts(name):
+                for placing in t.PLACINGS:
+                    with self.subTest(font=name, screen=screen, layout=layout, placing=placing):
+                        for time in range(10):
+                            digits = (-1, time, time % 6, time)
+                            at = t.place_with_marks(layout, placing, screen, m, digits, marks)
+                            am, pm = at[4:]
+                            if placing == t.ONE_ABOVE_THE_OTHER:
+                                self.assertGreaterEqual(pm[1] - am[1] - marks[1], 4)
+                            else:
+                                self.assertGreaterEqual(min(b[0] + pm[0] - a[2] - am[0] for a, b in zip(edges[10], edges[10])),
+                                                        max(2, 0.5 * m[t.GAP] - 1))
+                            if placing == t.UNDER_THE_TIME:
+                                self.assertGreaterEqual(am[1] - at[3][1] - m[t.HEIGHT], m[t.GAP])
+                                continue
+                            x, y = at[3 if layout == 'Line' else 1]
+                            for bar in (am, pm):
+                                white = min(b[0] + bar[0] - edges[time][row + bar[1] - y][2] - x
+                                            for row, b in enumerate(edges[10]) if edges[time][row + bar[1] - y])
+                                self.assertGreaterEqual(white, m[t.GAP] - 1)
 
 
 class Icons(Tree):

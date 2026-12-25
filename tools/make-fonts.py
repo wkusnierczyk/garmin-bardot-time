@@ -5,7 +5,8 @@ The digits are the mock's shapes, not a typeface (design/rendering.md). tools/ex
 exports them from the mock to design/geometry.json, in design units, a digit being 92 high; this
 draws them from that file alone. For each screen in SCREENS, resources-<shape>-<W>x<H>/fonts/ gets
 
-  <Design>.fnt, .png   the ten digits, '0' to '9', of a design (Abacus, Cushion, ...).
+  <Design>.fnt, .png   the ten digits, '0' to '9', of a design (Abacus, Cushion, ...), and its small bar, ':',
+                       with which a 12-hour watch says am or pm (#51).
                        The one-line and the stacked time are drawn with the same digits
   metrics.json         per font, the sizes and the spacing the face places the digits by
                        (metrics_of; source/utils/Layout.mc says what each number is)
@@ -17,6 +18,8 @@ and premium/resources-<shape>-<W>x<H>/fonts/, which only Premium's build has (#2
   <Design>LargestColumns.*     where the columns' digits can be more than SHARED larger than those that
                                fit in both alignments: a font of their own, and the one above is the
                                centre line's
+  <Design>Largest12.*          the largest digits of a 12-hour watch, a little smaller, so that the small bars
+                               fit beside them or under them; these alone of the largest fonts have the bar
   <Design>.fnt, .png           the designs that only Premium has, as Lite's above (#31)
   <Design>Metrics.json         the metrics of each design's fonts, Lite's designs among them, each with the
                                columns' numbers after it (columns_of; premium/source/Columns.mc)
@@ -57,6 +60,13 @@ How a font is drawn:
 
 A digit's glyph is its ink's box and nothing more, which step 3 puts on whole pixels: the advance
 is the ink's width and holds no gap, since the face places each digit itself, by metrics.json.
+
+The two small bars that say am or pm on a 12-hour watch (#51) are the design's own bar, that of its 1, drawn BAR
+of a digit's height on whole pixels as a digit is. Where they go is worked out here for each of the PLACINGS
+and layouts, as numbers for the watch to add (marks_of): the time and the bars are centred together, but for
+the one line with the bars under it, where the time stays in the middle. Where that would put some of the 720
+times off the screen, the bars come closer, and then the whole goes as few pixels off the centre as fits. The
+largest digits leave the bars no room, so a 12-hour watch has largest digits of its own (largest_with_marks).
 
 A leaning design's digits (Hourglass) stand in leaning boxes: two of them side by side are as
 far apart as their boxes' slanted sides, not as their furthest ink, which may be the one's top and
@@ -159,6 +169,21 @@ SUBPIXELS = 4096
 HEIGHT, GAP, HOURS_TO_MINUTES, TO_LINE, BETWEEN_ROWS, WIDTHS, LEADS, SPANS = 0, 1, 2, 3, 4, 5, 15, 25
 # After those, in Premium's metrics, the columns' numbers (premium/source/Columns.mc's APART and STARTS).
 APART, STARTS = 35, 36
+# And last, in both editions', the small bars' (#51, source/utils/Marks.mc): after the columns' in Premium, and in
+# Lite after the digits', the first LITE_MARKS of them alone.
+MARKS = {'Lite': 35, 'Premium': 46}
+LITE_MARKS = 8
+MARK_WIDTH, MARK_HEIGHT = 0, 1
+# The three places of the bars, in the order of the setting's values: Lite's is the first.
+SIDE_BY_SIDE, ONE_ABOVE_THE_OTHER, UNDER_THE_TIME = PLACINGS = 0, 1, 2
+# Their size, of a digit's height: two, one above the other, and the tenth between them are as high as a digit.
+BAR = 0.45
+# The gaps around them, in digit gaps: from the time to the first bar beside it, and to the bars under it, in one
+# line and stacked, and between two side by side. And the least each may be: those of the largest digits.
+AFTER, UNDER, NEXT = {'Line': 1.65, 'Stacked': 1.8}, {'Line': 2, 'Stacked': 1.8}, 0.9
+LEAST, LEAST_NEXT = 1, 0.6
+# In place of the tens of an hour from 1 to 9 on a 12-hour watch (source/utils/TimeText.mc's NONE).
+NO_DIGIT = -1
 NOTE = '<!-- Written by tools/make-fonts.py (make fonts): do not edit. -->'
 
 
@@ -404,12 +429,12 @@ def place(layout, screen, m, digits):
     Monkey C's integer division truncates; every operand here is positive, so floor."""
     _, across, down = screen
     height = m[HEIGHT]
-    w = [m[WIDTHS + d] for d in digits]
+    w = [0 if d == NO_DIGIT else m[WIDTHS + d] for d in digits]
     if layout in STACKS:
         top = (down - (2 * height + m[BETWEEN_ROWS])) // 2
         bottom = top + height + m[BETWEEN_ROWS]
         if layout == 'Columns':     # premium/source/Columns.mc's place
-            x = [across // 2 + m[STARTS + d] for d in digits]
+            x = [across // 2 + (m[APART] + m[STARTS + digits[1]] if d == NO_DIGIT else m[STARTS + d]) for d in digits]
             return [(x[0], top), (x[1] + m[APART], top), (x[2], bottom), (x[3] + m[APART], bottom)]
         line = (across + max(w[0], w[2]) - max(w[1], w[3])) // 2
         tens, ones = line - m[TO_LINE], line + m[TO_LINE]
@@ -418,13 +443,17 @@ def place(layout, screen, m, digits):
     side = (across * SUBPIXELS - width_in_line(m, digits)) // 2
     out = []
     for d, gap in zip(digits, (m[GAP], m[HOURS_TO_MINUTES], m[GAP], 0)):
+        if d == NO_DIGIT:
+            continue
         out.append(((side - m[LEADS + d] + SUBPIXELS // 2) // SUBPIXELS, y))
         side += m[SPANS + d] + gap * SUBPIXELS
-    return out
+    return out if len(out) == 4 else out[:1] + out      # nothing is drawn at a missing digit's place
 
 
 def width_in_line(m, digits):
     """How wide a time is in one line, in SUBPIXELS of a pixel: its digits' boxes and the three gaps."""
+    if digits[0] == NO_DIGIT:
+        return sum(m[SPANS + d] for d in digits[1:]) + (m[GAP] + m[HOURS_TO_MINUTES]) * SUBPIXELS
     return sum(m[SPANS + d] for d in digits) + (2 * m[GAP] + m[HOURS_TO_MINUTES]) * SUBPIXELS
 
 
@@ -446,6 +475,8 @@ def fits(screen, m, layouts=LAYOUTS):
 
 
 TIMES = [(h // 10, h % 10, m // 10, m % 10) for h in range(24) for m in range(60)]
+# The 720 of a 12-hour watch, whose hours have no leading 0.
+TIMES_12 = [(1 if h > 9 else NO_DIGIT, h % 10, m // 10, m % 10) for h in range(1, 13) for m in range(60)]
 
 
 def widest(m):
@@ -540,6 +571,176 @@ def draw_font(slug, design, screen):
     return digits, metrics, columns, hinted.row_gap, step, inside
 
 
+# ------------------------------------------------------------------ am and pm on a 12-hour watch
+
+def small_bar(design, height):
+    """The small bar for digits of a height: (its parts in its glyph, its width, its height, and its leaning box's
+    lead and span in pixels, as a digit's). The design's bar, the 1's, scaled onto a box of whole pixels."""
+    e, = design['digits'][1]['elements']
+    x0, y0, x1, y1 = box(e['polygons'])
+    k = BAR * height / HIGH
+    w, h = max(1, half_up((x1 - x0) * k)), half_up(BAR * height)
+    placed = [(e, [[((x - x0) / (x1 - x0) * w, (y - y0) / (y1 - y0) * h) for x, y in p] for p in e['polygons']])]
+    a, b = sides(placed, lean(design['settings']), h)
+    return placed, w, h, a, b - a
+
+
+def rows_of(layout, screen, m):
+    """How far the 720 times reach: [(a row's top, its leftmost ink, its rightmost)], and the furthest right that
+    the bars beside the time are counted from (after)."""
+    times = [(digits, place(layout, screen, m, digits)) for digits in TIMES_12]
+    rows = []
+    for tens, ones in ((0, 1), (2, 3)):
+        # Where an hour has no tens, `place` has its ones there, so the row starts at them.
+        lefts = [at[tens][0] for _, at in times]
+        rights = [at[ones][0] + m[WIDTHS + digits[ones]] for digits, at in times]
+        rows.append((times[0][1][tens][1], min(lefts), max(rights)))
+    if layout == 'Line':
+        rows = [(rows[0][0], rows[0][1], rows[1][2])]
+    return rows, max(after(layout, screen, m, digits, at) for digits, at in times)
+
+
+def after(layout, screen, m, digits, at):
+    """Where the bars beside the time are counted from: in one line the right side of the last digit's box, to the
+    nearest pixel; stacked, the right edge of the wider of the two ones; and in columns the middle of the screen,
+    since the bars stand still there, as the columns do."""
+    if layout == 'Columns':
+        return screen[1] // 2
+    if layout == 'Line':
+        d = digits[3]
+        return at[3][0] + (m[LEADS + d] + m[SPANS + d] + SUBPIXELS // 2) // SUBPIXELS
+    return max(at[i][0] + m[WIDTHS + digits[i]] for i in (1, 3))
+
+
+def within(screen, boxes, margins):
+    """Whether each (x0, y0, x1, y1) is on the screen with the pixel below it (fits); with `margins`, on a rectangle
+    within the share of it that `bounded` leaves the largest digits."""
+    shape, across, down = screen
+    if margins and shape == 'rectangle':
+        side, top = (1 - WIDEST) / 2 * across, (1 - WIDEST) / 2 * down
+        return all(x0 >= side and x1 <= across - side and y0 >= top and y1 <= down - top for x0, y0, x1, y1 in boxes)
+    return all(on_screen(screen, x0, y0, x1, y1 + 1) for x0, y0, x1, y1 in boxes)
+
+
+def settled(screen, large, spaces, centred, arranged):
+    """Where the bars and the time go: the first (space, shift) with which all of arranged(space, shift), boxes, are
+    on the screen (within), or None. `spaces` are the gaps to the bars, the widest first; centred(space) is the shift
+    that centres the time and the bars together. A narrower gap is tried before a shift a pixel off that."""
+    tries = [(space, sorted(range(2 * centred(space) + 1), key=lambda n: (abs(n - centred(space)), n))) for space in spaces]
+    least, shifts = tries[-1]
+    if not any(within(screen, arranged(least, shift), large) for shift in shifts):
+        return None
+    return next((space, shifts[off]) for off in range(max(len(shifts) for _, shifts in tries)) for space, shifts in tries
+                if off < len(shifts) and within(screen, arranged(space, shifts[off]), large))
+
+
+def marks_of(design, screen, m, large=False):
+    """The small bars' numbers, in pixels, for a font's metrics with the columns' (source/utils/Marks.mc and
+    premium/source/MoreMarks.mc read them), or None if some of the 720 times cannot be on the screen with them.
+    First a bar's ink width and its height. Then, for the bars side by side and for one above the other, for
+    one line, stacked and columns: how far left the time goes, and the left edge of the am and of the pm bar, from
+    `after`. Then the two edges for the bars under the time, from the middle of the screen; how far under the
+    time's top they are, in one line and stacked; and how far up the stacked time goes. `large`: for the largest
+    digits, which are stacked alone (0 for what is of one line), with the least gaps, and within the rectangles'
+    margins.
+
+    A leaning design's bars lean as its digits do. In one line their boxes are as far from the last digit's as the
+    gap says, wherever they are on its slant; and one above the other they are one leaning bar, cut in two."""
+    _, w, h, lead, span = small_bar(design, m[HEIGHT])
+    tangent, high, gap = lean(design['settings']), m[HEIGHT], m[GAP]
+    # How far a digit's slant is off its middle, to the right at the middle of a bar at the digit's top, and to the
+    # left at one at its foot.
+    slant = tangent * (high - h) / 2
+    # From one bar to the other, side by side.
+    step = half_up(span + (LEAST_NEXT if large else NEXT) * gap)
+    layouts = STACKS if large else ('Line',) + STACKS
+    reach = {}
+
+    def spaces(nominal):
+        least = max(1, half_up(LEAST * gap))
+        return [least] if large else range(half_up(nominal * gap), least - 1, -1)
+
+    def rows_in(layout):
+        if layout not in reach:
+            reach[layout] = rows_of(layout, screen, m)
+        return reach[layout]
+
+    def beside(placing, layout):
+        rows, furthest = rows_in(layout)
+        # In columns the bars are counted from the middle of the screen: past the widest of the ones.
+        begin = m[APART] + max(m[STARTS + d] + m[WIDTHS + d] for d in range(10)) if layout == 'Columns' else 0
+
+        def edges(space):
+            if placing == SIDE_BY_SIDE:
+                first = half_up(space - slant - lead) if layout == 'Line' else space
+                return begin + first, begin + first + step
+            if layout == 'Line':
+                return half_up(space + slant - lead), half_up(space - slant - lead)
+            return tuple(begin + space + half_up(abs(slant) + e) for e in (slant, -slant))
+
+        def arranged(space, shift):
+            foot = rows[0][0] + high - h
+            tops = foot if placing == SIDE_BY_SIDE else rows[0][0], foot
+            return [(a - shift, y, b - shift, y + high) for y, a, b in rows] + [
+                (furthest - shift + x, y, furthest - shift + x + w, y + h) for x, y in zip(edges(space), tops)]
+
+        found = settled(screen, large, spaces(AFTER['Line' if layout == 'Line' else 'Stacked']),
+                        lambda space: (max(edges(space)) + w - begin) // 2, arranged)
+        return found and [found[1], *edges(found[0])]
+
+    first = -((step + w + 1) // 2)
+
+    def under(line):
+        rows = [row for layout in layouts if (layout == 'Line') == line for row in rows_in(layout)[0]]
+        top, foot = min(y for y, _, _ in rows), max(y for y, _, _ in rows) + high
+        x = screen[1] // 2 + first
+        found = settled(screen, large, spaces(UNDER['Line' if line else 'Stacked']),
+                        lambda space: 0 if line else (space + h) // 2,
+                        lambda space, shift: [(a, y - shift, b, y - shift + high) for y, a, b in rows]
+                        + [(x, foot + space - shift, x + step + w, foot + space - shift + h)])
+        return found and [foot - top + found[0], found[1]]
+
+    out = [w, h]
+    for placing in (SIDE_BY_SIDE, ONE_ABOVE_THE_OTHER):
+        for layout in ('Line',) + STACKS:
+            part = [0, 0, 0] if large and layout == 'Line' else beside(placing, layout)
+            if not part:
+                return None
+            out += part
+    line, stacked = [0, 0] if large else under(True), under(False)
+    return out + [first, first + step, line[0], *stacked] if line and stacked else None
+
+
+def place_with_marks(layout, placing, screen, m, digits, marks):
+    """source/utils/Marks.mc's and premium/source/MoreMarks.mc's place, repeated: the top left of each of the four
+    digits' ink, and then of the am and of the pm bar's. marks is marks_of's."""
+    shape, across, down = screen
+    n = 0 if layout == 'Line' else 1
+    if placing == UNDER_THE_TIME:
+        rise = marks[24] if n else 0
+        at = place(layout, (shape, across, down - 2 * rise), m, digits)
+        y = at[1][1] + marks[22 + n]
+        return at + [(across // 2 + marks[20], y), (across // 2 + marks[21], y)]
+    field = 2 + 9 * placing + 3 * (2 if layout == 'Columns' else n)
+    narrowed = shape, across - 2 * marks[field], down
+    at = place(layout, narrowed, m, digits)
+    x = after(layout, narrowed, m, digits, at)
+    y = at[1][1] + m[HEIGHT] - marks[MARK_HEIGHT]
+    return at + [(x + marks[field + 1], at[1][1] if placing == ONE_ABOVE_THE_OTHER else y), (x + marks[field + 2], y)]
+
+
+def largest_with_marks(design, rule, screen):
+    """The largest digits of a 12-hour watch: as `largest`, for the 720 times with the small bars, in each of the
+    three places and in both alignments, so that no change of those changes the digits. (The parts of each digit,
+    Premium's metrics, the bars' numbers.)"""
+    for k in largest_scales(screen):
+        _, digits, metrics, columns, _ = measure(design, rule, k)
+        marks = marks_of(design, screen, metrics + columns, large=True)
+        if marks:
+            return digits, metrics + columns, marks
+    sys.exit(f'no stacked time fits {directory(screen)} with am and pm')
+
+
 def drawn(name, digits, metrics):
     """The ten glyphs' coverage; the tool stops if two of them would touch side by side."""
     glyphs = [coverage(placed, metrics[WIDTHS + d], metrics[HEIGHT]) for d, placed in enumerate(digits)]
@@ -598,8 +799,15 @@ def largest_fonts(slug, design, screen):
     return {name: largest(design, DESIGNS[slug], screen, ('Stacked',)), f'{name}Columns': columns}
 
 
+def bar_glyph(design, m):
+    """The small bar's coverage, for the digits of a font's metrics."""
+    placed, w, h, _, _ = small_bar(design, m[HEIGHT])
+    return coverage(placed, w, h)
+
+
 def typeset(name, glyphs):
-    """The .fnt and the sheet: the ten glyphs in one row, a pixel apart."""
+    """The .fnt and the sheet: the ten glyphs, and the small bar after them if the font has it, in one row, a pixel
+    apart."""
     gap = 1
     height = glyphs[0].height
     sheet = Image.new('L', (sum(g.width + gap for g in glyphs), height + gap), 0)
@@ -607,7 +815,7 @@ def typeset(name, glyphs):
     x = 0
     for i, glyph in enumerate(glyphs):
         sheet.paste(glyph, (x, 0))
-        lines.append(f'char id={48 + i} x={x} y=0 width={glyph.width} height={height} '
+        lines.append(f'char id={48 + i} x={x} y=0 width={glyph.width} height={glyph.height} '
                      f'xoffset=0 yoffset=0 xadvance={glyph.width} page=0 chnl=15')
         x += glyph.width + gap
     text = '\n'.join([
@@ -628,11 +836,14 @@ def fonts(geometry, screen, count=False):
     for slug, design in geometry['designs'].items():
         name = font_id(slug)
         digits, m, columns, row_gap, smaller, inside = draw_font(slug, design, screen)
-        glyphs = drawn(f'{name} on {directory(screen)}', digits, m)
+        marks = marks_of(design, screen, m + columns)
+        if not marks:
+            sys.exit(f'{name} on {directory(screen)}: not every time fits the screen with am and pm')
+        glyphs = drawn(f'{name} on {directory(screen)}', digits, m) + [bar_glyph(design, m)]
         in_lite = slug in LITE_DESIGNS
         (lite if in_lite else premium).update(typeset(name, glyphs))
         if in_lite:
-            metrics[name] = m
+            metrics[name] = m + marks[:LITE_MARKS]
         shrunk = f', {smaller} % under its starting size to fit' if smaller else ''
         white = ''
         if count:
@@ -644,15 +855,21 @@ def fonts(geometry, screen, count=False):
                 f' {100 * widest(m) / screen[1]:.1f} % of the width; dot rows {row_gap} apart;{white}'
                 f' ink widths {m[WIDTHS:LEADS]}')
         (report if in_lite else premium_report).append(line)
-        all_metrics[name] = m + columns
+        all_metrics[name] = m + columns + marks
         if not fits(screen, m + columns, ('Columns',)):
             sys.exit(f'{name} on {directory(screen)}: not every time fits the screen in columns')
-        premium_report.append(f'{name}: columns {columns[0]} apart')
+        premium_report.append(f'{name}: columns {columns[0]} apart; am and pm {marks[:2]}, {marks[2:]}')
         for name, (digits, m) in largest_fonts(slug, design, screen).items():
             premium.update(typeset(name, drawn(f'{name} on {directory(screen)}', digits, m)))
             all_metrics[name] = m
             premium_report.append(f'{name}: {m[HEIGHT]} px high; digit gap {m[GAP]}; tens to ones {2 * m[TO_LINE]},'
                                   f' rows {m[BETWEEN_ROWS]} apart; columns {m[APART]} apart')
+        name = f'{font_id(slug)}Largest12'
+        digits, m, marks = largest_with_marks(design, DESIGNS[slug], screen)
+        premium.update(typeset(name, drawn(f'{name} on {directory(screen)}', digits, m) + [bar_glyph(design, m)]))
+        all_metrics[name] = m + marks
+        premium_report.append(f'{name}: {m[HEIGHT]} px high; digit gap {m[GAP]}; tens to ones {2 * m[TO_LINE]},'
+                              f' rows {m[BETWEEN_ROWS]} apart; columns {m[APART]} apart; am and pm {marks[:2]}, {marks[2:]}')
     lite['metrics.json'] = table(metrics)
     lite['fonts.xml'] = declarations(
         list(metrics), ['    <jsonData id="FontMetrics" filename="metrics.json"/>'],

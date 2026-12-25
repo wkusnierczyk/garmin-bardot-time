@@ -1,0 +1,15 @@
+info face="NibLargest12" size=139 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=139 base=139 scaleW=835 scaleH=140 pages=1 packed=0
+page id=0 file="NibLargest12.png"
+chars count=11
+char id=48 x=0 y=0 width=38 height=139 xoffset=0 yoffset=0 xadvance=38 page=0 chnl=15
+char id=49 x=39 y=0 width=39 height=139 xoffset=0 yoffset=0 xadvance=39 page=0 chnl=15
+char id=50 x=79 y=0 width=101 height=139 xoffset=0 yoffset=0 xadvance=101 page=0 chnl=15
+char id=51 x=181 y=0 width=88 height=139 xoffset=0 yoffset=0 xadvance=88 page=0 chnl=15
+char id=52 x=270 y=0 width=121 height=139 xoffset=0 yoffset=0 xadvance=121 page=0 chnl=15
+char id=53 x=392 y=0 width=135 height=139 xoffset=0 yoffset=0 xadvance=135 page=0 chnl=15
+char id=54 x=528 y=0 width=88 height=139 xoffset=0 yoffset=0 xadvance=88 page=0 chnl=15
+char id=55 x=617 y=0 width=70 height=139 xoffset=0 yoffset=0 xadvance=70 page=0 chnl=15
+char id=56 x=688 y=0 width=46 height=139 xoffset=0 yoffset=0 xadvance=46 page=0 chnl=15
+char id=57 x=735 y=0 width=81 height=139 xoffset=0 yoffset=0 xadvance=81 page=0 chnl=15
+char id=58 x=817 y=0 width=17 height=63 xoffset=0 yoffset=0 xadvance=17 page=0 chnl=15

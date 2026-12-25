@@ -483,7 +483,7 @@ module Dev {
 
     function prefix() as String {
         var now = Time.now().value();
-        return LOG + date(now) + " " + clock(now) + " " + figures[SETUP].format("%07x") + " "
+        return LOG + date(now) + " " + clock(now) + " " + figures[SETUP].format("%08x") + " "
             + (figures[BUILD] & 0xFFFFFFF).format("%07x") + (figures[BUILD] > 0xFFFFFFF ? "d " : " ");
     }
 

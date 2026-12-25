@@ -1,0 +1,15 @@
+info face="SwayLargest12" size=137 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=137 base=137 scaleW=935 scaleH=138 pages=1 packed=0
+page id=0 file="SwayLargest12.png"
+chars count=11
+char id=48 x=0 y=0 width=41 height=137 xoffset=0 yoffset=0 xadvance=41 page=0 chnl=15
+char id=49 x=42 y=0 width=55 height=137 xoffset=0 yoffset=0 xadvance=55 page=0 chnl=15
+char id=50 x=98 y=0 width=109 height=137 xoffset=0 yoffset=0 xadvance=109 page=0 chnl=15
+char id=51 x=208 y=0 width=98 height=137 xoffset=0 yoffset=0 xadvance=98 page=0 chnl=15
+char id=52 x=307 y=0 width=126 height=137 xoffset=0 yoffset=0 xadvance=126 page=0 chnl=15
+char id=53 x=434 y=0 width=142 height=137 xoffset=0 yoffset=0 xadvance=142 page=0 chnl=15
+char id=54 x=577 y=0 width=99 height=137 xoffset=0 yoffset=0 xadvance=99 page=0 chnl=15
+char id=55 x=677 y=0 width=82 height=137 xoffset=0 yoffset=0 xadvance=82 page=0 chnl=15
+char id=56 x=760 y=0 width=57 height=137 xoffset=0 yoffset=0 xadvance=57 page=0 chnl=15
+char id=57 x=818 y=0 width=90 height=137 xoffset=0 yoffset=0 xadvance=90 page=0 chnl=15
+char id=58 x=909 y=0 width=25 height=62 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15

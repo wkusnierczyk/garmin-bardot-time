@@ -87,12 +87,13 @@ class SettingsMenuTest {
         return true;
     }
 
-    // Both editions list the same rows, in the same order. In Lite, Premium's three show the value Lite
+    // Both editions list the same rows, in the same order. In Lite, Premium's four show the value Lite
     // uses, marked; select on one changes nothing, stores nothing, and does not tell the face.
     (:test)
     static function premiumsRowsAreLockedInLiteAlone(logger as Test.Logger) as Boolean {
-        var want = ["Design", "Layout", "Theme", "Stacked colours", "Stacked alignment", "Stacked size", "About"];
-        var first = ["By row", "Centre line", "As in one line"];
+        var want = ["Design", "Layout", "Theme", "Stacked colours", "Stacked alignment", "Stacked size", "AM/PM bars",
+            "About"];
+        var first = ["By row", "Centre line", "As in one line", "Side by side"];
         var stored = new StoredSettings();
         var app = Application.getApp() as App;
         StoredSettings.write([Designs.ABACUS, Layout.STACKED, Themes.DUSK]);

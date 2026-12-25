@@ -20,7 +20,8 @@ setting or a value left out of any of them fails without a word:
 Lite's files are in resources/; Premium's build reads those and then its own, in
 premium/resources-base/, so there each file is the two, one after the other; but a setting on the phone
 that is in both is Premium's, in the place of Lite's. The labels of Premium's settings are in
-premium/source/StackedOptions.mc.
+premium/source/StackedOptions.mc. The values of one of them, the place of a 12-hour watch's am and pm bars (#51),
+are in source/utils/Marks.mc, since Lite draws by the first.
 
 Premium has more designs (#31), after Lite's: their enum is in premium/source/MoreDesigns.mc, so the same
 number is the same design in both editions. The labels of all of them are in source/utils/Designs.mc, since
@@ -50,7 +51,11 @@ must have the same colours in both.
   - the two digit colours are 2 to 1 at least apart, so that brightness alone tells them apart, but for
     the themes in CLOSER, whose colours were chosen closer: each must be as far apart as is said there;
   - all three hold too for its colours in always-on (Themes.onBlack), where the background is black,
-    and a theme whose background is black anyway keeps its own there.
+    and a theme whose background is black anyway keeps its own there;
+  - a 12-hour watch's am and pm bars (#51): the one that holds has the first digit colour, and the other the
+    grey of Themes.unlit for that background. The grey too is one of a MIP screen's; it is seen on the
+    background, VISIBLE to 1 at least, but does not stand out as a digit must, and it is LIT to 1 at least from
+    the first colour, so that brightness says which bar is lit.
 
 Pure Python, no SDK.
 """
@@ -62,6 +67,7 @@ import xml.etree.ElementTree as ET
 
 MARKER = 'settingsSchema'
 SHARED, OWN = 'source/utils/Options.mc', 'premium/source/StackedOptions.mc'
+MARKS = 'source/utils/Marks.mc'
 DESIGNS, MORE_DESIGNS, DESIGN_LIST = 'source/utils/Designs.mc', 'premium/source/MoreDesigns.mc', 'source/DesignList.mc'
 THEMES, MORE_THEMES = 'source/utils/Themes.mc', 'premium/source/MoreThemes.mc'
 LITE, PREMIUM = 'Lite', 'Premium'
@@ -78,6 +84,7 @@ PREMIUM_SETTINGS = {
     'STACKED_COLOURS': ('StackedColours', OWN, 'BY_ROW'),
     'STACKED_ALIGNMENT': ('StackedAlignment', OWN, 'CENTRE_LINE'),
     'STACKED_SIZE': ('StackedSize', OWN, 'AS_IN_ONE_LINE'),
+    'AM_PM_BARS': ('AmPmBars', MARKS, 'SIDE_BY_SIDE'),
 }
 # The values that Premium adds to a setting of both editions, after Lite's: the file and the first name of
 # their enum.
@@ -88,6 +95,8 @@ LOCKED = '$1$ · Premium'
 ROWS = {'RowInUse': 'In use', 'RowLocked': 'Premium'}
 CONTRAST = 4.5
 APART = 2.0
+# The grey bar of am and pm: against the background, and the lit one against it.
+VISIBLE, LIT = 2.0, 1.8
 # The themes whose two digit colours are closer than that in brightness, white with amber and red with light
 # grey, and how far apart they are: it is their hue that tells them apart (#46).
 CLOSER = {'SUN': '1.9', 'EMBER': '1.7'}
@@ -179,11 +188,11 @@ all_designs = rez(find(r'function labels\(\).*?return \[(.*?)\]', designs, 'Desi
 all_themes = rez(find(r'function labels\(\).*?return \[(.*?)\]', code(MORE_THEMES), 'MoreThemes.labels'))
 lites_designs = int(find(r'\bconst LITE = (\d+);', designs, 'Designs.LITE'))
 # The names of every setting, by its constant; its labels in each edition; and those Lite has of Premium's.
-names = branches(options, 'name', 'STACKED_SIZE')
+names = branches(options, 'name', 'AM_PM_BARS')
 labels = {LITE: {**branches(options, 'labels', None, r'\(:lite\)'), 'DESIGN': all_designs[:lites_designs]},
-          PREMIUM: {**branches(options, 'labels', None, r'\(:premium\)'), **branches(own, 'labels', 'STACKED_SIZE'),
+          PREMIUM: {**branches(options, 'labels', None, r'\(:premium\)'), **branches(own, 'labels', 'AM_PM_BARS'),
                     'DESIGN': all_designs, 'THEME': all_themes}}
-fixed = branches(options, 'stackedLabels', 'STACKED_SIZE', r'\(:lite\)')
+fixed = branches(options, 'premiumLabels', 'AM_PM_BARS', r'\(:lite\)')
 
 everything, all_defaults = listed('KEYS'), listed('DEFAULTS')
 count = int(find(r'\bconst LITE = (\d+);', options, 'Options.LITE'))
@@ -417,6 +426,9 @@ themes, table = colours_of(PREMIUM)     # Lite's, then its own
 ok(table[:len(lites)] == lites, "the themes of both editions must have the same colours in both", f"{lites}, {table[:len(lites)]}")
 others_on_black = dict(re.findall(r'case 0x([0-9A-F]{6}): return 0x([0-9A-F]{6});', find(
     r'function onBlack\(.*?\{(.*?)\n    \}', code(THEMES), 'Themes.onBlack')))
+greys = re.findall('[0-9A-F]{6}', find(
+    r'function unlit\(background as Number\) as Number \{\s*return (background == 0x000000 \? 0x[0-9A-F]{6} : 0x[0-9A-F]{6});\s*\}',
+    code(THEMES), 'Themes.unlit'))[1:]
 for theme, row in zip(themes, table):
     if len(row) != 3:
         continue
@@ -437,6 +449,11 @@ for theme, row in zip(themes, table):
                f" {CLOSER[theme]} to 1 ({apart:.1f})")
         else:
             ok(apart >= APART, f"{where}: the two digit colours must differ in brightness, {APART:.0f} to 1 ({apart:.1f})")
+        grey = greys[0 if back == '000000' else 1]
+        seen, less = contrast(grey, back), contrast(grey, colours[0])
+        ok(re.fullmatch('(00|55|AA|FF){3}', grey) and VISIBLE <= seen < min(against) and less >= LIT,
+           f"{where}: the grey bar of am and pm, {grey}, must be a MIP screen's, seen on the background, less than the digits"
+           f" ({seen:.1f}), and apart from the lit one ({less:.1f})")
 
 print(f"\n{'ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'}\n")
 sys.exit(1 if fail else 0)

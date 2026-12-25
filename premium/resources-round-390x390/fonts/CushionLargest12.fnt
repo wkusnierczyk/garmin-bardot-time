@@ -1,0 +1,15 @@
+info face="CushionLargest12" size=103 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=103 base=103 scaleW=680 scaleH=104 pages=1 packed=0
+page id=0 file="CushionLargest12.png"
+chars count=11
+char id=48 x=0 y=0 width=31 height=103 xoffset=0 yoffset=0 xadvance=31 page=0 chnl=15
+char id=49 x=32 y=0 width=25 height=103 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=50 x=58 y=0 width=104 height=103 xoffset=0 yoffset=0 xadvance=104 page=0 chnl=15
+char id=51 x=163 y=0 width=65 height=103 xoffset=0 yoffset=0 xadvance=65 page=0 chnl=15
+char id=52 x=229 y=0 width=104 height=103 xoffset=0 yoffset=0 xadvance=104 page=0 chnl=15
+char id=53 x=334 y=0 width=104 height=103 xoffset=0 yoffset=0 xadvance=104 page=0 chnl=15
+char id=54 x=439 y=0 width=64 height=103 xoffset=0 yoffset=0 xadvance=64 page=0 chnl=15
+char id=55 x=504 y=0 width=65 height=103 xoffset=0 yoffset=0 xadvance=65 page=0 chnl=15
+char id=56 x=570 y=0 width=31 height=103 xoffset=0 yoffset=0 xadvance=31 page=0 chnl=15
+char id=57 x=602 y=0 width=65 height=103 xoffset=0 yoffset=0 xadvance=65 page=0 chnl=15
+char id=58 x=668 y=0 width=11 height=46 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
