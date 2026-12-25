@@ -36,7 +36,7 @@
     "made of": "935bdc38d31d9b9038ea4cb35a4cfb9354ccde00947c25fefd3b755edaf68651"
   },
   "store/premium/graphics/BarDotTimePremiumHero.png": {
-    "pixels": "018e303fde00af74abc683f37323050101e29e74a8554d9ca375da6c1d7f3236",
+    "pixels": "df97e2a5e031524ff55cb921249927ed34958828c2fcfb03e97379a78943d558",
     "made of": {
       "generator": [
         "garmin-hero-generator==0.2.1",
@@ -46,7 +46,7 @@
       "layout": "5d-black",
       "screens": [
         "099e91014e65512dd79d5f12726c0cf3cd3747a0c92564ec89f0e021953eb727",
-        "b7c27222d784d3ba98a78dfad7c13c601b3764e776e88b55db8f008a53b5144f",
+        "46f40cb83609e2677505e254aa434c54f72bab3ce241bed4cecfcc6114e2a0bd",
         "0fa6d4420b12f78ed366e9c49757f3b1cbba6e51ca57fe1e374a7087e1bfda3e",
         "ae305cfa27f73720bcafc33514bfffc10979760d36cf41f746c0a9267a78780c",
         "4dacfc32ab33b54d0b6ae41c9565e2227bd26261f0f8c9773b087c95fbca008e"
@@ -54,8 +54,8 @@
     }
   },
   "store/premium/graphics/BarDotTimePremiumHero-small.png": {
-    "pixels": "8a11fe5f9e2156cd75bc26636b36c2db16a9145db12e8b5845745d33a551857a",
-    "made of": "8a11fe5f9e2156cd75bc26636b36c2db16a9145db12e8b5845745d33a551857a"
+    "pixels": "435475e653b7152a8b5dc2b056a8a55dec00ab116c7e2fcce33c087befe55bed",
+    "made of": "435475e653b7152a8b5dc2b056a8a55dec00ab116c7e2fcce33c087befe55bed"
   },
   "store/premium/graphics/BarDotTimePremium1.png": {
     "pixels": "0f4d7e0d6e42a4984ec798d6ba0593445cdb7347df3f342e704bdbc589a705ca",
@@ -206,8 +206,8 @@
     "made of": "077be1b1332e66cf6311288d12c926af7b2aa6788685267900f03a82953fe6b4"
   },
   "docs/img/screen-theme-sun.png": {
-    "pixels": "f0ddbdf0b83c254e131301b182e619e964d883e5fba2b22ac5c86980bf31e973",
-    "made of": "f0ddbdf0b83c254e131301b182e619e964d883e5fba2b22ac5c86980bf31e973"
+    "pixels": "32059dad2dc19d4de7087757823dfbf7cb9ecdc0cc4b3afa35b1b571161a63d0",
+    "made of": "32059dad2dc19d4de7087757823dfbf7cb9ecdc0cc4b3afa35b1b571161a63d0"
   },
   "docs/img/screen-theme-leaf.png": {
     "pixels": "fd7b32ea64e43edf7ffffdb10d437a0d4b480347abfbdbfb0a85525d134587ab",
