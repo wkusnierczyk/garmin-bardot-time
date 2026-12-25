@@ -142,6 +142,18 @@ class CheckSettings(unittest.TestCase):
         self.change(THEMES, r'\bDUSK,', 'DUSK = 7,')
         self.refused('theme: the values')
 
+    def test_premium_s_own_values_without_their_first_number(self):
+        # An enum of its own counts from 0 again.
+        for path, first, setting in ((MORE_DESIGNS, 'BRISTLE', 'design'), (MORE_THEMES, 'SUN', 'theme')):
+            with self.subTest(first=first):
+                self.setUp()
+                self.change(path, rf'{first} = 5', first)
+                self.refused(f'{setting}: the values')
+
+    def test_premium_s_own_values_that_go_on_from_their_first_number_pass(self):
+        self.change(MORE_THEMES, r'LEAF = 6', 'LEAF')
+        self.assertEqual(self.run_check().returncode, 0)
+
     def test_an_enum_that_spells_out_its_places_passes(self):
         self.change('source/utils/Layout.mc', r'\bLINE,', 'LINE = 0,')
         self.assertEqual(self.run_check().returncode, 0)
@@ -443,6 +455,16 @@ class CheckSettings(unittest.TestCase):
             with self.subTest(path=path):
                 self.setUp()
                 self.change(path, rf'(module {module} \{{\n)', r'\1    const MORE = Rez.Strings.ThemeSun;\n')
+                self.refused("no theme's name")
+
+    def test_a_premium_theme_s_name_in_a_text_of_lite_s(self):
+        for text in ('Ember', 'As in Ember'):
+            with self.subTest(text=text):
+                self.setUp()
+                self.change(STRINGS, r'</resources>', f'<string id="Other">{text}</string></resources>')
+                self.refused("no theme's name")
+                self.setUp()
+                self.change(THEMES, r'(module Themes \{\n)', rf'\1    const MORE = "{text}";\n')
                 self.refused("no theme's name")
 
     def test_a_premium_theme_s_colours_in_lite(self):

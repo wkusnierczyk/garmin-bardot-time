@@ -30,7 +30,7 @@ stores nothing (Options.choose). The list must have each design's own picture, i
 
 And more themes (#46), after Lite's: their enum and the labels of all of them are in
 premium/source/MoreThemes.mc, and their colours in Premium's Themes.COLOURS. The menu steps through the
-themes, so Lite names none of these anywhere, and has none of their colours.
+themes, so Lite names none of these anywhere, by a string's id or in a text, and has none of their colours.
 
 And between the editions:
 
@@ -118,11 +118,16 @@ def find(pattern, text, what):
 
 
 def members(path, first):
-    """The enum in `path` that has the name `first`, as (name, what is assigned to it or None)."""
+    """The enum in `path` that has the name `first`, as (name, its value): the number given it, or one more than
+    the name before it has, from 0; None if what is given is no number."""
     for body in re.findall(r'\benum\s*\{(.*?)\}', code(path), re.S):
         got = [tuple(part.strip() for part in member.split('=', 1)) for member in body.split(',') if member.strip()]
         if first in [m[0] for m in got]:
-            return [(m[0], m[1] if len(m) == 2 else None) for m in got]
+            out, value = [], -1
+            for name, *given in got:
+                value = value + 1 if not given and value is not None else int(given[0]) if given and given[0].isdecimal() else None
+                out.append((name, value))
+            return out
     sys.exit(f"  FAIL  {path} has no enum with {first}; update tools/check-settings.py with it")
 
 
@@ -225,7 +230,7 @@ def check(edition):
         values = [name for name, _ in values_of(edition, key)]
         want.append((ids[key], names.get(key), labels[edition].get(key)))
         # What is stored is a value's place in its list, so the enum must count as the list does.
-        misplaced = [f'{name} = {given}' for i, (name, given) in enumerate(values_of(edition, key)) if given not in (None, str(i))]
+        misplaced = [f'{name} = {value}' for i, (name, value) in enumerate(values_of(edition, key)) if value != i]
         ok(not misplaced, f"{ids[key]}: the values in {path} must count from 0, one by one", f"{misplaced}")
         ok(labels[edition].get(key) == [prefix + camel(v) for v in values],
            f"{ids[key]}: the labels must be {path}'s, in its order", f"{labels[edition].get(key)} against {values}")
@@ -332,6 +337,14 @@ rows_texts = [i for prefix, _, first in PREMIUM_SETTINGS.values() for i in (f'Se
 # alone, and the themes', which it does not have at all.
 theirs_alone = [SETTINGS[key][0] + camel(v) for key, more in MORE_VALUES.items() for v in enum(*more)]
 unnamed = [i for i in theirs_alone if i in all_themes]
+texts = [s.text.strip() for s in merged(PREMIUM, 'strings/strings.xml') if s.get('id') in unnamed and (s.text or '').strip()]
+
+
+def naming(text):
+    """Whether a text has the name of a theme of Premium's in it, as a word."""
+    return any(re.search(rf'\b{re.escape(name)}\b', text) for name in texts)
+
+
 strings_of = tuple(prefix for prefix, _, _ in PREMIUM_SETTINGS.values()) + tuple(
     f'Setting{prefix}' for prefix, _, _ in PREMIUM_SETTINGS.values())
 for path in (p for d in ('resources*', 'lite') for p in sorted(glob.glob(f'{d}/**/*.xml', recursive=True))):
@@ -340,12 +353,13 @@ for path in (p for d in ('resources*', 'lite') for p in sorted(glob.glob(f'{d}/*
                 'string': e.get('id')}.get(e.tag) or ''
         name = name.strip()
         if e.tag != 'string' and name in keys or e.tag == 'string' and (
-                name.startswith(strings_of) and name not in rows_texts or name in unnamed):
+                name.startswith(strings_of) and name not in rows_texts or name in unnamed or naming(e.text or '')):
             stray.append(f'{name} in {path}')
 for path in sorted(glob.glob('source/**/*.mc', recursive=True)):
     if os.path.dirname(path) != 'source/tests':
         stray += [f'{i} in {path}' for i in rez(code(path))
                   if i.startswith(strings_of) and i not in rows_texts or i in theirs_alone and (path != DESIGNS or i in unnamed)]
+        stray += [f'"{text}" in {path}' for text in re.findall(r'"([^"\n]*)"', code(path)) if naming(text)]
         if path != SHARED:
             stray += [f'"{i}" in {path}' for i in re.findall(r'"(\w+)"', code(path)) if i in keys]
 ok(not stray, "Lite must have no more of Premium's settings than their rows, of its designs' names than its list's, and no theme's name", f"{stray}")

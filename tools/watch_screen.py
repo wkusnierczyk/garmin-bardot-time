@@ -210,7 +210,11 @@ def capture_files(design=INSTALLED['design'], layout=INSTALLED['layout'], theme=
 MIRRORED = ('source/Face.mc', 'source/Fonts.mc', 'source/Mesh.mc', 'source/utils/Designs.mc',
             'source/utils/Layout.mc', 'source/utils/Settings.mc', 'source/utils/Themes.mc',
             'source/utils/TimeText.mc', 'resources-always-on/drawables/drawables.xml',
-            *(f'{fonts.directory(size)}/fonts/fonts.xml' for size in PRODUCTS))
+            *(f'{fonts.directory(size)}/fonts/fonts.xml' for size in PRODUCTS),
+            'premium/source/Largest.mc', 'premium/source/LargestMesh.mc',
+            f'premium/{fonts.directory(ROUND)}/fonts/fonts.xml')     # Premium's samples are on the round screen alone
+# Of these files one function alone: the rest carries the settings, or names them for the menu.
+MIRRORED_FUNCTIONS = {'premium/source/StackedOptions.mc': 'settings'}
 # What repeats it here.
 MIRROR = {f.__name__: f for f in (digits, glyphs, screen, fonts.place, fonts.width_in_line, always_on.left, always_on.covered)}
 
@@ -221,6 +225,14 @@ def bare(path, text):
         return re.sub(r'\s+', ' ', re.sub(r'<!--.*?-->', '', text, flags=re.S)).replace('> <', '><').strip()
     words = re.findall(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/|\w+|[^\s\w]', text, re.S)
     return '\n'.join(w for w in words if not w.startswith(('//', '/*')))
+
+
+def function_in(path, name):
+    """The text of one of a Monkey C module's functions, by the module's indentation."""
+    found = re.findall(rf'^    function {name}\(.*?^    }}$', source(path), re.M | re.S)
+    if len(found) != 1:
+        sys.exit(f'{path} must have one function {name}: update tools/watch_screen.py with it')
+    return found[0]
 
 
 def bare_python(function):
@@ -253,6 +265,7 @@ def typesetting():
 def digests():
     """What the proof is of: {a source, or a function here: the digest of its code}."""
     words = {path: bare(path, source(path)) for path in MIRRORED}
+    words.update({f'{name} in {path}': bare(path, function_in(path, name)) for path, name in MIRRORED_FUNCTIONS.items()})
     words.update({f'{name}() in tools/': bare_python(function) for name, function in MIRROR.items()})
     words["the fonts' .fnt files, beside their glyphs' places and sizes"] = typesetting()
     words['DROP and SHADES in tools/watch_screen.py'] = f'{DROP} {SHADES}'

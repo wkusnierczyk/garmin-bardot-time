@@ -214,6 +214,24 @@ class Proof(unittest.TestCase):
         self.change('resources-always-on/drawables/drawables.xml', 'dithering="none"', 'dithering="floyd_steinberg"')
         self.assertEqual(self.watch.unproved(), ['resources-always-on/drawables/drawables.xml'])
 
+    def test_premium_s_own_code(self):
+        """What its samples run besides Lite's: its fonts, its mesh and its colours by column, each on its own."""
+        for path, old, new, said in (
+                ('premium/source/Largest.mc', 'return Designs.COUNT * (', 'return 1 + Designs.COUNT * (', 'premium/source/Largest.mc'),
+                ('premium/source/LargestMesh.mc', 'return period == PERIOD ? Rez.Drawables.Mesh3 : Rez.Drawables.Mesh2;',
+                 'return Rez.Drawables.Mesh3;', 'premium/source/LargestMesh.mc'),
+                ('premium/source/StackedOptions.mc', '[a, b, a, b]', '[b, a, b, a]',
+                 'settings in premium/source/StackedOptions.mc')):
+            with self.subTest(path):
+                self.change(path, old, new)
+                self.assertEqual(self.watch.unproved(), [said])
+                del self.files[path]
+
+    def test_what_only_the_menu_reads(self):
+        """The names of the settings' values, beside the function that draws by them."""
+        self.change('premium/source/StackedOptions.mc', 'Rez.Strings.StackedSizeLargest', 'Rez.Strings.Largest')
+        self.assertEqual(self.watch.unproved(), [])
+
     def test_the_check_says_what_to_do(self):
         self.change('source/Face.mc', 'dc.drawText(at[2 * i], ', 'dc.drawText(at[2 * i] + 1, ')
         out = io.StringIO()
