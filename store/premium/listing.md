@@ -36,8 +36,8 @@ list. Sun, Leaf and Ember are three of the four themes that only Premium has.
 [How it is made](../../docs/development.md#premiums-hero) says where that is set. The description's paragraph that starts
 with *The picture at the top* says what the hero shows, and changes with it.
 
-The screenshots show, on an epix Pro (Gen 2) 47 mm, five of those eleven designs, and between them the three settings
-of the stacked time that only Premium has:
+The screenshots show, on an epix Pro (Gen 2) 47 mm, five of the eleven designs that only Premium has, and
+between them the three settings of the stacked time:
 
 1. Twig, stacked, Meadow, the largest size;
 2. Quill, one line, Orange;
