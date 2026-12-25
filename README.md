@@ -81,4 +81,4 @@ make help
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE). The product page has the font Lato in it, by Łukasz Dziedzic, under the [SIL Open Font License](docs/lato-licence.txt).
