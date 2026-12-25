@@ -1,0 +1,55 @@
+BarDot Time Premium shows the hours and the minutes in digits made of bars and dots, in 16 designs.
+
+It is the paid edition of BarDot Time. It has everything the free one has, eleven more designs, three more themes, and three more settings for the stacked layout, the hours above the minutes.
+
+THE DESIGNS
+
+The digits are the same in all 16; the shapes of the bars and dots differ.
+
+Only in Premium:
+- Bristle: broad strokes of a brush running dry
+- Brush: strokes of a full brush
+- Hook: bars with a crown at the head and a tail at the foot, and tilted, oval dots
+- Nib: bars drawn with a flat pen, and tilted, oval dots
+- Pebble: straight bars and tilted, oval dots
+- Pennant: curved bars and diamond dots, drawn with a flat pen
+- Quill: as Pennant, with the pen held at another angle
+- Spanner: bars narrow in the middle, and rings in place of dots
+- Sway: bars narrow in the middle, and rounded square dots
+- Tempo: thin bars, and brushed dots that touch them
+- Twig: thin bars, with leaves in place of dots
+
+These lean to the right, all but Brush, which leans to the left, and Spanner, which is upright.
+
+In both editions: Hourglass, Abacus, Notation, Bricks and Cushion.
+
+The picture at the top shows five watches: four with the time, each in another design and theme, and one with the list to choose the design from.
+
+On your watch the whole time is in one design and two colours, as you choose them. The hours have one colour and the minutes the other; stacked, the tens and the ones can have them instead.
+
+HOW TO READ IT
+
+The bar is the spine of a digit. A dot stands wherever a stroke of the ordinary digit sticks out from it: at the top, in the middle or at the bottom, on the left or on the right. So a bar with one dot at the top left is 7, and a bar with three dots on the right is 6. A bar alone is 1. Two digits have no bar: 0 is one dot, and 8 is three. The hours and the minutes always have two digits each: 07:05, not 7:05.
+
+WHAT YOU CAN CHOOSE
+
+- Design: any of the 16.
+- Layout: one line, or stacked.
+- Theme: the two colours of the digits, and the background. Orange, Ice, Meadow and Dusk are on black, Paper on white. Only in Premium, all three on black: Sun, white and yellow; Leaf, white and green; and Ember, red and light grey.
+- Stacked colours: by row, one colour for the hours and one for the minutes, or by column, one for the tens and one for the ones.
+- Stacked alignment: on a centre line, or in columns, where the bars stand above each other and never move.
+- Stacked size: as in one line, or the largest that fits the screen at every time of day. That is 1.2 to 1.7 times as high on a round watch, and up to 2.2 times on a rectangular one, depending on the design.
+
+Change them on the watch, in the face's Customize menu, or in the Connect IQ app on your phone. The time is 12- or 24-hour, as your watch is set.
+
+ALWAYS-ON
+
+If your watch has an AMOLED screen and its always-on display is set, the time stays while your wrist is down: the same digits in the same place, dimmer, and always on black. The largest digits are dimmer than the others there. To protect the screen, only some of the pixels of a digit are lit, and others each minute. A memory-in-pixel (MIP) screen, such as the fēnix 7X's, shows the whole face all the time.
+
+AN APP OF ITS OWN
+
+Premium is installed beside the free BarDot Time, not over it, and has its own settings. It asks for no permissions, and collects nothing.
+
+How to read the digits, with a clock to try: https://wkusnierczyk.github.io/garmin-bardot-time/
+The source code, under the MIT licence: https://github.com/wkusnierczyk/garmin-bardot-time
+Something wrong, or missing? Please report it: https://github.com/wkusnierczyk/garmin-bardot-time/issues

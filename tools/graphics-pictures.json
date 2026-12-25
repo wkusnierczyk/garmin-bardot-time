@@ -11,6 +11,72 @@
     "pixels": "f208d466b810648f0bd9e9a6c30558ad4c75d0e54dc561ae18d16c7e02e0814f",
     "made of": "ce97b37f6fa14afbb7ca07169b325f7e2717fe6ff6822bf9a2c40af9d448e85a"
   },
+  "store/lite/graphics/BarDotTime1.png": {
+    "pixels": "c862c5d660d0c1a506a01d8d0a7031a20ddb3fe9690d1bd5da80650fbee8488b",
+    "made of": "b784d95a6bfd8c8d92bc4e7f154a321f9d41a187151a0e75cb8105a968853af7"
+  },
+  "store/lite/graphics/BarDotTime2.png": {
+    "pixels": "3431797bf455263260b0d473697e12abd070033bfc0f722d696a8260d49d95a1",
+    "made of": "d66d768a34d7bf624d864380838d385c1210165f1376e73014b03d770f96d9ad"
+  },
+  "store/lite/graphics/BarDotTime3.png": {
+    "pixels": "617d96590f9756174b62e73c0e7b752d41196e029eb2e7a9ee47d8eabd191f9d",
+    "made of": "29894e292dcb37b3fda309341bbd6204c880b13e1c3f59df57611a126f4d0912"
+  },
+  "store/lite/graphics/BarDotTime4.png": {
+    "pixels": "deeba23fad0f7fa0c26f11f9a58c9ac4ea876350a48455f378571cd886f2e359",
+    "made of": "acc9f6758d9aa385ed0717c67a9995a50fa5979f3b0bc7f68a33d6475a37ac22"
+  },
+  "store/lite/graphics/BarDotTime5.png": {
+    "pixels": "c2eb903234314d48833255164e89f36debfc07239e0f0c96f2749a4d1944f98d",
+    "made of": "5e1ee2d3ec6920481cbad0220c0e043c4aa915d70d6c81ecb5a000719c3096d0"
+  },
+  "store/premium/graphics/BarDotTimePremiumCover.png": {
+    "pixels": "935bdc38d31d9b9038ea4cb35a4cfb9354ccde00947c25fefd3b755edaf68651",
+    "made of": "935bdc38d31d9b9038ea4cb35a4cfb9354ccde00947c25fefd3b755edaf68651"
+  },
+  "store/premium/graphics/BarDotTimePremiumHero.png": {
+    "pixels": "018e303fde00af74abc683f37323050101e29e74a8554d9ca375da6c1d7f3236",
+    "made of": {
+      "generator": [
+        "garmin-hero-generator==0.2.1",
+        "pillow==13.0.0",
+        "numpy==2.5.5"
+      ],
+      "layout": "5d-black",
+      "screens": [
+        "099e91014e65512dd79d5f12726c0cf3cd3747a0c92564ec89f0e021953eb727",
+        "b7c27222d784d3ba98a78dfad7c13c601b3764e776e88b55db8f008a53b5144f",
+        "0fa6d4420b12f78ed366e9c49757f3b1cbba6e51ca57fe1e374a7087e1bfda3e",
+        "ae305cfa27f73720bcafc33514bfffc10979760d36cf41f746c0a9267a78780c",
+        "4dacfc32ab33b54d0b6ae41c9565e2227bd26261f0f8c9773b087c95fbca008e"
+      ]
+    }
+  },
+  "store/premium/graphics/BarDotTimePremiumHero-small.png": {
+    "pixels": "8a11fe5f9e2156cd75bc26636b36c2db16a9145db12e8b5845745d33a551857a",
+    "made of": "8a11fe5f9e2156cd75bc26636b36c2db16a9145db12e8b5845745d33a551857a"
+  },
+  "store/premium/graphics/BarDotTimePremium1.png": {
+    "pixels": "0f4d7e0d6e42a4984ec798d6ba0593445cdb7347df3f342e704bdbc589a705ca",
+    "made of": "fc26b00ae0b7a0806fd835081bb67c871f31e86e3f0c7c8c89913b8cb673fa43"
+  },
+  "store/premium/graphics/BarDotTimePremium2.png": {
+    "pixels": "cfd5a27bdd0b35b48de52dd730b9a856fab90823ae47bb15af1224ac27f36c94",
+    "made of": "aea53900413a6a1c6b812ee81b75af0aaff67598e45d50aec88e29be7575cc7e"
+  },
+  "store/premium/graphics/BarDotTimePremium3.png": {
+    "pixels": "ab25645679f82077ab949646958239cf1b32b343538992e2d576dce49182a29f",
+    "made of": "5fcb9581a2f2758e9d72f734cae86f9a9ee75f96e364425f0822b7b7e4654010"
+  },
+  "store/premium/graphics/BarDotTimePremium4.png": {
+    "pixels": "d9c175cc2929d8905dfaa85c1d095341796ef64fe4bbaa07eb84d4d81518341d",
+    "made of": "c6c7b48c85c0d4174c18af060265470e4c3aacba0cf41c77793fa948181db359"
+  },
+  "store/premium/graphics/BarDotTimePremium5.png": {
+    "pixels": "abddb7b719e2093cf9a7e93503de05b7751311dba74e172c6e120d2dac8888ec",
+    "made of": "3d0a47e2a1bb56c71d5062f4d6fbf93860a20a196ecbe97bd0ff4e1da13575c7"
+  },
   "store/lite/graphics/BarDotTimeCapture.png": {
     "pixels": "0f9183f98450003efec50376709bd9764b49bc94349377a50b30d8a2dd431268",
     "made of": "0f9183f98450003efec50376709bd9764b49bc94349377a50b30d8a2dd431268"
@@ -19,41 +85,25 @@
     "pixels": "4b685822e0cf1c10afa70502ca4e7a3596b0045cd6b2de08db88c0f971363c17",
     "made of": "9d4c528d7b7068a1d29678c1f27c208cf9658d00e90a01e72e63ab58270d5d0c"
   },
-  "store/lite/graphics/BarDotTime1.png": {
-    "pixels": "c862c5d660d0c1a506a01d8d0a7031a20ddb3fe9690d1bd5da80650fbee8488b",
-    "made of": "b784d95a6bfd8c8d92bc4e7f154a321f9d41a187151a0e75cb8105a968853af7"
+  "docs/img/designs-premium.png": {
+    "pixels": "ff8e06e3e1c53337c7c1336df08cee40e12714807ad93fa095c94be48ebaff4d",
+    "made of": "ff8e06e3e1c53337c7c1336df08cee40e12714807ad93fa095c94be48ebaff4d"
   },
   "docs/img/watch-1.webp": {
     "pixels": "7e5ff9f3f00c82239ee29ba130075217a9f375d3083caf2900280420dbfee99f",
     "made of": "d8c2aa050234f61b50b62fbda5ed70424cb89ee0a5ae27ed3371b8d088cdc206"
   },
-  "store/lite/graphics/BarDotTime2.png": {
-    "pixels": "3431797bf455263260b0d473697e12abd070033bfc0f722d696a8260d49d95a1",
-    "made of": "d66d768a34d7bf624d864380838d385c1210165f1376e73014b03d770f96d9ad"
-  },
   "docs/img/watch-2.webp": {
     "pixels": "a889663e91fe34f3825250c1caa0f8f17c3043dfb87d4b89619287fcc64bdfe6",
     "made of": "35f15c265ad25d39614eb71d4cd9f87d6f3fa894d02dfa40632ffa95cbb17877"
-  },
-  "store/lite/graphics/BarDotTime3.png": {
-    "pixels": "617d96590f9756174b62e73c0e7b752d41196e029eb2e7a9ee47d8eabd191f9d",
-    "made of": "29894e292dcb37b3fda309341bbd6204c880b13e1c3f59df57611a126f4d0912"
   },
   "docs/img/watch-3.webp": {
     "pixels": "afb8b78faa7209dacc2ff1556197b2254329a0f2e503858f735f1a44b29ac42e",
     "made of": "9bda319c612cb57cc2958895759a2beb06800a318d66e2e80cb126bf8e716eac"
   },
-  "store/lite/graphics/BarDotTime4.png": {
-    "pixels": "deeba23fad0f7fa0c26f11f9a58c9ac4ea876350a48455f378571cd886f2e359",
-    "made of": "acc9f6758d9aa385ed0717c67a9995a50fa5979f3b0bc7f68a33d6475a37ac22"
-  },
   "docs/img/watch-4.webp": {
     "pixels": "0ed3c3ff37c513efe71c9b12d3fdd07d5c843e8b50b91d05bced67ff40d73b4b",
     "made of": "bf821bbe395b956569e0262315830b8f848cf225fcd08a53c483f1d009e5063f"
-  },
-  "store/lite/graphics/BarDotTime5.png": {
-    "pixels": "c2eb903234314d48833255164e89f36debfc07239e0f0c96f2749a4d1944f98d",
-    "made of": "5e1ee2d3ec6920481cbad0220c0e043c4aa915d70d6c81ecb5a000719c3096d0"
   },
   "docs/img/watch-5.webp": {
     "pixels": "faa36878954ac6ff76f3ed0c0d00d47e68e4afc09aedd3790836dfbf051dc10e",
@@ -79,9 +129,65 @@
     "pixels": "d11697d1ef8feb052fc7b9bbcbd88a94a3cc501661ad071029fdcdd63fa4df05",
     "made of": "d11697d1ef8feb052fc7b9bbcbd88a94a3cc501661ad071029fdcdd63fa4df05"
   },
+  "docs/img/screen-design-bristle.png": {
+    "pixels": "0e0c06860f588d9045a47c5c38169112ea6827edd67932eb160ca8ec39133718",
+    "made of": "0e0c06860f588d9045a47c5c38169112ea6827edd67932eb160ca8ec39133718"
+  },
+  "docs/img/screen-design-brush.png": {
+    "pixels": "d94630d17d750e3e8927cbabde1de47da5621982bc34d9bdd8e2454047b93663",
+    "made of": "d94630d17d750e3e8927cbabde1de47da5621982bc34d9bdd8e2454047b93663"
+  },
+  "docs/img/screen-design-hook.png": {
+    "pixels": "0030985d30e4d4d8717d4454c39d4c778d91f501a0b10747a4f7961556dec5d7",
+    "made of": "0030985d30e4d4d8717d4454c39d4c778d91f501a0b10747a4f7961556dec5d7"
+  },
+  "docs/img/screen-design-nib.png": {
+    "pixels": "9f211dfe344a06c7b2b1c6887cdcaad1583c6686d3676f8fd8fddae111127403",
+    "made of": "9f211dfe344a06c7b2b1c6887cdcaad1583c6686d3676f8fd8fddae111127403"
+  },
+  "docs/img/screen-design-pebble.png": {
+    "pixels": "be67579753b7c5e7a61b09c8db2d7a0495379a0818c18cc2c0f849430630500b",
+    "made of": "be67579753b7c5e7a61b09c8db2d7a0495379a0818c18cc2c0f849430630500b"
+  },
+  "docs/img/screen-design-pennant.png": {
+    "pixels": "1f41c3e6d0b18ab25f4aaea377641d6c7ee2547e14488619b9c5c62f9241c502",
+    "made of": "1f41c3e6d0b18ab25f4aaea377641d6c7ee2547e14488619b9c5c62f9241c502"
+  },
+  "docs/img/screen-design-quill.png": {
+    "pixels": "36c6d73bc8ebbbe8b7dc90abc61426b44b2ff1a64556195e1bbc11f6b84c4477",
+    "made of": "36c6d73bc8ebbbe8b7dc90abc61426b44b2ff1a64556195e1bbc11f6b84c4477"
+  },
+  "docs/img/screen-design-spanner.png": {
+    "pixels": "bd1eaabb4c9d781ac79da8a2aea59b0738a1ea3df35728eed7cd03f672ad0f46",
+    "made of": "bd1eaabb4c9d781ac79da8a2aea59b0738a1ea3df35728eed7cd03f672ad0f46"
+  },
+  "docs/img/screen-design-sway.png": {
+    "pixels": "0244cb27af0dccf2a1d72112bc1497cb62c3867dd6c810451c834549c0218f4a",
+    "made of": "0244cb27af0dccf2a1d72112bc1497cb62c3867dd6c810451c834549c0218f4a"
+  },
+  "docs/img/screen-design-tempo.png": {
+    "pixels": "556c09ac672019e864167615da73a051b3256b08e9f6d5cb0a873ac9f694e2ff",
+    "made of": "556c09ac672019e864167615da73a051b3256b08e9f6d5cb0a873ac9f694e2ff"
+  },
+  "docs/img/screen-design-twig.png": {
+    "pixels": "46d5af75e2fa64fdac9fdc8520c5b07a3b1dbc7b5ca6f3abc261017ecec3a400",
+    "made of": "46d5af75e2fa64fdac9fdc8520c5b07a3b1dbc7b5ca6f3abc261017ecec3a400"
+  },
   "docs/img/screen-layout-stacked.png": {
     "pixels": "af7afa10b1b22698ef80510b7a1e6de82e7f157ab63b3fde7a003a6170ecfff5",
     "made of": "af7afa10b1b22698ef80510b7a1e6de82e7f157ab63b3fde7a003a6170ecfff5"
+  },
+  "docs/img/screen-stacked-by-column.png": {
+    "pixels": "c715189c783d841acfb7f36e84336b7d28b39e92d7dbada31fda91f6edf9976a",
+    "made of": "c715189c783d841acfb7f36e84336b7d28b39e92d7dbada31fda91f6edf9976a"
+  },
+  "docs/img/screen-stacked-columns.png": {
+    "pixels": "1306bd488402f7254ab9f83f7d15f9b9dfd4cfbe78f8d57daafa0e0533dea1a5",
+    "made of": "1306bd488402f7254ab9f83f7d15f9b9dfd4cfbe78f8d57daafa0e0533dea1a5"
+  },
+  "docs/img/screen-stacked-largest.png": {
+    "pixels": "8f2cdece2647e60b5b7631b8b63d7b8229a1d719e04264951489df0a212405b0",
+    "made of": "8f2cdece2647e60b5b7631b8b63d7b8229a1d719e04264951489df0a212405b0"
   },
   "docs/img/screen-theme-ice.png": {
     "pixels": "c3189840b77aaeb2995defb098c90fda4e7f6442c2f2f1e7fb15370aff02e4ce",

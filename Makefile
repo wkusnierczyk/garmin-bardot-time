@@ -654,7 +654,8 @@ test-graphics:
 # the page's clock is drawn from. tools/make-graphics.py draws the watch's screen from the committed fonts,
 # as source/Face.mc and Layout.mc do (tools/watch_screen.py), so run graphics after a change of the face, and
 # look at them; check-graphics says when it is due. Drawing needs the SDK's pictures of the watches, from
-# its device definitions; the check does without where there are none (CI).
+# its device definitions; the check does without where there are none (CI). It needs uv's uvx too, and the
+# network the first time, for Premium's hero, which garmin-hero-generator makes; the check never does.
 ## Draw the pictures of the store, the README and the product page, from the committed fonts [GRAPHICS_PYTHON CIQ_HOME]
 graphics:
 	$(require_pillow)
@@ -670,8 +671,8 @@ check-graphics:
 # Not part of check: it needs Docker, and the image CI builds and tests in, which is private and for amd64
 # alone, so an arm64 machine runs it emulated, in some minutes. When all is the same it records the code it
 # was so for, in tools/graphics-proof.json, and check-graphics asks for it again once that code changes. A new
-# font needs graphics alone. It builds Lite, and Premium for its own themes, whatever EDITION says:
-# tools/watch_screen.py names the edition.
+# font needs graphics alone. It builds Lite and Premium, whatever EDITION says: tools/watch_screen.py names the
+# edition of each sample.
 ## Compare samples of the drawn screens with the simulator's, in CI's image, and record it for check-graphics [GRAPHICS_PYTHON]
 prove-graphics:
 	$(require_pillow)
@@ -679,15 +680,15 @@ prove-graphics:
 	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py --prove \
 	  "$$(sed -n 's/^ *image: *\([^ ]*\).*/\1/p' .github/workflows/build.yml | sort -u | head -1)" linux/amd64
 
-## Check the store's description: its length and symbols, and that it names every design, layout and theme
+## Check both editions' store descriptions: length and symbols, and that each names its designs, layouts, themes and other settings
 check-description:
-	@echo "Checking the store's description..."
+	@echo "Checking the store's descriptions..."
 	@python3 tools/check-description.py
 
 ## Test what check-graphics and check-description refuse [GRAPHICS_PYTHON]
 test-listing:
 	$(require_pillow)
-	@echo "Testing the checks of the pictures and of the store's description..."
+	@echo "Testing the checks of the pictures and of the store's descriptions..."
 	@"$(GRAPHICS_PYTHON)" tools/test-listing.py
 
 # manifest-premium.xml and manifest-dev.xml duplicate manifest.xml's product list, and
@@ -767,14 +768,14 @@ test-sideload:
 	@echo "Testing the device log step of sideload..."
 	@python3 tools/test-sideload.py
 
-# What release.yml checks before it builds anything, run here before the tag exists: the
-# released edition's manifest (manifest.xml, Lite; Premium is not released until #17) is
+# What release.yml checks before it builds anything, run here before the tag exists: both
+# editions' manifests (manifest.xml, Lite's, and manifest-premium.xml, Premium's) are
 # at exactly VERSION, CHANGELOG.md has a dated, non-empty section
 # "## VERSION -- YYYY-MM-DD" outside any HTML comment or fenced code block, and
-# store/lite/ has the description and VERSION's What's New. On success it prints the
-# notes the draft release would get. Pure Python, no SDK. It does not check that the tag would be on main: the workflow
+# store/lite/ and store/premium/ each have the description and VERSION's What's New. On success
+# it prints the notes the draft release would get. Pure Python, no SDK. It does not check that the tag would be on main: the workflow
 # does, when there is a tag.
-## Check that VERSION (x.y.z, no v) can be tagged: the manifest, CHANGELOG.md and the store texts [VERSION]
+## Check that VERSION (x.y.z, no v) can be tagged: both manifests, CHANGELOG.md and both editions' store texts [VERSION]
 check-release:
 	@test -n "$(VERSION)" || { echo "Name the release:  make check-release VERSION=x.y.z"; exit 1; }
 	@python3 tools/release-notes.py "v$(VERSION)"

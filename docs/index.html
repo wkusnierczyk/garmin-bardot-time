@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BarDot Time</title>
-<meta name="description" content="BarDot Time, a free watch face for Garmin watches: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes.">
+<meta name="description" content="BarDot Time, a free watch face for Garmin watches: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes; in Premium, 16 designs and 8 themes.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://wkusnierczyk.github.io/garmin-bardot-time/">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BarDot Time">
 <meta property="og:title" content="BarDot Time">
-<meta property="og:description" content="BarDot Time, a free watch face for Garmin watches: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes.">
+<meta property="og:description" content="BarDot Time, a free watch face for Garmin watches: the hours and the minutes in digits made of bars and dots. Five designs, two layouts, five colour themes; in Premium, 16 designs and 8 themes.">
 <meta property="og:url" content="https://wkusnierczyk.github.io/garmin-bardot-time/">
 <meta property="og:image" content="https://wkusnierczyk.github.io/garmin-bardot-time/img/og-preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -74,8 +74,9 @@ nav.toc a { display: inline-block; padding: 13px 0; color: var(--ink-muted); tex
 nav.toc a:hover { color: var(--accent); text-decoration: underline; }
 
 /* ---- Sections ---- */
-section { padding: 64px 0; scroll-margin-top: 84px; }
-@media (min-width: 640px) { section { scroll-margin-top: 42px; } }
+section { padding: 64px 0; }
+section, section h3 { scroll-margin-top: 84px; }
+@media (min-width: 640px) { section, section h3 { scroll-margin-top: 42px; } }
 section + section { border-top: 1px solid var(--line); }
 h2 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.15; margin: 0 0 10px; }
 .section-lede { color: var(--ink-muted); max-width: 42em; margin: 0 0 32px; }
@@ -145,6 +146,15 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 .gallery img { width: 100%; max-width: 200px; margin: 0 auto; }
 .gallery figcaption { margin-top: 8px; line-height: 1.35; }
 .gallery b { display: block; color: var(--ink); }
+/* Premium's designs, and its settings: screens alone */
+.gallery.many { gap: 28px 16px; }
+.gallery .round + figcaption { margin-top: 12px; }
+@media (min-width: 900px) { .gallery.many { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.gallery.three { max-width: 780px; }
+.section-lede.after { margin: 32px 0 0; }
+@media (min-width: 640px) { .gallery.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-color-scheme: dark) { .gallery .round { outline: 1px solid var(--line); } }
+section h3 { font-size: 25px; line-height: 1.15; margin: 56px 0 10px; }
 
 .editions { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 820px) { .editions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -165,7 +175,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     <svg id="now" viewBox="20 160 376 140" role="img" aria-label="12:34, in bars and dots"><image href="img/screen-design-hourglass.png" width="416" height="416"/></svg>
     <h1>BarDot Time</h1>
     <p>A watch face for Garmin watches that shows the hours and the minutes in digits made of bars and dots, and nothing else.</p>
-    <!-- Until the store has the face: then the link to it, here and under Editions. -->
+    <!-- Until the store has the editions: then the links to them. Each has a label of its own under Editions. -->
     <div class="cta"><span class="soon">Coming soon to Connect IQ</span> <a href="#digits">How to read it</a></div>
   </div>
 </header>
@@ -176,6 +186,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     <li><a href="#try">Try it</a></li>
     <li><a href="#always-on">Always-on</a></li>
     <li><a href="#wrist">On the wrist</a></li>
+    <li><a href="#premium">Premium</a></li>
     <li><a href="#editions">Editions</a></li>
     <li><a href="#watches">Watches</a></li>
   </ul>
@@ -213,7 +224,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
 <section id="try" aria-labelledby="try-h">
   <div class="wrap">
     <h2 id="try-h">Try it</h2>
-    <p class="section-lede">Every setting of the face, on a clock that keeps your time. On the watch they are in the face’s <i>Customize</i> menu, and on the phone in the Connect IQ app.</p>
+    <p class="section-lede">Every setting of the free edition, on a clock that keeps your time. On the watch they are in the face’s <i>Customize</i> menu, and on the phone in the Connect IQ app.</p>
     <div class="try">
       <figure class="screen">
         <svg id="watch" viewBox="0 0 416 416" role="img" aria-label="The watch shows 12:34, in Hourglass, one line, Orange"><image href="img/screen-design-hourglass.png" width="416" height="416"/></svg>
@@ -255,7 +266,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     <div>
       <h2 id="always-on-h">With your wrist down</h2>
       <p class="section-lede">On an AMOLED watch with its always-on display set, the time stays: the same digits in the same place, dimmer, and always on black. So nothing moves when you raise your wrist.</p>
-      <p class="section-lede">Every second pixel is dark, and each minute the lit ones and the dark ones change places, which protects the screen. A memory-in-pixel (MIP) screen shows the whole face all the time.</p>
+      <p class="section-lede">Only some of the digits’ pixels are lit, and others each minute, which protects the screen. A memory-in-pixel (MIP) screen shows the whole face all the time.</p>
     </div>
     <div class="pair">
       <figure><img class="round" src="img/screen-design-hourglass.png" width="416" height="416" loading="lazy" alt="12:34 in white and orange on a round black screen"><figcaption>Awake</figcaption></figure>
@@ -278,25 +289,63 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
   </div>
 </section>
 
+<section id="premium" aria-labelledby="more-h">
+  <div class="wrap">
+    <h2 id="more-h">Eleven more designs, in Premium</h2>
+    <p class="section-lede">BarDot Time Premium has the five designs above and these. The digits are the same in all of them, and any theme goes with any design. These eleven lean to the right, all but Brush, which leans to the left, and Spanner, which is upright.</p>
+    <ul class="gallery many">
+      <li><figure><img class="round" src="img/screen-design-bristle.png" width="416" height="416" loading="lazy" alt="12:34 in Bristle"><figcaption><b>Bristle</b>broad strokes of a brush running dry</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-brush.png" width="416" height="416" loading="lazy" alt="12:34 in Brush"><figcaption><b>Brush</b>strokes of a full brush</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-hook.png" width="416" height="416" loading="lazy" alt="12:34 in Hook"><figcaption><b>Hook</b>bars with a crown and a tail, and oval dots</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-nib.png" width="416" height="416" loading="lazy" alt="12:34 in Nib"><figcaption><b>Nib</b>flat-pen bars and oval dots</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-pebble.png" width="416" height="416" loading="lazy" alt="12:34 in Pebble"><figcaption><b>Pebble</b>straight bars and oval dots</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-pennant.png" width="416" height="416" loading="lazy" alt="12:34 in Pennant"><figcaption><b>Pennant</b>curved flat-pen bars and diamond dots</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-quill.png" width="416" height="416" loading="lazy" alt="12:34 in Quill"><figcaption><b>Quill</b>as Pennant, the pen held at another angle</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-spanner.png" width="416" height="416" loading="lazy" alt="12:34 in Spanner"><figcaption><b>Spanner</b>waisted bars, and rings in place of dots</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-sway.png" width="416" height="416" loading="lazy" alt="12:34 in Sway"><figcaption><b>Sway</b>waisted bars and rounded squares</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-tempo.png" width="416" height="416" loading="lazy" alt="12:34 in Tempo"><figcaption><b>Tempo</b>thin bars and brushed dots</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-design-twig.png" width="416" height="416" loading="lazy" alt="12:34 in Twig"><figcaption><b>Twig</b>thin bars, with leaves in place of dots</figcaption></figure></li>
+    </ul>
+    <h3 id="themes-h">Three more themes</h3>
+    <p class="section-lede">Premium has the five themes above and these three, all on black.</p>
+    <ul class="gallery three">
+      <li><figure><img class="round" src="img/screen-theme-sun.png" width="416" height="416" loading="lazy" alt="12:34, the hours white and the minutes yellow"><figcaption><b>Sun</b>white and yellow</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-theme-leaf.png" width="416" height="416" loading="lazy" alt="12:34, the hours white and the minutes green"><figcaption><b>Leaf</b>white and green</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-theme-ember.png" width="416" height="416" loading="lazy" alt="12:34, the hours red and the minutes light grey"><figcaption><b>Ember</b>red and light grey</figcaption></figure></li>
+    </ul>
+    <h3 id="stacked-h">And the stacked time, set your way</h3>
+    <p class="section-lede">Premium has three more settings for the hours above the minutes. They go together, and with every design.</p>
+    <ul class="gallery three">
+      <li><figure><img class="round" src="img/screen-stacked-by-column.png" width="416" height="416" loading="lazy" alt="12 above 34: the 1 and the 3 white, the 2 and the 4 orange"><figcaption><b>Colours by column</b>one for the tens and one for the ones</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-stacked-columns.png" width="416" height="416" loading="lazy" alt="12 above 34, the bars of the 1 and the 3 in one line, and those of the 2 and the 4 in another"><figcaption><b>Digits in columns</b>the bars above each other, and never moving</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-stacked-largest.png" width="416" height="416" loading="lazy" alt="12 above 34 in digits that fill the screen"><figcaption><b>The largest size</b>as large as every time of day fits the screen</figcaption></figure></li>
+    </ul>
+    <p class="section-lede after">With your wrist down, on an AMOLED watch, the largest digits are dimmer than the others: of those every second pixel is lit, of the largest every third, and in Bricks on a rectangular watch every fourth. They take turns each minute.</p>
+  </div>
+</section>
+
 <section id="editions" aria-labelledby="editions-h">
   <div class="wrap">
     <h2 id="editions-h">Editions</h2>
-    <p class="section-lede">The free one comes first.</p>
+    <p class="section-lede">Two apps: the free one, and a paid one with more of it.</p>
     <div class="editions">
       <article class="edition" aria-labelledby="lite-h">
         <h3 id="lite-h">BarDot Time, free</h3>
-        <p>Every design, layout and theme on this page, and always-on. It is open source, asks for no permissions and collects nothing.</p>
+        <p>Hourglass, Abacus, Notation, Bricks and Cushion, both layouts, five themes, and always-on. It is open source, asks for no permissions and collects nothing.</p>
         <span class="soon">Coming soon to Connect IQ</span>
       </article>
       <article class="edition" aria-labelledby="premium-h">
-        <h3 id="premium-h">BarDot Time Premium, later</h3>
-        <p>A paid app of its own, which will follow. It will have all of the free one, and three settings for the stacked time:</p>
+        <h3 id="premium-h">BarDot Time Premium, paid</h3>
+        <p>An app of its own, installed beside the free one, with everything that one has and:</p>
         <ul>
-          <li>colours by row or by column</li>
-          <li>digits on a centre line, or in columns</li>
-          <li>digits as large as the screen allows</li>
+          <li><a href="#premium">eleven more designs</a>, 16 in all</li>
+          <li><a href="#themes-h">three more themes</a>, 8 in all</li>
+          <li>the stacked time coloured by row or by column</li>
+          <li>its digits on a centre line, or in columns</li>
+          <li>its digits as large as the screen allows</li>
         </ul>
-        <p>The free edition’s menu on the watch lists the three too, marked <i>Premium</i>; they cannot be changed there.</p>
+        <p>It asks for no permissions and collects nothing either. What the free edition’s menu on the watch marks <i>Premium</i> is this edition’s, and cannot be chosen there.</p>
+        <span class="soon">Coming soon to Connect IQ</span>
       </article>
     </div>
   </div>

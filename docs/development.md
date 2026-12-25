@@ -377,36 +377,73 @@ those it should, or if a picture of the mesh is declared anywhere else. A longer
 
 ## The pictures and the product page
 
-`make graphics` draws every picture of the store's listing (`store/lite/graphics/`), of the README and of the
-product page (`docs/img/`), with `tools/make-graphics.py`. The watch's screen in them is not a mock-up and not a
+`make graphics` draws every picture of the two editions' store listings (`store/lite/graphics/` and
+`store/premium/graphics/`), of the README and of the product page (`docs/img/`), with `tools/make-graphics.py`. The
+watch's screen in them is not a mock-up and not a
 capture: `tools/watch_screen.py` puts the committed fonts' glyphs where the face puts them, in the themes' colours, and
-in always-on through its picture. After a change of the fonts, the spacing or the colours, run it again, and look at
+in always-on through its picture; in Premium's own designs and settings of the stacked time too, from Premium's fonts.
+After a change of the fonts, the spacing or the colours, run it again, and look at
 the pictures. `make check-graphics`, part of `make check`, fails until then.
 
-- **What it needs:** Pillow, and the SDK's device definitions of `epix2pro47mm`, for the watch around the screens, and
-  `venux1`.
+- **What it needs:** Pillow; the SDK's device definitions of `epix2pro47mm`, for the watch around the screens, and
+  `venux1`; and `uvx` for [Premium's hero](#premiums-hero).
 - **The check** needs neither the SDK nor the definitions. It holds each picture to two digests recorded when it was drawn,
   in `tools/graphics-pictures.json`: of the pixels in the file, and of what it was made from, which it puts together
   again. Without the definitions, a picture with a watch in it is not drawn again as well. It also holds the store's pictures to
   the store's sizes and weight, and what the page says by hand to the face: the settings it offers and their
-  defaults, the number of watches, the captions, and that every picture shown is one of these.
-- **The proof.** `make prove-graphics` runs the face, Lite, and Premium for its own themes, in the simulator, in CI's container image, with its clock stopped
-  and its settings set, and compares 14 screens with the drawn ones: every design of Lite's, layout and theme, always-on, on
-  a round and on a rectangular screen. Every pixel that the watch's case leaves clear must be the same, within the 16-bit colours of the simulator's screen
-  (5 levels of 255). It then records digests of the code that draws, the watch's and the tool's, in
+  defaults, the number of watches, the captions, Premium's designs and themes, that each edition is either *Coming soon* or linked to
+  the store, and that every picture shown is one of these.
+- **The proof.** `make prove-graphics` runs the face in the simulator, in CI's container image, with its clock stopped
+  and its settings set, and compares 28 screens with the drawn ones: in Lite every design, layout and theme and always-on,
+  in Premium each of its own designs, themes and settings, on a round and on a rectangular screen. Every pixel that the watch's
+  case leaves clear must be the same, within the 16-bit colours of the simulator's screen (5 levels of 255). It
+  then records digests of the code that draws, the watch's and the tool's, in
   `tools/graphics-proof.json`. `make check-graphics` fails once that code is not what was recorded, and names
   what changed: comments and white space do not count, nor do the glyphs, the metrics, the colours and the
   defaults, which the tool reads itself. `MIRRORED` in `tools/watch_screen.py` lists the watch's files. If the watch
   draws otherwise now, change `tools/watch_screen.py` with it, and the page's `place()`, then run `make prove-graphics` and
   `make graphics`. The comparison needs Docker and access to that image, which is private.
-- **Another hero or cover.** `make graphics` draws the ones named in `HERO_IN_PLACE` and `COVER_IN_PLACE` in
-  `tools/make-graphics.py`; `tools/make-graphics.py --proposals FILE` draws them all on one sheet.
+- **Another hero or cover for Lite.** `make graphics` draws the ones named in `HERO_IN_PLACE` and `COVER_IN_PLACE` in
+  `tools/make-graphics.py`; `tools/make-graphics.py --proposals FILE` draws them all on one sheet. Premium's cover is its
+  launcher icon.
 
-The store's description is [`store/lite/description.txt`](../store/lite/description.txt), which `make check-description`
-holds to the store's length and to the settings' names; the listing's other fields are in
-[`store/lite/listing.md`](../store/lite/listing.md).
+### Premium's hero
 
-**The product page** is [`index.html`](index.html), with `digits.js` and `img/`, for GitHub Pages, served from
+Five watches side by side, made by
+[`garmin-hero-generator`](https://github.com/wkusnierczyk/garmin-hero-generator), which has the pictures of the watches.
+`tools/make-graphics.py` gives it their screens. `HERO_LAYOUT` is its layout, and `HERO_SCREENS` what is on the watches
+from left to right: four screens drawn from Premium's fonts as all the others are, and one capture. The small one, for the
+README, is made from the large one, as Lite's is.
+
+- **What it needs:** `make graphics` runs the generator with [uv](https://docs.astral.sh/uv/)'s `uvx`, which gets it from
+  PyPI the first time, and stops at once if there is no `uvx`. The generator and the two packages its pixels depend on are
+  pinned in `GENERATOR`: the same screens give the same picture. Look at the hero after changing one.
+- **The check** does not make it again, so it needs neither `uvx` nor the network. `tools/graphics-pictures.json` has what
+  the hero was made from, the digest of each screen, the layout and the pinned versions, and the digest of its pixels.
+  `make check-graphics` fails when one of them is another now, and names it.
+- **The capture**, `store/premium/captures/design-list.png`, is the list of the designs that select on *Design* opens on
+  the watch, at Brush, Hook and Nib. It is the one screen that is not drawn here. To take it again:
+
+  1. `make run EDITION=premium DEVICE=epix2pro47mm`, with the simulator's window at its full size;
+  2. *Settings*, *Trigger App Settings*; select *Design*, and go to Hook in the list;
+  3. save a picture of the window, and cut out the screen, 416 x 416 pixels without scaling;
+  4. make all that is outside the round glass black, save it over the old one, and run `make graphics`.
+
+  The check refuses one of another size, or that is not black outside the glass. **It cannot tell that the capture is out
+  of date.** That is so when the list looks otherwise on the watch: other designs around Hook or another order, another name
+  or picture for one of the three, or another look of the watch's menu. `make test-listing` fails for the first alone.
+
+### The store's texts
+
+The store's descriptions are [`store/lite/description.txt`](../store/lite/description.txt) and
+[`store/premium/description.txt`](../store/premium/description.txt), which `make check-description` holds to the store's
+length, to the names of the edition's designs and settings, and to how many designs Premium has; the listings' other fields
+are in [`store/lite/listing.md`](../store/lite/listing.md) and [`store/premium/listing.md`](../store/premium/listing.md).
+Premium's price is left open there, until it is chosen at the upload.
+
+### The product page
+
+It is [`index.html`](index.html), with `digits.js` and `img/`, for GitHub Pages, served from
 `main`'s `/docs`. `_config.yml` keeps the Markdown pages here out of the site: they are read on GitHub. It asks for
 nothing from anywhere else. Its clock is drawn from `digits.js`, which `make graphics` writes: the outlines the
 416 px fonts are drawn from, their metrics and the themes; the placing is `Layout.mc`'s, repeated in the page, which
@@ -417,8 +454,8 @@ the drawings of the ten digits into the page itself, so that they are there with
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs    # then open http://127.0.0.1:8000/
 ```
 
-Pages is enabled once, by hand, after the page has reached `main` and **before the store reviews the listing**, whose
-description links to the page:
+Pages is enabled once, by hand, after the page has reached `main` and **before the store reviews the listings**, whose
+descriptions link to the page:
 
 ```sh
 gh api -X POST repos/wkusnierczyk/garmin-bardot-time/pages -f 'source[branch]=main' -f 'source[path]=/docs'
@@ -426,8 +463,10 @@ gh api -X POST repos/wkusnierczyk/garmin-bardot-time/pages -f 'source[branch]=ma
 
 Then open the page as a reader would, and check that its link preview shows.
 
-Until the store has the face, the page says *Coming soon* in two places, the header and *Editions*. Both become
-links to the listing then.
+Until the store has the editions, the page says *Coming soon* in three places: once in the header, and under *Editions* once
+for each. They are two listings, each public once its own review has passed, so replace an edition's label by the link to its
+listing when that link opens, and the header's by the links to those that are there. The README says that the face is not in
+the store yet in one paragraph, for both; and what Premium costs is entered in its `listing.md`.
 
 ## Unit tests
 
@@ -496,28 +535,28 @@ must define every product in the manifest. CI signs with a throwaway key, never 
 A `v*` tag is a release of the repository: one tag, one draft GitHub release, one `CHANGELOG.md`
 section. Each edition's version is the one in its manifest, and every tag gives each released edition
 a new version: its manifest must be at the tag's version, so a change to the tooling alone waits for
-the next release or is not tagged. Only Lite is released for now, as
-`BarDotTime-<version>.iq` from `manifest.xml`; Premium is built and exported by CI but has no store
-listing until what it adds is decided (#17). It joins the release with its entry in
-[`tools/release-notes.py`](../tools/release-notes.py) (`MANIFESTS`, `APPS`, `NAMES`) and its store
-texts in `store/premium/`.
+the next release or is not tagged. Both editions are released, under the one tag: Lite as
+`BarDotTime-<version>.iq` from `manifest.xml`, and Premium as `BarDotTimePremium-<version>.iq` from
+`manifest-premium.xml`. So a change to one edition alone gives the other a new version too.
+[`tools/release-notes.py`](../tools/release-notes.py) lists them (`MANIFESTS`, `APPS`, `NAMES`). The development build is
+never released.
 
 Every release goes through a release branch `dev-<version>`. Its last PR, `[DOCS] Release as X.Y.Z`,
-sets the version of each edition that gets one, and the development build's, which is the later of the two
-(`make check-manifests`), and adds the `CHANGELOG.md` section, headed
-`## X.Y.Z -- YYYY-MM-DD` (two hyphens, and the date the tag is pushed), and the store's *What's New*,
-`store/lite/whats-new-<version>.txt`. Before tagging, check that the tag will be accepted:
+sets the version of both editions, and the development build's, which is the later of the two
+(`make check-manifests`), and adds the `CHANGELOG.md` section, one for both, headed
+`## X.Y.Z -- YYYY-MM-DD` (two hyphens, and the date the tag is pushed), and each edition's *What's New* for the store,
+`store/lite/whats-new-<version>.txt` and `store/premium/whats-new-<version>.txt`. Before tagging,
+check that the tag will be accepted:
 
 ```sh
 make check-release VERSION=X.Y.Z
 ```
 
-It refuses, naming everything that is wrong, unless the manifest is at `X.Y.Z` (behind it is a
+It refuses, naming everything that is wrong, unless both editions' manifests are at `X.Y.Z` (behind it is a
 forgotten bump, ahead of it a bump for a later release), `CHANGELOG.md` has a dated, non-empty section
-for it, and `store/lite/` has a non-empty `description.txt` and `whats-new-X.Y.Z.txt`. A heading inside
+for it, and `store/lite/` and `store/premium/` each have a non-empty `description.txt` and `whats-new-X.Y.Z.txt`. A heading inside
 an HTML comment or a fenced code block does not count, and a section whose text is all commented out
-is empty. Otherwise it prints the release's notes, which end with the bundle. Premium's manifest is
-not read, so it stops no tag, and its bundle is never signed. `make check` tests
+is empty. Otherwise it prints the release's notes, which end with the two bundles. `make check` tests
 those refusals in made-up trees (`make test-release`); it does not run `check-release` on the
 repository itself. Then, once `main` has been fast-forwarded to the release branch:
 
@@ -538,10 +577,10 @@ The push runs [`.github/workflows/release.yml`](../.github/workflows/release.yml
 | `signed bundle` | `make export` for each released edition in the CI image, signed with the developer key; the bundle's name is checked against its manifest's version |
 | `draft release` | checks that the bundles are exactly the released editions', one each at its manifest's version, then a **draft** release for the tag, with that `CHANGELOG.md` section as its notes and the bundles attached |
 
-Nothing is uploaded to the store: publishing the draft and uploading the bundle are done by hand. Before the first
-upload is reviewed, the [product page](#the-pictures-and-the-product-page) has to be live, since the
-listing links to it. The store publishes on upload, and its version field is free text, so type the manifest's version exactly
-and paste its *What's New*. The store texts in `store/` are plain text, since the store renders no
+Nothing is uploaded to the store: publishing the draft and uploading the two bundles, each to its own edition's listing, are
+done by hand. Before the first upload is reviewed, the [product page](#the-pictures-and-the-product-page) has to be live, since the
+listings link to it. Premium is priced at its first upload, never published free first. The store publishes on upload,
+and its version field is free text, so type the manifest's version exactly and paste the edition's *What's New*. The store texts in `store/` are plain text, since the store renders no
 Markdown.
 
 **The repository must stay public.** The `release` environment, its secret and its deployment rule, and
@@ -608,4 +647,4 @@ issue.
 | `.github/workflows/` | CI (`build.yml`) and the release (`release.yml`) |
 | `design/` | the design of the digits, and its mock |
 | `docs/` | the detail pages, read on GitHub, and the [product page](#the-pictures-and-the-product-page) |
-| `store/` | what the store's listing holds: its texts and pictures |
+| `store/` | what the store's listings hold, `store/lite/` and `store/premium/`: their texts and pictures |

@@ -5,11 +5,9 @@ Adapted from Heartrate Time's (wkusnierczyk/garmin-heartrate-time#12), itself
 from Climber Time's (wkusnierczyk/garmin-climber-time#6) and Matrix Time's
 (wkusnierczyk/garmin-matrix-time#110, wkusnierczyk/garmin-matrix-time#223,
 wkusnierczyk/garmin-matrix-time#240), for #11. It knows the editions that are
-released, each with its store/<edition>/ texts: Lite, from manifest.xml, from
-0.1.0 on. Premium, from manifest-premium.xml, is built from the same tree but not
-released until what it adds is decided (#17, #14): it is not read here, so its
-manifest stops no tag and it is never signed. It gets its entry in MANIFESTS,
-APPS and NAMES, and its store/premium/ texts, with its first store release.
+released, each with its store/<edition>/ texts: Lite, from manifest.xml, and
+Premium, from manifest-premium.xml, both from 0.1.0 on (#40). One tag releases
+both.
 
 A tag push is the whole trigger for the release workflow (see
 .github/workflows/release.yml), and a tag is just a name someone typed. Nothing
@@ -21,8 +19,8 @@ again. It is worth failing a minute into a release rather than after it.
 Four things have to agree before anything is built:
 
   - the tag, which must be "v" followed by the version and nothing else;
-  - the manifest of each released edition, manifest.xml for Lite, which must
-    carry exactly the tag's version;
+  - the manifest of each released edition, manifest.xml for Lite and
+    manifest-premium.xml for Premium, which must carry exactly the tag's version;
   - CHANGELOG.md, which must already carry a section for that version;
   - the store's texts in store/<edition>/ of each released edition: its What's
     New, whats-new-<version>.txt, and the listing's description,
@@ -32,7 +30,7 @@ Every released edition gets a new version at every tag, and its bundle is signed
 at that version: a manifest behind the tag is refused as well as one ahead of it.
 Heartrate Time lets a manifest stay behind and still signs and attaches that
 edition's bundle at its earlier version, "carried over", for a release of the
-tooling alone; here that would sign BarDotTime-0.1.0.iq again from newer code,
+tooling or of the other edition alone; here that would sign BarDotTime-0.1.0.iq again from newer code,
 under the name of the bundle already in the store, so it is refused (Codex
 review of #11). A change to the tooling alone waits for the next release, or is
 not tagged. A forgotten bump is caught by the same rule, and a mistyped tag by
@@ -76,14 +74,13 @@ import re
 import sys
 
 # Released edition to manifest, in the order the editions are reported: EDITION and
-# MANIFEST in the Makefile. Lite alone for now; Premium joins with its first store
-# release, as 'premium': 'manifest-premium.xml' here, 'BarDotTimePremium' in APPS
-# and 'Premium' in NAMES (#17). An edition listed here is signed at every tag.
-MANIFESTS = {'lite': 'manifest.xml'}
+# MANIFEST in the Makefile. An edition listed here is signed at every tag. The
+# development build never is: it has no store listing.
+MANIFESTS = {'lite': 'manifest.xml', 'premium': 'manifest-premium.xml'}
 # Edition to the name its bundle starts with: APP in the Makefile, which names the
 # bundle <app>-<version>.iq.
-APPS = {'lite': 'BarDotTime'}
-NAMES = {'lite': 'Lite'}
+APPS = {'lite': 'BarDotTime', 'premium': 'BarDotTimePremium'}
+NAMES = {'lite': 'Lite', 'premium': 'Premium'}
 CHANGELOG = 'CHANGELOG.md'
 # The store's texts, one directory per edition.
 STORE = 'store'

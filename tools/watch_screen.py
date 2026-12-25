@@ -3,16 +3,19 @@ its pictures of.
 
 screen() puts the committed glyphs (resources-<shape>-<W>x<H>/fonts/), cut out and offset as their .fnt
 files say, where source/utils/Layout.mc puts them, by the committed metrics, in the colours of source/utils/Themes.mc; in always-on on black, through
-the committed picture of source/Mesh.mc. So a picture changes with the face, and with nothing else.
+the committed picture of source/Mesh.mc. Premium's designs and its settings of the stacked time are drawn too,
+by premium/source/: Largest.mc's fonts, Columns.mc's places, StackedOptions.mc's colours and LargestMesh.mc's
+pictures. So a picture changes with the face, and with nothing else.
 
 Two things that the simulator does are done here too, since it is what the pictures must show. It draws a
 glyph one pixel lower than the face asks for it (DROP), and with four shades from clear to solid, whatever
-the font's picture has (SHADES). prove() is how these and all else here are known to be right: it runs the
-face in the simulator, at the same times and settings, and compares the two pixel by pixel (make
+the font's picture has (SHADES). prove() is how these and all else here are known to be right: it runs both
+editions in the simulator, at the same times and settings, and compares the two pixel by pixel (make
 prove-graphics). When they agree it records, in PROOF, digests of the code on both sides: the watch's that
 draws (MIRRORED) and this file's that repeats it. unproved() names what has changed since, and make check
 fails on it. Needs Pillow; prove() Docker and garmin-graphics-generator too.
 """
+import functools
 import hashlib
 import importlib.util
 import inspect
@@ -75,14 +78,16 @@ def on_black():
             for a, b in re.findall(r'case (0x\w{6}): return (0x\w{6});', source('source/utils/Themes.mc'))}
 
 
-def designs():
-    """source/utils/Designs.mc's, in the order of the setting's values."""
-    return tuple(re.findall(r'"(\w+)"', re.search(r'NAMES = \[(.*?)\]', source('source/utils/Designs.mc'), re.S).group(1)))
+def designs(edition=LITE):
+    """source/utils/Designs.mc's for an edition, in the order of the setting's values: Premium's are Lite's, then its own."""
+    return tuple(re.findall(r'"(\w+)"', re.search(rf'\(:{edition.lower()}\) const NAMES = \[(.*?)\]',
+                                                  source('source/utils/Designs.mc'), re.S).group(1)))
 
 
 THEMES, ALL_THEMES = themes(), themes(PREMIUM)      # Lite's, and Premium's own after them
 ON_BLACK = on_black()
-DESIGNS = designs()
+DESIGNS, ALL_DESIGNS = designs(), designs(PREMIUM)
+MORE_DESIGNS = ALL_DESIGNS[len(DESIGNS):]       # Premium's own
 
 
 def installed(setting, values):
@@ -114,25 +119,54 @@ def digits(time):
     return [int(c) for c in time.replace(':', '')]
 
 
+@functools.lru_cache(maxsize=None)
+def committed(size, edition):
+    """{a font's name: the font}, of those an edition has for a screen; read once, since Premium has some fifty."""
+    return {font.name: font for font in always_on.committed(size, edition)}
+
+
+def font_of(size, design, columns, largest):
+    """The font a design is drawn in: premium/source/Largest.mc's font, and in Lite the design's own."""
+    table = committed(size, LITE if design in DESIGNS and not columns and not largest else PREMIUM)
+    name = design + ('Largest' if largest else '')
+    if largest and columns and name + 'Columns' in table:
+        name += 'Columns'
+    return table[name]
+
+
+def mesh_period(size, design, largest):
+    """1 pixel of how many always-on lights: source/Mesh.mc's period, and premium/source/LargestMesh.mc's."""
+    if not largest:
+        return always_on.constant('PERIOD')
+    longer = always_on.constant('LONGER_PERIOD', always_on.LARGEST_MESH)
+    if design == always_on.densest() and always_on.given('premium.jungle', size, longer):
+        return longer
+    return always_on.constant('PERIOD', always_on.LARGEST_MESH)
+
+
 def screen(size=ROUND, design=INSTALLED['design'], layout=INSTALLED['layout'], theme=INSTALLED['theme'],
-           time='12:34', asleep=False):
-    """The screen at a time of day on a 24-hour watch, as an RGB image of the screen's own pixels."""
-    font = next(f for f in always_on.committed(size) if f.name == design)
+           time='12:34', asleep=False, by_column=False, columns=False, largest=False):
+    """The screen at a time of day on a 24-hour watch, as an RGB image of the screen's own pixels. The last three are
+    Premium's settings of the stacked time, as they are set when they are not as installed; as in the face, they
+    change nothing in one line (premium/source/StackedOptions.mc)."""
+    if layout != 'Stacked':
+        by_column = columns = largest = False
+    font = font_of(size, design, columns, largest)
     hours, minutes, background = ALL_THEMES[theme]
-    colours = [hours, hours, minutes, minutes]
+    colours = [hours, minutes, hours, minutes] if by_column else [hours, hours, minutes, minutes]
     if asleep:
         colours, background = [ON_BLACK.get(c, c) for c in colours], 0
     image = Image.new('RGB', size[1:], rgb(background))
     with Image.open(font.path) as sheet:
         sheet = sheet.convert('L').point(SHADES)
     placed, shown = glyphs(os.path.relpath(font.path, ROOT)[:-len('.png')] + '.fnt'), digits(time)
-    at = fonts.place(layout, size, font.m, shown)
+    at = fonts.place('Columns' if columns else layout, size, font.m, shown)
     for digit, colour, (x, y) in zip(shown, colours, at):
         g = placed[digit]
         image.paste(rgb(colour), (x + g['xoffset'], y + g['yoffset'] + DROP),
                     sheet.crop((g['x'], g['y'], g['x'] + g['width'], g['y'] + g['height'])))
     if asleep:
-        period, side, margin = (always_on.constant(name) for name in ('PERIOD', 'SIDE', 'MARGIN'))
+        period, side, margin = mesh_period(size, design, largest), always_on.constant('SIDE'), always_on.constant('MARGIN')
         mesh = always_on.picture_of(period)
         x0, y0, x1, y1 = always_on.covered(at, font.m, shown, shown[2] * 10 + shown[3], period, side, margin)
         for y in range(y0, y1, side):
@@ -155,25 +189,44 @@ def glass(size):
 # ------------------------------------------------------------------ the proof, against the simulator
 
 # What is run in the simulator: every design, both layouts, every theme and always-on on the round screen,
-# and some of them on the rectangular one. Not at one time alone, so that every digit is compared. It is Lite that
-# runs, but Premium for its own themes.
+# and some of them on the rectangular one. Not at one time alone, so that every digit is compared. Lite runs what
+# it can show (edition_of), and Premium the rest: its own designs and themes, and its settings of the stacked time.
+# Each time is one that a 12-hour and a 24-hour watch show alike, 01:00 to 12:59: the simulator's has 12.
 SAMPLES = {
     ROUND: ({}, {'design': 'Abacus', 'time': '10:56'}, {'design': 'Notation', 'time': '07:38', 'theme': 'Ice'},
             {'design': 'Bricks', 'layout': 'Stacked', 'theme': 'Meadow', 'time': '09:27'},
             {'design': 'Cushion', 'theme': 'Paper', 'time': '08:45'},
             {'layout': 'Stacked', 'theme': 'Dusk', 'time': '12:34'},
             {'asleep': True}, {'design': 'Cushion', 'layout': 'Stacked', 'theme': 'Paper', 'time': '10:59', 'asleep': True},
+            {'design': 'Bristle', 'theme': 'Paper', 'time': '12:45'},
+            {'design': 'Brush', 'layout': 'Stacked', 'theme': 'Ice', 'time': '09:27', 'by_column': True},
+            {'design': 'Hook', 'layout': 'Stacked', 'theme': 'Ice', 'time': '07:59', 'by_column': True, 'columns': True,
+             'largest': True},
+            {'design': 'Nib', 'layout': 'Stacked', 'theme': 'Meadow', 'time': '12:38', 'columns': True},
+            {'design': 'Pebble', 'time': '06:18'},
+            {'design': 'Pennant', 'layout': 'Stacked', 'theme': 'Dusk', 'time': '11:56', 'largest': True},
+            {'design': 'Quill', 'time': '12:46'},
+            {'design': 'Spanner', 'layout': 'Stacked', 'theme': 'Paper', 'time': '08:47', 'largest': True, 'asleep': True},
+            {'design': 'Sway', 'theme': 'Meadow', 'time': '09:50'},
+            {'design': 'Tempo', 'theme': 'Dusk', 'time': '11:43', 'asleep': True},
+            {'design': 'Twig', 'layout': 'Stacked', 'theme': 'Meadow', 'time': '10:24', 'largest': True},
+            {'design': 'Bricks', 'layout': 'Stacked', 'time': '07:36', 'columns': True, 'largest': True},
             {'design': 'Abacus', 'theme': 'Sun', 'time': '12:34', 'asleep': True},
             {'design': 'Bricks', 'layout': 'Stacked', 'theme': 'Leaf', 'time': '09:58'},
             {'theme': 'Ember', 'time': '07:26'}),
     RECTANGLE: ({}, {'design': 'Notation', 'layout': 'Stacked', 'theme': 'Ice', 'time': '10:26'},
-                {'design': 'Bricks', 'time': '07:49', 'asleep': True}),
+                {'design': 'Bricks', 'time': '07:49', 'asleep': True},
+                {'design': 'Bricks', 'layout': 'Stacked', 'time': '10:38', 'largest': True, 'asleep': True},
+                {'design': 'Twig', 'layout': 'Stacked', 'theme': 'Ice', 'time': '12:56', 'columns': True, 'largest': True}),
 }
+# Premium's settings in screen(), and the property each is stored in: 0 as installed, 1 if it is on.
+STACKED = {'by_column': 'stackedColours', 'columns': 'stackedAlignment', 'largest': 'stackedSize'}
 
 
-def edition_of(theme=INSTALLED['theme'], **_):
-    """The edition a sample is run in: Lite, unless its theme is Premium's alone."""
-    return LITE if theme in THEMES else PREMIUM
+def edition_of(design=INSTALLED['design'], theme=INSTALLED['theme'], **settings):
+    """The edition a sample is run in: Lite, unless something of it is Premium's alone."""
+    premium = design not in DESIGNS or theme not in THEMES or any(settings.get(name) for name in STACKED)
+    return PREMIUM if premium else LITE
 
 
 def replaced(text, old, new, path):
@@ -183,24 +236,30 @@ def replaced(text, old, new, path):
 
 
 def capture_files(design=INSTALLED['design'], layout=INSTALLED['layout'], theme=INSTALLED['theme'],
-                  time='12:34', asleep=False):
+                  time='12:34', asleep=False, **stacked):
     """The files that differ from the repository's in the build that shows one sample: the settings'
     defaults, a clock that stands still and, for always-on, the scene. The drawing is the face's own."""
+    edition = edition_of(design, theme, **stacked)
     face = replaced(source('source/Face.mc'), 'return System.getClockTime();',
                     'var clock = System.getClockTime();\n        clock.hour = {};\n        clock.min = {};\n'
                     '        return clock;'.format(*(int(part) for part in time.split(':'))), 'source/Face.mc')
     scene = 'LOW_POWER' if asleep else 'WOKEN'
-    face = replaced(face, 'Scene.choose(mode, _asleep)', f'Scene.{scene}', 'source/Face.mc')
-    path = 'resources/properties/properties.xml'
-    properties = source(path)
-    for name, value in (('design', DESIGNS.index(design)), ('layout', LAYOUTS.index(layout)),
-                        ('theme', list(ALL_THEMES).index(theme))):
-        properties, n = re.subn(rf'(<property id="{name}" type="number">)\d+(<)', rf'\g<1>{value}\g<2>', properties)
-        if n != 1:
-            sys.exit(f'{path} must have one property {name}: update tools/watch_screen.py with it')
+    files = {'source/Face.mc': replaced(face, 'Scene.choose(mode, _asleep)', f'Scene.{scene}', 'source/Face.mc')}
+    values = {'resources/properties/properties.xml': {
+        'design': ALL_DESIGNS.index(design), 'layout': LAYOUTS.index(layout), 'theme': list(ALL_THEMES).index(theme)}}
+    if edition == PREMIUM:
+        values['premium/resources-base/properties/properties.xml'] = {
+            name: int(stacked.get(setting, False)) for setting, name in STACKED.items()}
+    for path, wanted in values.items():
+        files[path] = source(path)
+        for name, value in wanted.items():
+            files[path], n = re.subn(rf'(<property id="{name}" type="number">)\d+(<)', rf'\g<1>{value}\g<2>', files[path])
+            if n != 1:
+                sys.exit(f'{path} must have one property {name}: update tools/watch_screen.py with it')
     stamp = ('<resources>\n    <string id="AppVersion">0.0.0</string>\n'
              '    <string id="AppCommit">0000000</string>\n</resources>\n')
-    return {'source/Face.mc': face, path: properties, f'{edition_of(theme).lower()}/resources-stamp/strings/stamp.xml': stamp}
+    files[f'{edition.lower()}/resources-stamp/strings/stamp.xml'] = stamp
+    return files
 
 
 # The watch's code that decides what is drawn for given settings and a given time, which screen() repeats, and
@@ -211,12 +270,15 @@ MIRRORED = ('source/Face.mc', 'source/Fonts.mc', 'source/Mesh.mc', 'source/utils
             'source/utils/Layout.mc', 'source/utils/Settings.mc', 'source/utils/Themes.mc',
             'source/utils/TimeText.mc', 'resources-always-on/drawables/drawables.xml',
             *(f'{fonts.directory(size)}/fonts/fonts.xml' for size in PRODUCTS),
-            'premium/source/Largest.mc', 'premium/source/LargestMesh.mc',
-            f'premium/{fonts.directory(ROUND)}/fonts/fonts.xml')     # Premium's samples are on the round screen alone
+            'premium/source/Columns.mc', 'premium/source/Largest.mc', 'premium/source/LargestMesh.mc',
+            'premium/resources-always-on/drawables/drawables.xml',
+            'premium/resources-always-on-rectangle/drawables/drawables.xml',
+            *(f'premium/{fonts.directory(size)}/fonts/fonts.xml' for size in PRODUCTS))
 # Of these files one function alone: the rest carries the settings, or names them for the menu.
-MIRRORED_FUNCTIONS = {'premium/source/StackedOptions.mc': 'settings'}
+MIRRORED_FUNCTIONS = {'premium/source/MoreDesigns.mc': 'id', 'premium/source/StackedOptions.mc': 'settings'}
 # What repeats it here.
-MIRROR = {f.__name__: f for f in (digits, glyphs, screen, fonts.place, fonts.width_in_line, always_on.left, always_on.covered)}
+MIRROR = {f.__name__: f for f in (digits, glyphs, font_of, mesh_period, screen, fonts.place, fonts.width_in_line,
+                                  always_on.left, always_on.covered)}
 
 
 def bare(path, text):
@@ -236,7 +298,8 @@ def function_in(path, name):
 
 
 def bare_python(function):
-    """A function's words, without its comments and its docstring."""
+    """A function's words, without its comments and its docstring. Not for one with an f-string, which Python takes apart
+    from 3.12 on: its digest would be another there."""
     skipped = (tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE)
     words = tokenize.generate_tokens(io.StringIO(inspect.getsource(function)).readline)
     return '\n'.join('' if w.type in (tokenize.INDENT, tokenize.DEDENT) else w.string for w in words
@@ -248,7 +311,7 @@ def typesetting():
     and how large it is: the ways it occurs in any of them. A font drawn anew by the same rules says the same."""
     ways = set()
     for size in PRODUCTS:
-        for font in always_on.committed(size):
+        for font in {**committed(size, LITE), **committed(size, PREMIUM)}.values():
             lines = descriptor(os.path.relpath(font.path, ROOT)[:-len('.png')] + '.fnt')
             high = int(dict(lines)['common']['lineHeight'])
             for kind, fields in lines:
@@ -315,7 +378,8 @@ def compare(image, platform, keep):
     shots.DeviceRender = Render
     wrong = 0
     for size, samples in SAMPLES.items():
-        builds = [shots.Build(str(i), f'monkey.jungle;{edition_of(**s).lower()}.jungle', capture_files(**s)) for i, s in enumerate(samples, 1)]
+        builds = [shots.Build(str(i), f'monkey.jungle;{edition_of(**s).lower()}.jungle', capture_files(**s))
+                  for i, s in enumerate(samples, 1)]
         with tempfile.TemporaryDirectory() as work:
             taken = shots.take_builds(ROOT, PRODUCTS[size], keep or os.path.join(work, 'shots'), os.path.join(work, 'run'),
                                       builds, prefix=f'{PRODUCTS[size]}-', count=1, image=image, platform=platform)
@@ -331,8 +395,9 @@ def compare(image, platform, keep):
                 drawn = screen(size, **sample)
                 difference = ImageChops.difference(captured, drawn)
                 differing = sum(1 for p, on in zip(difference.getdata(), mask.getdata()) if on and max(p) > SIXTEEN_BIT)
-                name = ', '.join('always-on' if v is True else str(v) for v in sample.values()) or 'as installed'
-                print(f"  {'FAIL' if differing else 'OK  '}  {PRODUCTS[size]}: {name}: "
+                name = ', '.join('always-on' if k == 'asleep' else k.replace('_', ' ') if v is True else str(v)
+                                 for k, v in sample.items()) or 'as installed'
+                print(f"  {'FAIL' if differing else 'OK  '}  {PRODUCTS[size]}, {edition_of(**sample)}: {name}: "
                       + (f'{differing} pixels differ' if differing else 'the same pixels'))
                 wrong += bool(differing)
     return not wrong

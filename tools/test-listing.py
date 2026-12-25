@@ -5,14 +5,17 @@ pass on the repository, so nothing there shows that they would fail.
 The pictures it spoils are copies, in a directory for each test under gen/test-listing/, which is build
 output. The page's own placing of the digits is run in Node.js, where there is one. Needs Pillow; no SDK.
 """
+import ast
 import contextlib
 import importlib.util
+import inspect
 import io
 import json
 import os
 import re
 import shutil
 import subprocess
+import textwrap
 import unittest
 from unittest import mock
 
@@ -28,43 +31,101 @@ def load(name, file):
 
 
 store, graphics = load('check_description', 'check-description.py'), load('make_graphics', 'make-graphics.py')
-NAMES = store.offered(store.read('resources/strings/strings.xml'), store.read('resources/settings/settings.xml'))
+DESIGNS = store.read(store.DESIGNS)
 
 
 class Description(unittest.TestCase):
+    """Each mistake in either edition's."""
 
     def setUp(self):
-        self.text = store.read(store.DESCRIPTION)
-        self.manifest = store.read('manifest.xml')
+        self.files = {edition: (store.read(path), '\n'.join(map(store.read, strings)), store.read(manifest))
+                      for edition, (path, manifest, strings) in store.EDITIONS.items()}
 
-    def refused(self, text, reason, manifest=None):
-        self.assertIn(reason, ' '.join(store.problems(text, NAMES, manifest or self.manifest)))
+    def problems(self, edition, text=None, strings=None, designs=DESIGNS, manifest=None):
+        held = self.files[edition]
+        return store.problems(edition, held[0] if text is None else text, strings or held[1], designs, manifest or held[2])
 
-    def test_as_it_is(self):
-        self.assertEqual(store.problems(self.text, NAMES, self.manifest), [])
+    def refused(self, reason, change):
+        for edition in self.files:
+            with self.subTest(edition):
+                self.assertIn(reason, ' '.join(self.problems(edition, change(self.files[edition][0]))))
+
+    def test_as_they_are(self):
+        self.assertEqual({edition: self.problems(edition) for edition in self.files}, {'lite': [], 'premium': []})
 
     def test_empty(self):
-        self.refused(' \n', 'empty')
+        self.refused('empty', lambda text: ' \n')
 
     def test_too_long(self):
-        self.refused(self.text + 'a' * store.LIMIT, 'over 4000')
+        self.refused('over 4000', lambda text: text + 'a' * store.LIMIT)
 
     def test_a_symbol_the_store_refuses(self):
-        self.refused(self.text + '♥', '♥')
+        self.refused('♥', lambda text: text + '♥')
 
     def test_each_name_left_out(self):
-        """Ice among them, which "licence" ends with but for a letter."""
-        self.assertEqual(len(NAMES), 15)     # three settings; five designs, two layouts and five themes
-        self.assertNotIn('Bristle', NAMES)
-        for name in NAMES:
-            if name != store.UNNAMED:
-                with self.subTest(name):
-                    self.refused(re.sub(rf'\b{name}\b', '', self.text, flags=re.I), f'does not name {name}')
+        """Ice among them, which "licence" ends with but for a letter; and Brush, which has "a brush running dry" beside it."""
+        for edition, designs, others in (('lite', 5, 10), ('premium', 16, 22)):
+            text, strings, _ = self.files[edition]
+            named, settings = store.names(edition, strings, DESIGNS)
+            self.assertEqual((len(named), len(settings)), (designs, others), (named, settings))
+            for names, flags in ((named, 0), (settings, re.I)):
+                for name in names:
+                    if name not in store.UNNAMED[edition]:
+                        with self.subTest(edition, name=name):
+                            without = re.sub(rf'\b{name}\b', '', text, flags=flags)
+                            self.assertIn(f'does not name {name}', ' '.join(self.problems(edition, without)))
+
+    def test_the_line_of_each_of_premium_s_own_designs_left_out(self):
+        """That line alone: Quill's names Pennant too, and the sentence on the picture may name Twig."""
+        text = self.files['premium'][0]
+        own = store.designs('premium', DESIGNS)[len(store.designs('lite', DESIGNS)):]
+        self.assertEqual(len(own), 11)
+        for name in own:
+            with self.subTest(name):
+                without, n = re.subn(rf'^- {name}: .*\n', '', text, flags=re.M)
+                self.assertEqual(n, 1)
+                self.assertIn(f'it has no line "- {name}: ..."', self.problems('premium', without))
+
+    def test_lite_need_not_name_premium_s_designs(self):
+        """Though Lite's strings have their names, for its list of them on the watch."""
+        text, strings, _ = self.files['lite']
+        self.assertIn('<string id="DesignBristle">Bristle<', strings)
+        self.assertNotIn('Bristle', text)
+        self.assertEqual(self.problems('lite'), [])
+
+    def test_another_number_of_designs(self):
+        self.refused('must say "eleven more designs"', lambda text: text.replace('eleven', 'ten'))
+        text = self.files['premium'][0].replace('16 designs', '15 designs')
+        self.assertIn('must say "16 designs"', ' '.join(self.problems('premium', text)))
+        fewer = DESIGNS.replace(', "Twig"', '')
+        self.assertNotEqual(fewer, DESIGNS)
+        for edition in self.files:
+            self.assertIn('must say "ten more designs"', ' '.join(self.problems(edition, designs=fewer)))
+
+    def test_designs_that_cannot_be_read(self):
+        self.assertIn('no designs of both editions', ' '.join(self.problems('premium', designs='')))
 
     def test_a_permission_that_the_text_denies(self):
-        asked = self.manifest.replace('<iq:permissions/>', '<iq:uses-permission id="Sensor"/>')
-        self.assertNotEqual(asked, self.manifest)
-        self.refused(self.text, 'manifest.xml asks for some', asked)
+        for edition, (_, manifest, _) in store.EDITIONS.items():
+            asked = self.files[edition][2].replace('<iq:permissions/>', '<iq:uses-permission id="Sensor"/>')
+            self.assertNotEqual(asked, self.files[edition][2])
+            self.assertIn(f'{manifest} asks for some', ' '.join(self.problems(edition, manifest=asked)))
+
+    def test_the_check_looks_at_both(self):
+        """With either one missing or empty, it fails, and says which."""
+        real = store.read
+        for edition, (path, _, _) in store.EDITIONS.items():
+            def read(name, path=path):
+                if name == path:
+                    raise FileNotFoundError(name)
+                return real(name)
+            for spoilt, said in ((read, f'{path} is missing'),
+                                 (lambda name, path=path: '' if name == path else real(name), f'{path}: it is empty')):
+                out = io.StringIO()
+                with self.subTest(edition, said=said), mock.patch.object(store, 'read', spoilt), \
+                        contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+                    store.main()
+                self.assertIn(said, out.getvalue())
 
 
 class Pictures(unittest.TestCase):
@@ -75,7 +136,7 @@ class Pictures(unittest.TestCase):
     def setUp(self):
         self.root = os.path.join(ROOT, 'gen', 'test-listing', self._testMethodName)
         few = {path: graphics.pictures()[path] for path in (self.CAPTURE, self.SHOT)}
-        for home in (graphics.STORE, 'tools'):
+        for home in (graphics.STORE, graphics.PREMIUM_STORE, 'tools'):
             os.makedirs(os.path.join(self.root, home), exist_ok=True)
         self.copy(self.CAPTURE)
         self.copy(graphics.PICTURES)
@@ -172,11 +233,189 @@ class Pictures(unittest.TestCase):
         self.copy(self.SHOT, f'{graphics.STORE}/Old.png')
         self.refused('Old.png: nothing draws it')
 
+    def test_one_of_premium_s_that_nothing_draws(self):
+        self.copy(self.SHOT)
+        self.copy(self.SHOT, f'{graphics.PREMIUM_STORE}/Old.png')
+        self.refused(f'{graphics.PREMIUM_STORE}/Old.png: nothing draws it')
+
     def test_too_heavy(self):
-        path = f'{graphics.STORE}/BarDotTimeCover.png'
+        for path in (f'{graphics.STORE}/BarDotTimeCover.png', f'{graphics.PREMIUM_STORE}/BarDotTimePremiumCover.png'):
+            with open(os.path.join(self.root, path), 'wb') as f:
+                f.write(bytes(graphics.COVER_BYTES + 1))
+            self.assertIn('over 300000', graphics.limits(path))
+
+
+class Premium(unittest.TestCase):
+    """Premium's pictures, and what they must not be."""
+
+    SHOTS = [f'{graphics.PREMIUM_STORE}/BarDotTimePremium{i}.png' for i in range(1, 6)]
+
+    def test_both_editions_have_the_same_pictures_in_the_store(self):
+        files = graphics.pictures()
+        lite, premium = ({path[len(listing.name):]: files[path][1] for path in files if re.fullmatch(
+            re.escape(listing.name) + r'(Cover|Hero|Hero-small|\d)\.png', path)} for listing in graphics.LISTINGS)
+        self.assertEqual(lite, premium)
+        self.assertEqual(premium, {'Cover.png': (500, 500), 'Hero.png': (1440, 720), 'Hero-small.png': (900, 450),
+                                   **{f'{i}.png': (200, 275) for i in range(1, 6)}})
+
+    def test_the_screenshots_show_what_premium_adds(self):
+        gallery = graphics.PREMIUM_GALLERY
+        self.assertEqual(len({s['design'] for s in gallery} & set(graphics.watch.MORE_DESIGNS)), 5)
+        for setting in graphics.watch.STACKED:
+            self.assertTrue(any(s.get(setting) and s.get('layout') == 'Stacked' for s in gallery), setting)
+
+    def test_the_cover_has_the_star(self):
+        lite, premium = (listing.cover(graphics.COVER) for listing in graphics.LISTINGS)
+        gold = [i for i, pixel in enumerate(premium.getdata()) if pixel == (0xFF, 0xAA, 0x00)]
+        self.assertGreater(len(gold), 5000)
+        self.assertNotIn((0xFF, 0xAA, 0x00), set(lite.getdata()))
+
+    def spoilt(self, path, old, new):
+        """Whether the pictures of the store are refused, per picture, with a change in one of the face's files."""
+        real = graphics.watch.source
+        text = real(path)
+        self.assertEqual(text.count(old), 1, old)
+        made = lambda: {p: graphics.digest(graphics.pictures()[p][0](graphics.Bodies())) for p in self.SHOTS}
+        before = made()
+        self.assertEqual(before, {p: graphics.recorded()[p]['made of'] for p in self.SHOTS})
+        with mock.patch.object(graphics.watch, 'source', lambda name: text.replace(old, new) if name == path else real(name)):
+            after = made()
+        return [before[p] != after[p] for p in self.SHOTS]
+
+    def test_a_glyph_of_premium_s_moved(self):
+        """Only the picture in that font is refused: its largest digits are another."""
+        fonts = f'premium/{graphics.fonts.directory(graphics.watch.ROUND)}/fonts'
+        for name, which in (('Quill', 1), ('TwigLargest', 0)):
+            line = re.search(r'char id=49 .*', graphics.watch.source(f'{fonts}/{name}.fnt')).group(0)
+            moved = self.spoilt(f'{fonts}/{name}.fnt', line, re.sub(r'yoffset=0', 'yoffset=3', line))
+            self.assertEqual(moved, [i == which for i in range(5)], name)
+
+
+class GeneratedHero(unittest.TestCase):
+    """Premium's hero, which another tool makes: the check holds it by what it was made from, and never runs that tool."""
+
+    HERO, SMALL = (f'{graphics.PREMIUM_STORE}/BarDotTimePremiumHero{end}.png' for end in ('', '-small'))
+
+    def setUp(self):
+        self.root = os.path.join(ROOT, 'gen', 'test-listing', self._testMethodName)
+        shutil.rmtree(self.root, ignore_errors=True)
+        for path in (self.HERO, self.SMALL, graphics.DESIGN_LIST, graphics.PICTURES):
+            os.makedirs(os.path.join(self.root, os.path.dirname(path)), exist_ok=True)
+            shutil.copy(os.path.join(ROOT, path), os.path.join(self.root, path))
+        self.forbidden = mock.Mock(side_effect=AssertionError('the check must run nothing'))
+        self.patch(graphics, 'ROOT', self.root)
+        self.patch(graphics.subprocess, 'run', self.forbidden)
+        self.patch(graphics.shutil, 'which', lambda name: None)
+
+    def patch(self, owner, name, value):
+        patch = mock.patch.object(owner, name, value)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def said(self):
+        """What the check says of the two, with the devices' definitions where they are, so nothing is left out for want of them."""
+        few, out = {path: graphics.pictures()[path] for path in (self.HERO, self.SMALL)}, io.StringIO()
+        page = {'digits_js': lambda: graphics.watch.source(graphics.DIGITS_JS), 'page': lambda text: text,
+                'facts': lambda text: [], 'unshown': lambda files: [], 'pictures': lambda: few}
+        with contextlib.ExitStack() as stack:
+            for name, value in page.items():
+                stack.enter_context(mock.patch.object(graphics, name, value))
+            stack.enter_context(mock.patch.object(graphics.watch, 'unproved', list))
+            stack.enter_context(contextlib.redirect_stdout(out))
+            with contextlib.suppress(SystemExit):
+                graphics.check(graphics.DEVICES)
+        self.forbidden.assert_not_called()
+        return [line.strip() for line in out.getvalue().splitlines() if 'PremiumHero' in line]
+
+    def refused(self, reason, small='OK  '):
+        hero, other = self.said()
+        self.assertTrue(hero.startswith('FAIL'), hero)
+        self.assertIn(reason, hero)
+        self.assertTrue(other.startswith(small.strip()), other)
+
+    def save(self, path, change):
+        with graphics.Image.open(os.path.join(self.root, path)) as held:
+            image = change(held.convert('RGB'))
         with open(os.path.join(self.root, path), 'wb') as f:
-            f.write(bytes(graphics.COVER_BYTES + 1))
-        self.assertIn('over 300000', graphics.limits(path))
+            f.write(graphics.encoded(path, image))
+
+    @staticmethod
+    def paint(image, at=(208, 208)):
+        image.putpixel(at, (1, 2, 3))
+        return image
+
+    def test_as_it_is(self):
+        self.assertEqual([line[:4] for line in self.said()], ['OK  ', 'OK  '])
+
+    def test_another_layout(self):
+        self.patch(graphics, 'HERO_LAYOUT', '5a-black')
+        self.refused('not of the face as it is now: the layout')
+
+    def test_another_version(self):
+        self.patch(graphics, 'GENERATOR', (*graphics.GENERATOR[:2], 'numpy==2.5.6'))
+        self.refused('not of the face as it is now: the generator')
+
+    def test_another_screen(self):
+        """By its settings; by the face, whose colours change on every watch that shows them; and in another order."""
+        screens = list(graphics.HERO_SCREENS)
+        with mock.patch.object(graphics, 'HERO_SCREENS', ({**screens[0], 'time': '12:35'}, *screens[1:])):
+            self.refused('as it is now: watch 1')
+        for theme in {shown.get('theme', graphics.watch.INSTALLED['theme']) for shown in screens if isinstance(shown, dict)}:
+            wear = [i for i, shown in enumerate(screens, 1) if isinstance(shown, dict)
+                    and shown.get('theme', graphics.watch.INSTALLED['theme']) == theme]
+            with self.subTest(theme), mock.patch.dict(graphics.watch.ALL_THEMES, {theme: (0x55AA00, 0xAA0055, 0)}):
+                self.refused('as it is now: ' + ', '.join(f'watch {i}' for i in wear))
+        with mock.patch.object(graphics, 'HERO_SCREENS', (screens[1], screens[0], *screens[2:])):
+            self.refused('as it is now: watch 1, watch 2')
+        with mock.patch.object(graphics, 'HERO_SCREENS', tuple(screens[1:])):
+            self.refused('as it is now: the screens')
+
+    def test_another_capture(self):
+        self.save(graphics.DESIGN_LIST, self.paint)
+        self.refused(f'as it is now: watch {graphics.HERO_SCREENS.index(graphics.DESIGN_LIST) + 1}')
+
+    def test_a_capture_of_another_size_or_with_the_case_around_it(self):
+        self.save(graphics.DESIGN_LIST, lambda image: self.paint(image, (2, 2)))
+        self.refused('is not black outside the round glass')
+        self.save(graphics.DESIGN_LIST, lambda image: image.resize((390, 390)))
+        self.refused('is 390 x 390, not 416 x 416')
+
+    def test_a_pixel_painted_over(self):
+        self.save(self.HERO, self.paint)
+        self.refused('its pixels are not those that were drawn', small='FAIL')
+
+    def test_the_store_s_size(self):
+        self.save(self.HERO, lambda image: image.resize((1400, 700)))
+        self.refused('it is 1400 x 700, not 1440 x 720', small='FAIL')
+
+    def test_a_small_one_that_is_not_the_large_one_s(self):
+        self.save(self.SMALL, self.paint)
+        record = graphics.recorded()
+        with graphics.Image.open(os.path.join(self.root, self.SMALL)) as held:
+            record[self.SMALL]['pixels'] = graphics.digest(held)
+        with mock.patch.object(graphics, 'recorded', lambda: record):
+            hero, small = self.said()
+        self.assertTrue(hero.startswith('OK'), hero)
+        self.assertIn('its pixels are not what would be drawn', small)
+
+    def test_drawing_without_uvx_changes_nothing(self):
+        with mock.patch.object(graphics.Watches, 'there', lambda self: True), \
+                mock.patch.object(graphics, 'encoded', self.forbidden), self.assertRaises(SystemExit) as stopped:
+            graphics.draw('/nowhere')
+        self.assertIn('No uvx', str(stopped.exception))
+        self.forbidden.assert_not_called()
+
+    def test_a_generator_that_fails(self):
+        self.patch(graphics.subprocess, 'run', lambda *_, **__: subprocess.CompletedProcess([], 2, '', 'no layout 5d-black'))
+        with self.assertRaises(SystemExit) as stopped:
+            graphics.hero_generated(None)
+        self.assertIn('no layout 5d-black', str(stopped.exception))
+
+    def test_the_designs_in_the_capture(self):
+        """Neighbours in the list, in its order: with another design between them the capture is out of date."""
+        names = graphics.watch.ALL_DESIGNS
+        first = names.index(graphics.LISTED[0])
+        self.assertEqual(names[first:first + len(graphics.LISTED)], graphics.LISTED)
 
 
 class Proof(unittest.TestCase):
@@ -210,16 +449,16 @@ class Proof(unittest.TestCase):
         self.change('source/utils/Layout.mc', 'var half = SUBPIXELS / 2;', 'var half = 0;')
         self.assertEqual(self.watch.unproved(), ['source/utils/Layout.mc'])
 
-    def test_another_filter(self):
-        self.change('resources-always-on/drawables/drawables.xml', 'dithering="none"', 'dithering="floyd_steinberg"')
-        self.assertEqual(self.watch.unproved(), ['resources-always-on/drawables/drawables.xml'])
-
-    def test_premium_s_own_code(self):
-        """What its samples run besides Lite's: its fonts, its mesh and its colours by column, each on its own."""
+    def test_premium_s_code(self):
+        """Its places, its fonts and its colours by column, each on its own."""
         for path, old, new, said in (
-                ('premium/source/Largest.mc', 'return Designs.COUNT * (', 'return 1 + Designs.COUNT * (', 'premium/source/Largest.mc'),
-                ('premium/source/LargestMesh.mc', 'return period == PERIOD ? Rez.Drawables.Mesh3 : Rez.Drawables.Mesh2;',
-                 'return Rez.Drawables.Mesh3;', 'premium/source/LargestMesh.mc'),
+                ('premium/source/Columns.mc', 'var ones = tens + metrics[APART];', 'var ones = tens + metrics[APART] + 1;',
+                 'premium/source/Columns.mc'),
+                ('premium/source/Largest.mc', 'columns && ofColumns(design) != null ? 2 : 1', 'columns ? 1 : 1',
+                 'premium/source/Largest.mc'),
+                ('premium/source/LargestMesh.mc', 'const PERIOD = 3;', 'const PERIOD = 2;', 'premium/source/LargestMesh.mc'),
+                ('premium/source/MoreDesigns.mc', 'ids[design - BRISTLE]', 'ids[design - BRUSH]',
+                 'id in premium/source/MoreDesigns.mc'),
                 ('premium/source/StackedOptions.mc', '[a, b, a, b]', '[b, a, b, a]',
                  'settings in premium/source/StackedOptions.mc')):
             with self.subTest(path):
@@ -228,9 +467,36 @@ class Proof(unittest.TestCase):
                 del self.files[path]
 
     def test_what_only_the_menu_reads(self):
-        """The names of the settings' values, beside the function that draws by them."""
+        """The names of the settings' values, beside the two functions that draw by them."""
         self.change('premium/source/StackedOptions.mc', 'Rez.Strings.StackedSizeLargest', 'Rez.Strings.Largest')
         self.assertEqual(self.watch.unproved(), [])
+
+    def test_the_samples_are_run_in_the_edition_that_has_them(self):
+        editions = [self.watch.edition_of(**sample) for samples in self.watch.SAMPLES.values() for sample in samples]
+        self.assertEqual((editions.count('Lite'), editions.count('Premium')), (11, 17))
+        shown = {sample.get('design', self.watch.INSTALLED['design']) for samples in self.watch.SAMPLES.values() for sample in samples}
+        self.assertEqual(shown, set(self.watch.ALL_DESIGNS))
+        files = self.watch.capture_files(design='Twig', layout='Stacked', largest=True)
+        self.assertIn('id="design" type="number">15<', files['resources/properties/properties.xml'])
+        stacked = files['premium/resources-base/properties/properties.xml']
+        self.assertEqual(re.findall(r'id="(\w+)" type="number">(\d)<', stacked),
+                         [('stackedColours', '0'), ('stackedAlignment', '0'), ('stackedSize', '1')])
+        self.assertIn('premium/resources-stamp/strings/stamp.xml', files)
+
+    def test_the_samples_are_the_same_on_a_12_hour_watch(self):
+        """The simulator's shows 17:59 as 05:59, and every such sample would differ."""
+        times = [sample.get('time', '12:34') for samples in self.watch.SAMPLES.values() for sample in samples]
+        self.assertEqual([time for time in times if not 1 <= int(time[:2]) <= 12], [])
+
+    def test_the_digests_are_the_same_in_every_python(self):
+        """An f-string is one word before Python 3.12, and several since."""
+        for name, function in self.watch.MIRROR.items():
+            tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
+            self.assertFalse([n for n in ast.walk(tree) if isinstance(n, ast.JoinedStr)], name)
+
+    def test_another_filter(self):
+        self.change('resources-always-on/drawables/drawables.xml', 'dithering="none"', 'dithering="floyd_steinberg"')
+        self.assertEqual(self.watch.unproved(), ['resources-always-on/drawables/drawables.xml'])
 
     def test_the_check_says_what_to_do(self):
         self.change('source/Face.mc', 'dc.drawText(at[2 * i], ', 'dc.drawText(at[2 * i] + 1, ')
@@ -355,6 +621,54 @@ class Page(unittest.TestCase):
 
     def test_another_number_of_designs(self):
         self.wrong('Five designs, two layouts', 'Four designs, two layouts', 'must say "Five designs', 2)
+        self.wrong('in Premium, 16 designs and 8 themes', 'in Premium, 15 designs and 8 themes', 'must say "Five designs', 2)
+        self.wrong('Eleven more designs, in', 'Twelve more designs, in', 'must say "<h2 id="more-h">Eleven more designs"')
+        self.wrong('</a>, 16 in all', '</a>, 15 in all', 'more designs</a>, 16 in all"')
+
+    def test_premium_s_themes(self):
+        self.wrong('16 designs and 8 themes', '16 designs and 7 themes', 'must say "Five designs', 2)
+        self.wrong('Three more themes<', 'Two more themes<', 'must say "<h3 id="themes-h">Three more themes"')
+        self.wrong('three more themes</a>', 'two more themes</a>', 'must say "three more themes</a>"')
+        self.wrong('<b>Leaf</b>', '<b>Leaves</b>', "the themes shown as Premium's")
+        self.wrong('src="img/screen-theme-sun.png"', 'src="img/screen-theme-ice.png"', "the themes shown as Premium's")
+
+    def test_premium_s_designs(self):
+        self.wrong('<b>Twig</b>', '<b>Twigs</b>', "the designs shown as Premium's")
+        self.wrong('src="img/screen-design-nib.png"', 'src="img/screen-design-hook.png"', "the designs shown as Premium's")
+        figure = re.search(r'      <li><figure><img class="round" src="img/screen-design-sway.*\n', self.text).group(0)
+        self.wrong(figure, '', "the designs shown as Premium's")
+
+    LABEL = '<span class="soon">Coming soon to Connect IQ</span>'
+    LINK = '<a href="https://apps.garmin.com/apps/1">In the Connect IQ store</a>'
+
+    def editions(self, **states):
+        """The page with each edition's label, or link, or both, or neither, whichever it has by now."""
+        text = self.text
+        for name, state in states.items():
+            text, n = re.subn(rf'(<article class="edition" aria-labelledby="{name}-h">(?:(?!</article>).)*?)'
+                              r'(?:<span class="soon">[^<]*</span>|<a [^>]*href="https://apps\.garmin\.com/[^>]*>.*?</a>)',
+                              lambda m, state=state: m[1] + state, text, flags=re.S)
+            self.assertEqual(n, 1, name)
+        return text
+
+    def said_of_editions(self, **states):
+        return [line for line in graphics.facts(self.editions(**states)) if 'under Editions' in line]
+
+    def test_each_edition_has_its_label_or_its_link(self):
+        """Before the store has them, with either in it first, and with both."""
+        for lite in (self.LABEL, self.LINK):
+            for premium in (self.LABEL, self.LINK):
+                with self.subTest(lite=lite, premium=premium):
+                    self.assertEqual(graphics.facts(self.editions(lite=lite, premium=premium)), [])
+
+    def test_an_edition_with_neither_or_both(self):
+        for name, other in (('lite', 'premium'), ('premium', 'lite')):
+            for state in ('', self.LABEL + self.LINK):
+                for beside in (self.LABEL, self.LINK):
+                    with self.subTest(name, state=state, beside=beside):
+                        said = self.said_of_editions(**{name: state, other: beside})
+                        self.assertEqual(len(said), 1, said)
+                        self.assertIn(f'under Editions, {name} must', said[0])
 
     def test_a_wrong_caption(self):
         self.wrong('</b>Stacked, Ice<', '</b>Stacked, Dusk<', 'the caption of watch-2.webp must say Ice')
@@ -378,6 +692,11 @@ class Page(unittest.TestCase):
         self.assertEqual(graphics.unshown(files), [])
         del files['docs/img/screen-theme-ice.png']
         self.assertEqual(graphics.unshown(files), ['docs/settings.md shows img/screen-theme-ice.png, which nothing draws'])
+
+    def test_the_readme_s_picture_that_nothing_draws(self):
+        files = graphics.pictures()
+        del files['docs/img/designs-premium.png']
+        self.assertEqual(graphics.unshown(files), ['README.md shows docs/img/designs-premium.png, which nothing draws'])
 
     def test_each_digit_has_its_drawing_and_its_explanation(self):
         rows = re.findall(r'<li><svg data-digit="(\d)"[^>]*>(.*?)</svg><b>(\d)</b><span>([^<]+)</span></li>', self.text)
