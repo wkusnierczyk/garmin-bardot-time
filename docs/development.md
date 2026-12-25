@@ -152,7 +152,7 @@ restarts of the watch and of the face. Another measurement starts, and this one'
 - In an hour without an update, as in sleep mode, there is no reading of the battery and no line in the log.
 
 **What the measuring costs.** At each update it reads the clock three times and adds to a few numbers: about 110 instructions, where
-an update of the face takes about 550 awake and 830 in always-on, and nothing is allocated. Once a minute it reads the
+an update of the face took about 550 awake and 830 in always-on before the bars of am and pm (now [more](devices.md#the-weakest-watches)), and nothing is allocated. Once a minute it reads the
 memory, the battery and the time (about 150); once an hour it writes a line (10,000 to 15,000, for the medians, of the
 240,000 the watch allows a call) and a reading of the battery (about 600 at most). The figures are stored as three values of some 350 bytes, at
 every stop of the face, with each line of the log, and when the last time is half an hour ago: some 150 writes in a day without a stop, and
@@ -194,7 +194,7 @@ and expects each to be refused.
 It has every product of the store editions, but is meant for two: the epix Pro (Gen 2) 47 mm (`epix2pro47mm`, AMOLED)
 and the fēnix 7X (`fenix7x`, MIP), where its suite runs. Its heap's peak, in the
 simulator, is 53.2 of 123.8 KB (43 %) on the first and 52.0 KB (42 %) on the second: with Premium's heaviest settings and the
-list of the designs open over the menu ([Memory](devices.md#the-weakest-watches)). On the rectangular Venu Sq 2 one test of the suite fails: a line of the
+list of the designs open over the menu ([Memory](devices.md#the-weakest-watches)), measured before the bars of am and pm. On the rectangular Venu Sq 2 one test of the suite fails: a line of the
 figures is wider than the screen.
 
 ## Settings in the code
