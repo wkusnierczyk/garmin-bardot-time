@@ -16,13 +16,14 @@ a change of the face, running this again is all there is to do, and the check sa
                                 garmin-hero-generator makes of screens drawn here and of a capture (HERO_SCREENS)
   docs/img/                     not in Git LFS, whose files GitHub Pages does not serve
     screen-*.png                the screens alone, clear outside the glass: every design, layout and theme, Premium's own
-                                too, Premium's settings of the stacked time, always-on, and a rectangular watch
+                                too, Premium's settings of the stacked time, always-on, a rectangular watch, and
+                                a 12-hour one with its am and pm bars in each of their places
     designs-premium.png         900 x 480, the time in each of Premium's own designs, with their names: the README's
     watch-1.webp to 5.webp      the listing's screenshots at twice their size, on a clear ground
     og-preview.jpg              1200 x 630, the page's link preview
     favicon-32.png, -180.png    Lite's launcher icon's drawing
   docs/digits.js                the digits' outlines as the 416 px fonts are drawn from them, with those fonts'
-                                metrics, and Lite's themes: the page's clock is drawn from it
+                                metrics, the small bars of am and pm, and Lite's themes: the page's clock is drawn from it
   docs/index.html               its drawings of the ten digits, and nothing else of it
   tools/graphics-pictures.json  two digests of each picture, for the check: of the pixels in the file, and of what
                                 it was made from
@@ -112,6 +113,7 @@ SCREENS = {
     'stacked-columns': {'layout': 'Stacked', 'columns': True},
     'stacked-largest': {'layout': 'Stacked', 'largest': True},
     **{f'theme-{name.lower()}': {'theme': name} for name in watch.ALL_THEMES if name != watch.INSTALLED['theme']},
+    **{f'bars-{place.lower().replace(" ", "-")}': {'time': '19:05', 'bars': place} for place in watch.BARS},
     'always-on': {'asleep': True},
     'rectangle': {'size': watch.RECTANGLE},
     'rectangle-stacked': {'size': watch.RECTANGLE, 'design': 'Bricks', 'layout': 'Stacked', 'theme': 'Ice'},
@@ -502,14 +504,14 @@ def sheet(size, columns=4):
 
 def outlines(names=watch.DESIGNS):
     """The outlines of the digits, as the 416 px fonts are drawn from them: per design its metrics, its shapes as
-    SVG paths, and each digit's parts as [shape, x, y, whether it is a dot]."""
+    SVG paths, each digit's parts as [shape, x, y, whether it is a dot], and the small bar of am and pm as a path."""
     committed = {name: font.m for name, font in watch.committed(watch.ROUND, watch.LITE).items()}
     designs = {}
     for name in names:
         slug = name.lower()
         k = fonts.size(GEOMETRY[slug], fonts.DESIGNS[slug], watch.ROUND)
         _, parts, m, _, _ = fonts.measure(GEOMETRY[slug], fonts.DESIGNS[slug], k)
-        if m != committed[name]:
+        if m != committed[name][:len(m)]:
             sys.exit(f'{name}: the outlines are not those of the committed font')
         shapes, drawn = [], []          # every bar, and every dot, is one shape but for a hundredth of a pixel
         for digit in parts:
@@ -523,9 +525,10 @@ def outlines(names=watch.DESIGNS):
                     shapes.append(shape)
                 placed.append([at, round(x0, 2), round(y0, 2), int(element['role'] == 'dot')])
             drawn.append(placed)
+        shapes.append(fonts.small_bar(GEOMETRY[slug], m[fonts.HEIGHT])[0][0][1])
         shapes = [''.join('M' + ' '.join(f'{x:.2f},{y:.2f}' for x, y in p) + 'z' for p in s) for s in shapes]
         shapes = [re.sub(r'(\.\d*?)0+(?=[ ,z])', r'\1', s).replace('.,', ',').replace('. ', ' ').replace('.z', 'z') for s in shapes]
-        designs[name] = {'metrics': m, 'shapes': shapes, 'digits': drawn}
+        designs[name] = {'metrics': committed[name], 'shapes': shapes[:-1], 'digits': drawn, 'mark': shapes[-1]}
     return designs
 
 
@@ -558,12 +561,14 @@ def digits_js():
             '// The face on a 416 px screen: the outlines its fonts are drawn from, a digit as [shape, x, y, whether\n'
             '// it is a dot], the metrics the digits are placed by (source/utils/Layout.mc), how much lower the\n'
             '// simulator draws them, the settings on a fresh install, the themes (hours, minutes, background) and the\n'
-            '// colours that always-on changes.\n'
+            '// colours that always-on changes. And for a 12-hour watch the small bar that says am or pm, whose numbers\n'
+            '// are the last of the metrics (source/utils/Marks.mc), and its two greys, on black and on white.\n'
             'const BARDOT = {\n'
             f'"drop": {watch.DROP},\n'
             f'"installed": {json.dumps(watch.INSTALLED)},\n'
             f'"themes": {json.dumps({n: colours(row) for n, row in watch.THEMES.items()})},\n'
             f'"onBlack": {json.dumps(dict(colours(pair) for pair in watch.ON_BLACK.items()))},\n'
+            f'"unlit": {json.dumps(colours(watch.UNLIT))},\n'
             '"designs": {\n' + ',\n'.join(lines) + '\n}};\n')
 
 
@@ -597,6 +602,13 @@ def facts(text):
         there = [(name.lower(), strings.get(setting.capitalize() + name)) for name in own]
         if shown != there:
             out.append(f'the {setting}s shown as Premium\'s are {shown}, not {there}')
+    # The places of a 12-hour watch's am and pm bars, each with its picture, and named among what Premium has.
+    shown = re.findall(r'src="img/screen-bars-([\w-]+)\.png"[^>]*><figcaption><b>([^<]*)</b>', text)
+    there = [(place.lower().replace(' ', '-'), strings.get('AmPmBars' + place.title().replace(' ', ''))) for place in watch.BARS]
+    if shown != there:
+        out.append(f'the places of the am and pm bars shown are {shown}, not {there}')
+    if '<li><a href="#bars-h">' not in text:
+        out.append('under Editions, Premium must have the setting of the am and pm bars')
     # Each edition is in the store, or is not yet: one label or one link for each.
     for name in ('lite', 'premium'):
         article = re.search(rf'<article class="edition" aria-labelledby="{name}-h">(.*?)</article>', text, re.S)

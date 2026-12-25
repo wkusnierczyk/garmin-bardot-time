@@ -64,7 +64,7 @@ class Description(unittest.TestCase):
 
     def test_each_name_left_out(self):
         """Ice among them, which "licence" ends with but for a letter; and Brush, which has "a brush running dry" beside it."""
-        for edition, designs, others in (('lite', 5, 10), ('premium', 16, 22)):
+        for edition, designs, others in (('lite', 5, 10), ('premium', 16, 26)):
             text, strings, _ = self.files[edition]
             named, settings = store.names(edition, strings, DESIGNS)
             self.assertEqual((len(named), len(settings)), (designs, others), (named, settings))
@@ -457,6 +457,7 @@ class Proof(unittest.TestCase):
                 ('premium/source/Largest.mc', 'columns && ofColumns(design) != null ? 2 : 1', 'columns ? 1 : 1',
                  'premium/source/Largest.mc'),
                 ('premium/source/LargestMesh.mc', 'const PERIOD = 3;', 'const PERIOD = 2;', 'premium/source/LargestMesh.mc'),
+                ('premium/source/MoreMarks.mc', 'out[9] = out[3];', 'out[11] = out[3];', 'premium/source/MoreMarks.mc'),
                 ('premium/source/MoreDesigns.mc', 'ids[design - BRISTLE]', 'ids[design - BRUSH]',
                  'id in premium/source/MoreDesigns.mc'),
                 ('premium/source/StackedOptions.mc', '[a, b, a, b]', '[b, a, b, a]',
@@ -473,20 +474,29 @@ class Proof(unittest.TestCase):
 
     def test_the_samples_are_run_in_the_edition_that_has_them(self):
         editions = [self.watch.edition_of(**sample) for samples in self.watch.SAMPLES.values() for sample in samples]
-        self.assertEqual((editions.count('Lite'), editions.count('Premium')), (11, 17))
+        self.assertEqual((editions.count('Lite'), editions.count('Premium')), (15, 25))
         shown = {sample.get('design', self.watch.INSTALLED['design']) for samples in self.watch.SAMPLES.values() for sample in samples}
         self.assertEqual(shown, set(self.watch.ALL_DESIGNS))
         files = self.watch.capture_files(design='Twig', layout='Stacked', largest=True)
         self.assertIn('id="design" type="number">15<', files['resources/properties/properties.xml'])
         stacked = files['premium/resources-base/properties/properties.xml']
         self.assertEqual(re.findall(r'id="(\w+)" type="number">(\d)<', stacked),
-                         [('stackedColours', '0'), ('stackedAlignment', '0'), ('stackedSize', '1')])
+                         [('stackedColours', '0'), ('stackedAlignment', '0'), ('stackedSize', '1'), ('amPmBars', '0')])
         self.assertIn('premium/resources-stamp/strings/stamp.xml', files)
 
-    def test_the_samples_are_the_same_on_a_12_hour_watch(self):
-        """The simulator's shows 17:59 as 05:59, and every such sample would differ."""
-        times = [sample.get('time', '12:34') for samples in self.watch.SAMPLES.values() for sample in samples]
-        self.assertEqual([time for time in times if not 1 <= int(time[:2]) <= 12], [])
+    def test_the_samples_are_of_12_hours_and_of_24(self):
+        """Whether the watch has 12 hours is written into each build, whatever the simulator's setting; with the am and
+        pm bars in each of their places, awake and in always-on, both before noon and after."""
+        twelve = [sample for samples in self.watch.SAMPLES.values() for sample in samples if sample.get('bars')]
+        self.assertEqual({sample['bars'] for sample in twelve}, set(self.watch.BARS))
+        self.assertEqual({int(sample['time'][:2]) // 12 for sample in twelve}, {0, 1})
+        self.assertEqual({bool(sample.get('asleep')) for sample in twelve}, {True, False})
+        for bars, said, stored in ((None, 'true', '0'), *((place, 'false', str(i)) for i, place in enumerate(self.watch.BARS))):
+            files = self.watch.capture_files(design='Twig', bars=bars)
+            self.assertIn(f'return {said};', files['source/Face.mc'])
+            self.assertIn(f'id="amPmBars" type="number">{stored}<', files['premium/resources-base/properties/properties.xml'])
+        self.assertIn('lite/resources-stamp/strings/stamp.xml', self.watch.capture_files(bars=self.watch.BARS[0]))
+        self.assertIn('premium/resources-stamp/strings/stamp.xml', self.watch.capture_files(bars=self.watch.BARS[1]))
 
     def test_the_digests_are_the_same_in_every_python(self):
         """An f-string is one word before Python 3.12, and several since."""
@@ -638,6 +648,14 @@ class Page(unittest.TestCase):
         figure = re.search(r'      <li><figure><img class="round" src="img/screen-design-sway.*\n', self.text).group(0)
         self.wrong(figure, '', "the designs shown as Premium's")
 
+    def test_the_places_of_the_am_and_pm_bars(self):
+        self.wrong('<b>Under the time</b>', '<b>Below the time</b>', 'the places of the am and pm bars')
+        self.wrong('src="img/screen-bars-under-the-time.png"', 'src="img/screen-bars-side-by-side.png"', 'the places of the am and pm bars')
+        self.wrong('<li><a href="#bars-h">', '<li><a href="#stacked-h">', 'must have the setting of the am and pm bars')
+        self.assertEqual({tuple(row) for row in re.findall(r'<string id="AmPmBars(\w+)">([^<]+)<', graphics.watch.source(
+            'resources/strings/strings.xml') + graphics.watch.source('premium/resources-base/strings/strings.xml'))},
+                         {(name.title().replace(' ', ''), name) for name in graphics.watch.BARS})
+
     LABEL = '<span class="soon">Coming soon to Connect IQ</span>'
     LINK = '<a href="https://apps.garmin.com/apps/1">In the Connect IQ store</a>'
 
@@ -707,23 +725,44 @@ class Page(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'no Node.js')
     def test_the_clock_places_the_digits_as_the_watch_does(self):
-        """place() in the page, against the tools' at each time of day, in every design and both layouts."""
-        fonts = graphics.fonts
-        place = re.search(r'\n  function place\(.*?\n  \}\n', self.text, re.S).group(0)
-        numbers = re.findall(r'\n  const HEIGHT = 0,.*?;', self.text) + ['const SIZE = 416, SUBPIXELS = 4096;']
-        metrics = {f.name: f.m for f in graphics.watch.always_on.committed(graphics.watch.ROUND)}
-        script = '\n'.join(numbers) + place + f"""
-            const metrics = {json.dumps(metrics)}, out = [];
-            for (const m of Object.values(metrics)) for (const layout of ["Line", "Stacked"])
+        """place() and placeWithBars() in the page, against the tools' at each time of day, in every design and both layouts:
+        on a 24-hour clock, and on a 12-hour one with the am and pm bars; and the digits themselves, by digitsOf()."""
+        fonts, watch = graphics.fonts, graphics.watch
+        functions = [re.search(rf'\n  function {name}\(.*?\n  \}}\n', self.text, re.S).group(0)
+                     for name in ('place', 'placeWithBars', 'digitsOf')]
+        numbers = re.findall(r'\n  const (?:HEIGHT = 0|MARK_HEIGHT = ),?.*?;', self.text) + ['const SIZE = 416, SUBPIXELS = 4096;', 'let twelve;']
+        committed = {f.name: f for f in watch.always_on.committed(watch.ROUND)}
+        script = '\n'.join(numbers + functions) + f"""
+            const metrics = {json.dumps({name: font.m for name, font in committed.items()})}, out = [];
+            for (twelve of [false, true]) for (const m of Object.values(metrics)) for (const layout of ["Line", "Stacked"])
               for (let t = 0; t < 1440; t++) {{
-                const h = Math.trunc(t / 60), n = t % 60;
-                out.push(place(layout, m, [Math.trunc(h / 10), h % 10, Math.trunc(n / 10), n % 10]));
+                const {{ digits, half }} = digitsOf(Math.trunc(t / 60), t % 60);
+                const at = (twelve ? placeWithBars : place)(layout, m, digits);
+                if (digits[0] === NONE) at[0] = NONE;       // nothing is drawn there
+                out.push([digits, half ?? null, at]);
               }}
             console.log(JSON.stringify(out));"""
         run = subprocess.run(['node', '-'], input=script, capture_output=True, text=True, check=True)
-        expected = [[list(at) for at in fonts.place(layout, graphics.watch.ROUND, m, graphics.watch.digits(f'{t // 60:02}:{t % 60:02}'))]
-                    for m in metrics.values() for layout in ('Line', 'Stacked') for t in range(1440)]
+        expected = []
+        for bars in (None, fonts.SIDE_BY_SIDE):
+            for font in committed.values():
+                for layout in ('Line', 'Stacked'):
+                    for t in range(1440):
+                        time = f'{t // 60:02}:{t % 60:02}'
+                        shown, half = (watch.digits(time), None) if bars is None else watch.digits_12(time)
+                        at = [list(place) for place in font.place(layout, bars, shown)]
+                        expected.append([shown, half, [-1, *at[1:]] if shown[0] == fonts.NO_DIGIT else at])
         self.assertEqual(json.loads(run.stdout), expected)
+
+    def test_the_header_s_clock_has_room_for_every_time(self):
+        """Its box, which is cut close to the digits as installed, with the am and pm bars after them too."""
+        x, y, wide, high = (int(n) for n in re.search(r'<svg id="now" viewBox="(\d+) (\d+) (\d+) (\d+)"', self.text).groups())
+        font = {f.name: f for f in graphics.watch.always_on.committed(graphics.watch.ROUND)}[graphics.watch.INSTALLED['design']]
+        for bars in (None, graphics.fonts.SIDE_BY_SIDE):
+            for shown in font.times(bars):
+                for part, (left, top) in graphics.watch.always_on.drawn(shown, font.place('Line', bars, shown)):
+                    across, down = font.boxes[part]
+                    self.assertTrue(x <= left and left + across <= x + wide and y <= top and top + down + 1 <= y + high, shown)
 
 
 if __name__ == '__main__':
