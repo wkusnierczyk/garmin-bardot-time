@@ -14,7 +14,7 @@ Each digit is a bar, with a dot wherever the strokes of the familiar digit stick
 
 The face shows the hours and the minutes, 12- or 24-hour as the watch is set. On a 24-hour watch both always have two digits: 07:05. On a 12-hour one the hours have no leading 0, and two small bars beside the time say am or pm: the first is am, the second pm, and the one that holds is lit ([12 or 24 hours](docs/settings.md#12-or-24-hours)).
 
-**It is not in the Connect IQ store yet.** The first release will be 0.1.0, of both [editions](#editions), the free [Lite](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3) and the paid [Premium](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/4). Until then, it can be [built](#build) and copied to a watch over USB.
+**It is not in the Connect IQ store yet.** The first release is [0.1.0](CHANGELOG.md), of both [editions](#editions), the free Lite and the paid Premium, which the store will show once it has reviewed them. Until then, the face can be [built](#build) and copied to a watch over USB.
 
 ## What you can choose
 

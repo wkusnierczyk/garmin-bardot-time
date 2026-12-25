@@ -10,5 +10,7 @@ Issue numbers in parentheses point at
 [the tracker](https://github.com/wkusnierczyk/garmin-bardot-time/issues), where the reasoning behind
 each change is recorded.
 
-Nothing is released yet. The first release will be
-[0.1.0](https://github.com/wkusnierczyk/garmin-bardot-time/milestone/3).
+## 0.1.0 -- 2026-12-25
+
+Initial release, of both editions: BarDot Time and BarDot Time Premium. What each has is in the
+[README](README.md).
