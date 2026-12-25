@@ -20,7 +20,7 @@ settings, with eleven more designs, and three of its own, all of the stacked tim
 - **On the phone:** in the Connect IQ app, on the watch face's page, *Settings*.
 - **On the watch:** in the face's *Customize* menu, where you pick the watch face. Each row is a
   setting with its value under it; selecting it goes to the next value, and after the last, back to the
-  first.
+  first. *Design* opens [a list](#the-list-on-the-watch) instead.
 
 Both change the same settings, so a change made on one shows on the other, and on the face at once. A
 face installed over USB rather than from the store has its settings on the watch alone.
@@ -38,7 +38,7 @@ Premium is an app of its own, beside Lite: it starts at these defaults, whatever
 
 Lite always draws the stacked time by Premium's defaults. Its menu on the watch lists Premium's three settings
 too, in the same places, with the value Lite uses marked as Premium's, such as *By row · Premium*: selecting
-one does nothing. The phone lists only what can be changed there. Premium's own settings matter only while the
+one does nothing. Its list of the designs has Premium's too, marked in the same way. The phone lists only what can be changed there. Premium's own settings matter only while the
 layout is stacked; in one line they change nothing, but are kept, and show again when you go back to stacked.
 
 ## Design
@@ -74,6 +74,15 @@ Premium has eleven more, after these five:
 | Sway | bars narrow in the middle, and square dots with rounded corners, leaning to the right |
 | Tempo | thin bars and brushed dots that touch them, leaning to the right |
 | Twig | thin bars with leaves in place of dots, leaning to the right |
+
+### The list on the watch
+
+Select on *Design* opens a list of the designs, each with its name and a picture of its 9. The one in use says
+*In use*, and the list opens on it. Select on another uses it at once and goes back to the settings; back leaves
+the design as it was.
+
+Lite's list has its own five first, then Premium's eleven, with *Premium* under their names: selecting one of
+those does nothing.
 
 ## Layout
 

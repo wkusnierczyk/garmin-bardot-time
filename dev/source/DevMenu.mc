@@ -81,6 +81,8 @@ class DevMenuDelegate extends SettingsMenuDelegate {
             (Application.getApp() as App).onSettingsChanged();
         } else {
             SettingsMenuDelegate.onSelect(item);
+            // With the list of the designs beside the menu and the face the app holds more yet.
+            Dev.read();
         }
     }
 

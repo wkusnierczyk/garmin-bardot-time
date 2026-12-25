@@ -259,7 +259,11 @@ class StackedTest {
             for (var i = 0; i < keys.size() && wrong == null; i++) {
                 var before = Settings.read().font;
                 var old = (SettingsTest.draw(face, width, height, digits).fonts[0] as Object).weak();
-                menu.onSelect(new WatchUi.MenuItem("", null, keys[i], null));
+                if (keys[i].equals(Options.DESIGN)) {     // chosen from its list, the next one
+                    new StackingDelegate([]).onSelect(DesignListTest.row(Options.value(Options.DESIGN) + 1));
+                } else {
+                    menu.onSelect(new WatchUi.MenuItem("", null, keys[i], null));
+                }
                 var now = Settings.read();
                 var got = SettingsTest.draw(face, width, height, digits);
                 var want = Layout.place(now.layout, width, height, Fonts.metrics(now.font), digits, new [8] as Array<Number>);

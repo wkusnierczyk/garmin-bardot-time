@@ -31,7 +31,7 @@ How to build, test and install BarDot Time, and how the work on it is tracked.
   directory holding `Devices/`, for `make sideload`, `make graphics`, `make icons` and `make check-icons`).
 - A developer key, which every local build signs with: name yours in each `make` command that builds, with
   `DEV_KEY=/path/to/developer_key`. Without one the build stops.
-- `make` and Python 3. For the fonts, always-on's picture and the launcher icons (`make fonts`, `make always-on`, `make icons`, and their
+- `make` and Python 3. For the fonts, always-on's picture, the designs' pictures and the launcher icons (`make fonts`, `make always-on`, `make design-pictures`, `make icons`, and their
   checks in `make check`), Pillow 11.3.0 and
   [`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1, in the
   Python `GRAPHICS_PYTHON` names: by default the one in
@@ -52,8 +52,9 @@ its value; it needs no SDK. The ones used most:
 | `make build` | builds the `.prg` of the [development build](#the-development-build) for `DEVICE` (default `epix2pro47mm`); a store edition is named: `make build EDITION=lite` |
 | `make run` | builds it, starts the simulator, and loads it there |
 | `make test` | runs the unit tests in the simulator, the development build's unless `EDITION` names another's |
-| `make check` | the consistency checks, which need no SDK: the manifests, the fonts, [always-on](#always-on-in-the-code) and the launcher icons (with Pillow and `garmin-graphics-generator`), what those checks refuse, the fonts' [spacing](fonts.md#spacing), the icons' drawing, the [pictures](#the-pictures-and-the-product-page) and the store's description, the [settings](#settings-in-the-code), nothing of the development build in what a store build compiles, the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
+| `make check` | the consistency checks, which need no SDK: the manifests, the fonts, the [designs' pictures](devices.md#the-pictures-of-the-designs), [always-on](#always-on-in-the-code) and the launcher icons (with Pillow and `garmin-graphics-generator`), what those checks refuse, the fonts' [spacing](fonts.md#spacing), the icons' drawing, the [pictures](#the-pictures-and-the-product-page) and the store's description, the [settings](#settings-in-the-code), nothing of the development build in what a store build compiles, the sideload's device log step, the release check's refusals, CI's device set, no tracked build output, the help |
 | `make fonts` | draws the digits' fonts again from `design/geometry.json` ([The digits' fonts](fonts.md)) |
+| `make design-pictures` | draws the 9 of each design again, for the list on the watch ([The pictures of the designs](devices.md#the-pictures-of-the-designs)) |
 | `make always-on` | draws again the pictures always-on lays over the digits ([Always-on in the code](#always-on-in-the-code)) |
 | `make icons` | draws both editions' launcher icons again, and maps each product to its size ([Launcher icons](devices.md#launcher-icons)) |
 | `make graphics` | draws again the pictures of the store, the README and the product page ([below](#the-pictures-and-the-product-page)) |
@@ -192,23 +193,27 @@ and expects each to be refused.
 
 It has every product of the store editions, but is meant for two: the epix Pro (Gen 2) 47 mm (`epix2pro47mm`, AMOLED)
 and the fēnix 7X (`fenix7x`, MIP), where its suite runs. Its heap's peak, in the
-simulator, is 40.4 of 123.8 KB (33 %) on the first and 39.9 KB (32 %) on the second: with Premium's heaviest settings, the
-settings stepped from the menu, *About* and the figures opened, and always-on. That was with Premium's first five
-designs, before [#31](https://github.com/wkusnierczyk/garmin-bardot-time/issues/31), which lowered the store build's
-([Memory](devices.md#the-weakest-watches)). On the rectangular Venu Sq 2 one test of the suite fails: a line of the
+simulator, is 53.2 of 123.8 KB (43 %) on the first and 52.0 KB (42 %) on the second: with Premium's heaviest settings and the
+list of the designs open over the menu ([Memory](devices.md#the-weakest-watches)). On the rectangular Venu Sq 2 one test of the suite fails: a line of the
 figures is wider than the screen.
 
 ## Settings in the code
 
 What the settings do is in [Settings](settings.md). `source/utils/Options.mc` is the list, the same in both
 editions: the settings in order, their names, their values' names, and their defaults, Premium's own after the
-first `Options.LITE`. The watch's menu (`source/SettingsMenu.mc`) is made from it, with *About* last.
+first `Options.LITE`. The watch's menu (`source/SettingsMenu.mc`) is made from it, with *About* last. Select steps a
+setting (`Options.step`), but on the design it opens a list (`source/DesignList.mc`), whose rows store the design chosen
+(`Options.choose`). An open list follows a change on the phone, as the menu does. Presses in quick succession still
+reach the view that is going, or the one just covered: so the menu opens one page at a time (`SettingsMenu.covered`), and the
+menu, the list and *About* go back once. The development build's own pages are not held to one at a time.
 
 **In Lite, Premium's settings are locked** (`Options.locked`): the menu marks each one's value (`LockedValue`,
 *By row · Premium*), select on it does nothing (`Options.step` writes nothing), and it reads as its default whatever is
-stored. Lite carries their rows' texts, each setting's name and the one value Lite uses, and nothing more: no
+stored. Of these settings Lite carries their rows' texts, each setting's name and the one value Lite uses, and nothing more: no
 property, no entry on the phone, no other value's name, and none of the code or fonts behind them, which are
-in `premium/`. Of Premium's own designs Lite has nothing: no name, no font, and nothing in its menu says that there are more. Which edition it is, the menu and the list ask while the face runs, from `Edition.isPremium()`
+in `premium/`. Of Premium's own designs Lite has the names and the pictures, for its list on the watch, which marks them
+(`RowLocked`, *Premium*), and nothing more: no font, no number and no entry on the phone. `Designs.labels` names all of
+them, and `Options.designs` those that the edition has. Which edition it is, the menu and the list ask while the face runs, from `Edition.isPremium()`
 (`source/Edition.mc`), rather than being compiled for one.
 
 A setting is stored as a number, its value's
@@ -235,7 +240,8 @@ without a word, so `make check-settings` (`tools/check-settings.py`, part of `ma
 its part of the list: the same settings, names, values and defaults, in one order, and the values in the order
 of the code's enums. A setting of Premium's that Lite could change is refused: one that is not locked, or a
 property or a phone entry of Lite's for it; and so is any text of theirs in Lite but its locked rows', and a row that
-differs from Premium's first value; and so is the name of a design of Premium's in Lite. The check also holds each theme to
+differs from Premium's first value. So is a design of Premium's that Lite could choose, or that anything of Lite's but its list
+names, and a list whose pictures are not in the designs' order. The check also holds each theme to
 colours that every screen can show: every channel `00`, `55`, `AA` or `FF`, the levels of a 64-colour MIP
 screen; each digit colour at a contrast of at least 4.5 to 1 with the background; and the two digit colours
 at least 2 to 1 apart. The same goes for the colours in always-on, on black (`Themes.onBlack`). `make test-check-settings` makes one mistake at a time in a copy and expects each to be
@@ -243,8 +249,7 @@ refused.
 
 - **A default:** `Options.DEFAULTS`, and the same number in `properties.xml`. For a setting of Premium's it is the
   first value, 0, the one Lite uses.
-- **A design's name, as the wearer sees it:** its string in `resources/strings/strings.xml`, or in
-  `premium/resources-base/strings/strings.xml` for one of Premium's own, which the phone, the watch's menu and the tests read, and the tables in the README and in `docs/settings.md`. The code, the fonts and
+- **A design's name, as the wearer sees it:** its string in `resources/strings/strings.xml`, one of Premium's own too, which the phone, the watch's menu and the tests read, and the tables in the README and in `docs/settings.md`. The code, the fonts and
   the [saved design](../design/README.md#saved-designs) go by the same name.
 - **A theme:** its name and its row of colours in `source/utils/Themes.mc`, with its colours on black in `onBlack`
   if its background is not black, its string, its label in
@@ -458,8 +463,8 @@ Every push to `main` or a release branch (`dev-*`) and every pull request runs
 
 - on a bare runner, `make check` and `make help`. `make check` includes `make check-tracked`, which fails
   if a package or a build output is tracked (`*.whl`, `*.pyc`, `*.prg`, `*.iq`), staged or committed,
-  and `make check-fonts`, `make check-always-on`, `make check-icons` and `make check-graphics`, which redraw the
-  fonts, always-on's picture, the launcher icons and the store's and the page's pictures and compare them pixel by pixel: the job installs the Pillow `tools/requirements.txt` pins, and
+  and `make check-fonts`, `make check-design-pictures`, `make check-always-on`, `make check-icons` and `make check-graphics`, which redraw the
+  fonts, the designs' pictures, always-on's picture, the launcher icons and the store's and the page's pictures and compare them pixel by pixel: the job installs the Pillow `tools/requirements.txt` pins, and
   `garmin-graphics-generator`, into a virtual environment of its own and passes it to `make check` as
   `GRAPHICS_PYTHON`;
 - in a container with the SDK and the device definitions, as parallel jobs:
@@ -585,8 +590,9 @@ issue.
 | Path | Contents |
 |:--|:--|
 | `source/` | the face; `source/utils/` the arithmetic, `source/tests/` the tests |
-| `resources/` | what both editions share, the settings of both among it, and the texts of Premium's rows in Lite's menu |
-| `resources-round-<W>x<H>/`, `resources-rectangle-<W>x<H>/` | the digits' fonts for each screen, drawn by `make fonts` |
+| `resources/` | what both editions share, the settings of both among it, and the texts of Premium's rows in Lite's menu and in its list of the designs |
+| `resources-round-<W>x<H>/`, `resources-rectangle-<W>x<H>/` | for each screen, the digits' fonts, drawn by `make fonts`, and in `drawables/` the designs' pictures, drawn by `make design-pictures` |
+| `resources-design-pictures-small/` | those pictures for the two products whose menu has a low box for them |
 | `resources-always-on/` | the picture always-on lays over the digits, for the AMOLED screens, drawn by `make always-on`; Premium's two for its largest digits are in `premium/resources-always-on/` and `premium/resources-always-on-rectangle/` |
 | `resources-icon-<size>/` | the launcher icon in each size, drawn by `make icons`; `monkey.jungle` maps each product to its own. Premium's are in `premium/resources-icon-<size>/`, mapped in `premium.jungle` |
 | `premium/` | what Premium alone has: `premium/source/`, `premium/resources-base/`, and `premium/resources-<screen>/`, its fonts, drawn by `make fonts`; its launcher icons, and `premium/tools/`, which draws them |

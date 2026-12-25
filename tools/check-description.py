@@ -3,7 +3,8 @@
 
   - it is there, and within the 4,000 characters the store takes;
   - it has none of the symbols that the store refuses as emoji;
-  - it names every design, layout setting and theme that Lite has, by the names in resources/strings;
+  - it names every design, layout setting and theme that Lite has: those its phone screen offers, by the
+    names in resources/strings, where Premium's designs are too, for Lite's list of them on the watch;
   - it says that the face asks for no permissions only while manifest.xml asks for none.
 
 The listing's pictures are checked by tools/make-graphics.py. Pure Python, no SDK.
@@ -22,7 +23,13 @@ def read(path):
         return f.read()
 
 
-def problems(text, strings, manifest):
+def offered(strings, phone):
+    """The names, in the strings, of the settings and the values that the phone screen refers to."""
+    ids = set(re.findall(r'@Strings\.(\w+)', phone))
+    return [name for i, name in re.findall(r'<string id="(\w+)">([^<]+)<', strings) if i in ids]
+
+
+def problems(text, names, manifest):
     """What is wrong with the description, one line each."""
     out = []
     if not text.strip():
@@ -32,9 +39,8 @@ def problems(text, strings, manifest):
     symbols = sorted({c for c in text if 0x2190 <= ord(c) <= 0x2BFF or ord(c) >= 0x1F000})
     if symbols:
         out.append(f"the store refuses such symbols: {' '.join(symbols)}")
-    names = re.findall(r'<string id="(?:Setting)?(?:Design|Theme|Layout)\w*">([^<]+)<', strings)
     if not names:
-        out.append('no names of the settings found in resources/strings/strings.xml')
+        out.append('no names of the settings found in resources/strings/strings.xml and resources/settings/settings.xml')
     out += [f'it does not name {name}' for name in names if name != UNNAMED
             and not re.search(rf'\b{re.escape(name)}\b', text, re.I)]
     if 'asks for no permissions' in text and re.search(r'<iq:uses-permission\b', manifest):
@@ -47,7 +53,8 @@ def main():
         text = read(DESCRIPTION)
     except OSError:
         sys.exit(f'  FAIL  {DESCRIPTION} is missing')
-    wrong = problems(text, read('resources/strings/strings.xml'), read('manifest.xml'))
+    names = offered(read('resources/strings/strings.xml'), read('resources/settings/settings.xml'))
+    wrong = problems(text, names, read('manifest.xml'))
     for line in wrong:
         print(f'  FAIL  {DESCRIPTION}: {line}')
     if wrong:

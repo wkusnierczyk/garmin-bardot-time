@@ -88,7 +88,7 @@ class DevPages extends WatchUi.View {
     // By Premium's labels, whatever the edition is now: the figures may be of the one before the switch.
     static function valueOf(place as Number) as String {
         var key = Options.KEYS[place];
-        var labels = key.equals(Options.DESIGN) ? MoreDesigns.labels() : Options.labels(key);
+        var labels = key.equals(Options.DESIGN) ? Designs.labels() : Options.labels(key);
         return Application.loadResource(labels[Dev.valueIn(Dev.figures[Dev.SETUP], place)]) as String;
     }
 

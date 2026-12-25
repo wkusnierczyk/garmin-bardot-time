@@ -13,6 +13,7 @@ build](development.md#the-development-build), in `manifest-dev.xml`. The reasons
 - [Adding a product](#adding-a-product)
 - [The weakest watches](#the-weakest-watches)
 - [The size of a build](#the-size-of-a-build)
+- [The pictures of the designs](#the-pictures-of-the-designs)
 - [Launcher icons](#launcher-icons)
 
 ## The watches
@@ -48,8 +49,10 @@ digits](fonts.md#premiums-largest-digits) have more fonts for every screen.
 2. Add it to `manifest.xml`, and copy the line to `manifest-premium.xml` and `manifest-dev.xml` (`make check-manifests`).
 3. If its screen is new, add it to `SCREENS` in `tools/make-fonts.py` and to the jungles, for the fonts and for
    always-on, and run `make fonts` ([Adding a resolution](fonts.md#adding-a-resolution-or-a-design)).
-4. Run `make icons`: it maps the product to its icon, and adds the size if it is new.
-5. If its limits are lower than those of the products run below, run the face on it before listing it.
+4. Run `make check-design-pictures`: it says whether the product's menu has room for its screen's [pictures of the
+   designs](#the-pictures-of-the-designs). A new screen needs a line in `PICTURES` in `tools/design-pictures.py`.
+5. Run `make icons`: it maps the product to its icon, and adds the size if it is new.
+6. If its limits are lower than those of the products run below, run the face on it before listing it.
 
 CI needs no edit: its builds and unit tests take one product per screen from the manifest
 ([CI](development.md#ci)). The container image must have the product's definition.
@@ -68,15 +71,19 @@ The face's start reads the settings and loads the font, and is one call; an upda
 
 | Product | Lite: start | Lite: update awake | Lite: in always-on | Premium: start | Premium: update awake | Premium: in always-on |
 |:--|--:|--:|--:|--:|--:|--:|
-| `fr255` | 700 | 600 | | 1,600 | 700 | |
+| `fr255` | 800 | 600 | | 1,600 | 700 | |
 | `fenix7x` | 700 | 600 | | 1,600 | 700 | |
-| `venusq2` | 700 | 600 | 1,000 | 1,600 | 700 | 1,200 |
+| `venusq2` | 800 | 600 | 1,000 | 1,600 | 700 | 1,200 |
 | `venu2s` | 700 | 600 | 1,000 | | 700 | 1,100 |
 
 Premium's start is that of its 16 designs ([#31](https://github.com/wkusnierczyk/garmin-bardot-time/issues/31)), not
 measured on the `venu2s`; with the first five it took 1,300 to 1,400. Its updates were measured with those five, and
-draw the new ones by the same code. So the face alone takes at most 1.3 % of what the Forerunner 255 allows. Opening the settings menu, with a row for each
-setting, takes more: at most 2,600 in Lite and 3,500 in Premium, 2.2 and 2.9 % there.
+draw the new ones by the same code. Lite's start was measured again with the list of
+the designs ([#39](https://github.com/wkusnierczyk/garmin-bardot-time/issues/39)) on the `fr255` and the `venusq2`, where it was
+700 before. So the face alone takes at most 1.3 % of what the Forerunner 255 allows. Opening the settings menu, with a row for each
+setting, takes more: at most 2,600 in Lite and 3,500 in Premium, 2.2 and 2.9 % there. Most of all takes [the list of the
+designs](settings.md#the-list-on-the-watch), opened and a design selected: at most 10,200, 8.5 % there, on the `fr255`,
+the `fenix7x`, the `epix2pro47mm` and the `venusq2`, in both editions.
 
 **Memory.** Lite, with Notation, its largest font, stacked in Paper, but for the pool, which is the larger of that
 one's and the default settings' (Hourglass in one line):
@@ -113,6 +120,21 @@ With the settings menu opened over the face, settings stepped there and About op
 before always-on, was the awake face's. Lite's, 41 KB, was measured with the larger fonts the stacked layout had before
 [#21](https://github.com/wkusnierczyk/garmin-bardot-time/issues/21), and not again since.
 
+**The list of the designs** takes the most of the heap, some 13 KB while it is open, for its 16 rows. Closed, it leaves
+nothing. The peak with it open over the menu and the face, scrolled to its end, closed and opened again, and the smallest pool
+in which it opened and a design was selected:
+
+| Product | Lite: heap | Premium: heap | Lite: pool | Premium: pool |
+|:--|:--|:--|:--|:--|
+| `fr255` | 35.1 of 123.8 KB (28 %) | 39.6 KB (32 %) | about 5 KB of 1,049 (0.5 %) | about 5 KB (0.5 %) |
+| `fenix7x` | 35.2 of 123.8 KB (28 %) | 39.6 KB (32 %) | about 55 KB of 1,049 (5 %) | about 15 KB (1.4 %) |
+| `epix2pro47mm` | 36.0 of 123.8 KB (29 %) | 40.7 KB (33 %) | about 90 KB of 3,146 (3 %) | about 90 KB (3 %) |
+| `venusq2` | 36.0 of 123.8 KB (29 %) | 40.8 KB (33 %) | about 5 KB of 2,097 (0.2 %) | about 10 KB (0.5 %) |
+
+The pictures are in the pool, not in the heap, so a font for each design, or one sheet of all the digits, would save
+none of the heap. Were a watch to keep all 16 at 4 bytes a pixel, they would take 13 % of the pool on the fēnix 7X,
+and at most 15 % on any product.
+
 **[Always-on](settings.md#always-on)**, which only the AMOLED products have, lays a picture over the digits. Going back
 and forth between awake and always-on at every update takes no more than always-on alone. What it added to the heap in
 use, in Lite, against the build before it: on the AMOLED products 0.9 KB awake, and 1.3 KB once always-on has been
@@ -136,6 +158,9 @@ the one CI builds with, and the menu's, the heap and the pool with SDK 9.3.0):
   its buttons, on the first two products, or its touch screen; then back to the face, which had to go on drawing.
   With the buttons every setting was stepped, and Lite's locked rows selected; on the touch screens the design, the
   layout, the size and, on the Venu 2S, the theme.
+- **The list of the designs** (2026-12-24, SDK 9.3.0): with the heaviest settings of the two tables above, on the four products its
+  own names, by their buttons or the touch screen; the limits in steps of 200 instructions and 5,000 bytes. Lite's start with
+  it in the same way, with its heaviest settings.
 - **The heap** is the peak the simulator's *View Memory* shows, on all four products and in both editions, for the
   build as it is but for its defaults, Notation stacked in Paper and Premium's heaviest settings, and a line printed
   when the menu opens. Its KB are 1,024 bytes; the pool's here are 1,000. The two
@@ -165,22 +190,62 @@ instructions (SDK 9.3.0).
 ## The size of a build
 
 The program a watch gets has the fonts of its own screen. In KB of 1,000 bytes, as `make export`
-builds it, for one product of each screen, Premium with its first five designs and with all 16:
+builds it, for one product of each screen: before and with the [pictures of the 16
+designs](#the-pictures-of-the-designs), and for Premium with its first five designs too:
 
-| Product | Screen | Lite | Premium, 5 designs | Premium, 16 designs |
-|:--|:--|--:|--:|--:|
-| `fr255` | 260 | 27 | 56 | 146 |
-| `fenix7x` | 280 | 19 | 31 | 89 |
-| `venu2s` | 360 | 31 | 52 | 129 |
-| `epix2pro42mm` | 390 | 32 | 58 | 142 |
-| `epix2pro47mm` | 416 | 32 | 50 | 138 |
-| `fr965` | 454 | 35 | 58 | 159 |
-| `fenix9pro51mm` | 466 | 35 | 57 | 166 |
-| `venusq2` | 320 × 360 | 35 | 95 | 243 |
-| `venux1` | 448 × 486 | 35 | 65 | 197 |
+| Product | Screen | Lite | Lite, with the pictures | Premium, 5 designs | Premium, 16 designs | Premium, with the pictures |
+|:--|:--|--:|--:|--:|--:|--:|
+| `fr255` | 260 | 27 | 33 | 56 | 146 | 152 |
+| `fenix7x` | 280 | 19 | 26 | 31 | 89 | 95 |
+| `venu2s` | 360 | 31 | 44 | 52 | 129 | 141 |
+| `epix2pro42mm` | 390 | 32 | 45 | 58 | 142 | 154 |
+| `epix2pro47mm` | 416 | 32 | 45 | 50 | 138 | 151 |
+| `fr965` | 454 | 35 | 49 | 58 | 159 | 173 |
+| `fenix9pro51mm` | 466 | 35 | 51 | 57 | 166 | 181 |
+| `venusq2` | 320 × 360 | 35 | 47 | 95 | 243 | 255 |
+| `venux1` | 448 × 486 | 35 | 51 | 65 | 197 | 213 |
 
-The store's bundle, with the programs of all 68 products, is 1.8 MB for Lite, and for Premium it went from 3.1 to
-10.0 MB. The size takes room in the watch's storage alone: a font, like a table, is read only when it is used.
+The store's bundle, with the programs of all 68 products, went from 1.8 to 2.7 MB for Lite with the pictures, and for
+Premium from 3.1 to 10.0 MB with the designs, and to 10.9 MB with the pictures. The size takes room in the watch's
+storage alone: a font, like a table or a picture, is read only when it is used.
+
+## The pictures of the designs
+
+[The list of the designs](settings.md#the-list-on-the-watch) on the watch has a picture of a 9 in each, white
+on black. `make design-pictures` draws them with
+`tools/design-pictures.py` from the geometry the fonts are drawn from, at the size of the screen, not scaled;
+`make check-design-pictures`, part of `make check`, compares them pixel by pixel. Both editions have all 16.
+
+The watch's menu draws them, in a box beside the row's text whose size is the product's own, and cuts what does not
+fit. So a screen's pictures fit the smallest box of its products, and are drawn in the middle of a larger one:
+
+| Screen | The menus' boxes | Picture | The 9's height |
+|:--|:--|--:|--:|
+| Round 260 | 40 × 50 to 45 × 82 | 40 × 50 | 44 |
+| Round 280 | 40 × 56 to 47 × 86 | 40 × 54 | 48 |
+| Round 360 | 60 × 84 to 60 × 89 | 60 × 80 | 68 |
+| Round 390 | 60 × 80 to 65 × 128 | 60 × 78 | 68 |
+| Round 416 | 60 × 80 to 70 × 128 | 60 × 80 | 70 |
+| Round 454 | 60 × 87 to 76 × 140 | 60 × 86 | 74 |
+| Round 466 | 78 × 117 | 76 × 96 | 84 |
+| Rectangular 320 × 360 | 53 × 96 | 52 × 78 | 64 |
+| Rectangular 448 × 486 | 75 × 138 | 74 × 104 | 88 |
+| Instinct 3 AMOLED, 45 and 50 mm | 60 × 30 | 30 × 30 | 28 |
+
+The Instinct 3 AMOLED has pictures of its own (`resources-design-pictures-small/`), which `monkey.jungle` gives to its two
+products. The boxes are those of the SDK's device definitions, and `make check-design-pictures` compares them with
+every product's where the definitions are.
+
+- **Black is drawn, not left clear.** The menu of some watches is white in the simulator, the Venu 2S's for one, and
+  a white 9 would not show there. Where a row has a colour of its own, the picture is a black tile on it.
+- **The edges are smoothed in 16 greys**, black and white among them, and on a MIP screen in the 4 that its 64 colours have, so
+  nothing is dithered. The bitmaps' palette names just these, which changes no pixel and takes up to 2 KB off a program
+  against the 256 that `monkeyc` would take. The files are RGB all the same: a PNG with one channel of grey comes out brighter.
+- **The dots and the stem stay apart** at every size, but in Notation, Hook, Tempo and Twig, whose dots touch the stem by
+  design. On the Instinct 3 AMOLED, where a 9 is 28 px high, the corner of Pennant's lower dot meets the stem, and the streaks in
+  Bristle's stem run into a grey. `make test-design-pictures` holds the parts.
+- **The menu's icon is a `WatchUi.Bitmap`.** With the loaded bitmap itself, which the interface also allows, the
+  simulator (SDK 9.3.0) ends the app as the list opens.
 
 ## Launcher icons
 
