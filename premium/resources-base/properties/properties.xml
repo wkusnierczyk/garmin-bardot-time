@@ -7,5 +7,6 @@
     <property id="stackedColours" type="number">0</property>
     <property id="stackedAlignment" type="number">0</property>
     <property id="stackedSize" type="number">0</property>
+    <property id="amPmBars" type="number">0</property>
 
 </properties>

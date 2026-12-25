@@ -5,7 +5,7 @@ store and the face. Each must:
   - be there, and be within the 4,000 characters the store takes;
   - have none of the symbols that the store refuses as emoji;
   - name every design, layout setting and theme that its edition has, by the names in the strings, and Premium's its own
-    settings of the stacked time and their values too;
+    settings, of the stacked time and of a 12-hour watch's am and pm bars, and their values too;
   - have, in Premium's, a line for each of the designs that only it has, "- Twig: ...": another line may name one too;
   - say as many designs of Premium's own as there are, and Premium's how many it has in all;
   - say that the face asks for no permissions only while its manifest asks for none.
@@ -45,7 +45,7 @@ def designs(edition, source):
 def names(edition, strings, source):
     """What the description must name, as the wearer reads them: the edition's designs, and its settings and their values."""
     texts = dict(re.findall(r'<string id="(\w+)">([^<]+)<', strings))
-    settings = r'(Setting)?(Theme|Layout)\w*' if edition == 'lite' else r'(Setting)?(Theme|Layout|Stacked)\w*'
+    settings = r'(Setting)?(Theme|Layout)\w*' if edition == 'lite' else r'(Setting)?(Theme|Layout|Stacked|AmPmBars)\w*'
     return ([texts.get(f'Design{name}', name) for name in designs(edition, source)],
             [text for name, text in texts.items() if name == 'SettingDesign' or re.fullmatch(settings, name)])
 

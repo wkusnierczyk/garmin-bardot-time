@@ -1,0 +1,15 @@
+info face="QuillLargest12" size=102 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=102 base=102 scaleW=687 scaleH=103 pages=1 packed=0
+page id=0 file="QuillLargest12.png"
+chars count=11
+char id=48 x=0 y=0 width=31 height=102 xoffset=0 yoffset=0 xadvance=31 page=0 chnl=15
+char id=49 x=32 y=0 width=39 height=102 xoffset=0 yoffset=0 xadvance=39 page=0 chnl=15
+char id=50 x=72 y=0 width=79 height=102 xoffset=0 yoffset=0 xadvance=79 page=0 chnl=15
+char id=51 x=152 y=0 width=73 height=102 xoffset=0 yoffset=0 xadvance=73 page=0 chnl=15
+char id=52 x=226 y=0 width=92 height=102 xoffset=0 yoffset=0 xadvance=92 page=0 chnl=15
+char id=53 x=319 y=0 width=103 height=102 xoffset=0 yoffset=0 xadvance=103 page=0 chnl=15
+char id=54 x=423 y=0 width=73 height=102 xoffset=0 yoffset=0 xadvance=73 page=0 chnl=15
+char id=55 x=497 y=0 width=59 height=102 xoffset=0 yoffset=0 xadvance=59 page=0 chnl=15
+char id=56 x=557 y=0 width=44 height=102 xoffset=0 yoffset=0 xadvance=44 page=0 chnl=15
+char id=57 x=602 y=0 width=66 height=102 xoffset=0 yoffset=0 xadvance=66 page=0 chnl=15
+char id=58 x=669 y=0 width=17 height=46 xoffset=0 yoffset=0 xadvance=17 page=0 chnl=15

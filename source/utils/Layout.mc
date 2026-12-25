@@ -43,7 +43,8 @@ module Layout {
     // The top left of each digit's ink, [x0, y0, x1, y1, x2, y2, x3, y3], for drawText with
     // TEXT_JUSTIFY_LEFT, written into `out` (eight numbers) and returned: the face passes the
     // same array at every update, so placing the time allocates nothing. digits is
-    // TimeText.digits'. The time is centred on the screen each minute, so it moves when a digit
+    // TimeText.digits'; where a 12-hour watch has no tens of the hours, nothing is drawn at their place,
+    // which is within the box around the others. The time is centred on the screen each minute, so it moves when a digit
     // changes to one of another width. A round and a rectangular screen follow the same rules.
     (:lite) function place(layout as Number, width as Number, height as Number,
                    metrics as Array<Number>, digits as Array<Number>,
@@ -72,15 +73,21 @@ module Layout {
         var d1 = digits[1];
         var d2 = digits[2];
         var d3 = digits[3];
+        var tens = d0 != TimeText.NONE;
         var gap = metrics[GAP] * SUBPIXELS;
         var groups = metrics[HOURS_TO_MINUTES] * SUBPIXELS;
         var half = SUBPIXELS / 2;
         // The left side of each digit's box in turn.
-        var side = (width * SUBPIXELS - metrics[SPANS + d0] - metrics[SPANS + d1]
-            - metrics[SPANS + d2] - metrics[SPANS + d3] - 2 * gap - groups) / 2;
-        out[0] = (side - metrics[LEADS + d0] + half) / SUBPIXELS;
-        side += metrics[SPANS + d0] + gap;
+        var side = (width * SUBPIXELS - (tens ? metrics[SPANS + d0] + gap : 0) - metrics[SPANS + d1]
+            - metrics[SPANS + d2] - metrics[SPANS + d3] - gap - groups) / 2;
+        if (tens) {
+            out[0] = (side - metrics[LEADS + d0] + half) / SUBPIXELS;
+            side += metrics[SPANS + d0] + gap;
+        }
         out[2] = (side - metrics[LEADS + d1] + half) / SUBPIXELS;
+        if (!tens) {
+            out[0] = out[2];
+        }
         side += metrics[SPANS + d1] + groups;
         out[4] = (side - metrics[LEADS + d2] + half) / SUBPIXELS;
         side += metrics[SPANS + d2] + gap;
@@ -97,7 +104,7 @@ module Layout {
     // it centres the box around all four digits on the screen, to half a pixel.
     function stacked(width as Number, height as Number, metrics as Array<Number>,
                      digits as Array<Number>, out as Array<Number>) as Array<Number> {
-        var w0 = metrics[WIDTHS + digits[0]];
+        var w0 = digits[0] == TimeText.NONE ? 0 : metrics[WIDTHS + digits[0]];
         var w1 = metrics[WIDTHS + digits[1]];
         var w2 = metrics[WIDTHS + digits[2]];
         var w3 = metrics[WIDTHS + digits[3]];

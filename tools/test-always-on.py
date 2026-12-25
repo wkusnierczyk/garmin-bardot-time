@@ -45,17 +45,23 @@ class Counting(unittest.TestCase):
     def setUp(self):
         self.tool = load()
 
-    def painted(self, font, layout, time, lower, period):
+    def painted(self, font, layout, time, lower, period, shown=None):
         """The screen's lit pixels, painted: the digits from the font's sheet, then the picture side
-        by side over them, as source/Mesh.mc lays it. Written out apart from the tool's sums."""
-        fonts, digits = self.tool.fonts, self.tool.fonts.TIMES[time]
+        by side over them, as source/Mesh.mc lays it. Written out apart from the tool's sums. On a 12-hour watch, with
+        `shown` the place of its am and pm bars, no tens for some hours, and the two bars."""
+        fonts = self.tool.fonts
+        digits = (fonts.TIMES if shown is None else fonts.TIMES_12)[time]
         _, width, height = font.screen
         image = Image.new('L', (width, height))
-        at = fonts.place(layout, font.screen, font.m, digits)
+        at = (fonts.place(layout, font.screen, font.m, digits) if shown is None
+              else fonts.place_with_marks(layout, shown, font.screen, font.m, digits, font.marks))
         with Image.open(font.path) as sheet:
-            for d, (x, y) in zip(digits, at):
+            for d, (x, y) in zip((*digits, 10, 10), at):
+                if d == -1:
+                    continue
                 start = sum(font.m[fonts.WIDTHS + i] + 1 for i in range(d))
-                box = (start, 0, start + font.m[fonts.WIDTHS + d], font.m[fonts.HEIGHT])
+                wide, high = (font.m[fonts.WIDTHS + d], font.m[fonts.HEIGHT]) if d < 10 else font.marks[:2]
+                box = (start, 0, start + wide, high)
                 # Its ink alone: the boxes of two leaning digits can overlap, though their ink does not.
                 glyph = sheet.crop(box)
                 image.paste(glyph, (x, y + lower), glyph.point(lambda v: 255 if v else 0))
@@ -64,7 +70,10 @@ class Counting(unittest.TestCase):
         y0 = at[0][1] - 2
         x0 -= (x0 + y0 + time % 60) % period
         right = max(at[i][0] + font.m[fonts.WIDTHS + digits[i]] for i in (1, 3)) + 2
-        for y in range(y0, at[3][1] + font.m[fonts.HEIGHT] + 2, 144):
+        bottom = at[3][1] + font.m[fonts.HEIGHT] + 2
+        for x, y in at[4:]:
+            right, bottom = max(right, x + font.marks[0] + 2), max(bottom, y + font.marks[1] + 2)
+        for y in range(y0, bottom, 144):
             for x in range(x0, right, 144):
                 image.paste(0, (x, y), picture.getchannel('A'))
         return {(i % width, i // width) for i, v in enumerate(image.tobytes()) if v}
@@ -83,18 +92,25 @@ class Counting(unittest.TestCase):
                                                                       tallies), len(painted))
                                     # And the rule in words: lit where x + y + minute is a multiple.
                                     self.assertTrue(all((x + y + time) % period == 0 for x, y in painted))
+                                    if time < 720:      # and Lite's 12-hour time, with the bars side by side
+                                        painted = self.painted(font, layout, time, lower, period, 0)
+                                        self.assertEqual(self.tool.lit_at(font, layout, time, lower, mesh_of(self.tool, period),
+                                                                          tallies, 0), len(painted))
 
     def test_premium_s_count_is_what_painting_gives(self):
         # Its own scenes, each through the mesh it has there: the columns, and the largest digits.
-        seen = set()
+        seen, places = set(), set()
         for screen in (ROUND, SQUARE):
-            for font, layout, mesh in self.tool.scenes(screen, 'Premium', lambda period: mesh_of(self.tool, period)):
-                seen.add((screen, font.name, layout, mesh.period))
+            for font, layout, mesh, shown in self.tool.scenes(screen, 'Premium', lambda period: mesh_of(self.tool, period)):
+                if shown is None:
+                    seen.add((screen, font.name, layout, mesh.period))
+                else:
+                    places.add((screen, font.name, layout, shown, mesh.period))
                 tallies = font.tallies(mesh.period)
-                for time in (59, 671, 1413):
-                    with self.subTest(font=font.name, screen=screen, layout=layout, time=time, period=mesh.period):
-                        painted = self.painted(font, layout, time, 1, mesh.period)
-                        self.assertEqual(self.tool.lit_at(font, layout, time, 1, mesh, tallies), len(painted))
+                for time in (59, 671, 1413) if shown is None else (91, 671):
+                    with self.subTest(font=font.name, screen=screen, layout=layout, time=time, period=mesh.period, shown=shown):
+                        painted = self.painted(font, layout, time, 1, mesh.period, shown)
+                        self.assertEqual(self.tool.lit_at(font, layout, time, 1, mesh, tallies, shown), len(painted))
                         self.assertTrue(all((x + y + time) % mesh.period == 0 for x, y in painted))
         # Every design in columns at the size of one line, and largest in both alignments; and Premium's own
         # designs in one line and on the centre line too, which for the others is Lite's count.
@@ -106,6 +122,38 @@ class Counting(unittest.TestCase):
         self.assertEqual({name for screen, name, _, period in seen if period == 4 and screen == SQUARE},
                          {'BricksLargest', 'BricksLargestColumns'})
         self.assertFalse([1 for screen, _, _, period in seen if period == 4 and screen == ROUND])
+        # On a 12-hour watch, with the bars in each of the three places: every design in one line, stacked and in
+        # columns, less what is Lite's count, and largest in both alignments, in digits of its own.
+        lites = {(fonts.font_id(d), layout, 0) for d in fonts.LITE_DESIGNS for layout in fonts.LAYOUTS}
+        want = {(fonts.font_id(d), layout, shown) for d in fonts.DESIGNS for layout in ('Line', 'Stacked', 'Columns')
+                for shown in range(3)} - lites
+        largest = {(fonts.font_id(d) + 'Largest12', layout, shown) for d in fonts.DESIGNS for layout in fonts.STACKS
+                   for shown in range(3)}
+        for screen in (ROUND, SQUARE):
+            self.assertEqual({p[1:4] for p in places if p[0] == screen}, want | largest)
+        self.assertTrue(all(period == (2 if 'Largest' not in name else 4 if screen == SQUARE and name.startswith('Bricks') else 3)
+                            for screen, name, _, _, period in places))
+
+    def test_lite_s_scenes_are_both_layouts_on_both_watches(self):
+        scenes = self.tool.scenes(ROUND, 'Lite', lambda period: mesh_of(self.tool, period))
+        self.assertEqual(sorted((font.name, layout, str(shown)) for font, layout, _, shown in scenes), sorted(
+            (self.tool.fonts.font_id(d), layout, shown) for d in self.tool.fonts.LITE_DESIGNS
+            for layout in self.tool.fonts.LAYOUTS for shown in ('None', '0')))
+
+    def test_the_bars_are_counted_and_covered(self):
+        # A mesh that ends with the digits leaves the bars bare; and on top of a digit they are found.
+        whole = self.tool.covered
+        self.tool.covered = lambda *a: whole(*a[:-1])
+        with self.assertRaisesRegex(self.tool.Wrong, 'am above pm: the mesh does not cover'):
+            font = next(f for f in self.tool.committed(ROUND, 'Premium') if f.name == HEAVIEST)
+            for shown in (1, 2):
+                for layout in self.tool.fonts.LAYOUTS:
+                    self.tool.Count(font, layout, mesh_of(self.tool, 2), shown)
+        self.tool.covered = whole
+        font = font_of(self.tool, ROUND, HEAVIEST)
+        font.marks[3] -= 40
+        with self.assertRaisesRegex(self.tool.Wrong, 'side by side: digits overlap'):
+            self.tool.Count(font, 'Line', mesh_of(self.tool, 2), 0)
 
     def test_a_grey_pixel_counts_as_lit(self):
         font = font_of(self.tool, ROUND, 'Hourglass')
@@ -278,7 +326,7 @@ class Refusals(unittest.TestCase):
         code, out = self.check()
         self.assertIn('PROBLEM', code)
         self.assertRegex(out, rf'FAIL  {screen}, Premium: at most 1\d\.\d+ % of the pixels lit'
-                              rf' \(BricksLargest\w*, \w+, 1 in {period},')
+                              rf' \(BricksLargest\w*, \w+, 24 hours, 1 in {period},')
         self.assertNotRegex(out, 'FAIL .*Lite')
 
     def test_the_largest_digits_with_lite_s_period_are_refused(self):

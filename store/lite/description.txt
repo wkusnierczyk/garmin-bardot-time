@@ -4,7 +4,9 @@ HOW TO READ IT
 
 The bar is the spine of a digit. A dot stands wherever a stroke of the ordinary digit sticks out from it: at the top, in the middle or at the bottom, on the left or on the right. So a bar with one dot at the top left is 7, and a bar with three dots on the right is 6. A bar alone is 1. Two digits have no bar: 0 is one dot, and 8 is three.
 
-The picture at the top shows all ten. The hours and the minutes have different colours, and each always has two digits: 07:05, not 7:05.
+The picture at the top shows all ten. The hours and the minutes have different colours.
+
+On a 24-hour watch both always have two digits: 07:05. On a 12-hour watch it is 7:05, and two small bars after the time say am or pm: the first is am, the second pm. The one that holds has the colour of the hours, and the other is grey.
 
 WHAT YOU CAN CHOOSE
 
@@ -12,7 +14,7 @@ WHAT YOU CAN CHOOSE
 - Layout: one line, or the hours above the minutes.
 - Theme: Orange, Ice, Meadow or Dusk, on black, or Paper, on white.
 
-Change them on the watch, in the face's Customize menu, or in the Connect IQ app on your phone. The time is 12- or 24-hour, as your watch is set.
+Change them on the watch, in the face's Customize menu, or in the Connect IQ app on your phone. Whether the time is 12- or 24-hour is set on the watch itself.
 
 ALWAYS-ON
 
@@ -24,7 +26,7 @@ BarDot Time is free. It asks for no permissions, and collects nothing.
 
 PREMIUM
 
-BarDot Time Premium is a paid app of its own. It has everything above, eleven more designs, four more themes, and three more settings for the hours above the minutes. Whatever the menu on the watch marks Premium belongs to that edition, and cannot be chosen in this one.
+BarDot Time Premium is a paid app of its own. It has everything above, eleven more designs, four more themes, and four more settings: three for the hours above the minutes, and one for where the bars of a 12-hour watch are. Whatever the menu on the watch marks Premium belongs to that edition, and cannot be chosen in this one.
 
 How to read the digits, with a clock to try: https://wkusnierczyk.github.io/garmin-bardot-time/
 The source code, under the MIT licence: https://github.com/wkusnierczyk/garmin-bardot-time

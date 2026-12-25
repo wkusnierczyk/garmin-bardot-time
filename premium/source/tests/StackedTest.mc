@@ -157,7 +157,7 @@ class StackedTest {
                 for (var size = 0; size < 2; size++) {
                     var settings = stacked(design, alignment, size);
                     var m = Fonts.metrics(settings.font);
-                    Test.assertEqual(m.size(), Columns.FIELDS);
+                    Test.assertEqual(m.size(), size == StackedOptions.LARGEST ? Columns.FIELDS : Marks.START + MoreMarks.FIELDS);
                     for (var time = 0; time < 1440; time++) {
                         var digits = TimeText.digits(time / 60, time % 60, true);
                         Layout.place(settings.layout, width, height, m, digits, at);
@@ -297,8 +297,8 @@ class StackedTest {
                 Test.assertEqual(Application.loadResource(Options.labels(Options.DESIGN)[design]) as String, name);
             }
             var table = Largest.table(design);
-            Test.assertMessage(table.hasKey(name) && table.hasKey(name + "Largest"), name + ": its table has its fonts");
-            Test.assertEqualMessage(table.size(), Largest.ofColumns(design) == null ? 2 : 3, name + ": and no other");
+            Test.assertMessage(table.hasKey(name) && table.hasKey(name + "Largest") && table.hasKey(name + "Largest12"), name + ": its table has its fonts");
+            Test.assertEqualMessage(table.size(), Largest.ofColumns(design) == null ? 3 : 4, name + ": and no other");
         }
         return true;
     }
@@ -348,7 +348,7 @@ class StackedTest {
         StoredSettings.write([Designs.HOURGLASS, Layout.STACKED, Themes.ORANGE]);
         var views = app.getSettingsView() as [WatchUi.Views, WatchUi.InputDelegates];
         var labels = [] as Array<String>;
-        for (var i = 3; i < 6; i++) {
+        for (var i = 3; i < 7; i++) {
             var item = SettingsMenuTest.rowOf(views[0] as SettingsMenu, Options.KEYS[i]);
             labels.addAll([item.getLabel(), item.getSubLabel() as String]);
             (views[1] as SettingsMenuDelegate).onSelect(item);
@@ -358,12 +358,14 @@ class StackedTest {
         stored.restore();
         app.onSettingsChanged();
         var want = ["Stacked colours", "By row", "By column", "Stacked alignment", "Centre line", "Columns",
-            "Stacked size", "As in one line", "Largest"];
+            "Stacked size", "As in one line", "Largest", "AM/PM bars", "Side by side", "One above the other"];
         for (var i = 0; i < want.size(); i++) {
             Test.assertEqual(labels[i], want[i]);
         }
         Test.assertEqual(settings.layout, Columns.LAYOUT);
         Test.assertEqual(settings.font, Largest.font(Designs.HOURGLASS, true));
+        Test.assertEqual(settings.font12, Largest.font12(Designs.HOURGLASS));
+        Test.assertEqual(settings.marks, Marks.ONE_ABOVE_THE_OTHER);
         Test.assertEqual(settings.colours[1], settings.colours[3]);
         return true;
     }

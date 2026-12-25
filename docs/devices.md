@@ -67,20 +67,19 @@ graphics pool of 1 MiB, the smallest; and watches on Connect IQ 5.0.0, the oldes
 It does, far under each limit, awake and in always-on, in both editions.
 
 **Instructions in a call.** A watch stops the face at 120,000 on the Forerunner 255, and at 240,000 on the other three.
-The face's start reads the settings and loads the font, and is one call; an update is another. At most, on each product:
+The face's start reads the settings and loads the font, and is one call; an update is another. At most, with the watch set to
+12 hours, whose [bars of am and pm](fonts.md#the-bars-of-am-and-pm) are two more glyphs to place and to draw:
 
 | Product | Lite: start | Lite: update awake | Lite: in always-on | Premium: start | Premium: update awake | Premium: in always-on |
 |:--|--:|--:|--:|--:|--:|--:|
-| `fr255` | 800 | 600 | | 1,600 | 700 | |
-| `fenix7x` | 700 | 600 | | 1,600 | 700 | |
-| `venusq2` | 800 | 600 | 1,000 | 1,600 | 700 | 1,200 |
-| `venu2s` | 700 | 600 | 1,000 | | 700 | 1,100 |
+| `fr255` | 800 | 900 | | 1,900 | 900 | |
+| `fenix7x` | 800 | 900 | | 1,900 | 900 | |
+| `venusq2` | 800 | 900 | 1,300 | 1,900 | 900 | 1,400 |
+| `venu2s` | 800 | 900 | 1,300 | 1,900 | 900 | 1,400 |
 
-Premium's start is that of its 16 designs ([#31](https://github.com/wkusnierczyk/garmin-bardot-time/issues/31)), not
-measured on the `venu2s`; with the first five it took 1,300 to 1,400. Its updates were measured with those five, and
-draw the new ones by the same code. Lite's start was measured again with the list of
-the designs ([#39](https://github.com/wkusnierczyk/garmin-bardot-time/issues/39)) on the `fr255` and the `venusq2`, where it was
-700 before. So the face alone takes at most 1.3 % of what the Forerunner 255 allows. Opening the settings menu, with a row for each
+On a 24-hour watch an update takes about 650 awake, where it took 550 before there were the bars
+([#51](https://github.com/wkusnierczyk/garmin-bardot-time/issues/51)), and in always-on 1,100. So the face alone takes at
+most 1.6 % of what the Forerunner 255 allows. Opening the settings menu, with a row for each
 setting, takes more: at most 2,600 in Lite and 3,500 in Premium, 2.2 and 2.9 % there. Most of all takes [the list of the
 designs](settings.md#the-list-on-the-watch), opened and a design selected: at most 10,200, 8.5 % there, on the `fr255`,
 the `fenix7x`, the `epix2pro47mm` and the `venusq2`, in both editions.
@@ -90,10 +89,10 @@ one's and the default settings' (Hourglass in one line):
 
 | Product | Why | Heap at its peak | Smallest graphics pool it runs in |
 |:--|:--|:--|:--|
-| `fr255` | half the watchdog | 17.8 of 123.8 KB (14 %) | about 3 KB of 1,049 (0.3 %) |
-| `fenix7x` | MIP, 1 MiB pool | 17.8 of 123.8 KB (14 %) | about 10 KB of 1,049 (1 %) |
-| `venusq2` | 5.0.0, rectangular | 18.6 of 123.8 KB (15 %) | about 4 KB of 2,097 (0.2 %), in always-on too |
-| `venu2s` | 5.0.0, round | 18.7 of 123.8 KB (15 %) | about 20 KB of 2,097 (1 %), and 30 KB (1.4 %) in always-on |
+| `fr255` | half the watchdog | 21.8 of 123.8 KB (18 %) | about 3 KB of 1,049 (0.3 %) |
+| `fenix7x` | MIP, 1 MiB pool | 21.8 of 123.8 KB (18 %) | about 10 KB of 1,049 (1 %) |
+| `venusq2` | 5.0.0, rectangular | 22.7 of 123.8 KB (18 %) | about 4 KB of 2,097 (0.2 %), in always-on too |
+| `venu2s` | 5.0.0, round | 22.8 of 123.8 KB (18 %) | about 20 KB of 2,097 (1 %), and 30 KB (1.4 %) in always-on |
 
 Premium is the heavier: it has more settings and designs, and larger fonts. With its heaviest settings, the largest font
 stacked in columns, in Paper by column. The heap is with all 16 designs, in Spanner; the pool was measured with the
@@ -101,24 +100,28 @@ first five, and is the larger of Notation's and Bricks', whose largest fonts are
 
 | Product | Heap at its peak | Smallest graphics pool it runs in |
 |:--|:--|:--|
-| `fr255` | 22.0 of 123.8 KB (18 %) | about 4 KB of 1,049 (0.4 %) |
-| `fenix7x` | 22.1 of 123.8 KB (18 %) | about 21 KB of 1,049 (2 %) |
-| `venusq2` | 23.6 of 123.8 KB (19 %) | about 7 KB of 2,097 (0.3 %), in always-on too |
-| `venu2s` | 23.6 of 123.8 KB (19 %) | about 30 KB of 2,097 (1.4 %), and 40 KB (1.9 %) in always-on |
+| `fr255` | 27.6 of 123.8 KB (22 %) | about 4 KB of 1,049 (0.4 %) |
+| `fenix7x` | 27.6 of 123.8 KB (22 %) | about 21 KB of 1,049 (2 %) |
+| `venusq2` | 28.9 of 123.8 KB (23 %) | about 7 KB of 2,097 (0.3 %), in always-on too |
+| `venu2s` | 28.8 of 123.8 KB (23 %) | about 30 KB of 2,097 (1.4 %), and 40 KB (1.9 %) in always-on |
 
-The heap's peak is over both scenes on the two AMOLED products. At most 22.4 KB stay in use after it.
+At most 27.2 KB stay in use after it. The heap is the same on a 12- and on a 24-hour watch, to 0.2 KB. The bars of am and pm
+took 1.5 to 1.7 KB of it in Lite, and in Premium, whose tables have a font more for each design and 25 numbers more for two of
+them, 3.4 to 3.6 KB. The pool was measured with a 24-hour watch, whose largest fonts are the larger ones; with
+the bars, in Bricks stacked, none of these figures was exceeded.
 
 **Why Premium's metrics are in a table for each design.** The peak is the moment a font's metrics are read, and their
-table is read whole. Premium had one for all its fonts, 10 to 14 of them with five designs, and its peak was 23.7 to
+table is read whole. (The figures in this paragraph are from before the bars of am and pm.) Premium had one for all its fonts, 10 to 14 of them with five designs, and its peak was 23.7 to
 26.0 KB. With 16 designs that table has 33 to 38 fonts, and the peak on the `venusq2`, which has the most, was 44.2 KB
 (36 %). That is within the bound, but nearly twice the rest of the face, it would grow with every design, and `monkeyc`
-warns of a table over 8 KB. With a table for each design, of two or three fonts, the peak is lower than it was with five
+warns of a table over 8 KB. With a table for each design, of two or three fonts then and one more now, the peak is lower than it was with five
 designs, and does not depend on how many there are; it costs 100 instructions at the start.
 
-With the settings menu opened over the face, settings stepped there and About opened, the heap's peak is 21.8 KB
+With the settings menu opened over the face, settings stepped there and About opened, the heap's peak was 21.8 KB
 (18 %) in Lite, its locked rows selected too, and 24.3 KB (20 %) in Premium, on the `fr255` and the `fenix7x`. Premium's pool with the menu, measured
 before always-on, was the awake face's. Lite's, 41 KB, was measured with the larger fonts the stacked layout had before
-[#21](https://github.com/wkusnierczyk/garmin-bardot-time/issues/21), and not again since.
+[#21](https://github.com/wkusnierczyk/garmin-bardot-time/issues/21), and not again since. These figures and those of the list of the designs, next, were not measured again with the bars of am and
+pm, which add to them the KB said above, and a row to the menu.
 
 **The list of the designs** takes the most of the heap, some 13 KB while it is open, for its 16 rows. Closed, it leaves
 nothing. The peak with it open over the menu and the face, scrolled to its end, closed and opened again, and the smallest pool
@@ -161,6 +164,9 @@ the one CI builds with, and the menu's, the heap and the pool with SDK 9.3.0):
 - **The list of the designs** (2026-12-24, SDK 9.3.0): with the heaviest settings of the two tables above, on the four products its
   own names, by their buttons or the touch screen; the limits in steps of 200 instructions and 5,000 bytes. Lite's start with
   it in the same way, with its heaviest settings.
+- **With the bars of am and pm** (2026-12-25, SDK 9.3.1): the instructions of an update as the limit at which 50 of them in one call
+  still ran, over 50, at times from 10:00 to 12:56, in one line and stacked, in Bricks and in Premium's largest size, awake
+  and in always-on; the start, the heap and the pool as below and above, with the watch set to 12 hours, the start and the heap with the heaviest settings.
 - **The heap** is the peak the simulator's *View Memory* shows, on all four products and in both editions, for the
   build as it is but for its defaults, Notation stacked in Paper and Premium's heaviest settings, and a line printed
   when the menu opens. Its KB are 1,024 bytes; the pool's here are 1,000. The two
@@ -191,22 +197,23 @@ instructions (SDK 9.3.0).
 
 The program a watch gets has the fonts of its own screen. In KB of 1,000 bytes, as `make export`
 builds it, for one product of each screen: before and with the [pictures of the 16
-designs](#the-pictures-of-the-designs), and for Premium with its first five designs too:
+designs](#the-pictures-of-the-designs), for Premium with its first five designs too, and with the
+[bars of am and pm](fonts.md#the-bars-of-am-and-pm), which in Premium bring a 12-hour watch's largest digits:
 
-| Product | Screen | Lite | Lite, with the pictures | Premium, 5 designs | Premium, 16 designs | Premium, with the pictures |
-|:--|:--|--:|--:|--:|--:|--:|
-| `fr255` | 260 | 27 | 33 | 56 | 146 | 152 |
-| `fenix7x` | 280 | 19 | 26 | 31 | 89 | 95 |
-| `venu2s` | 360 | 31 | 44 | 52 | 129 | 141 |
-| `epix2pro42mm` | 390 | 32 | 45 | 58 | 142 | 154 |
-| `epix2pro47mm` | 416 | 32 | 45 | 50 | 138 | 151 |
-| `fr965` | 454 | 35 | 49 | 58 | 159 | 173 |
-| `fenix9pro51mm` | 466 | 35 | 51 | 57 | 166 | 181 |
-| `venusq2` | 320 × 360 | 35 | 47 | 95 | 243 | 255 |
-| `venux1` | 448 × 486 | 35 | 51 | 65 | 197 | 213 |
+| Product | Screen | Lite | Lite, with the pictures | Lite, with the bars | Premium, 5 designs | Premium, 16 designs | Premium, with the pictures | Premium, with the bars |
+|:--|:--|--:|--:|--:|--:|--:|--:|--:|
+| `fr255` | 260 | 27 | 33 | 34 | 56 | 146 | 152 | 224 |
+| `fenix7x` | 280 | 19 | 26 | 28 | 31 | 89 | 95 | 142 |
+| `venu2s` | 360 | 31 | 44 | 46 | 52 | 129 | 141 | 200 |
+| `epix2pro42mm` | 390 | 32 | 45 | 46 | 58 | 142 | 154 | 216 |
+| `epix2pro47mm` | 416 | 32 | 45 | 47 | 50 | 138 | 151 | 216 |
+| `fr965` | 454 | 35 | 49 | 51 | 58 | 159 | 173 | 244 |
+| `fenix9pro51mm` | 466 | 35 | 51 | 52 | 57 | 166 | 181 | 256 |
+| `venusq2` | 320 × 360 | 35 | 47 | 49 | 95 | 243 | 255 | 356 |
+| `venux1` | 448 × 486 | 35 | 51 | 53 | 65 | 197 | 213 | 293 |
 
 The store's bundle, with the programs of all 68 products, went from 1.8 to 2.7 MB for Lite with the pictures, and for
-Premium from 3.1 to 10.0 MB with the designs, and to 10.9 MB with the pictures. The size takes room in the watch's
+Premium from 3.1 to 10.0 MB with the designs, and to 10.9 MB with the pictures; with the bars of am and pm they are 2.8 and 15.6 MB. The size takes room in the watch's
 storage alone: a font, like a table or a picture, is read only when it is used.
 
 ## The pictures of the designs

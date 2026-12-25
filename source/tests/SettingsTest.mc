@@ -129,13 +129,14 @@ class SettingsTest {
             }
         }
         // And the face draws by the defaults, rather than failing on an index.
-        StoredSettings.write([1000, 1000, 1000, 1000, 1000, 1000].slice(0, StoredSettings.count()) as Array<Number>);
+        StoredSettings.write([1000, 1000, 1000, 1000, 1000, 1000, 1000].slice(0, StoredSettings.count()) as Array<Number>);
         var settings = Settings.read();
         stored.restore();
         Test.assertMessage(wrong == null, "not the default: " + wrong);
         Test.assertEqual(settings.font, Options.DEFAULTS[0]);
         Test.assertEqual(settings.layout, Options.DEFAULTS[1]);
         Test.assertEqual(settings.background, Themes.background(Options.DEFAULTS[2]));
+        Test.assertEqual(settings.marks, Marks.SIDE_BY_SIDE);
         return true;
     }
 

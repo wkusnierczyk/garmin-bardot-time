@@ -1,7 +1,7 @@
 info face="Brush" size=93 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
-common lineHeight=93 base=93 scaleW=630 scaleH=94 pages=1 packed=0
+common lineHeight=93 base=93 scaleW=644 scaleH=94 pages=1 packed=0
 page id=0 file="Brush.png"
-chars count=10
+chars count=11
 char id=48 x=0 y=0 width=28 height=93 xoffset=0 yoffset=0 xadvance=28 page=0 chnl=15
 char id=49 x=29 y=0 width=29 height=93 xoffset=0 yoffset=0 xadvance=29 page=0 chnl=15
 char id=50 x=59 y=0 width=95 height=93 xoffset=0 yoffset=0 xadvance=95 page=0 chnl=15
@@ -12,3 +12,4 @@ char id=54 x=401 y=0 width=62 height=93 xoffset=0 yoffset=0 xadvance=62 page=0 c
 char id=55 x=464 y=0 width=63 height=93 xoffset=0 yoffset=0 xadvance=63 page=0 chnl=15
 char id=56 x=528 y=0 width=39 height=93 xoffset=0 yoffset=0 xadvance=39 page=0 chnl=15
 char id=57 x=568 y=0 width=61 height=93 xoffset=0 yoffset=0 xadvance=61 page=0 chnl=15
+char id=58 x=630 y=0 width=13 height=42 xoffset=0 yoffset=0 xadvance=13 page=0 chnl=15

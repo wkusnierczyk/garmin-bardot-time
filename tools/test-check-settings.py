@@ -22,6 +22,7 @@ SCRIPT = os.path.join(ROOT, 'tools', 'check-settings.py')
 OPTIONS = 'source/utils/Options.mc'
 THEMES = 'source/utils/Themes.mc'
 DESIGNS = 'source/utils/Designs.mc'
+MARKS = 'source/utils/Marks.mc'
 MENU, DESIGN_LIST = 'source/SettingsMenu.mc', 'source/DesignList.mc'
 EDITION = 'source/Edition.mc'
 PROPERTIES = 'resources/properties/properties.xml'
@@ -35,7 +36,7 @@ PREMIUM = 'premium/resources-base/'
 PREMIUM_PROPERTIES, PREMIUM_PHONE = PREMIUM + 'properties/properties.xml', PREMIUM + 'settings/settings.xml'
 PREMIUM_STRINGS = PREMIUM + 'strings/strings.xml'
 FILES = (OPTIONS, THEMES, DESIGNS, MENU, DESIGN_LIST, EDITION, PROPERTIES, PHONE, STRINGS, 'source/utils/Layout.mc',
-         STACKED, MORE_DESIGNS, MORE_THEMES, PREMIUM_PROPERTIES, PREMIUM_PHONE, PREMIUM_STRINGS)
+         MARKS, STACKED, MORE_DESIGNS, MORE_THEMES, PREMIUM_PROPERTIES, PREMIUM_PHONE, PREMIUM_STRINGS)
 
 
 class CheckSettings(unittest.TestCase):
@@ -293,7 +294,7 @@ class CheckSettings(unittest.TestCase):
         self.refused("Options.KEYS' order")
 
     def test_a_premium_setting_left_out_of_the_list(self):
-        self.change(OPTIONS, r', STACKED_SIZE\]', ']')
+        self.change(OPTIONS, r', AM_PM_BARS\]', ']')
         self.refused("Premium's part of Options.KEYS")
 
     def test_premium_s_own_settings_in_another_order(self):
@@ -636,6 +637,29 @@ class CheckSettings(unittest.TestCase):
     def test_a_colour_changed_in_always_on_without_need(self):
         self.change(THEMES, r'case 0x0055FF: return', 'case 0x00AAFF: return')
         self.refused('Ice: on black already')
+
+    # The place of the am and pm bars, and the grey of the one that does not hold (#51).
+
+    def test_two_places_of_the_bars_swapped_in_the_code(self):
+        self.change(MARKS, r'ONE_ABOVE_THE_OTHER,(.*?)UNDER_THE_TIME ', r'UNDER_THE_TIME,\1ONE_ABOVE_THE_OTHER ')
+        self.refused('amPmBars: the labels must be')
+
+    def test_lite_s_row_for_the_bars_with_another_value(self):
+        self.change(OPTIONS, r'Rez\.Strings\.AmPmBarsSideBySide', 'Rez.Strings.AmPmBarsUnderTheTime')
+        self.refused("amPmBars: Lite's row must have")
+
+    def test_another_place_of_the_bars_as_installed(self):
+        self.change(PREMIUM_PROPERTIES, r'(id="amPmBars" type="number">)0', r'\g<1>2')
+        self.refused('properties/properties.xml must declare them')
+
+    def test_a_grey_bar_that_is_not_right(self):
+        for old, new, said in (('0x555555', '0x565656', 'Orange'), ('0xAAAAAA', '0xABABAB', 'Paper'),     # no MIP colour
+                               ('0x555555', '0x000000', 'Orange'), ('0xAAAAAA', '0xFFFFFF', 'Paper'),     # not seen
+                               ('0x555555', '0xAAAAAA', 'Ember'), ('0xAAAAAA', '0x555555', 'Paper')):     # as strong as a digit
+            with self.subTest(old=old, new=new):
+                self.setUp()
+                self.change(THEMES, rf'(return background == 0x000000 .*?){old}', rf'\g<1>{new}')
+                self.refused(f'{said}: the grey bar of am and pm')
 
 
 if __name__ == '__main__':

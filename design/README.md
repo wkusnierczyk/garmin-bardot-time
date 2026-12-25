@@ -73,7 +73,7 @@ With variable-width digits, some numbers contain the same bars and dots in the s
 | 13 | 61 |
 | 38 | 86 |
 
-For a clock the rule is that **hours always have two digits**, as minutes do. Then no hour shares its sequence with another hour, nor a minute with another minute, and colour or the row tells hours from minutes. Without the rule there would be one clash, 18 with an unpadded 6. At a glance, though, an 18 can still look like a 6 ([Legibility](#legibility)). For numbers of varying length, such as steps or heart rate, clashes are common, so the gap between digits must be clearly larger than the gap inside a digit.
+For a clock the rule is that **hours always have two digits**, as minutes do. Then no hour shares its sequence with another hour, nor a minute with another minute, and colour or the row tells hours from minutes. Without the rule there would be one clash, 18 with an unpadded 6. **On a 12-hour watch the rule is not needed**, since 18 does not occur there: its hours are 1 to 12, without a leading 0, and no two of them share a sequence (#51). At a glance, though, an 18 can still look like a 6 ([Legibility](#legibility)). For numbers of varying length, such as steps or heart rate, clashes are common, so the gap between digits must be clearly larger than the gap inside a digit.
 
 Two widths are supported:
 
@@ -266,7 +266,7 @@ All five are readable on both reference screens, in one line and stacked (#4, ch
 
 **Colour by column** (the tens in one colour, the ones in the other) helps where the digits of the two rows line up, and confuses where they do not.
 
-**A known limit: 18 resembles a 6.** Both are a bar and three dots, so at a glance 18:16 can be read as 6 and 16, though by rule it cannot be, since hours and minutes always have two digits ([Reading and ambiguity](#reading-and-ambiguity)). With gaps measured ink to ink, only the width of one gap tells them apart: in Bricks at 416 px, 8 px between the 1 and the 8, against 4 px between the bar and the dots of a 6; in Notation, whose dots touch the bar in a 6, 10 px against none.
+**A known limit: 18 resembles a 6.** Both are a bar and three dots, so at a glance 18:16 can be read as 6 and 16, though by rule it cannot be, since hours and minutes always have two digits on a 24-hour watch, and a 12-hour one shows no 18 ([Reading and ambiguity](#reading-and-ambiguity)). With gaps measured ink to ink, only the width of one gap tells them apart: in Bricks at 416 px, 8 px between the 1 and the 8, against 4 px between the bar and the dots of a 6; in Notation, whose dots touch the bar in a 6, 10 px against none.
 
 ## Settings format
 
@@ -313,7 +313,8 @@ For the first release, 0.1.0:
 - **Designs** (#2, #17, #31). Five in both editions: Abacus, Notation, Bricks, Cushion and Hourglass, in the order the settings list them. Premium has eleven more, after those in the alphabet's order: Bristle, Brush, Hook, Nib, Pebble, Pennant, Quill, Spanner, Sway, Tempo and Twig. A number stored for a design is the same design in both.
 - **The default design** is Hourglass (#2).
 - **Lean** (#2, #17). Lite has no lean setting: each design keeps the lean it was saved with, Hourglass 3° to the right and the other four upright. So does Premium for now: of its own, Spanner is upright, Brush leans 10° to the left, and the others 5 to 11° to the right. It is to get lean as a setting, of any angle, by default equal lean of about 10° to the right.
-- **Settings** (#17, #22). Lite and Premium: the design, the layout (one line or stacked) and the theme, with more designs and themes in Premium. Premium alone: the stacked time's colours (by row or by column), alignment (centre line or columns) and size (as in one line, or the largest that fits). [Settings](../docs/settings.md) describes them.
+- **Settings** (#17, #22, #51). Lite and Premium: the design, the layout (one line or stacked) and the theme, with more designs and themes in Premium. Premium alone: the stacked time's colours (by row or by column), alignment (centre line or columns) and size (as in one line, or the largest that fits), and where the bars of am and pm are. [Settings](../docs/settings.md) describes them.
+- **12 hours** (#51). On a watch set to 12 hours the hours have no leading 0, and two small bars, the design's own, say am (the first) or pm (the second): the one that holds has the hours' colour, the other is grey. Lite has them side by side after the time; Premium also one above the other, or under the time.
 - **Colours** (#2, #46, #52). A theme goes with any design, so the colours saved with a design are the mock's alone. Five themes are in both editions: Orange, Ice, Meadow, Dusk and Paper. Premium has four more, all on black: Sun, white and amber; Leaf, white and green; Ember, red and light grey; and Lavender, lavender and violet. A number stored for a theme is the same theme in both, but Lite does not name Premium's four. In Sun, Ember and Lavender the two colours are closer in brightness than the 2 to 1 that the other themes keep, and differ by their hue. Colour by column is for the stacked layout only, and Premium's.
 - **Spacing and alignment** (#21). Gaps are measured ink to ink, with a digit gap per design; the stacked rows share a centre line, and Premium can line them up in columns instead ([Reading and ambiguity](#reading-and-ambiguity), [Spacing](../docs/fonts.md#spacing)).
 - **Screens** (#5, #18). 68 watches, AMOLED and 64-colour MIP, round and rectangular, from 260 px up ([Devices](devices.md#what-was-decided)). Where a design leaves white between two parts of a digit, at least one clean pixel of it stays on every screen, with one exception among Premium's own designs, the 4 of Bristle at 260 x 260 ([Whole pixels](../docs/fonts.md#whole-pixels)).
@@ -326,4 +327,5 @@ For the first release, 0.1.0:
 - **How the face looks and wears on real watches.** The mock and the simulator only approximate the screens. To look at:
   - the coarse edges in the fēnix's 64 colours, on a screen that reflects light ([Rendering](rendering.md#edges));
   - 18:16 in one line, the known limit above;
+  - the thin bars of am and pm in Notation and Twig, the grey one above all, on the smaller screens;
   - whether the designs stay readable at a glance, in daylight and in the dark, and in always-on.

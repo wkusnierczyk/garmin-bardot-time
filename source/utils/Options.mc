@@ -6,8 +6,8 @@ import Toybox.Lang;
 // The settings: which there are and in which order, each one's values, and its default. A setting is
 // stored as its value's place in the list of labels.
 //
-// Both editions list them all in the watch's menu (SettingsMenu), in this order. The last three are
-// Premium's (#22): in Lite they are locked, fixed at their defaults, and all Lite has of them is
+// Both editions list them all in the watch's menu (SettingsMenu), in this order. The last four are
+// Premium's (#22, #51): in Lite they are locked, fixed at their defaults, and all Lite has of them is
 // their rows' texts: no property, nothing on the phone's screen, and none of the code or the fonts
 // behind them (premium/source/StackedOptions.mc).
 //
@@ -22,13 +22,14 @@ module Options {
     const STACKED_COLOURS = "stackedColours";
     const STACKED_ALIGNMENT = "stackedAlignment";
     const STACKED_SIZE = "stackedSize";
+    const AM_PM_BARS = "amPmBars";
 
     // The order everywhere, and each one's default, which is also what a value that is missing or
     // makes no sense reads as. A default is changed here and in properties.xml, which make check
     // holds to this. The default design was decided in #2. Premium's own start at their first value,
     // which is what Lite does and the only one it names.
-    const KEYS = [DESIGN, LAYOUT, THEME, STACKED_COLOURS, STACKED_ALIGNMENT, STACKED_SIZE] as Array<String>;
-    const DEFAULTS = [Designs.HOURGLASS, Layout.LINE, Themes.ORANGE, 0, 0, 0] as Array<Number>;
+    const KEYS = [DESIGN, LAYOUT, THEME, STACKED_COLOURS, STACKED_ALIGNMENT, STACKED_SIZE, AM_PM_BARS] as Array<String>;
+    const DEFAULTS = [Designs.HOURGLASS, Layout.LINE, Themes.ORANGE, 0, 0, 0, 0] as Array<Number>;
 
     // How many of them Lite has: the first ones.
     const LITE = 3;
@@ -45,8 +46,9 @@ module Options {
             case THEME: return Rez.Strings.SettingTheme;
             case STACKED_COLOURS: return Rez.Strings.SettingStackedColours;
             case STACKED_ALIGNMENT: return Rez.Strings.SettingStackedAlignment;
+            case STACKED_SIZE: return Rez.Strings.SettingStackedSize;
         }
-        return Rez.Strings.SettingStackedSize;
+        return Rez.Strings.SettingAmPmBars;
     }
 
     // The names of the setting's values, in the order of the enum each is stored as.
@@ -57,7 +59,7 @@ module Options {
             case THEME: return [Rez.Strings.ThemeOrange, Rez.Strings.ThemeIce, Rez.Strings.ThemeMeadow,
                 Rez.Strings.ThemeDusk, Rez.Strings.ThemePaper] as Array<ResourceId>;
         }
-        return stackedLabels(key);
+        return premiumLabels(key);
     }
 
     // Premium has all the values of its own settings, and more designs and themes.
@@ -84,12 +86,13 @@ module Options {
     }
 
     // Premium's own settings' values: in Lite the one each is fixed at.
-    (:lite) function stackedLabels(key as String) as Array<ResourceId> {
+    (:lite) function premiumLabels(key as String) as Array<ResourceId> {
         switch (key) {
             case STACKED_COLOURS: return [Rez.Strings.StackedColoursByRow] as Array<ResourceId>;
             case STACKED_ALIGNMENT: return [Rez.Strings.StackedAlignmentCentreLine] as Array<ResourceId>;
+            case STACKED_SIZE: return [Rez.Strings.StackedSizeAsInOneLine] as Array<ResourceId>;
         }
-        return [Rez.Strings.StackedSizeAsInOneLine] as Array<ResourceId>;
+        return [Rez.Strings.AmPmBarsSideBySide] as Array<ResourceId>;
     }
 
     // The value the face draws by: the stored one, or the default for anything else, and for a

@@ -226,7 +226,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     <ul class="points">
       <li><b>Work it out</b> <span>A 7 has one stroke, at the top left, so it has one dot there. A 6 has three strokes to the right of its spine, so it has three dots there.</span></li>
       <li><b>Sides swapped</b> <span>2 and 5 have the same dots with the sides swapped, and so do 3 and 6.</span></li>
-      <li><b>Always four digits</b> <span>Seven o’clock is 07:00, not 7:00, on a 12-hour watch as on a 24-hour one. On its own, a 6 has the same bar and dots as 18.</span></li>
+      <li><b>24 hours: always four digits</b> <span>Seven o’clock is 07:00, not 7:00. On its own, a 6 has the same bar and dots as 18.</span></li>
+      <li><b>12 hours: two small bars</b> <span>Seven o’clock is 7:00, and the small bars after it say am or pm. The first is am, the second pm: the one that holds is lit, and the other is grey.</span></li>
       <li><b>Two colours</b> <span>The hours have one colour and the minutes another, so there is no colon.</span></li>
     </ul>
   </div>
@@ -332,7 +333,14 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
       <li><figure><img class="round" src="img/screen-stacked-columns.png" width="416" height="416" loading="lazy" alt="12 above 34, the bars of the 1 and the 3 in one line, and those of the 2 and the 4 in another"><figcaption><b>Digits in columns</b>the bars above each other, and never moving</figcaption></figure></li>
       <li><figure><img class="round" src="img/screen-stacked-largest.png" width="416" height="416" loading="lazy" alt="12 above 34 in digits that fill the screen"><figcaption><b>The largest size</b>as large as every time of day fits the screen</figcaption></figure></li>
     </ul>
-    <p class="section-lede after">With your wrist down, on an AMOLED watch, the largest digits are dimmer than the others: of those every second pixel is lit, of the largest every third, and in Bricks on a rectangular watch every fourth. They take turns each minute.</p>
+    <p class="section-lede after">With your wrist down, on an AMOLED watch, the largest digits are dimmer than the others: of those every second pixel is lit, of the largest every third, and in Bricks on a rectangular watch every fourth. They take turns each minute. On a watch set to 12 hours the largest digits are smaller, for the bars of am and pm to fit: by 5 to 11 % on a round screen, and by 17 to 27 % on a rectangular one.</p>
+    <h3 id="bars-h">And am and pm where you like them</h3>
+    <p class="section-lede">On a watch set to 12 hours, the free edition has the two small bars side by side after the time. In Premium you choose. Here it is 7:05 pm.</p>
+    <ul class="gallery three">
+      <li><figure><img class="round" src="img/screen-bars-side-by-side.png" width="416" height="416" loading="lazy" alt="7:05 in one line, and after it at the foot of the digits two small bars, a grey one and a white one"><figcaption><b>Side by side</b>after the time, as in the free edition</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-bars-one-above-the-other.png" width="416" height="416" loading="lazy" alt="7:05 in one line, and after it two small bars above each other, the upper one grey and the lower one white"><figcaption><b>One above the other</b>am at the top, pm at the foot</figcaption></figure></li>
+      <li><figure><img class="round" src="img/screen-bars-under-the-time.png" width="416" height="416" loading="lazy" alt="7:05 in one line, and under its middle two small bars, a grey one and a white one"><figcaption><b>Under the time</b>in the middle</figcaption></figure></li>
+    </ul>
   </div>
 </section>
 
@@ -355,6 +363,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
           <li>the stacked time coloured by row or by column</li>
           <li>its digits on a centre line, or in columns</li>
           <li>its digits as large as the screen allows</li>
+          <li><a href="#bars-h">the bars of am and pm</a> beside the time, above each other or under it</li>
         </ul>
         <p>It asks for no permissions and collects nothing either. What the free edition’s menu on the watch marks <i>Premium</i> is this edition’s, and cannot be chosen there.</p>
         <span class="soon">Coming soon to Connect IQ</span>
@@ -397,32 +406,45 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
 <script src="digits.js"></script>
 <script>
 // The face, drawn as the watch draws it: the outlines of its fonts (digits.js), placed by the rules of
-// source/utils/Layout.mc on a 416 px screen. Nothing on the page moves but the time.
+// source/utils/Layout.mc and Marks.mc on a 416 px screen. Nothing on the page moves but the time.
 (() => {
   const SVG = "http://www.w3.org/2000/svg", SIZE = 416, SUBPIXELS = 4096;
   const HEIGHT = 0, GAP = 1, HOURS_TO_MINUTES = 2, TO_LINE = 3, BETWEEN_ROWS = 4, WIDTHS = 5, LEADS = 15, SPANS = 25;
+  // The small bars of am and pm: a bar's width and height, then for one line and stacked how far left the time goes and
+  // where the two bars start. NONE is in place of the tens that an hour from 1 to 9 has not on a 12-hour watch.
+  const MARK_HEIGHT = 36, BESIDE = 37, NONE = -1;
   const make = (name, attributes, parent) => {
     const e = document.createElementNS(SVG, name);
     for (const [k, v] of Object.entries(attributes)) e.setAttribute(k, v);
     return parent ? parent.appendChild(e) : e;
   };
 
-  // Where each digit's top left goes: Layout.place.
-  function place(layout, m, digits) {
-    const w = digits.map(d => m[WIDTHS + d]), high = m[HEIGHT], half = v => Math.trunc(v / 2);
+  // Where each digit's top left goes: Layout.place, on a screen as wide as said.
+  function place(layout, m, digits, wide = SIZE) {
+    const w = digits.map(d => d === NONE ? 0 : m[WIDTHS + d]), high = m[HEIGHT], half = v => Math.trunc(v / 2);
     if (layout === "Stacked") {
-      const line = half(SIZE + Math.max(w[0], w[2]) - Math.max(w[1], w[3]));
+      const line = half(wide + Math.max(w[0], w[2]) - Math.max(w[1], w[3]));
       const top = half(SIZE - 2 * high - m[BETWEEN_ROWS]), bottom = top + high + m[BETWEEN_ROWS];
       const tens = line - m[TO_LINE], ones = line + m[TO_LINE];
       return [[tens - w[0], top], [ones, top], [tens - w[2], bottom], [ones, bottom]];
     }
     const gaps = [m[GAP], m[HOURS_TO_MINUTES], m[GAP], 0].map(g => g * SUBPIXELS);
-    let side = half(digits.reduce((left, d, i) => left - m[SPANS + d] - gaps[i], SIZE * SUBPIXELS));
+    let side = half(digits.reduce((left, d, i) => d === NONE ? left : left - m[SPANS + d] - gaps[i], wide * SUBPIXELS));
     return digits.map((d, i) => {
+      if (d === NONE) return [Math.trunc(side / SUBPIXELS), half(SIZE - high)];
       const x = Math.trunc((side - m[LEADS + d] + SUBPIXELS / 2) / SUBPIXELS);
       side += m[SPANS + d] + gaps[i];
       return [x, half(SIZE - high)];
     });
+  }
+
+  // The digits of a 12-hour watch, and then the am and the pm bar: Marks.place.
+  function placeWithBars(layout, m, digits) {
+    const stacked = layout === "Stacked", field = BESIDE + (stacked ? 3 : 0), last = digits[3];
+    const at = place(layout, m, digits, SIZE - 2 * m[field]), y = at[1][1] + m[HEIGHT] - m[MARK_HEIGHT];
+    const after = stacked ? Math.max(at[1][0] + m[WIDTHS + digits[1]], at[3][0] + m[WIDTHS + last])
+      : at[3][0] + Math.trunc((m[LEADS + last] + m[SPANS + last] + SUBPIXELS / 2) / SUBPIXELS);
+    return [...at, [after + m[field + 1], y], [after + m[field + 2], y]];
   }
 
   function digit(parent, design, d, x, y, colour) {
@@ -436,33 +458,44 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     return Math.round(255 * (light > 0.0031308 ? 1.055 * light ** (1 / 2.4) - 0.055 : 12.92 * light)).toString(16).padStart(2, "0");
   }).join("");
 
-  function draw(svg, digits, settings) {
+  // `half`, on a 12-hour watch alone: 0 for am and 1 for pm.
+  function draw(svg, { digits, half }, settings) {
     const { design, layout, theme, asleep, numerals } = { ...BARDOT.installed, ...settings };
     const face = BARDOT.designs[design], m = face.metrics;
-    let [hours, minutes, ground] = BARDOT.themes[theme];
+    let [hours, minutes, ground] = BARDOT.themes[theme], unlit = BARDOT.unlit[ground === "#000000" ? 0 : 1];
     if (asleep) {
+      unlit = dimmed(BARDOT.unlit[0]);
       [hours, minutes] = [hours, minutes].map(c => dimmed(BARDOT.onBlack[c] || c));
       ground = "#000000";
     }
     svg.replaceChildren();
     make("rect", { width: SIZE, height: SIZE, fill: ground }, svg);
-    place(layout, m, digits).forEach(([x, y], i) => {
+    const twelve = half !== undefined;
+    (twelve ? placeWithBars : place)(layout, m, digits).forEach(([x, y], i) => {
+      if (i > 3) {
+        make("path", { d: face.mark, transform: `translate(${x} ${y + BARDOT.drop})`, fill: i - 4 === half ? hours : unlit }, svg);
+        return;
+      }
+      if (digits[i] === NONE) return;
       digit(svg, face, digits[i], x, y + BARDOT.drop, i < 2 ? hours : minutes);
       if (!numerals) return;
-      // Under one line; stacked, beside the rows.
-      const stacked = layout === "Stacked", light = ground !== "#000000";
-      const at = stacked ? { x: i % 2 ? SIZE - 84 : 84, y: y + m[HEIGHT] / 2 + 10 } : { x: x + m[WIDTHS + digits[i]] / 2, y: y + m[HEIGHT] + 36 };
+      // Under one line; stacked, beside the rows, and past the bars of am and pm.
+      const stacked = layout === "Stacked", light = ground !== "#000000", edge = twelve ? 44 : 84;
+      const at = stacked ? { x: i % 2 ? SIZE - edge : edge, y: y + m[HEIGHT] / 2 + 10 } : { x: x + m[WIDTHS + digits[i]] / 2, y: y + m[HEIGHT] + 36 };
       make("text", { ...at, "text-anchor": "middle", "font-size": 28, fill: light ? "#595959" : "#a6a6a6" }, svg).textContent = digits[i];
     });
   }
 
-  // The time as the watch gives it: 12 or 24 hours by the visitor's habit, the hours always with two digits.
+  // The time as the watch gives it: TimeText.digits. 12 or 24 hours by the visitor's habit; with 24 the hours always have two
+  // digits, and with 12 no leading 0, and am or pm.
   const twelve = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
   function digitsOf(hour, minute) {
-    const h = twelve ? hour % 12 || 12 : hour;
-    return [Math.trunc(h / 10), h % 10, Math.trunc(minute / 10), minute % 10];
+    const h = twelve ? hour % 12 || 12 : hour, digits = [Math.trunc(h / 10), h % 10, Math.trunc(minute / 10), minute % 10];
+    if (!twelve) return { digits };
+    if (h < 10) digits[0] = NONE;
+    return { digits, half: Math.trunc(hour / 12) };
   }
-  const words = d => `${d[0]}${d[1]}:${d[2]}${d[3]}`;
+  const words = ({ digits: d, half }) => `${d[0] === NONE ? "" : d[0]}${d[1]}:${d[2]}${d[3]}${half === undefined ? "" : half ? " pm" : " am"}`;
 
   const now = document.getElementById("now"), watch = document.getElementById("watch");
   const form = document.getElementById("settings"), caption = document.getElementById("caption"), back = document.getElementById("back");
@@ -477,22 +510,22 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
   }
 
   function update() {
-    const clock = new Date(), time = digitsOf(clock.getHours(), clock.getMinutes()), digits = other || time;
+    const clock = new Date(), time = digitsOf(clock.getHours(), clock.getMinutes()), chosen = other || time;
     const settings = { design: form.design.value, layout: form.layout.value, theme: form.theme.value, asleep: form.asleep.checked, numerals: form.numerals.checked };
-    const key = JSON.stringify([time, digits, settings]);
+    const key = JSON.stringify([time, chosen, settings]);
     if (key === shown) return;
     shown = key;
     draw(now, time);
     now.setAttribute("aria-label", `The time now, ${words(time)}, in bars and dots`);
-    draw(watch, digits, settings);
+    draw(watch, chosen, settings);
     // A change of the minute leaves the caption as it is, so that it is not read out each time.
     // Each time to practise on has its number, so that a new one is read out.
-    const text = other ? (settings.numerals ? `It is ${words(digits)}` : `Practice time ${tries}: what does it say? Show the numerals to check`)
+    const text = other ? (settings.numerals ? `It is ${words(chosen)}` : `Practice time ${tries}: what does it say? Show the numerals to check`)
       : settings.asleep ? "The time now, as it looks with your wrist down" : "The time now";
     if (caption.textContent !== text) caption.textContent = text;
     // What the watch shows, for who cannot see it; not read out by itself, and without the answer while practising.
     const layout = form.querySelector("[name=layout]:checked").parentNode.textContent.toLowerCase();
-    watch.setAttribute("aria-label", `The watch shows ${other && !settings.numerals ? "a time to read" : words(digits)}, in ${settings.design}, ${layout}, ${settings.theme}${settings.asleep ? ", in always-on" : ""}`);
+    watch.setAttribute("aria-label", `The watch shows ${other && !settings.numerals ? "a time to read" : words(chosen)}, in ${settings.design}, ${layout}, ${settings.theme}${settings.asleep ? ", in always-on" : ""}`);
     back.hidden = !other;
   }
 

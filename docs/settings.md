@@ -1,7 +1,8 @@
 # Settings
 
 What you can change about BarDot Time, where, and what each choice looks like. Premium has Lite's
-settings, with eleven more designs and four more themes, and three of its own, all of the stacked time.
+settings, with eleven more designs and four more themes, and four of its own: three of the stacked time, and one for
+a watch set to 12 hours.
 
 ## Contents
 
@@ -12,6 +13,7 @@ settings, with eleven more designs and four more themes, and three of its own, a
 - [Stacked colours](#stacked-colours), Premium
 - [Stacked alignment](#stacked-alignment), Premium
 - [Stacked size](#stacked-size), Premium
+- [12 or 24 hours](#12-or-24-hours), and the AM/PM bars
 - [Always-on](#always-on)
 - [About](#about)
 
@@ -33,13 +35,15 @@ face installed over USB rather than from the store has its settings on the watch
 | Stacked colours | Premium | By row, By column | By row |
 | Stacked alignment | Premium | Centre line, Columns | Centre line |
 | Stacked size | Premium | As in one line, Largest | As in one line |
+| AM/PM bars | Premium | Side by side, One above the other, Under the time | Side by side |
 
 Premium is an app of its own, beside Lite: it starts at these defaults, whatever was chosen in Lite.
 
-Lite always draws the stacked time by Premium's defaults. Its menu on the watch lists Premium's three settings
+Lite always draws by the defaults of Premium's own settings. Its menu on the watch lists these four
 too, in the same places, with the value Lite uses marked as Premium's, such as *By row · Premium*: selecting
-one does nothing. Its list of the designs has Premium's too, marked in the same way. The phone lists only what can be changed there. Premium's own settings matter only while the
-layout is stacked; in one line they change nothing, but are kept, and show again when you go back to stacked.
+one does nothing. Its list of the designs has Premium's too, marked in the same way. The phone lists only what can be changed there. The three of the stacked time matter only while the
+layout is stacked; in one line they change nothing, but are kept, and show again when you go back to stacked. In the
+same way the *AM/PM bars* matter only while the watch is set to 12 hours.
 
 ## Design
 
@@ -165,6 +169,44 @@ Premium only. How large the stacked digits are:
   screen the time keeps the margins of the one-line time, 6 % on each side, and the same above and below. In some
   designs the digits in columns are a little larger than those on the centre line.
 
+A watch set to 12 hours needs room for the bars that say am or pm, so there the largest digits are smaller:
+by 5 to 11 % on a round screen, and by 17 to 27 % on a rectangular one, depending on the design. That is 1.05 to 1.5
+times as high as in one line on a round screen, and 1.1 to 1.7 times on a rectangular one. Their two rows are a little
+closer too.
+
+## 12 or 24 hours
+
+Not a setting of the face, but of the watch, and the face follows it at once.
+
+- **24 hours:** the hours always have two digits, 07:05 and 19:05.
+- **12 hours:** the hours have no leading 0, 7:05 for both, and two small bars say which half of the day it is. **The first
+  bar is am, the second pm.** The one that holds has the colour of the hours, and the other is grey. Midnight is 12:00 am, and
+  noon 12:00 pm.
+
+The bars are the design's own, a little under half as high as its digits. The grey is `#555555` on black and
+`#AAAAAA` on white. With the digits coloured [by column](#stacked-colours), the bar that holds has the first of the
+two colours.
+
+### AM/PM bars
+
+Premium only: where the bars are. Lite has them side by side.
+
+| Value | In one line | Stacked |
+|:--|:--|:--|
+| Side by side | after the minutes, at the foot of the digits | after the hours, at their foot |
+| One above the other | after the minutes, am at the top | after the hours, am at the top |
+| Under the time | side by side in the middle, under the time | side by side in the middle, under the minutes |
+
+| Side by side | One above the other | Under the time |
+|:-:|:-:|:-:|
+| ![7:05 pm: after the digits two small bars, the first grey and the second white](img/screen-bars-side-by-side.png) | ![7:05 pm: the two small bars above each other, the lower one white](img/screen-bars-one-above-the-other.png) | ![7:05 pm: the two small bars under the time, the second white](img/screen-bars-under-the-time.png) |
+
+The time and the bars are centred together, but in one line with the bars under it: there the time stays in the middle. On a round
+screen the largest digits are off that, by which they can be larger: by up to 10 px to the side and 17 px down. So is Twig, stacked in the
+size of one line with the bars under it, by up to 8 px. In columns the bars stand still, as the digits' own do.
+
+The bars never come nearer to the edge of the screen than 2 % of its width, 8 px on a 416 px screen.
+
 ## Always-on
 
 Not a setting of the face, but of the watch: whether an AMOLED screen stays on while your wrist is down. If it
@@ -176,7 +218,7 @@ the watch turns the screen off there, the face shows nothing.
 | ![12:34 awake](img/screen-design-hourglass.png) | ![12:34 in always-on: the same, dimmer](img/screen-always-on.png) |
 
 - **The digits stay exactly where they are awake**, so nothing moves when you raise your wrist: they only get
-  brighter.
+  brighter. So do the bars that say am or pm on a watch set to 12 hours.
 - **Every second pixel is black**, in a pattern as fine as the screen itself, so the digits look dimmer rather than
   dotted. The black and the lit pixels swap each minute, so that no pixel is lit two minutes in a row. This is
   what protects the screen from burn-in.

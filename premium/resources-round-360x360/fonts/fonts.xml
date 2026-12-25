@@ -5,35 +5,51 @@
          all its fonts, FontMetrics, is not read in Premium, so it is left empty. -->
     <fonts>
         <font id="AbacusLargest" filename="AbacusLargest.fnt" antialias="true"/>
+        <font id="AbacusLargest12" filename="AbacusLargest12.fnt" antialias="true"/>
         <font id="NotationLargest" filename="NotationLargest.fnt" antialias="true"/>
+        <font id="NotationLargest12" filename="NotationLargest12.fnt" antialias="true"/>
         <font id="BricksLargest" filename="BricksLargest.fnt" antialias="true"/>
+        <font id="BricksLargest12" filename="BricksLargest12.fnt" antialias="true"/>
         <font id="CushionLargest" filename="CushionLargest.fnt" antialias="true"/>
         <font id="CushionLargestColumns" filename="CushionLargestColumns.fnt" antialias="true"/>
+        <font id="CushionLargest12" filename="CushionLargest12.fnt" antialias="true"/>
         <font id="HourglassLargest" filename="HourglassLargest.fnt" antialias="true"/>
         <font id="HourglassLargestColumns" filename="HourglassLargestColumns.fnt" antialias="true"/>
+        <font id="HourglassLargest12" filename="HourglassLargest12.fnt" antialias="true"/>
         <font id="Bristle" filename="Bristle.fnt" antialias="true"/>
         <font id="BristleLargest" filename="BristleLargest.fnt" antialias="true"/>
+        <font id="BristleLargest12" filename="BristleLargest12.fnt" antialias="true"/>
         <font id="Brush" filename="Brush.fnt" antialias="true"/>
         <font id="BrushLargest" filename="BrushLargest.fnt" antialias="true"/>
+        <font id="BrushLargest12" filename="BrushLargest12.fnt" antialias="true"/>
         <font id="Hook" filename="Hook.fnt" antialias="true"/>
         <font id="HookLargest" filename="HookLargest.fnt" antialias="true"/>
+        <font id="HookLargest12" filename="HookLargest12.fnt" antialias="true"/>
         <font id="Nib" filename="Nib.fnt" antialias="true"/>
         <font id="NibLargest" filename="NibLargest.fnt" antialias="true"/>
+        <font id="NibLargest12" filename="NibLargest12.fnt" antialias="true"/>
         <font id="Pebble" filename="Pebble.fnt" antialias="true"/>
         <font id="PebbleLargest" filename="PebbleLargest.fnt" antialias="true"/>
+        <font id="PebbleLargest12" filename="PebbleLargest12.fnt" antialias="true"/>
         <font id="Pennant" filename="Pennant.fnt" antialias="true"/>
         <font id="PennantLargest" filename="PennantLargest.fnt" antialias="true"/>
+        <font id="PennantLargest12" filename="PennantLargest12.fnt" antialias="true"/>
         <font id="Quill" filename="Quill.fnt" antialias="true"/>
         <font id="QuillLargest" filename="QuillLargest.fnt" antialias="true"/>
+        <font id="QuillLargest12" filename="QuillLargest12.fnt" antialias="true"/>
         <font id="Spanner" filename="Spanner.fnt" antialias="true"/>
         <font id="SpannerLargest" filename="SpannerLargest.fnt" antialias="true"/>
         <font id="SpannerLargestColumns" filename="SpannerLargestColumns.fnt" antialias="true"/>
+        <font id="SpannerLargest12" filename="SpannerLargest12.fnt" antialias="true"/>
         <font id="Sway" filename="Sway.fnt" antialias="true"/>
         <font id="SwayLargest" filename="SwayLargest.fnt" antialias="true"/>
+        <font id="SwayLargest12" filename="SwayLargest12.fnt" antialias="true"/>
         <font id="Tempo" filename="Tempo.fnt" antialias="true"/>
         <font id="TempoLargest" filename="TempoLargest.fnt" antialias="true"/>
+        <font id="TempoLargest12" filename="TempoLargest12.fnt" antialias="true"/>
         <font id="Twig" filename="Twig.fnt" antialias="true"/>
         <font id="TwigLargest" filename="TwigLargest.fnt" antialias="true"/>
+        <font id="TwigLargest12" filename="TwigLargest12.fnt" antialias="true"/>
     </fonts>
     <jsonData id="AbacusMetrics" filename="AbacusMetrics.json"/>
     <jsonData id="NotationMetrics" filename="NotationMetrics.json"/>

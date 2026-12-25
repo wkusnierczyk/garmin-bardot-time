@@ -12,6 +12,7 @@ screen resolution, drawn from the mock's geometry. Why fonts and not shapes draw
 - [Spacing](#spacing)
 - [The size of a digit](#the-size-of-a-digit)
 - [Premium's largest digits](#premiums-largest-digits)
+- [The bars of am and pm](#the-bars-of-am-and-pm)
 - [Whole pixels](#whole-pixels)
 - [The fonts as drawn](#the-fonts-as-drawn)
 - [Adding a resolution or a design](#adding-a-resolution-or-a-design)
@@ -60,12 +61,12 @@ screen resolution, drawn from the mock's geometry. Why fonts and not shapes draw
 
 Each font is named after its design: `Abacus`, `Cushion`, and so on, five in all for Lite
 (issue #17), and eleven more for Premium (issue #31), which Lite does not carry. Both layouts draw the same digits, so a design has one font a screen. It has the ten digits,
-`0` to `9`, each glyph as high as the digit and exactly as wide as its ink: every bar and dot is on
+`0` to `9`, and as `:` the [small bar](#the-bars-of-am-and-pm) that says am or pm on a 12-hour watch. Each digit's glyph is as high as the digit and exactly as wide as its ink: every bar and dot is on
 whole pixels ([below](#whole-pixels)), so the ink's box is too. The advance is that width and holds no gap,
 since the face places each digit itself. The watch draws a glyph only from its pen position to its advance
 and cuts ink outside it, a negative `xoffset` included (seen in the simulator), so no ink may be outside.
 
-Beside Lite's fonts, `metrics.json` (resource `FontMetrics`) gives each font's numbers, 35 of them:
+Beside Lite's fonts, `metrics.json` (resource `FontMetrics`) gives each font's numbers, 43 of them:
 
 | Numbers | In | What |
 |:--|:--|:--|
@@ -77,13 +78,18 @@ Beside Lite's fonts, `metrics.json` (resource `FontMetrics`) gives each font's n
 | 10 | pixels | the ink's width of each digit, 0 to 9 |
 | 10 | 1/4096 of a pixel | each digit's lead: from its ink's left edge to its box's left side |
 | 10 | 1/4096 of a pixel | each digit's span: from its box's left side to its right one |
+| 2 | pixels | the small bar's width and height |
+| 3 | pixels | on a 12-hour watch in one line, how far left the time goes, and where the am and the pm bar start, from the last digit's box |
+| 3 | pixels | the same stacked, the bars from the wider of the two ones |
 
 The tool works all of them out, so the watch only adds them up (`source/utils/Layout.mc`).
 
 Premium has a table for each design, Lite's designs too, `<Design>Metrics.json` (resource `<Design>Metrics`): a
 row for the design's font and one for each of its [largest ones](#premiums-largest-digits), and every row has 11
-numbers more, for the [columns](#columns) (`premium/source/Columns.mc`). A resource is read whole for one row of
-it, so a table of all 33 to 38 fonts would take 20 KB more of memory at that moment, and `monkeyc` warns of
+numbers more after the digits', for the [columns](#columns) (`premium/source/Columns.mc`), and then the small bar's, for all
+three of its places (`premium/source/MoreMarks.mc`), 25 in place of Lite's 8; but for a 24-hour watch's largest
+fonts, which have no small bar. A resource is read whole for one row of
+it, so a table of all the fonts, 49 to 54 of them, would take over 20 KB more of memory at that moment, and `monkeyc` warns of
 one over 8 KB ([memory](devices.md#the-weakest-watches)). Lite's table is empty in Premium's build, which does not read it.
 
 | Numbers | In | What |
@@ -260,8 +266,112 @@ first five designs are both editions', and the others Premium's alone.
 | `TwigLargest` | 8 | 9 | 11 | 12 | 13 | 14 | 15 | 13 | 17 |
 
 Premium's build carries its screen's fonts beside Lite's five. The largest digits of the 16 designs are 72 to 145 KB of
-PNGs on a round screen, 139 KB at 320 × 360 and 195 KB at 448 × 486; its own designs in one line are 38 to 75 KB, 49 KB
-and 72 KB. One font at a time is loaded, as in Lite. The programs' sizes are in [Devices](devices.md#the-size-of-a-build).
+PNGs on a round screen, 139 KB at 320 × 360 and 195 KB at 448 × 486; those of a [12-hour watch](#the-bars-of-am-and-pm)
+63 to 125 KB, 91 KB and 133 KB; and its own designs in one line 40 to 78 KB, 51 KB and 75 KB. One font at a time is loaded, as in Lite. The programs' sizes are in [Devices](devices.md#the-size-of-a-build).
+
+## The bars of am and pm
+
+On a 12-hour watch two small bars say am or pm ([Settings](settings.md#12-or-24-hours), issue #51). They are a glyph of the
+digits' font, `:`, the character after `9`: **the design's own bar, its 1, at 0.45 of a digit's height**, on whole pixels as a
+digit is. So two of them, one above the other, and a tenth between them are as high as a digit. The thinnest are Notation's, 2 px
+wide at 260 and 280 px. The face draws the glyph twice, in the hours' colour and in grey (`Themes.unlit`).
+
+`marks_of` in `tools/make-fonts.py` works out where they go, for each design, screen, layout and place, and writes it
+after the font's other numbers, so the watch only adds (`source/utils/Marks.mc`, `premium/source/MoreMarks.mc`):
+
+- **The gaps**, in digit gaps: 1.65 from the time to the bars in one line, 1.8 stacked, 0.9 between two side by side; and
+  under the time 2 in one line, as between two rows, and 1.8 stacked.
+- **The time and the bars are centred together**, in one line and stacked. With the bars under one line the time stays in the middle.
+  In columns the time goes to the left by the same number of pixels at every time, so nothing moves there.
+- **A leaning design's bars lean too.** In one line they are as far from the last digit as its slanted side is, at the height
+  they are at. One above the other they are one leaning bar, cut in two.
+- **All 720 times fit**, each digit's and each bar's ink, on every screen, and at this size **nothing is nearer to its edge than
+  2 % of its width** (`MARGIN`), 8 px of 416: so small a thing as a bar would be lost against the rim of the glass. Where that
+  would not hold, the bars come closer, down to one digit gap, and then the whole goes off the centre: only in Twig, stacked
+  with the bars under it, on the round screens, where it is up to 8 px lower than centred.
+- With the bars beside it, the widest time in one line takes at most 91 % of the width, against 88 % on a 24-hour watch.
+
+**The largest digits of a 12-hour watch** are fonts of their own, `<Design>Largest12`. A 24-hour watch's fill the screen, and
+leave the bars no room: centred with them, some times would be up to 50 px off a round glass. So here the digits come down to
+the first size at which all 720 times fit with the bars in each of their three places and in both alignments: one font a
+design, so that moving the bars changes no digit. What makes room, before the digits get smaller:
+
+- **The rows are closer**: 1.5 digit gaps apart (`CLOSE_ROWS`) and not 2, which is as far as the tens are from the ones.
+- **The gaps to the bars are the least**: one digit gap, so that they stay clear of the digits. Between two bars side by side it
+  is 0.6 of one, but at least a tenth of a digit's height (`LEAST_WHITE`), since thin strokes such as Twig's and Notation's
+  would else read as one.
+- **On a round screen the time and the bars go off the centre** together, by up to 10 px to one side and 17 px down. On a
+  rectangular one all of it is centred, and within 88 % of the width and of the height.
+
+The bars keep their margin of 2 % here too. The digits do not: some digit of some time comes up to the glass, as a 24-hour watch's
+largest do. They are 5 to 11 % smaller than a 24-hour watch's on a round screen and 17 to 27 % on a rectangular one: 1.05 to 1.5 times as
+high as in one line, and 1.1 to 1.7 times.
+
+**A digit's height**, in pixels:
+
+| Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| `AbacusLargest12` | 81 | 88 | 113 | 123 | 129 | 142 | 146 | 113 | 153 |
+| `NotationLargest12` | 87 | 95 | 121 | 132 | 141 | 153 | 156 | 118 | 159 |
+| `BricksLargest12` | 80 | 87 | 112 | 121 | 128 | 142 | 145 | 112 | 157 |
+| `CushionLargest12` | 69 | 75 | 96 | 105 | 111 | 121 | 125 | 92 | 131 |
+| `HourglassLargest12` | 74 | 79 | 102 | 111 | 118 | 129 | 133 | 102 | 143 |
+| `BristleLargest12` | 67 | 73 | 94 | 102 | 109 | 119 | 122 | 89 | 125 |
+| `BrushLargest12` | 74 | 81 | 103 | 111 | 119 | 130 | 133 | 99 | 140 |
+| `HookLargest12` | 87 | 94 | 120 | 132 | 140 | 153 | 156 | 118 | 159 |
+| `NibLargest12` | 76 | 82 | 106 | 115 | 122 | 134 | 138 | 108 | 152 |
+| `PebbleLargest12` | 75 | 81 | 105 | 114 | 120 | 132 | 135 | 107 | 150 |
+| `PennantLargest12` | 74 | 79 | 102 | 111 | 118 | 129 | 132 | 102 | 144 |
+| `QuillLargest12` | 74 | 79 | 102 | 111 | 118 | 129 | 132 | 102 | 144 |
+| `SpannerLargest12` | 65 | 70 | 91 | 98 | 106 | 115 | 117 | 85 | 119 |
+| `SwayLargest12` | 71 | 77 | 97 | 106 | 114 | 123 | 127 | 97 | 137 |
+| `TempoLargest12` | 85 | 91 | 117 | 126 | 135 | 147 | 151 | 118 | 159 |
+| `TwigLargest12` | 87 | 94 | 120 | 131 | 139 | 153 | 156 | 118 | 159 |
+
+**The digit gap:**
+
+| Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| `AbacusLargest12` | 11 | 11 | 14 | 16 | 17 | 18 | 18 | 14 | 20 |
+| `NotationLargest12` | 8 | 8 | 11 | 11 | 12 | 13 | 14 | 10 | 14 |
+| `BricksLargest12` | 7 | 8 | 11 | 11 | 12 | 13 | 14 | 11 | 15 |
+| `CushionLargest12` | 17 | 17 | 24 | 26 | 28 | 31 | 31 | 22 | 32 |
+| `HourglassLargest12` | 14 | 15 | 19 | 21 | 22 | 24 | 25 | 19 | 27 |
+| `BristleLargest12` | 10 | 10 | 14 | 14 | 15 | 17 | 18 | 12 | 19 |
+| `BrushLargest12` | 11 | 12 | 16 | 18 | 18 | 20 | 21 | 15 | 22 |
+| `HookLargest12` | 8 | 8 | 10 | 11 | 12 | 13 | 14 | 10 | 14 |
+| `NibLargest12` | 11 | 12 | 15 | 16 | 17 | 19 | 19 | 15 | 21 |
+| `PebbleLargest12` | 10 | 11 | 14 | 15 | 16 | 18 | 18 | 15 | 21 |
+| `PennantLargest12` | 11 | 11 | 14 | 15 | 17 | 18 | 19 | 14 | 20 |
+| `QuillLargest12` | 10 | 11 | 14 | 15 | 15 | 17 | 18 | 14 | 19 |
+| `SpannerLargest12` | 20 | 22 | 28 | 30 | 32 | 35 | 37 | 27 | 37 |
+| `SwayLargest12` | 12 | 12 | 15 | 17 | 19 | 20 | 21 | 15 | 22 |
+| `TempoLargest12` | 7 | 8 | 10 | 11 | 12 | 13 | 13 | 10 | 14 |
+| `TwigLargest12` | 8 | 8 | 10 | 11 | 12 | 13 | 14 | 10 | 14 |
+
+**The small bar, width × height**, at the size of one line:
+
+| Font | 260 | 280 | 360 | 390 | 416 | 454 | 466 | 320 × 360 | 448 × 486 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| `Abacus` | 5 × 27 | 5 × 28 | 7 × 36 | 7 × 39 | 8 × 42 | 9 × 46 | 9 × 48 | 6 × 32 | 8 × 46 |
+| `Notation` | 2 × 33 | 2 × 36 | 3 × 45 | 3 × 50 | 3 × 52 | 4 × 58 | 4 × 59 | 3 × 40 | 4 × 57 |
+| `Bricks` | 7 × 25 | 7 × 27 | 9 × 34 | 10 × 36 | 11 × 39 | 12 × 43 | 12 × 45 | 8 × 30 | 11 × 42 |
+| `Cushion` | 5 × 21 | 6 × 23 | 7 × 29 | 8 × 32 | 8 × 34 | 9 × 36 | 9 × 38 | 6 × 26 | 9 × 36 |
+| `Hourglass` | 7 × 24 | 7 × 25 | 10 × 32 | 11 × 36 | 11 × 38 | 12 × 41 | 13 × 42 | 8 × 28 | 12 × 41 |
+| `Bristle` | 10 × 23 | 11 × 24 | 14 × 32 | 15 × 34 | 16 × 36 | 17 × 39 | 18 × 41 | 12 × 28 | 17 × 39 |
+| `Brush` | 7 × 23 | 8 × 25 | 10 × 32 | 11 × 35 | 12 × 37 | 13 × 41 | 13 × 42 | 9 × 29 | 12 × 40 |
+| `Hook` | 9 × 30 | 10 × 32 | 13 × 43 | 14 × 46 | 15 × 48 | 17 × 54 | 17 × 55 | 12 × 37 | 17 × 53 |
+| `Nib` | 7 × 27 | 8 × 29 | 10 × 37 | 11 × 40 | 12 × 42 | 13 × 46 | 13 × 48 | 9 × 32 | 13 × 45 |
+| `Pebble` | 10 × 27 | 10 × 28 | 14 × 37 | 15 × 40 | 16 × 42 | 17 × 47 | 17 × 47 | 12 × 33 | 17 × 46 |
+| `Pennant` | 8 × 25 | 9 × 27 | 12 × 35 | 13 × 38 | 14 × 41 | 15 × 44 | 15 × 45 | 10 × 31 | 14 × 44 |
+| `Quill` | 10 × 25 | 10 × 27 | 13 × 34 | 14 × 38 | 15 × 40 | 16 × 43 | 17 × 45 | 12 × 31 | 16 × 43 |
+| `Spanner` | 4 × 19 | 5 × 22 | 6 × 27 | 7 × 29 | 7 × 32 | 8 × 34 | 8 × 35 | 5 × 24 | 8 × 33 |
+| `Sway` | 10 × 24 | 10 × 26 | 13 × 32 | 14 × 36 | 15 × 38 | 17 × 41 | 17 × 42 | 12 × 30 | 16 × 41 |
+| `Tempo` | 7 × 32 | 8 × 34 | 10 × 44 | 11 × 47 | 12 × 50 | 12 × 54 | 13 × 56 | 9 × 38 | 12 × 54 |
+| `Twig` | 8 × 36 | 9 × 40 | 12 × 51 | 13 × 55 | 14 × 59 | 15 × 64 | 15 × 66 | 10 × 45 | 15 × 64 |
+
+`make test-graphics` holds the committed fonts and numbers to these rules at all 720 times, the margin among them, `make check-always-on` covers
+and counts the bars in always-on, and `MarksTest` and `MoreMarksTest` check them on the product's own screen.
 
 ## Whole pixels
 
@@ -440,7 +550,7 @@ one and of the other, along a row, a column or across a corner. *touch* is for t
 | `Tempo` | 12 | 12 | 16 | 18 | 20 | 20 | 22 | 14 | 20 |
 | `Twig` | 14 | 16 | 20 | 22 | 22 | 24 | 26 | 18 | 24 |
 
-Lite's build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 11 KB at 416, 13 KB at 466 and
+Lite's build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 12 KB at 416, 14 KB at 466 and 13 KB at
 448 × 486.
 
 ## Adding a resolution or a design
@@ -462,8 +572,8 @@ Lite's build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 1
   - Its slug in `PREMIUM` in `tools/export-geometry.py` and its digit gap in `PREMIUM_DESIGNS` in
     `tools/make-fonts.py`; then `make fonts-geometry` and `make fonts`.
   - In the code, its name in Premium's `Designs.NAMES`, and `COUNT`; its number, its font and its label in
-    `premium/source/MoreDesigns.mc`; its largest fonts in `Largest.id` and `Largest.ofColumns`, and its table in
-    `Largest.table`.
+    `premium/source/MoreDesigns.mc`; its largest fonts in `Largest.id`, `Largest.ofColumns` and `Largest.of12`, and its
+    table in `Largest.table`.
   - Its string and its entry on the phone, in `premium/resources-base/` ([Settings in the
     code](development.md#settings-in-the-code)).
 
@@ -475,9 +585,9 @@ Lite's build carries its own screen's five fonts: 7 KB of PNGs at 260 and 280, 1
 ## On the watch
 
 `Fonts` loads the chosen design's font and its row of metrics, once. At each update
-the face draws the four digits with one `drawText` each, in the theme's two colours from the one font,
-since `setColor` tints a glyph. Placing and drawing them allocates nothing: the digits'
+the face draws the four digits with one `drawText` each, and the two small bars of a 12-hour watch with one each, in the
+theme's two colours and grey from the one font, since `setColor` tints a glyph. Placing and drawing them allocates nothing: the digits'
 strings are a constant table, and `Layout.place` adds whole numbers and writes into an array the face keeps. The design, the
 layout and the colours are the wearer's [settings](settings.md); when the design changes, the old font is let
 go before the new one is loaded, so one font is held at a time. The layout changes no font, but in Premium with
-the largest digits, which only the stacked time has.
+the largest digits, which only the stacked time has; and with these so does a change between 12 and 24 hours on the watch.

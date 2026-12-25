@@ -1,0 +1,15 @@
+info face="HourglassLargest12" size=118 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1
+common lineHeight=118 base=118 scaleW=746 scaleH=119 pages=1 packed=0
+page id=0 file="HourglassLargest12.png"
+chars count=11
+char id=48 x=0 y=0 width=32 height=118 xoffset=0 yoffset=0 xadvance=32 page=0 chnl=15
+char id=49 x=33 y=0 width=35 height=118 xoffset=0 yoffset=0 xadvance=35 page=0 chnl=15
+char id=50 x=69 y=0 width=105 height=118 xoffset=0 yoffset=0 xadvance=105 page=0 chnl=15
+char id=51 x=175 y=0 width=74 height=118 xoffset=0 yoffset=0 xadvance=74 page=0 chnl=15
+char id=52 x=250 y=0 width=107 height=118 xoffset=0 yoffset=0 xadvance=107 page=0 chnl=15
+char id=53 x=358 y=0 width=113 height=118 xoffset=0 yoffset=0 xadvance=113 page=0 chnl=15
+char id=54 x=472 y=0 width=74 height=118 xoffset=0 yoffset=0 xadvance=74 page=0 chnl=15
+char id=55 x=547 y=0 width=70 height=118 xoffset=0 yoffset=0 xadvance=70 page=0 chnl=15
+char id=56 x=618 y=0 width=37 height=118 xoffset=0 yoffset=0 xadvance=37 page=0 chnl=15
+char id=57 x=656 y=0 width=72 height=118 xoffset=0 yoffset=0 xadvance=72 page=0 chnl=15
+char id=58 x=729 y=0 width=16 height=53 xoffset=0 yoffset=0 xadvance=16 page=0 chnl=15

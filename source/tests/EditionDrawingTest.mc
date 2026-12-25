@@ -18,24 +18,25 @@ import Toybox.Lang;
 (:test)
 class EditionDrawingTest {
 
-    // The stored values, in Options' order. Premium's three are stored too where there is a property
+    // The stored values, in Options' order. Premium's four are stored too where there is a property
     // for them, and Lite must not mind them. The five after Lite's designs are of Premium's own (#31):
     // Spanner, Brush, Twig and Hook twice, which Lite draws as the default one. The first Hook is in Paper, a
     // theme of both, which Lite must keep; the others are in Premium's own themes (#46, #52), Ember, Sun, Leaf
     // and Lavender, for which Lite takes the default one. The last row is none of any setting's values, which
-    // reads as the defaults.
+    // reads as the defaults. The rows are of a 24-hour watch, on which the last setting, the place of the am and pm
+    // bars (#51), must change nothing.
     static const STORED = [
-        [0, 1, 3, 1, 1, 1],
-        [1, 0, 0, 1, 1, 1],
-        [2, 1, 4, 0, 0, 1],
-        [3, 1, 1, 1, 0, 0],
-        [4, 1, 2, 0, 1, 1],
-        [12, 0, 7, 1, 1, 1],
-        [6, 1, 5, 0, 1, 1],
-        [15, 1, 6, 1, 0, 1],
-        [7, 1, 4, 0, 1, 0],
-        [7, 1, 8, 0, 1, 0],
-        [1000, 1000, 1000, 1000, 1000, 1000]
+        [0, 1, 3, 1, 1, 1, 0],
+        [1, 0, 0, 1, 1, 1, 1],
+        [2, 1, 4, 0, 0, 1, 2],
+        [3, 1, 1, 1, 0, 0, 1],
+        [4, 1, 2, 0, 1, 1, 2],
+        [12, 0, 7, 1, 1, 1, 0],
+        [6, 1, 5, 0, 1, 1, 1],
+        [15, 1, 6, 1, 0, 1, 2],
+        [7, 1, 4, 0, 1, 0, 1],
+        [7, 1, 8, 0, 1, 0, 2],
+        [1000, 1000, 1000, 1000, 1000, 1000, 1000]
     ] as Array<Array<Number>>;
 
     (:test)

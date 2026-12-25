@@ -27,8 +27,8 @@ module Columns {
         Layout.stacked(width, height, metrics, digits, out);
         var tens = width / 2;
         var ones = tens + metrics[APART];
-        out[0] = tens + metrics[STARTS + digits[0]];
         out[2] = ones + metrics[STARTS + digits[1]];
+        out[0] = digits[0] == TimeText.NONE ? out[2] : tens + metrics[STARTS + digits[0]];
         out[4] = tens + metrics[STARTS + digits[2]];
         out[6] = ones + metrics[STARTS + digits[3]];
         return out;

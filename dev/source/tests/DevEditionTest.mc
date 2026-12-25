@@ -36,7 +36,7 @@ class DevEditionTest {
     static function asLiteItPassesLitesTests(logger as Test.Logger) as Boolean {
         var before = turn(false);
         Test.assertEqual(StoredSettings.count(), Options.LITE);
-        var passed = shared(logger);
+        var passed = shared(logger) && MarksTest.inLiteTheBarsAreAlwaysSideBySide(logger);
         turn(before);
         return passed;
     }
@@ -51,7 +51,9 @@ class DevEditionTest {
             && StackedTest.aChangeOfAnySettingShowsAtOnce(logger)
             && StackedTest.theMenuStepsPremiumsOwnSettings(logger)
             && StackedTest.premiumsOwnDesignsFollowLites(logger)
-            && StackedTest.premiumsOwnThemesFollowLites(logger);
+            && StackedTest.premiumsOwnThemesFollowLites(logger)
+            && MoreMarksTest.theStoredPlaceIsTheOneDrawn(logger)
+            && MoreMarksTest.theThreePlacesByName(logger);
         turn(before);
         return passed;
     }
