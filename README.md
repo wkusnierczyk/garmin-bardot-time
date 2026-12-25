@@ -73,6 +73,7 @@ make help
 ## More
 
 - [Development](docs/development.md): building, testing, the editions in the build, the [development build](docs/development.md#the-development-build) that `make` makes when no edition is named, CI, releases, and how the work is tracked.
+- [Performance](docs/performance.md): what the face costs, measured on a watch: the time of an update, how many there are, the memory and the battery.
 - [The design of the digits](design/README.md): how they are spaced, leaned and styled, what was decided for the first release, and the 20 [saved designs](design/README.md#saved-designs) the five come from.
 - [The interactive mock](design/mock/index.html): download it and open it in a browser to try styles and settings.
 - [The digits' fonts](docs/fonts.md): how the designs become bitmap fonts for each screen.
@@ -80,4 +81,4 @@ make help
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE). The product page has the font Lato in it, by Łukasz Dziedzic, under the [SIL Open Font License](docs/lato-licence.txt).
