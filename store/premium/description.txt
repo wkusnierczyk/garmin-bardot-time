@@ -1,6 +1,6 @@
 BarDot Time Premium shows the hours and the minutes in digits made of bars and dots, in 16 designs.
 
-It is the paid edition of BarDot Time. It has everything the free one has, eleven more designs, three more themes, and four more settings: three for the stacked layout, the hours above the minutes, and one for a watch set to 12 hours.
+It is the paid edition of BarDot Time. It has everything the free one has, eleven more designs, four more themes, and four more settings: three for the stacked layout, the hours above the minutes, and one for a watch set to 12 hours.
 
 THE DESIGNS
 
@@ -37,7 +37,7 @@ WHAT YOU CAN CHOOSE
 
 - Design: any of the 16.
 - Layout: one line, or stacked.
-- Theme: the two colours of the digits, and the background. Orange, Ice, Meadow and Dusk are on black, Paper on white. Only in Premium, all three on black: Sun, white and amber; Leaf, white and green; and Ember, red and light grey.
+- Theme: the two colours of the digits, and the background. Orange, Ice, Meadow and Dusk are on black, Paper on white. Only in Premium, all four on black: Sun, white and amber; Leaf, white and green; Ember, red and light grey; and Lavender, lavender and violet.
 - Stacked colours: by row, one colour for the hours and one for the minutes, or by column, one for the tens and one for the ones.
 - Stacked alignment: on a centre line, or in columns, where the bars stand above each other and never move.
 - Stacked size: as in one line, or the largest that fits the screen at every time of day. That is 1.2 to 1.7 times as high on a round watch, and up to 2.2 times on a rectangular one, depending on the design. On a 12-hour watch it is smaller, for the bars to fit.

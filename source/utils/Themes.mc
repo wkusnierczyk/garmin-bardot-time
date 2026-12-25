@@ -40,7 +40,8 @@ module Themes {
         [0x000000, 0x0055FF, 0xFFFFFF],
         [0xFFFFFF, 0xFFAA00, 0x000000],
         [0xFFFFFF, 0x00AA00, 0x000000],
-        [0xFF0000, 0xAAAAAA, 0x000000]
+        [0xFF0000, 0xAAAAAA, 0x000000],
+        [0xAAAAFF, 0xAA55FF, 0x000000]
     ] as Array<Array<Number>>;
 
     // The colours of the time's four digits, in TimeText.digits' order: the hours in the first, the

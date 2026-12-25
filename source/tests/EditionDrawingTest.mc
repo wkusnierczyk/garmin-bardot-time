@@ -19,11 +19,12 @@ import Toybox.Lang;
 class EditionDrawingTest {
 
     // The stored values, in Options' order. Premium's four are stored too where there is a property
-    // for them, and Lite must not mind them. The four after Lite's designs are of Premium's own (#31):
-    // Spanner, Brush, Twig and Hook, which Lite draws as the default one; the first three in its own themes
-    // (#46), Ember, Sun and Leaf, for which Lite takes the default one. The last row is none of any
-    // setting's values, which reads as the defaults. The rows are of a 24-hour watch, on which the last setting, the
-    // place of the am and pm bars (#51), must change nothing.
+    // for them, and Lite must not mind them. The five after Lite's designs are of Premium's own (#31):
+    // Spanner, Brush, Twig and Hook twice, which Lite draws as the default one. The first Hook is in Paper, a
+    // theme of both, which Lite must keep; the others are in Premium's own themes (#46, #52), Ember, Sun, Leaf
+    // and Lavender, for which Lite takes the default one. The last row is none of any setting's values, which
+    // reads as the defaults. The rows are of a 24-hour watch, on which the last setting, the place of the am and pm
+    // bars (#51), must change nothing.
     static const STORED = [
         [0, 1, 3, 1, 1, 1, 0],
         [1, 0, 0, 1, 1, 1, 1],
@@ -34,6 +35,7 @@ class EditionDrawingTest {
         [6, 1, 5, 0, 1, 1, 1],
         [15, 1, 6, 1, 0, 1, 2],
         [7, 1, 4, 0, 1, 0, 1],
+        [7, 1, 8, 0, 1, 0, 2],
         [1000, 1000, 1000, 1000, 1000, 1000, 1000]
     ] as Array<Array<Number>>;
 
@@ -107,6 +109,8 @@ class EditionDrawingTest {
          2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 132, 107, 276, 107, 132, 251, 276, 251],
         [0xFFFFFF, 0x000000, 0x000000, 0x0055FF, 0x0055FF, 136, 109, 232, 109, 134, 223, 232, 223, 84,
          2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0x55AAFF, 0x55AAFF, 132, 107, 276, 107, 132, 251, 276, 251],
+        [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 136, 109, 232, 109, 134, 223, 232, 223, 84,
+         2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 132, 107, 276, 107, 132, 251, 276, 251],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 71, 166, 161, 166, 207, 166, 300, 166, 84,
          2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 69, 164, 213, 164]
     ] as Array<Array<Number>>;
@@ -129,6 +133,8 @@ class EditionDrawingTest {
          3, 0x000000, 0xFFFFFF, 0x00AA00, 0xFFFFFF, 0x00AA00, 117, 40, 261, 40, 117, 184, 261, 184, 117, 328, 261, 328],
         [0xFFFFFF, 0x000000, 0x000000, 0x0055FF, 0x0055FF, 127, 92, 237, 92, 127, 217, 212, 217, 107,
          2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0x55AAFF, 0x55AAFF, 125, 90, 125, 234],
+        [0x000000, 0xAAAAFF, 0xAAAAFF, 0xAA55FF, 0xAA55FF, 127, 92, 237, 92, 127, 217, 212, 217, 107,
+         2, 0x000000, 0xAAAAFF, 0xAAAAFF, 0xAA55FF, 0xAA55FF, 125, 90, 125, 234],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 71, 166, 161, 166, 207, 166, 300, 166, 84,
          2, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 69, 164, 213, 164]
     ] as Array<Array<Number>>;
@@ -142,6 +148,7 @@ class EditionDrawingTest {
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 92, 74, 157, 74, 90, 150, 157, 150, 56],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 92, 74, 157, 74, 90, 150, 157, 150, 56],
         [0xFFFFFF, 0x000000, 0x000000, 0x0055FF, 0x0055FF, 92, 74, 157, 74, 90, 150, 157, 150, 56],
+        [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 92, 74, 157, 74, 90, 150, 157, 150, 56],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 49, 112, 109, 112, 139, 112, 201, 112, 56]
     ] as Array<Array<Number>>;
     static const PREMIUM_280 = [
@@ -154,6 +161,7 @@ class EditionDrawingTest {
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFAA00, 0xFFAA00, 45, 42, 178, 42, 45, 153, 147, 153, 85],
         [0x000000, 0xFFFFFF, 0x00AA00, 0xFFFFFF, 0x00AA00, 93, 29, 158, 29, 81, 149, 158, 149, 102],
         [0xFFFFFF, 0x000000, 0x000000, 0x0055FF, 0x0055FF, 85, 62, 159, 62, 85, 146, 142, 146, 72],
+        [0x000000, 0xAAAAFF, 0xAAAAFF, 0xAA55FF, 0xAA55FF, 85, 62, 159, 62, 85, 146, 142, 146, 72],
         [0x000000, 0xFFFFFF, 0xFFFFFF, 0xFF5500, 0xFF5500, 49, 112, 109, 112, 139, 112, 201, 112, 56]
     ] as Array<Array<Number>>;
 

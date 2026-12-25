@@ -39,7 +39,7 @@ These are the settings of both editions. You change them on the watch, from the 
 ## Editions
 
 - **BarDot Time**, Lite, is free, and has everything above.
-- **BarDot Time Premium** is a paid app of its own, installed beside Lite. It has all of Lite, eleven more [designs](docs/settings.md#design), 16 in all, three more [themes](docs/settings.md#theme), and four more settings. Three are for the [stacked time](docs/settings.md#stacked-colours): colours by row or by column, digits on a centre line or in columns, and digits as large as the screen allows. The fourth is for a 12-hour watch: where its [am and pm bars](docs/settings.md#ampm-bars) are.
+- **BarDot Time Premium** is a paid app of its own, installed beside Lite. It has all of Lite, eleven more [designs](docs/settings.md#design), 16 in all, four more [themes](docs/settings.md#theme), and four more settings. Three are for the [stacked time](docs/settings.md#stacked-colours): colours by row or by column, digits on a centre line or in columns, and digits as large as the screen allows. The fourth is for a 12-hour watch: where its [am and pm bars](docs/settings.md#ampm-bars) are.
 
 ![Five watches with BarDot Time Premium: four show 12:34, each in another design and theme, and one the list to choose the design from](store/premium/graphics/BarDotTimePremiumHero-small.png)
 
@@ -47,7 +47,7 @@ The eleven designs that only Premium has:
 
 ![12:34 in the eleven designs that only Premium has: Bristle, Brush, Hook, Nib, Pebble, Pennant, Quill, Spanner, Sway, Tempo and Twig](docs/img/designs-premium.png)
 
-The three themes that only Premium has are all on black: Sun is white and amber, Leaf white and green, and Ember red and light grey ([pictures](docs/settings.md#theme)).
+The four themes that only Premium has are all on black: Sun is white and amber, Leaf is white and green, Ember is red and light grey, and Lavender is lavender and violet ([pictures](docs/settings.md#theme)).
 
 What Lite's menu on the watch marks *Premium* belongs to that edition, and cannot be chosen there.
 

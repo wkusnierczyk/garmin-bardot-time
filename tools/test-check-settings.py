@@ -31,7 +31,7 @@ STRINGS = 'resources/strings/strings.xml'
 # Premium's own (#22).
 STACKED = 'premium/source/StackedOptions.mc'
 MORE_DESIGNS = 'premium/source/MoreDesigns.mc'     # and its designs (#31)
-MORE_THEMES = 'premium/source/MoreThemes.mc'       # and its themes (#46)
+MORE_THEMES = 'premium/source/MoreThemes.mc'       # and its themes (#46, #52)
 PREMIUM = 'premium/resources-base/'
 PREMIUM_PROPERTIES, PREMIUM_PHONE = PREMIUM + 'properties/properties.xml', PREMIUM + 'settings/settings.xml'
 PREMIUM_STRINGS = PREMIUM + 'strings/strings.xml'
@@ -411,10 +411,10 @@ class CheckSettings(unittest.TestCase):
         self.change(OPTIONS, r'(\(:premium\) function labels.*?)Rez\.Strings\.LayoutLine, ', r'\1')
         self.refused('layout: the labels')
 
-    # Premium's own themes, after Lite's (#46): the same numbers on the phone and in the code, and nothing in Lite.
+    # Premium's own themes, after Lite's (#46, #52): the same numbers on the phone and in the code, and nothing in Lite.
 
     def test_a_premium_theme_left_out_of_the_phone(self):
-        self.change(PREMIUM_PHONE, r'\s*<listEntry value="7">@Strings\.ThemeEmber</listEntry>', '')
+        self.change(PREMIUM_PHONE, r'\s*<listEntry value="8">@Strings\.ThemeLavender</listEntry>', '')
         self.refused("theme: the phone's name and values")
 
     def test_premium_s_phone_without_its_list_of_themes(self):
@@ -430,7 +430,7 @@ class CheckSettings(unittest.TestCase):
                 self.refused('theme: the values')
 
     def test_a_premium_theme_without_its_label(self):
-        self.change(MORE_THEMES, r', Rez\.Strings\.ThemeEmber\]', ']')
+        self.change(MORE_THEMES, r',\s*Rez\.Strings\.ThemeLavender\]', ']')
         self.refused('theme: the labels')
 
     def test_two_themes_swapped_in_premium_alone(self):
@@ -581,7 +581,7 @@ class CheckSettings(unittest.TestCase):
             self.change(THEMES, rf'\[{old}\]', f'[{new}]')
 
     def test_a_theme_without_colours(self):
-        for edition, last in (('Lite', '0x000000, 0x0055FF, 0xFFFFFF'), ('Premium', '0xFF0000, 0xAAAAAA, 0x000000')):
+        for edition, last in (('Lite', '0x000000, 0x0055FF, 0xFFFFFF'), ('Premium', '0xAAAAFF, 0xAA55FF, 0x000000')):
             with self.subTest(edition=edition):
                 self.setUp()
                 self.change(THEMES, rf',\n        \[{last}\]', '')
@@ -604,21 +604,23 @@ class CheckSettings(unittest.TestCase):
         self.refused('Meadow: the two digit colours')
 
     def test_the_colours_of_premium_s_own_themes(self):
-        sun, leaf, ember = '0xFFFFFF, 0xFFAA00', '0xFFFFFF, 0x00AA00', '0xFF0000, 0xAAAAAA'
+        sun, leaf, ember, lavender = '0xFFFFFF, 0xFFAA00', '0xFFFFFF, 0x00AA00', '0xFF0000, 0xAAAAAA', '0xAAAAFF, 0xAA55FF'
         for old, new, said in ((sun, '0xFFFFFF, 0xFFF000', 'Sun: every channel'), (leaf, '0xFFFFFF, 0x00A800', 'Leaf: every channel'),
-                               (ember, '0xFF0000, 0xABABAB', 'Ember: every channel'),
+                               (ember, '0xFF0000, 0xABABAB', 'Ember: every channel'), (lavender, '0xAAAAFF, 0xAA5FFF', 'Lavender: every channel'),
                                (leaf, '0xFFFFFF, 0x005500', 'Leaf: the digits must stand out'),
                                (ember, '0xFF0000, 0x555555', 'Ember: the digits must stand out'),
+                               (lavender, '0xAAAAFF, 0x5500FF', 'Lavender: the digits must stand out'),
                                (leaf, '0xFFFFFF, 0x00FF00', 'Leaf: the two digit colours'),
                                (sun, '0xFFFFFF, 0xFFFF00', 'Sun: the two digit colours'),
-                               (ember, '0xFF0000, 0xFFFFFF', 'Ember: the two digit colours')):
+                               (ember, '0xFF0000, 0xFFFFFF', 'Ember: the two digit colours'),
+                               (lavender, '0xAAAAFF, 0xAAAAAA', 'Lavender: the two digit colours')):
             with self.subTest(new=new):
                 self.setUp()
                 self.change(THEMES, rf'\[{old}, 0x000000\]', f'[{new}, 0x000000]')
                 self.refused(said)
 
     def test_a_premium_colour_changed_in_always_on(self):
-        for colour, theme in (('0xFFAA00', 'Sun'), ('0x00AA00', 'Leaf'), ('0xAAAAAA', 'Ember')):
+        for colour, theme in (('0xFFAA00', 'Sun'), ('0x00AA00', 'Leaf'), ('0xAAAAAA', 'Ember'), ('0xAA55FF', 'Lavender')):
             with self.subTest(theme=theme):
                 self.setUp()
                 self.change(THEMES, r'(case 0x000000: return 0xFFFFFF;)', rf'\1 case {colour}: return 0x55AAFF;')

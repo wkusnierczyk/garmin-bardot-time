@@ -249,6 +249,7 @@ SAMPLES = {
             {'design': 'Abacus', 'theme': 'Sun', 'time': '12:34', 'asleep': True},
             {'design': 'Bricks', 'layout': 'Stacked', 'theme': 'Leaf', 'time': '09:58'},
             {'theme': 'Ember', 'time': '07:26'},
+            {'design': 'Cushion', 'layout': 'Stacked', 'theme': 'Lavender', 'time': '10:39'},
             {'time': '07:05', 'bars': BARS[0]},
             {'design': 'Cushion', 'layout': 'Stacked', 'theme': 'Paper', 'time': '19:38', 'bars': BARS[0]},
             {'design': 'Bricks', 'time': '00:42', 'bars': BARS[0], 'asleep': True},

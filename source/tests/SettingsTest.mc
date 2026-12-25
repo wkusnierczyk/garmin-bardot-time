@@ -140,20 +140,20 @@ class SettingsTest {
         return true;
     }
 
-    // The numbers of Premium's own themes (#46): in Lite each reads as the default, and is still stored after
+    // The numbers of Premium's own themes (#46, #52): in Lite each reads as the default, and is still stored after
     // the face and the menu have read it.
     (:test)
     static function premiumsThemesAreTheDefaultInLiteAndKept(logger as Test.Logger) as Boolean {
         var stored = new StoredSettings();
         var got = [] as Array<Number>;
-        for (var theme = 5; theme < 8; theme++) {
+        for (var theme = 5; theme < 9; theme++) {
             StoredSettings.write([Designs.ABACUS, Layout.LINE, theme]);
             Settings.read();
             new SettingsMenu();
             got.addAll([Options.value(Options.THEME), Properties.getValue(Options.THEME) as Number]);
         }
         stored.restore();
-        assertSame(got, Edition.isPremium() ? [5, 5, 6, 6, 7, 7] : [0, 5, 0, 6, 0, 7]);
+        assertSame(got, Edition.isPremium() ? [5, 5, 6, 6, 7, 7, 8, 8] : [0, 5, 0, 6, 0, 7, 0, 8]);
         return true;
     }
 
