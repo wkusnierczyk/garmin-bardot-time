@@ -56,8 +56,8 @@ a:hover { text-decoration-thickness: 2px; }
 h1, h2, h3 { font-weight: 700; letter-spacing: -.015em; }
 
 /* ---- The header: the time now, in the face's digits, on the face's black ---- */
-.hero { background: #000; color: #fff; border-bottom: 1px solid var(--line); }
-.hero-inner { padding-block: 40px 56px; text-align: center; }
+.hero { position: relative; background: #000; color: #fff; border-bottom: 1px solid var(--line); }
+.hero-inner { padding-block: 40px 68px; text-align: center; }
 #now { width: 100%; max-width: 860px; margin: 0 auto 28px; aspect-ratio: 376 / 104; }
 .hero h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.05; margin: 0 0 12px; }
 .hero p { margin: 0 auto; max-width: 36em; font-size: 19px; color: #d6d6d6; }
@@ -65,6 +65,14 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.015em; }
 .soon { display: inline-block; border: 1px solid #ff5500; border-radius: 999px; padding: 9px 18px; font-weight: 600; color: #fff; }
 .edition .soon { color: var(--ink); align-self: flex-start; margin-top: auto; }
 .hero a { color: #ff7a33; }
+/* The switch between 12 and 24 hours: in the banner's corner, and where there is room, level with the row of links */
+.chip { position: absolute; right: var(--gutter); bottom: 16px; min-height: 32px; padding: 6px 13px; border: 1px solid #8a8a8a; border-radius: 999px; background: #000; color: #c2c2c2; font: inherit; font-size: 14px; line-height: 1.2; cursor: pointer; }
+.chip:hover { border-color: #fff; color: #fff; }
+@media (min-width: 760px) {
+  .hero-inner { padding-bottom: 56px; }
+  .cta { position: relative; }
+  .chip { right: 0; bottom: auto; top: 50%; transform: translateY(-50%); }
+}
 .hero :focus-visible { outline-color: #55aaff; }
 
 /* ---- Navigation ---- */
@@ -184,9 +192,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
   <div class="wrap hero-inner">
     <svg id="now" viewBox="20 156 376 104" role="img" aria-label="12:34, in bars and dots"><image href="img/screen-design-hourglass.png" width="416" height="416"/></svg>
     <h1>BarDot Time</h1>
-    <p>A designed face for Garmin watches that shows the time in stylized digits made of bars and dots.</p>
+    <p>A designer face for Garmin watches that shows the time in stylized digits made of bars and dots.</p>
     <!-- Until the store has the editions: then the links to them. Each has a label of its own under Editions. -->
-    <div class="cta"><span class="soon">Coming soon to Connect IQ</span> <a href="#digits">How to read it</a></div>
+    <div class="cta"><span class="soon">Coming soon to Connect IQ</span> <a href="#digits">How to read it</a>
+      <button class="chip" id="hours" type="button" hidden></button></div>
   </div>
 </header>
 
@@ -486,9 +495,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
     });
   }
 
-  // The time as the watch gives it: TimeText.digits. 12 or 24 hours by the visitor's habit; with 24 the hours always have two
-  // digits, and with 12 no leading 0, and am or pm.
-  const twelve = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
+  // The time as the watch gives it: TimeText.digits. 12 or 24 hours by the visitor's habit, until switched in the banner; with 24
+  // the hours always have two digits, and with 12 no leading 0, and am or pm.
+  let twelve = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
   function digitsOf(hour, minute) {
     const h = twelve ? hour % 12 || 12 : hour, digits = [Math.trunc(h / 10), h % 10, Math.trunc(minute / 10), minute % 10];
     if (!twelve) return { digits };
@@ -499,7 +508,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
 
   const now = document.getElementById("now"), watch = document.getElementById("watch");
   const form = document.getElementById("settings"), caption = document.getElementById("caption"), back = document.getElementById("back");
-  let other = null, tries = 0, shown = "";        // another time to practise on, and how many so far; what is drawn
+  const hours = document.getElementById("hours");
+  let other = null, tries = 0, shown = "";        // another time to practise on, its hour and minute, and how many so far; what is drawn
 
   for (const input of form.elements.theme) {      // each theme's two colours on its ground
     const swatch = document.createElement("span"), [a, b, ground] = BARDOT.themes[input.value];
@@ -510,11 +520,12 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
   }
 
   function update() {
-    const clock = new Date(), time = digitsOf(clock.getHours(), clock.getMinutes()), chosen = other || time;
+    const clock = new Date(), time = digitsOf(clock.getHours(), clock.getMinutes()), chosen = other ? digitsOf(...other) : time;
     const settings = { design: form.design.value, layout: form.layout.value, theme: form.theme.value, asleep: form.asleep.checked, numerals: form.numerals.checked };
     const key = JSON.stringify([time, chosen, settings]);
     if (key === shown) return;
     shown = key;
+    hours.textContent = twelve ? "Show 24 hours" : "Show 12 hours";
     draw(now, time);
     now.setAttribute("aria-label", `The time now, ${words(time)}, in bars and dots`);
     draw(watch, chosen, settings);
@@ -532,17 +543,18 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: s
   form.addEventListener("change", update);
   form.addEventListener("submit", e => e.preventDefault());
   document.getElementById("another").addEventListener("click", () => {
-    const before = other && words(other);
-    do other = digitsOf(Math.trunc(24 * Math.random()), Math.trunc(60 * Math.random())); while (words(other) === before);
+    const before = String(other);
+    do other = [Math.trunc(24 * Math.random()), Math.trunc(60 * Math.random())]; while (String(other) === before);
     form.numerals.checked = false;
     tries++;
     update();
   });
   back.addEventListener("click", () => { other = null; update(); document.getElementById("another").focus(); });
+  hours.addEventListener("click", () => { twelve = !twelve; update(); });
   document.addEventListener("visibilitychange", update);
   setInterval(update, 1000);
   update();
-  form.hidden = false;
+  form.hidden = hours.hidden = false;
   document.getElementById("no-script").remove();
 })();
 </script>
