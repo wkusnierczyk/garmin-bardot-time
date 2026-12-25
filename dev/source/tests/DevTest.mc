@@ -257,6 +257,33 @@ class DevTest {
         return true;
     }
 
+    // After an update that brings a setting, the copy that the build before it kept has one number fewer: the edition and
+    // the settings it has come back, and the new one is as installed. One of any other length is left alone.
+    (:test)
+    static function aCopyFromBeforeTheLastSettingCounts(logger as Test.Logger) as Boolean {
+        var before = DevEditionTest.turn(true);
+        var stored = new StoredSettings();
+        var kept = new DevKept(1000, 900);
+        var got = [] as Array<String>;
+        var copies = [[1, 2, Layout.STACKED, Themes.DUSK, 1, 0, 1], [1, 2, Layout.STACKED, Themes.DUSK, 1, 0]] as Array<Array<Number>>;
+        for (var i = 0; i < copies.size(); i++) {
+            StoredSettings.write([0, 0, 0, 0, 0, 0, 2]);
+            Properties.setValue(Edition.SWITCH, false);
+            Storage.setValue(Dev.CHOICES, copies[i] as Array<Storage.ValueType>);
+            Dev.start();
+            var switched = Edition.isPremium();
+            Properties.setValue(Edition.SWITCH, true);
+            got.add((switched ? "1 " : "0 ") + Dev.setup().format("%08x"));
+        }
+        stored.restore();
+        DevEditionTest.turn(before);
+        Dev.remember();
+        kept.restore();
+        Test.assertEqual(got[0], "1 12131010");
+        Test.assertEqual(got[1], "0 10000002");
+        return true;
+    }
+
     // A set-up has a hexadecimal digit for each setting (Dev.setup), so a setting has room for 16 values:
     // Premium's designs are as many (#31), its themes 9 (#46, #52), and one design more would be read as another edition's.
     (:test)

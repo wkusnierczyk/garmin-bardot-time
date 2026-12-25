@@ -215,15 +215,16 @@ module Dev {
         Storage.setValue(CHOICES, out as Array<Storage.ValueType>);
     }
 
+    // A copy with one number fewer is of a build before the last setting came, which then gets its default.
     function recall() as Void {
         var kept = Storage.getValue(CHOICES);
-        if (!areNumbers(kept, Options.KEYS.size() + 1)) {
+        if (!areNumbers(kept, Options.KEYS.size() + 1) && !areNumbers(kept, Options.KEYS.size())) {
             return;
         }
         var values = kept as Array<Number>;
         Properties.setValue(Edition.SWITCH, values[0] == 1);
         for (var i = 0; i < Options.KEYS.size(); i++) {
-            Properties.setValue(Options.KEYS[i], values[i + 1]);
+            Properties.setValue(Options.KEYS[i], i + 1 < values.size() ? values[i + 1] : Options.DEFAULTS[i]);
         }
     }
 
