@@ -754,6 +754,77 @@ class Page(unittest.TestCase):
                         expected.append([shown, half, [-1, *at[1:]] if shown[0] == fonts.NO_DIGIT else at])
         self.assertEqual(json.loads(run.stdout), expected)
 
+    # What draw() puts on the page for each time, in Hourglass and the four others: the colours of the hours, of the
+    # minutes and of the bar that does not hold, and the ground. In always-on they have half their light, on black.
+    DRAWN = (({'theme': 'Orange'}, '#FFFFFF', '#FF5500', '#555555', '#000000'),
+             ({'theme': 'Paper'}, '#000000', '#0055FF', '#AAAAAA', '#FFFFFF'),
+             ({'theme': 'Orange', 'asleep': True}, '#bcbcbc', '#bc3c00', '#3c3c3c', '#000000'),
+             ({'theme': 'Paper', 'asleep': True}, '#bcbcbc', '#3c7cbc', '#3c3c3c', '#000000'))
+
+    def drawn(self, change=lambda script: script):
+        """What the page's draw() makes, run in Node with stand-ins for the document's elements, for each of DRAWN, both
+        layouts, each design and 7:05 am, 12:34 pm and 07:05 on a 24-hour clock: [the ground, [(outline, x, y, colour)]]."""
+        script = re.search(r'\n  const SVG = .*?(?=\n  // The time as the watch gives it)', self.text, re.S).group(0)
+        script = f"""
+            const element = name => ({{ name, attributes: {{}}, children: [],
+              setAttribute(k, v) {{ this.attributes[k] = v; }}, appendChild(e) {{ this.children.push(e); return e; }},
+              replaceChildren() {{ this.children = []; }} }});
+            const document = {{ createElementNS: (space, name) => element(name) }};
+            {graphics.watch.source('docs/digits.js')}
+            {change(script)}
+            const moved = e => e.attributes.transform.match(/-?\\d+/g).map(Number), out = [];
+            for (const settings of {json.dumps([settings for settings, *_ in self.DRAWN])}) for (const layout of ["Line", "Stacked"])
+              for (const design of Object.keys(BARDOT.designs))
+                for (const time of [{{ digits: [NONE, 7, 0, 5], half: 0 }}, {{ digits: [1, 2, 3, 4], half: 1 }}, {{ digits: [0, 7, 0, 5] }}]) {{
+                  const svg = element("svg"), parts = [];
+                  draw(svg, time, {{ ...settings, layout, design }});
+                  const [ground, ...rest] = svg.children;
+                  for (const e of rest) {{
+                    const [x, y] = moved(e);
+                    if (e.name === "g") for (const p of e.children) parts.push([p.attributes.d, x + moved(p)[0], y + moved(p)[1], e.attributes.fill]);
+                    else parts.push([e.attributes.d, x, y, e.attributes.fill]);
+                  }}
+                  out.push([ground.attributes.fill, parts]);
+                }}
+            console.log(JSON.stringify(out));"""
+        run = subprocess.run(['node', '-'], input=script, capture_output=True, text=True, check=True)
+        return json.loads(run.stdout)
+
+    def expected(self):
+        """The same by the tools: the fonts' places, a pixel lower as the simulator draws them, and the outlines of
+        docs/digits.js; the hour's bar lit, am first."""
+        fonts, watch = graphics.fonts, graphics.watch
+        faces = json.loads(re.search(r'"designs": (\{.*\})\};', watch.source('docs/digits.js'), re.S).group(1))
+        committed = {font.name: font for font in watch.always_on.committed(watch.ROUND)}
+        out = []
+        for _, hours, minutes, unlit, ground in self.DRAWN:
+            for layout in ('Line', 'Stacked'):
+                for design, face in faces.items():
+                    for digits, bars in (([fonts.NO_DIGIT, 7, 0, 5], (hours, unlit)), ([1, 2, 3, 4], (unlit, hours)), ([0, 7, 0, 5], ())):
+                        at = committed[design].place(layout, fonts.SIDE_BY_SIDE if bars else None, digits)
+                        parts = [[face['shapes'][shape], at[i][0] + x, at[i][1] + 1 + y, hours if i < 2 else minutes]
+                                 for i, digit in enumerate(digits) if digit >= 0 for shape, x, y, *_ in face['digits'][digit]]
+                        out.append([ground, parts + [[face['mark'], x, y + 1, colour] for (x, y), colour in zip(at[4:], bars)]])
+        return out
+
+    @unittest.skipUnless(shutil.which('node'), 'no Node.js')
+    def test_the_clock_draws_what_the_watch_does(self):
+        """draw() in the page: where each digit and each small bar is, and its colour."""
+        self.assertEqual(self.drawn(), self.expected())
+
+    @unittest.skipUnless(shutil.which('node'), 'no Node.js')
+    def test_a_clock_that_draws_otherwise_is_found(self):
+        """The bar that does not hold lit, always-on's grey that of awake or of white, and the digits of a 12-hour clock
+        placed as those of a 24-hour one, and the other way round."""
+        expected = self.expected()
+        for old, new in (('i - 4 === half ? hours : unlit', 'i - 4 === half ? unlit : hours'),
+                         ('unlit = dimmed(BARDOT.unlit[0]);', ''),
+                         ('unlit = dimmed(BARDOT.unlit[0]);', 'unlit = dimmed(BARDOT.unlit[1]);'),
+                         ('(twelve ? placeWithBars : place)', '(twelve ? place : placeWithBars)')):
+            with self.subTest(change=new or f'without {old}'):
+                self.assertEqual(self.text.count(old), 1)
+                self.assertNotEqual(self.drawn(lambda script: script.replace(old, new)), expected)
+
     def test_the_header_s_clock_has_room_for_every_time(self):
         """Its box, which is cut close to the digits as installed, with the am and pm bars after them too."""
         x, y, wide, high = (int(n) for n in re.search(r'<svg id="now" viewBox="(\d+) (\d+) (\d+) (\d+)"', self.text).groups())
