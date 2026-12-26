@@ -572,6 +572,12 @@ def digits_js():
             '"designs": {\n' + ',\n'.join(lines) + '\n}};\n')
 
 
+def store_address(edition):
+    """The address of an edition's listing in the store, from its listing.md."""
+    return re.search(r'^\| Address \| \[(https://apps\.garmin\.com/apps/[\w-]+)\]\(\1\)', watch.source(f'store/{edition}/listing.md'),
+                     re.M).group(1)
+
+
 def facts(text):
     """What the page says by hand that the face, the manifest or the pictures do not bear out, one line each."""
     out = []
@@ -609,12 +615,15 @@ def facts(text):
         out.append(f'the places of the am and pm bars shown are {shown}, not {there}')
     if '<li><a href="#bars-h">' not in text:
         out.append('under Editions, Premium must have the setting of the am and pm bars')
-    # Each edition is in the store, or is not yet: one label or one link for each.
-    for name in ('lite', 'premium'):
-        article = re.search(rf'<article class="edition" aria-labelledby="{name}-h">(.*?)</article>', text, re.S)
-        labels = re.findall(r'class="soon"|href="https://apps\.garmin\.com/', article.group(1)) if article else ()
-        if len(labels) != 1:
-            out.append(f'under Editions, {name} must have either its "Coming soon" or its link to the store')
+    # The links to the store: Lite's then Premium's in the header, and under Editions each edition's own.
+    listed = {name: store_address(name) for name in ('lite', 'premium')}
+    for place, part, there in (('in the header', r'<div class="cta">(.*?)</div>', [*listed.values()]),
+                               *((f'under Editions, for {name},', rf'<article class="edition" aria-labelledby="{name}-h">(.*?)</article>',
+                                  [address]) for name, address in listed.items())):
+        found = re.search(part, text, re.S)
+        shown = re.findall(r'href="(https://apps\.garmin\.com/[^"]*)"', found.group(1)) if found else []
+        if shown != there:
+            out.append(f'{place} the links to the store are {shown}, not {there}')
     products = len(set(re.findall(r'<iq:product id="(\w+)"', watch.source('manifest.xml'))))
     if f'<h2 id="watches-h">{products} watches' not in text:
         out.append(f'the heading must say {products} watches, as manifest.xml has')

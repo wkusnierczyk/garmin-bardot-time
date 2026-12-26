@@ -656,37 +656,21 @@ class Page(unittest.TestCase):
             'resources/strings/strings.xml') + graphics.watch.source('premium/resources-base/strings/strings.xml'))},
                          {(name.title().replace(' ', ''), name) for name in graphics.watch.BARS})
 
-    LABEL = '<span class="soon">Coming soon to Connect IQ</span>'
-    LINK = '<a href="https://apps.garmin.com/apps/1">In the Connect IQ store</a>'
-
-    def editions(self, **states):
-        """The page with each edition's label, or link, or both, or neither, whichever it has by now."""
-        text = self.text
-        for name, state in states.items():
-            text, n = re.subn(rf'(<article class="edition" aria-labelledby="{name}-h">(?:(?!</article>).)*?)'
-                              r'(?:<span class="soon">[^<]*</span>|<a [^>]*href="https://apps\.garmin\.com/[^>]*>.*?</a>)',
-                              lambda m, state=state: m[1] + state, text, flags=re.S)
-            self.assertEqual(n, 1, name)
-        return text
-
-    def said_of_editions(self, **states):
-        return [line for line in graphics.facts(self.editions(**states)) if 'under Editions' in line]
-
-    def test_each_edition_has_its_label_or_its_link(self):
-        """Before the store has them, with either in it first, and with both."""
-        for lite in (self.LABEL, self.LINK):
-            for premium in (self.LABEL, self.LINK):
-                with self.subTest(lite=lite, premium=premium):
-                    self.assertEqual(graphics.facts(self.editions(lite=lite, premium=premium)), [])
-
-    def test_an_edition_with_neither_or_both(self):
-        for name, other in (('lite', 'premium'), ('premium', 'lite')):
-            for state in ('', self.LABEL + self.LINK):
-                for beside in (self.LABEL, self.LINK):
-                    with self.subTest(name, state=state, beside=beside):
-                        said = self.said_of_editions(**{name: state, other: beside})
-                        self.assertEqual(len(said), 1, said)
-                        self.assertIn(f'under Editions, {name} must', said[0])
+    def test_the_links_to_the_store(self):
+        lite, premium = graphics.store_address('lite'), graphics.store_address('premium')
+        self.assertNotEqual(lite, premium)
+        swapped = self.text.replace(lite, 'LITE').replace(premium, lite).replace('LITE', premium)
+        said = [line for line in graphics.facts(swapped) if 'the links to the store are' in line]
+        self.assertEqual([line.split(' the links')[0] for line in said],
+                         ['in the header', 'under Editions, for lite,', 'under Editions, for premium,'])
+        for name, address in (('lite', lite), ('premium', premium)):
+            article = re.search(rf'<article class="edition" aria-labelledby="{name}-h">.*?</article>', self.text, re.S).group(0)
+            link = re.search(rf'<a [^>]*href="{re.escape(address)}">[^<]*</a>', article).group(0)
+            for instead in ('', link + link, '<span>Coming soon to Connect IQ</span>'):
+                with self.subTest(name, instead=instead):
+                    self.wrong(article, article.replace(link, instead), f'under Editions, for {name}, the links to the store are')
+            header = re.search(rf'<div class="cta">.*?(<a [^>]*href="{re.escape(address)}">[^<]*</a>)', self.text, re.S).group(1)
+            self.wrong(header, '', 'in the header the links to the store are')
 
     def test_a_wrong_caption(self):
         self.wrong('</b>Stacked, Ice<', '</b>Stacked, Dusk<', 'the caption of watch-2.webp must say Ice')

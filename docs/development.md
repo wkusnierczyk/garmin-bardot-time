@@ -404,8 +404,8 @@ the pictures. `make check-graphics`, part of `make check`, fails until then.
   in `tools/graphics-pictures.json`: of the pixels in the file, and of what it was made from, which it puts together
   again. Without the definitions, a picture with a watch in it is not drawn again as well. It also holds the store's pictures to
   the store's sizes and weight, and what the page says by hand to the face: the settings it offers and their
-  defaults, the number of watches, the captions, Premium's designs and themes, that each edition is either *Coming soon* or linked to
-  the store, and that every picture shown is one of these.
+  defaults, the number of watches, the captions, Premium's designs and themes, that its links to the store
+  go to the addresses in the two `listing.md`, and that every picture shown is one of these.
 - **The proof.** `make prove-graphics` runs the face in the simulator, in CI's container image, with its clock stopped
   and its settings set, and compares 41 screens with the drawn ones: in Lite every design, layout and theme and always-on,
   in Premium each of its own designs, themes and settings, and 12 of them on a 12-hour watch, on a round and on a rectangular screen. Whether the watch
@@ -453,7 +453,7 @@ The store's descriptions are [`store/lite/description.txt`](../store/lite/descri
 [`store/premium/description.txt`](../store/premium/description.txt), which `make check-description` holds to the store's
 length, to the names of the edition's designs and settings, and to how many designs Premium has; the listings' other fields
 are in [`store/lite/listing.md`](../store/lite/listing.md) and [`store/premium/listing.md`](../store/premium/listing.md).
-Premium's price is left open there, until it is chosen at the upload.
+What Premium costs is there too.
 
 ### The product page
 
@@ -478,10 +478,8 @@ gh api -X POST repos/wkusnierczyk/garmin-bardot-time/pages -f 'source[branch]=ma
 
 Then open the page as a reader would, and check that its link preview shows.
 
-Until the store has the editions, the page says *Coming soon* in three places: once in the header, and under *Editions* once
-for each. They are two listings, each public once its own review has passed, so replace an edition's label by the link to its
-listing when that link opens, and the header's by the links to those that are there. The README says that the face is not in
-the store yet in one paragraph, for both; and what Premium costs is entered in its `listing.md`.
+The page links to the two listings in the store twice, in the header and under *Editions*, and the README in its badges and
+in one paragraph. They are two apps, each with an address of its own, which its `listing.md` has.
 
 ## Unit tests
 
