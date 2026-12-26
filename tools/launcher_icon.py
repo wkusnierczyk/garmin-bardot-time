@@ -35,7 +35,7 @@ STEM = (0xFF, 0xFF, 0xFF)
 # The Geometric style, in units of a digit 92 high: the stem's width, a dot's diameter, the gap
 # between them, and the radius of the stem's corners.
 DIGIT, BAR, DOT, GAP, CORNER = 92, 17, 25, 6, 3
-HEIGHT = 0.82                   # the digit's share of the icon's height
+HEIGHT = 0.63                   # the digit's share of the icon's height
 
 SUPERSAMPLE = 16
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
