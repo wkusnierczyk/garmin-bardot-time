@@ -21,7 +21,7 @@ Each digit is a bar, with a dot wherever the strokes of the familiar digit stick
 
 The face shows the hours and the minutes, 12- or 24-hour as the watch is set. On a 24-hour watch both always have two digits: 07:05. On a 12-hour one the hours have no leading 0, and two small bars beside the time say am or pm: the first is am, the second pm, and the one that holds is lit ([12 or 24 hours](docs/settings.md#12-or-24-hours)).
 
-It is in the Connect IQ store in two [editions](#editions): [BarDot Time](https://apps.garmin.com/apps/9f9a0395-f8e0-4438-b004-5dbf953db8ad), Lite, which is free, and [BarDot Time Premium](https://apps.garmin.com/apps/00be6d57-155a-4b91-951f-512f4f413db3), which is paid. What each release changes is in the [changelog](CHANGELOG.md). The face can also be [built](#build) and copied to a watch over USB.
+It is in the Connect IQ store in two [editions](#editions): Lite, which is free and is called [BarDot](https://apps.garmin.com/apps/9f9a0395-f8e0-4438-b004-5dbf953db8ad) there, and Premium, which is paid and is called [BarDot Premium](https://apps.garmin.com/apps/00be6d57-155a-4b91-951f-512f4f413db3). What each release changes is in the [changelog](CHANGELOG.md). The face can also be [built](#build) and copied to a watch over USB.
 
 ## What you can choose
 
