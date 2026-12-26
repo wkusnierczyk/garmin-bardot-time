@@ -7,7 +7,7 @@ What to enter in the Connect IQ store's upload form for Lite, beside the bundle,
 |:--|:--|
 | Address | [https://apps.garmin.com/apps/9f9a0395-f8e0-4438-b004-5dbf953db8ad](https://apps.garmin.com/apps/9f9a0395-f8e0-4438-b004-5dbf953db8ad), assigned by the store at the first upload |
 | Type | Watch face |
-| Title | BarDot, as the titles of the collection's other faces, without *Time* |
+| Title | `BarDot`. The titles of the collection's other faces have no *Time* either |
 | Language | English |
 | Description | [`description.txt`](description.txt), as it is |
 | Category | *Geek*. Of the others the store has for watch faces, *Simple*, *Digital* and *Stylish* would fit too |
@@ -36,5 +36,5 @@ The screenshots show, on an epix Pro (Gen 2) 47 mm:
 5. always-on: Bricks, one line, Dusk.
 
 The limits are those the upload form has set for the listings of the collection's other faces, as known on
-2026-12-24, and the form was not opened again for this one. The description's, 4,000 characters, is taken from the
+2026-12-24. The description's, 4,000 characters, is taken from the
 longest of those listings.

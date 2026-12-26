@@ -9,7 +9,7 @@ with a listing of its own: never upload it over [Lite's](../lite/listing.md).
 | Bundle | `BarDotTimePremium-<version>.iq` |
 | Address | [https://apps.garmin.com/apps/00be6d57-155a-4b91-951f-512f4f413db3](https://apps.garmin.com/apps/00be6d57-155a-4b91-951f-512f4f413db3), assigned by the store at the first upload |
 | Type | Watch face |
-| Title | BarDot Premium |
+| Title | `BarDot Premium` |
 | Language | English |
 | Description | [`description.txt`](description.txt), as it is |
 | Category | *Geek*, as Lite. Of the others the store has for watch faces, *Simple*, *Digital* and *Stylish* would fit too |
