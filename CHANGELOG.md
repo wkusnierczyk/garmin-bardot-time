@@ -10,6 +10,12 @@ Issue numbers in parentheses point at
 [the tracker](https://github.com/wkusnierczyk/garmin-bardot-time/issues), where the reasoning behind
 each change is recorded.
 
+## 0.1.1 -- 2026-12-26
+
+### Changed
+
+- The digit in the launcher icon is smaller, with a margin around it, in both editions (#59).
+
 ## 0.1.0 -- 2026-12-25
 
 Initial release, of both editions: BarDot Time and BarDot Time Premium. What each has is in the
