@@ -15,6 +15,8 @@ A designer face for Garmin watches, with digits built from bars and dots.
 
 ![BarDot Time on a watch at 12:34, white hours and orange minutes, and beside it the ten digits, 0 to 9, each with its numeral](store/lite/graphics/BarDotTimeHero-small.png)
 
+**[Try it on its product page](https://wkusnierczyk.github.io/garmin-bardot-time/)**: a clock there keeps your time, with every setting of the free edition.
+
 Each digit is a bar, with a dot wherever the strokes of the familiar digit stick out from it: a 7 has one at the top left, a 6 has three on the right. Without a bar, 0 is a single dot and 8 is three. So the digits can be worked out, not only memorised ([how they work](design/README.md)).
 
 The face shows the hours and the minutes, 12- or 24-hour as the watch is set. On a 24-hour watch both always have two digits: 07:05. On a 12-hour one the hours have no leading 0, and two small bars beside the time say am or pm: the first is am, the second pm, and the one that holds is lit ([12 or 24 hours](docs/settings.md#12-or-24-hours)).
