@@ -266,16 +266,21 @@ class Premium(unittest.TestCase):
 
     def test_the_cover_has_the_star(self):
         lite, premium = (listing.cover(graphics.COVER) for listing in graphics.LISTINGS)
-        gold = [i for i, pixel in enumerate(premium.getdata()) if pixel == (0xFF, 0xAA, 0x00)]
-        self.assertGreater(len(gold), 5000)
-        self.assertNotIn((0xFF, 0xAA, 0x00), set(lite.getdata()))
-        # All else is the time on black, and the star is on that ground: it hides nothing of a digit. It is whole too,
-        # clear of the picture's edges.
+        wide, high = graphics.COVER
+        gold = [i for i, pixel in enumerate(premium.getdata()) if pixel == graphics.COVER_GOLD]
+        self.assertNotIn(graphics.COVER_GOLD, set(lite.getdata()))
+        # It is whole, in the upper right corner, and as large as on the other faces' covers: 0.38 of the edge from tip
+        # to tip is some 11,500 pixels.
+        self.assertGreater(len(gold), 11000)
+        self.assertTrue(all(wide / 2 < i % wide < wide - 10 and 10 < i // wide < high / 2 for i in gold))
+        # The disc under it is black, and all else is the time on black.
         time = graphics.cover_time(graphics.COVER, *graphics.ON_BLACK)
         differ = [i for i, (a, b) in enumerate(zip(time.getdata(), premium.getdata())) if a != b]
-        self.assertEqual({time.getdata()[i] for i in differ}, {graphics.BLACK})
-        wide, high = graphics.COVER
-        self.assertTrue(all(10 <= i % wide < wide - 10 and 10 <= i // wide < high - 10 for i in differ))
+        self.assertTrue(all(wide / 2 < i % wide and i // wide < high / 2 for i in differ))
+        # Of the hours' second digit it leaves two pieces of the bar, and no speck of a dot.
+        rest = {premium.getpixel((x, y)) for y in range(high // 2) for x in range(325, wide)} - {graphics.BLACK}
+        self.assertEqual([pixel for pixel in rest if pixel[0] == pixel[2]], [])         # the digit's are grey, the star's gold
+        self.assertIn(graphics.WHITE, {time.getdata()[i] for i in differ if premium.getdata()[i] == graphics.BLACK})
 
     def spoilt(self, path, old, new):
         """Whether the pictures of the store are refused, per picture, with a change in one of the face's files."""

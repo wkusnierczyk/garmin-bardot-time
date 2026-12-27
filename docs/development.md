@@ -419,7 +419,7 @@ the pictures. `make check-graphics`, part of `make check`, fails until then.
   `make graphics`. The comparison needs Docker and access to that image, which is private.
 - **Another hero or cover for Lite.** `make graphics` draws the ones named in `HERO_IN_PLACE` and `COVER_IN_PLACE` in
   `tools/make-graphics.py`; `tools/make-graphics.py --proposals FILE` draws them all on one sheet. Premium's cover is
-  the time as on Lite's, with the gold star of its icon where it hides no digit (`cover_premium`).
+  the time as on Lite's, with a gold star on a black disc in the upper right corner, as on the other faces' (`cover_premium`).
 
 ### Premium's hero
 

@@ -11,8 +11,8 @@ a change of the face, running this again is all there is to do, and the check sa
     BarDotTimeHero-small.png    the same at 900 x 450: the README's picture
     BarDotTime1.png to 5.png    200 x 275, the listing's screenshots, in the order of GALLERY
     BarDotTimeCapture.png       416 x 416, the screen alone, as installed
-  store/premium/graphics/       the same for Premium, without the last one: BarDotTimePremiumCover.png with the gold star
-                                of Premium's icon, the screenshots of PREMIUM_GALLERY, and a hero of five watches, which
+  store/premium/graphics/       the same for Premium, without the last one: BarDotTimePremiumCover.png with a gold star
+                                in its corner, the screenshots of PREMIUM_GALLERY, and a hero of five watches, which
                                 garmin-hero-generator makes of screens drawn here and of a capture (HERO_SCREENS)
   docs/img/                     not in Git LFS, whose files GitHub Pages does not serve
     screen-*.png                the screens alone, clear outside the glass: every design, layout and theme, Premium's own
@@ -58,6 +58,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -345,24 +346,23 @@ def load_premium_icon():
 
 def cover_time(size, ground, hours, minutes):
     """A time, one row above the other, in the face's two colours."""
-    return cover_digits(size, ground, hours, minutes)[0]
+    image = Image.new('RGB', size, ground)
+    Digits('Hourglass', round(0.36 * size[1])).time(image, '16:37', 'Stacked', (size[0] // 2, size[1] // 2), hours, minutes)
+    return image
 
 
-def cover_digits(size, ground, hours, minutes):
-    """That cover, where each of its digits is, and their height."""
-    image, digits = Image.new('RGB', size, ground), Digits('Hourglass', round(0.36 * size[1]))
-    placed = digits.time(image, '16:37', 'Stacked', (size[0] // 2, size[1] // 2), hours, minutes)
-    return image, placed, digits.m[fonts.HEIGHT]
+# The mark of Premium on the covers of our other faces: the star is as large and in the same place as on Premium's icon,
+# in their gold, which is not one of the 64 colours the icon keeps to, on a black disc this many times its radius.
+COVER_GOLD, COVER_DISC = (0xFF, 0xC4, 0x2E), 1.12
 
 
 def cover_premium(size):
-    """Lite's cover of the time with the star of Premium's icon, in the room to the left of the hours' 1: every dot is
-    read, so the star may hide none."""
-    image, ((left, top, _), *_), high = cover_digits(size, *ON_BLACK)
-    icon = load_premium_icon()
-    star = icon.star(round(0.76 * size[0]))
-    star = star.crop(star.getbbox())
-    image.paste(icon.GOLD, ((left - star.width) // 2, top + (high - star.height) // 2), star)
+    """Lite's cover of the time with that star over its upper right corner: it hides most of the hours' second digit."""
+    image, icon = cover_time(size, *ON_BLACK), load_premium_icon()
+    (x, tip), radius = icon.corners(size[0])[0], size[0] * icon.RADIUS
+    disc = math.ceil(COVER_DISC * radius)               # rounded down, it leaves a speck of the 6's lowest dot
+    image.paste(BLACK, (round(x) - disc, round(tip + radius) - disc), launcher_icon.coverage(2 * disc, 2 * disc, disc))
+    image.paste(COVER_GOLD, (0, 0), icon.star(size[0]))
     return image
 
 
