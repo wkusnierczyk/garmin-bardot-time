@@ -10,7 +10,7 @@ Issue numbers in parentheses point at
 [the tracker](https://github.com/wkusnierczyk/garmin-bardot-time/issues), where the reasoning behind
 each change is recorded.
 
-## 0.1.1 -- 2026-12-26
+## 0.1.1 -- 2026-12-27
 
 ### Changed
 
