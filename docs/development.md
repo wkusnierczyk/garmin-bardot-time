@@ -418,8 +418,8 @@ the pictures. `make check-graphics`, part of `make check`, fails until then.
   draws otherwise now, change `tools/watch_screen.py` with it, and the page's `place()`, then run `make prove-graphics` and
   `make graphics`. The comparison needs Docker and access to that image, which is private.
 - **Another hero or cover for Lite.** `make graphics` draws the ones named in `HERO_IN_PLACE` and `COVER_IN_PLACE` in
-  `tools/make-graphics.py`; `tools/make-graphics.py --proposals FILE` draws them all on one sheet. Premium's cover is its
-  launcher icon.
+  `tools/make-graphics.py`; `tools/make-graphics.py --proposals FILE` draws them all on one sheet. Premium's cover is
+  the time as on Lite's, with a gold star on a black disc in the upper right corner (`cover_premium`).
 
 ### Premium's hero
 

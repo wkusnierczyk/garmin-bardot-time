@@ -6,13 +6,13 @@ together as the face does it, and the same pixels as the simulator shows (make p
 a change of the face, running this again is all there is to do, and the check says when it is due.
 
   store/lite/graphics/
-    BarDotTimeCover.png         500 x 500, Lite's launcher icon's drawing: the phone app's list of faces
+    BarDotTimeCover.png         500 x 500, a time, one row above the other: the phone app's list of faces
     BarDotTimeHero.png          1440 x 720, the top of the listing: the face, and how to read the digits
     BarDotTimeHero-small.png    the same at 900 x 450: the README's picture
     BarDotTime1.png to 5.png    200 x 275, the listing's screenshots, in the order of GALLERY
     BarDotTimeCapture.png       416 x 416, the screen alone, as installed
-  store/premium/graphics/       the same for Premium, without the last one: BarDotTimePremiumCover.png with the star of
-                                Premium's icon, the screenshots of PREMIUM_GALLERY, and a hero of five watches, which
+  store/premium/graphics/       the same for Premium, without the last one: BarDotTimePremiumCover.png with a gold star
+                                in its corner, the screenshots of PREMIUM_GALLERY, and a hero of five watches, which
                                 garmin-hero-generator makes of screens drawn here and of a capture (HERO_SCREENS)
   docs/img/                     not in Git LFS, whose files GitHub Pages does not serve
     screen-*.png                the screens alone, clear outside the glass: every design, layout and theme, Premium's own
@@ -58,6 +58,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -344,8 +345,25 @@ def load_premium_icon():
 
 
 def cover_time(size, ground, hours, minutes):
+    """A time, one row above the other, in the face's two colours."""
     image = Image.new('RGB', size, ground)
-    Digits('Hourglass', round(0.40 * size[1])).time(image, '12:34', 'Stacked', (size[0] // 2, size[1] // 2), hours, minutes)
+    Digits('Hourglass', round(0.36 * size[1])).time(image, '16:37', 'Stacked', (size[0] // 2, size[1] // 2), hours, minutes)
+    return image
+
+
+# The mark of Premium on the cover: the star is as large and in the same place as on Premium's icon, on a black disc
+# this many times its radius. The gold and the disc are those of our other faces' covers; the icon's gold is another,
+# one of the 64 colours of a MIP screen.
+COVER_GOLD, COVER_DISC = (0xFF, 0xC4, 0x2E), 1.12
+
+
+def cover_premium(size):
+    """Lite's cover of the time with that star over its upper right corner: it hides most of the hours' second digit."""
+    image, icon = cover_time(size, *ON_BLACK), load_premium_icon()
+    (x, tip), radius = icon.corners(size[0])[0], size[0] * icon.RADIUS
+    disc = math.ceil(COVER_DISC * radius)               # rounded down, it leaves a speck of the 6's lowest dot
+    image.paste(BLACK, (round(x) - disc, round(tip + radius) - disc), launcher_icon.coverage(2 * disc, 2 * disc, disc))
+    image.paste(COVER_GOLD, (0, 0), icon.star(size[0]))
     return image
 
 
@@ -381,7 +399,7 @@ HEROES = {
 COVERS = {f'{name}, on {ground}': lambda size, d=drawn, c=colours: d(size, *c)
           for name, drawn in (('The icon', cover_icon), ('The time', cover_time), ('The digits', cover_keypad))
           for ground, colours in (('black', ON_BLACK), ('orange', ON_ORANGE), ('white', ON_WHITE))}
-HERO_IN_PLACE, COVER_IN_PLACE = 'The digits', 'The icon, on black'
+HERO_IN_PLACE, COVER_IN_PLACE = 'The digits', 'The time, on black'
 
 
 # ------------------------------------------------------------------ Premium's hero
@@ -453,8 +471,7 @@ class Listing(NamedTuple):
 
 LISTINGS = (
     Listing(f'{STORE}/BarDotTime', COVERS[COVER_IN_PLACE], HEROES[HERO_IN_PLACE], GALLERY),
-    # Its launcher icon, star and all.
-    Listing(f'{PREMIUM_STORE}/BarDotTimePremium', lambda size: load_premium_icon().render(size[0]), None, PREMIUM_GALLERY),
+    Listing(f'{PREMIUM_STORE}/BarDotTimePremium', cover_premium, None, PREMIUM_GALLERY),
 )
 
 

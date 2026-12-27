@@ -27,6 +27,8 @@ The pictures are in [`graphics/`](graphics), all drawn by `make graphics` and ch
 | Hero | `BarDotTimeHero.png` | 1440 × 720, and no other size |
 | Screenshots, in this order | `BarDotTime1.png` to `BarDotTime5.png` | 200 × 275, as the screenshots of the other faces of the [collection](https://github.com/wkusnierczyk/garmin-apps) |
 
+The cover shows 16:37, one row above the other: the hours in white, the minutes in orange.
+
 The screenshots show, on an epix Pro (Gen 2) 47 mm:
 
 1. the face as installed: Hourglass, one line, Orange;
