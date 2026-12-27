@@ -266,21 +266,21 @@ class Premium(unittest.TestCase):
 
     def test_the_cover_has_the_star(self):
         lite, premium = (listing.cover(graphics.COVER) for listing in graphics.LISTINGS)
-        wide, high = graphics.COVER
-        gold = [i for i, pixel in enumerate(premium.getdata()) if pixel == graphics.COVER_GOLD]
-        self.assertNotIn(graphics.COVER_GOLD, set(lite.getdata()))
-        # It is whole, in the upper right corner, and as large as on the other faces' covers: 0.38 of the edge from tip
-        # to tip is some 11,500 pixels.
-        self.assertGreater(len(gold), 11000)
-        self.assertTrue(all(wide / 2 < i % wide < wide - 10 and 10 < i // wide < high / 2 for i in gold))
-        # The disc under it is black, and all else is the time on black.
         time = graphics.cover_time(graphics.COVER, *graphics.ON_BLACK)
-        differ = [i for i, (a, b) in enumerate(zip(time.getdata(), premium.getdata())) if a != b]
-        self.assertTrue(all(wide / 2 < i % wide and i // wide < high / 2 for i in differ))
-        # Of the hours' second digit it leaves two pieces of the bar, and no speck of a dot.
-        rest = {premium.getpixel((x, y)) for y in range(high // 2) for x in range(325, wide)} - {graphics.BLACK}
+        gold, wide = (0xFF, 0xC4, 0x2E), graphics.COVER[0]      # written out: the tool's own would agree with any
+        self.assertNotIn(gold, set(lite.getdata()))
+
+        def box(wanted):
+            """Of the pixels, by the time's cover and Premium's, that are wanted: left, top, right and bottom."""
+            at = [(i % wide, i // wide) for i, pair in enumerate(zip(time.getdata(), premium.getdata())) if wanted(*pair)]
+            return tuple(f(v) for f in (min, max) for v in zip(*at))
+
+        # The star is whole and in the upper right corner, its tips on a circle 0.38 of the edge wide.
+        self.assertEqual(box(lambda was, now: now == gold), (297, 23, 472, 189))
+        # The disc under it takes the hours' second digit but for two pieces of its bar, and nothing else.
+        self.assertEqual(box(lambda was, now: was != now and now == graphics.BLACK), (287, 36, 381, 215))
+        rest = {premium.getpixel((x, y)) for y in range(graphics.COVER[1] // 2) for x in range(325, wide)} - {graphics.BLACK}
         self.assertEqual([pixel for pixel in rest if pixel[0] == pixel[2]], [])         # the digit's are grey, the star's gold
-        self.assertIn(graphics.WHITE, {time.getdata()[i] for i in differ if premium.getdata()[i] == graphics.BLACK})
 
     def spoilt(self, path, old, new):
         """Whether the pictures of the store are refused, per picture, with a change in one of the face's files."""

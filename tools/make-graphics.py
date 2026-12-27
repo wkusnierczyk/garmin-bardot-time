@@ -351,8 +351,9 @@ def cover_time(size, ground, hours, minutes):
     return image
 
 
-# The mark of Premium on the covers of our other faces: the star is as large and in the same place as on Premium's icon,
-# in their gold, which is not one of the 64 colours the icon keeps to, on a black disc this many times its radius.
+# The mark of Premium on the cover: the star is as large and in the same place as on Premium's icon, on a black disc
+# this many times its radius. The gold and the disc are those of our other faces' covers; the icon's gold is another,
+# one of the 64 colours of a MIP screen.
 COVER_GOLD, COVER_DISC = (0xFF, 0xC4, 0x2E), 1.12
 
 
