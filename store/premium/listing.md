@@ -29,7 +29,7 @@ The pictures are in [`graphics/`](graphics), all drawn by `make graphics` and ch
 | Hero | `BarDotTimePremiumHero.png` | 1440 × 720, and no other size |
 | Screenshots, in this order | `BarDotTimePremium1.png` to `BarDotTimePremium5.png` | 200 × 275, as the screenshots of the other faces of the [collection](https://github.com/wkusnierczyk/garmin-apps) |
 
-The cover is the launcher icon, with the gold star that Lite's has not.
+The cover shows 16:37, as Lite's does, with the gold star that Lite's has not.
 
 The hero shows five watches, four with the time at 12:34 and one with the list of the designs. From left to right:
 Bristle, one line, Ice; Pennant, one line, Sun; Twig, one line, Leaf; Spanner, stacked at the largest size, Ember; and the

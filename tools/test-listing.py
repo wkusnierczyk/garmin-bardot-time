@@ -269,6 +269,10 @@ class Premium(unittest.TestCase):
         gold = [i for i, pixel in enumerate(premium.getdata()) if pixel == (0xFF, 0xAA, 0x00)]
         self.assertGreater(len(gold), 5000)
         self.assertNotIn((0xFF, 0xAA, 0x00), set(lite.getdata()))
+        # All else is Lite's cover, and the star is on its black ground: it hides nothing of a digit.
+        differ = [i for i, (a, b) in enumerate(zip(lite.getdata(), premium.getdata())) if a != b]
+        self.assertTrue(differ)
+        self.assertEqual({lite.getdata()[i] for i in differ}, {graphics.BLACK})
 
     def spoilt(self, path, old, new):
         """Whether the pictures of the store are refused, per picture, with a change in one of the face's files."""

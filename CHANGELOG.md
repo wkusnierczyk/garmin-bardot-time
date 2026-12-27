@@ -18,5 +18,7 @@ each change is recorded.
 
 ## 0.1.0 -- 2026-12-25
 
+Uploaded, and replaced in review: the store's first release is 0.1.1.
+
 Initial release, of both editions: BarDot Time and BarDot Time Premium. What each has is in the
 [README](https://github.com/wkusnierczyk/garmin-bardot-time/blob/v0.1.0/README.md).
